@@ -8,6 +8,41 @@
 #include <Arduino.h>
 
 //============================================================================
+//  4.1  硬件变体选择（扩展版本，不替代原版）
+//---------------------------------------------------------------------------
+//  不定义任何 WINDER_VARIANT_* → 原版：连续旋转舵机 + T8 四头丝杆（导程 22）
+//    + 36T:12T 齿轮增速（电机 1 圈 → 丝杆 3 圈）。行为与历史版本完全一致。
+//  定义 WINDER_VARIANT_STEPPER_T8=1 → 扩展版 stepper-t8：42 步进电机
+//    （0.55N·m）+ T8 丝杆（导程 8）直驱，无齿轮（传动比 1:1）。
+//    用 `pio run -e esp32-stepper-t8` 编译，详见
+//    docs/硬件变体-stepper-t8.md。
+//
+//  两种变体共用同一套源码与同一份 DeviceConfig：默认值不同，但排线执行器
+//  （舵机 PWM / 步进 STEP-DIR）在运行时也可切换（参数 traverseDrive），
+//  所以原版固件也能驱动步进硬件，反之亦然。
+//============================================================================
+#define TRAVERSE_DRIVE_SERVO     0   // 排线执行器: 连续旋转舵机 PWM
+#define TRAVERSE_DRIVE_STEPPER   1   // 排线执行器: 步进电机 STEP/DIR
+
+#if defined(WINDER_VARIANT_STEPPER_T8) && (WINDER_VARIANT_STEPPER_T8)
+  #define HW_VARIANT_NAME            "stepper-t8"
+  #define HW_VARIANT_TRAVERSE_DRIVE  TRAVERSE_DRIVE_STEPPER
+  #define HW_VARIANT_DESC            "42步进(0.55N·m)+T8导程8直驱"
+  #define LEAD_SCREW_PITCH_DEFAULT   8.0f    // T8 导程 8 (mm/圈)
+  #define TRAVERSE_GEAR_RATIO_DEFAULT 1.0f   // 直驱，无齿轮
+  #define TRAVERSE_ENCODER_DEFAULT   0       // 步数即位置，开环已精确，无需 AS5600
+  #define TRAVERSE_SPEED_DEFAULT     40.0f   // 满速 mm/s（= 步进默认上限）
+#else
+  #define HW_VARIANT_NAME            "servo"
+  #define HW_VARIANT_TRAVERSE_DRIVE  TRAVERSE_DRIVE_SERVO
+  #define HW_VARIANT_DESC            "MG946R/鑫辉18KG 连续旋转舵机+齿轮"
+  #define LEAD_SCREW_PITCH_DEFAULT   22.0f   // T8 四头导程 22 (mm/圈)
+  #define TRAVERSE_GEAR_RATIO_DEFAULT 3.0f   // 36T:12T 齿轮增速（电机 1 圈 → 丝杆 3 圈）
+  #define TRAVERSE_ENCODER_DEFAULT   1       // 默认 AS5600 闭环（原版行为）
+  #define TRAVERSE_SPEED_DEFAULT     0.0f    // 0 = 未标定，必须跑「舵机速度标定」
+#endif
+
+//============================================================================
 //  4.2  引脚配置
 //============================================================================
 #define PIN_MOTOR_PWM         4       // 电机驱动（MOS 栅极 或 L298N IN1，由 motorDriver 配置决定）
@@ -42,7 +77,10 @@
 #define TRAVERSE_LEFT_START       2.0f    // 绕线左起始位置 (mm)
 #define TRAVERSE_RIGHT_END        62.0f   // 绕线右终止换向位置 (mm)，2~62 绕满 60mm 料盘
 #define TRAVERSE_DIST_PER_REV     1.75f   // 料盘每转一圈排线移动距离 (mm)
-#define LEAD_SCREW_PITCH          22.0f   // 丝杆导程 (mm/圈, T8 四头)
+#define LEAD_SCREW_PITCH          LEAD_SCREW_PITCH_DEFAULT  // 丝杆导程 (mm/圈)
+                                          // 原版 T8 四头 = 22；stepper-t8 = 8
+#define TRAVERSE_GEAR_RATIO       TRAVERSE_GEAR_RATIO_DEFAULT // 丝杆转数 / 电机转数
+                                          // 原版 36T:12T = 3.0（增速）；直驱 = 1.0
 #define CAL_INTERVAL_ROUNDS       3       // 每 N 个来回校准一次
 #define TRAVEL_RANGE_MM           62.0f   // 左右限位触发点之间的实际物理距离 (mm)
 
@@ -60,12 +98,34 @@
 #define SERVO_RES_BITS            14      // LEDC 分辨率位数
 #define SERVO_MIN_FRAC            0.30f   // 开环兜底模式的固定步进偏移比例（绕线主路径为编码器闭环）
 
-// 排线位置反馈: 0=开环估算 1=AS5600 磁编码器闭环（默认，实测重复性 ±0.1mm）
+// 排线位置反馈: 0=开环估算 1=AS5600 磁编码器闭环（原版默认，实测重复性 ±0.1mm）
 // 编码器直测丝杆 → 齿比 1.0，mm/圈 = 丝杆导程
-#define TRAVERSE_ENCODER          1
+// stepper-t8 变体默认 0：步进电机的步数是确定性的，开环位置即精确位置
+#define TRAVERSE_ENCODER          TRAVERSE_ENCODER_DEFAULT
 #define ENC_GEAR_RATIO            1.0f
-#define SERVO_TRAVERSE_SPEED_RIGHT  0.0f  // 右行线速度 (mm/s, 0=未标定)
-#define SERVO_TRAVERSE_SPEED_LEFT   0.0f  // 左行线速度 (mm/s, 0=未标定)
+#define SERVO_TRAVERSE_SPEED_RIGHT  TRAVERSE_SPEED_DEFAULT  // 右行线速度 (mm/s, 0=未标定)
+#define SERVO_TRAVERSE_SPEED_LEFT   TRAVERSE_SPEED_DEFAULT  // 左行线速度 (mm/s, 0=未标定)
+
+//============================================================================
+//  4.6.5  步进电机参数（stepper-t8 变体 / 运行时 traverseDrive=1）
+//  仅当 traverseDrive = TRAVERSE_DRIVE_STEPPER 时生效。
+//  每毫米步数 = 整步/圈 × 细分 ÷ (丝杆导程 × 传动比)
+//    stepper-t8: 200 × 16 ÷ (8 × 1.0) = 400 步/mm（即 0.0025mm/步）
+//    原版丝杆若改装步进: 200 × 16 ÷ (22 × 3.0) ≈ 48.5 步/mm
+//============================================================================
+#define PIN_STEPPER_STEP          26      // STEP 脉冲输出（脉冲宽度 3us，500kHz 上限内）
+#define PIN_STEPPER_DIR           25      // DIR 方向电平
+#define PIN_STEPPER_ENABLE        33      // EN 使能（默认低有效；255 = 不接 EN）
+#define STEPPER_INVERT_DIR        0       // 方向反了改 1（等价于对调电机一相）
+#define STEPPER_EN_ACTIVE_LOW     1       // 1 = EN 低电平使能（A4988/DRV8825/TMC2209 默认）
+#define STEPPER_FULL_STEPS_PER_REV 200    // 42 步进整步数/圈（1.8°）
+#define STEPPER_MICROSTEPS        16      // 驱动器细分（需与 MS1/MS2/MS3 跳线一致）
+#define STEPPER_MAX_SPEED_MMS     40.0f   // 排线满速 (mm/s) = 300RPM@导程8，12V 下不失步
+#define STEPPER_ACCEL_MMS2        2000.0f // 加减速 (mm/s²)：20ms 到满速，起步/停止不丢步
+#define STEPPER_MIN_SPEED_MMS     0.1f    // 低于此速度视为停止（避免极低速共振噪声）
+#define STEPPER_PULSE_US          3       // STEP 高电平宽度 (us)
+#define STEPPER_HARD_MAX_RATE_HZ  32000   // 步频硬上限（保护 ISR 占用，16kHz 时约 6% CPU）
+#define STEPPER_IDLE_ALARM_US     1000    // 空闲时定时器唤醒周期 (us)，仅维持调度不输出脉冲
 
 //============================================================================
 //  4.7  电机参数
@@ -127,6 +187,7 @@
 #define MOTOR_RATED_VOLTAGE       6.0f
 #define MOTOR_RATED_RPM           40
 #define SERVO_MODEL_NAME          "鑫辉18KG"
+#define STEPPER_MODEL_NAME        "42BYGH 0.55N·m + TMC2209/A4988"
 
 //============================================================================
 //  预设存储
@@ -206,6 +267,22 @@ struct DeviceConfig {
     uint16_t statusReportIntervalMs;
     bool     wifiDisconnectStop; // true = WiFi 断开停机
 
+    // --- 排线执行器（扩展版本 stepper-t8）---
+    // ⚠️ 新增字段一律追加在结构体末尾: NVS 里存的是整个结构体的二进制
+    //    blob，前面的字段布局不变才能把旧配置迁移过来（见 storage.cpp
+    //    的 DeviceConfigV1）。
+    uint8_t  traverseDrive;        // 0=舵机 PWM（原版） 1=步进 STEP/DIR
+    float    traverseGearRatio;    // 丝杆转数 / 电机转数（原版 3.0，直驱 1.0）
+    uint8_t  pinStepperStep;       // STEP
+    uint8_t  pinStepperDir;        // DIR
+    uint8_t  pinStepperEnable;     // EN（255 = 不接）
+    uint8_t  stepperInvertDir;     // 1 = 反转方向
+    uint8_t  stepperEnableActiveLow; // 1 = EN 低有效
+    uint16_t stepperFullStepsPerRev; // 整步/圈（42 步进 = 200）
+    uint16_t stepperMicrosteps;      // 细分（需与驱动器跳线一致）
+    float    stepperMaxSpeedMmS;     // 满速 (mm/s)
+    float    stepperAccelMmS2;       // 加减速 (mm/s²)
+
     // 返回此配置的编译时默认值
     static DeviceConfig defaults() {
         DeviceConfig c{};
@@ -262,7 +339,25 @@ struct DeviceConfig {
 
         c.statusReportIntervalMs = STATUS_REPORT_INTERVAL_MS;
         c.wifiDisconnectStop    = false;   // WiFi 断开默认继续
+
+        c.traverseDrive         = HW_VARIANT_TRAVERSE_DRIVE;
+        c.traverseGearRatio     = TRAVERSE_GEAR_RATIO;
+        c.pinStepperStep        = PIN_STEPPER_STEP;
+        c.pinStepperDir         = PIN_STEPPER_DIR;
+        c.pinStepperEnable      = PIN_STEPPER_ENABLE;
+        c.stepperInvertDir      = STEPPER_INVERT_DIR;
+        c.stepperEnableActiveLow = STEPPER_EN_ACTIVE_LOW;
+        c.stepperFullStepsPerRev = STEPPER_FULL_STEPS_PER_REV;
+        c.stepperMicrosteps     = STEPPER_MICROSTEPS;
+        c.stepperMaxSpeedMmS    = STEPPER_MAX_SPEED_MMS;
+        c.stepperAccelMmS2      = STEPPER_ACCEL_MMS2;
         return c;
+    }
+
+    // 每电机圈的丝杆位移 (mm)：丝杆导程 × 传动比
+    float mmPerMotorRev() const {
+        float g = (traverseGearRatio > 0.01f) ? traverseGearRatio : 1.0f;
+        return leadScrewPitch * g;
     }
 
     // 运行时有效芯轴直径

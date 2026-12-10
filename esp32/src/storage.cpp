@@ -1,7 +1,80 @@
 #include "storage.h"
 #include <Preferences.h>
+#include <stddef.h>
 
 Storage g_storage;
+
+//============================================================================
+//  旧版 NVS 布局（v0.2.10 及以前，无「排线执行器」字段）
+//  DeviceConfig 的新字段一律追加在结构体末尾，所以旧 blob 正好是新结构体的
+//  前缀；下面的 static_assert 把这个前提锁死——如果有人把新字段插到中间，
+//  编译会直接失败而不是默默把用户参数写乱。
+//============================================================================
+struct DeviceConfigV1 {
+    uint8_t  pinMotorPwm;
+    uint8_t  pinServoPwm;
+    uint8_t  pinEndstop;
+    uint8_t  pinEndstopRight;
+    uint8_t  pinHallSpool;
+    uint8_t  hallSpoolMagnets;
+    uint32_t hallDebounceUs;
+    uint32_t endstopDebounceUs;
+    float    spoolOuterDiameter;
+    float    spoolWidth;
+    float    spoolCoreDiaWithCard;
+    float    spoolCoreDiaNoCard;
+    bool     spoolHasCardboard;
+    float    filamentDiameter;
+    float    traverseLeftStart;
+    float    traverseRightEnd;
+    float    traverseDistPerRev;
+    float    leadScrewPitch;
+    float    travelRangeMm;
+    uint8_t  calIntervalRounds;
+    uint16_t servoStopPulse;
+    uint16_t servoLeftPulse;
+    uint16_t servoRightPulse;
+    uint16_t servoHomePulse;
+    uint16_t servoPulseMin;
+    uint16_t servoPulseMax;
+    float    servoTraverseSpeedRight;
+    float    servoTraverseSpeedLeft;
+    uint8_t  traverseEncoder;
+    uint8_t  pinEncSda;
+    uint8_t  pinEncScl;
+    float    encGearRatio;
+    float    encMmPerRev;
+    uint8_t  driveMode;
+    uint8_t  motorDriver;
+    uint16_t motorMinSpeed;
+    uint16_t motorDefaultSpeed;
+    uint16_t motorMaxSpeed;
+    uint16_t motorSoftStartMs;
+    uint8_t  autoStopMode;
+    float    targetLengthM;
+    uint32_t targetTurns;
+    uint8_t  fullLoadWarnPct;
+    uint16_t statusReportIntervalMs;
+    bool     wifiDisconnectStop;
+};
+
+struct PresetV1 {
+    char           name[MAX_PRESET_NAME_LEN];
+    DeviceConfigV1 config;
+    bool           valid;
+};
+
+static_assert(offsetof(DeviceConfig, traverseDrive) <= sizeof(DeviceConfigV1),
+              "DeviceConfig 新增字段必须追加在末尾，否则旧 NVS 配置无法迁移");
+static_assert(offsetof(DeviceConfig, traverseDrive) + 4 > sizeof(DeviceConfigV1),
+              "旧结构体尾部只允许存在对齐填充，不能多出字段");
+
+// 实际要搬的字节数 = 旧字段的结尾（不含旧结构体尾部的对齐填充）
+static const size_t LEGACY_CFG_BYTES = offsetof(DeviceConfig, traverseDrive);
+
+// 旧版 blob 是否可迁移
+static inline bool isLegacyConfigSize(size_t len) { return len == sizeof(DeviceConfigV1); }
+static inline bool isAnyPresetSize(size_t len)   { return len == sizeof(Preset) || len == sizeof(PresetV1); }
 
 static const char *K_CFG        = "cfg";
 static const char *K_WIFI_SSID  = "wssid";
@@ -98,6 +171,18 @@ void Storage::loadConfig(DeviceConfig &cfg) {
             Serial.println("[Storage] 已迁移限位引脚: 左=14 右=32");
             return;
         }
+    } else if (isLegacyConfigSize(len)) {
+        // 从 v0.2.10 及更早升级：旧 blob 正好是新结构体的前缀，先取新变体
+        // 的默认值再把旧字段盖上去，新增的排线执行器字段自然落到默认值。
+        DeviceConfigV1 old{};
+        prefs.getBytes(K_CFG, &old, sizeof(old));
+        DeviceConfig c = DeviceConfig::defaults();
+        memcpy((void *)&c, &old, LEGACY_CFG_BYTES);
+        cfg = c;
+        prefs.end();
+        saveConfig(cfg);
+        Serial.println("[Storage] 已迁移旧版配置: 保留原有参数，新增排线执行器字段用默认值");
+        return;
     } else {
         cfg = DeviceConfig::defaults();
     }
@@ -149,7 +234,7 @@ int Storage::getPresetCount() {
     Preferences prefs;
     prefs.begin(NVS_NAMESPACE, true);
     for (int i = 0; i < MAX_PRESETS; i++) {
-        if (prefs.getBytesLength(presetKey(i).c_str()) == sizeof(Preset)) {
+        if (isAnyPresetSize(prefs.getBytesLength(presetKey(i).c_str()))) {
             count++;
         }
     }
@@ -162,9 +247,24 @@ bool Storage::loadPreset(int index, Preset &out) {
     Preferences prefs;
     prefs.begin(NVS_NAMESPACE, true);
     String key = presetKey(index);
-    bool ok = (prefs.getBytesLength(key.c_str()) == sizeof(Preset));
+    size_t len = prefs.getBytesLength(key.c_str());
+    bool ok = (len == sizeof(Preset));
     if (ok) {
         prefs.getBytes(key.c_str(), &out, sizeof(Preset));
+    } else if (len == sizeof(PresetV1)) {
+        // 旧预设: 迁移为新布局（新字段用默认值）
+        PresetV1 old{};
+        prefs.getBytes(key.c_str(), &old, sizeof(old));
+        memset(&out, 0, sizeof(out));
+        memcpy(out.name, old.name, sizeof(out.name));
+        out.config = DeviceConfig::defaults();
+        memcpy((void *)&out.config, &old.config, LEGACY_CFG_BYTES);
+        out.valid = old.valid;
+        ok = true;
+        prefs.end();
+        if (out.valid) savePreset(index, out.name, out.config);   // 回写新布局
+        Serial.printf("[Storage] 已迁移旧预设 #%d (%s)\n", index, out.name);
+        return true;
     }
     prefs.end();
     return ok;
@@ -209,7 +309,7 @@ int Storage::findFreeSlot() {
     Preferences prefs;
     prefs.begin(NVS_NAMESPACE, true);
     for (int i = 0; i < MAX_PRESETS; i++) {
-        if (prefs.getBytesLength(presetKey(i).c_str()) != sizeof(Preset)) {
+        if (!isAnyPresetSize(prefs.getBytesLength(presetKey(i).c_str()))) {
             prefs.end();
             return i;
         }
