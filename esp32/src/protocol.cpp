@@ -81,6 +81,19 @@ bool setConfigValue(DeviceConfig &c, const String &key, float value) {
     if (key == "statusReportIntervalMs"){ c.statusReportIntervalMs = (uint16_t)value; return true; }
     if (key == "wifiDisconnectStop")  { c.wifiDisconnectStop = (value != 0);      return true; }
 
+    // 排线执行器（扩展版本 stepper-t8）
+    if (key == "traverseDrive")      { c.traverseDrive = (uint8_t)value;          return true; }
+    if (key == "traverseGearRatio")  { c.traverseGearRatio = value;               return true; }
+    if (key == "pinStepperStep")     { c.pinStepperStep = (uint8_t)value;         return true; }
+    if (key == "pinStepperDir")      { c.pinStepperDir = (uint8_t)value;          return true; }
+    if (key == "pinStepperEnable")   { c.pinStepperEnable = (uint8_t)value;       return true; }
+    if (key == "stepperInvertDir")   { c.stepperInvertDir = (value != 0) ? 1 : 0; return true; }
+    if (key == "stepperEnableActiveLow") { c.stepperEnableActiveLow = (value != 0) ? 1 : 0; return true; }
+    if (key == "stepperFullStepsPerRev") { c.stepperFullStepsPerRev = (uint16_t)value; return true; }
+    if (key == "stepperMicrosteps")  { c.stepperMicrosteps = (uint16_t)value;     return true; }
+    if (key == "stepperMaxSpeedMmS") { c.stepperMaxSpeedMmS = value;              return true; }
+    if (key == "stepperAccelMmS2")   { c.stepperAccelMmS2 = value;                return true; }
+
     return false;
 }
 
@@ -131,6 +144,17 @@ String getConfigJson(const DeviceConfig &c) {
     doc["fullLoadWarnPct"]          = c.fullLoadWarnPct;
     doc["statusReportIntervalMs"]   = c.statusReportIntervalMs;
     doc["wifiDisconnectStop"]       = (int)c.wifiDisconnectStop;
+    doc["traverseDrive"]            = c.traverseDrive;
+    doc["traverseGearRatio"]        = c.traverseGearRatio;
+    doc["pinStepperStep"]           = c.pinStepperStep;
+    doc["pinStepperDir"]            = c.pinStepperDir;
+    doc["pinStepperEnable"]         = c.pinStepperEnable;
+    doc["stepperInvertDir"]         = c.stepperInvertDir;
+    doc["stepperEnableActiveLow"]   = c.stepperEnableActiveLow;
+    doc["stepperFullStepsPerRev"]   = c.stepperFullStepsPerRev;
+    doc["stepperMicrosteps"]        = c.stepperMicrosteps;
+    doc["stepperMaxSpeedMmS"]       = c.stepperMaxSpeedMmS;
+    doc["stepperAccelMmS2"]         = c.stepperAccelMmS2;
 
     String out;
     serializeJson(doc, out);
@@ -377,6 +401,8 @@ String Protocol::buildStatusJson() {
     doc["expiry"]             = License::expiry();
     doc["srv_license"]        = License::srvLicense();
     doc["fw_version"]         = Ota::currentVersion();
+    doc["hw_variant"]         = HW_VARIANT_NAME;          // "servo" / "stepper-t8"
+    doc["traverse_drive"]     = (int)g_config.traverseDrive;  // 0=舵机 1=步进
     doc["ota_msg"]            = Ota::lastMsg();
     doc["ota_seq"]            = Ota::checkSeq();
 

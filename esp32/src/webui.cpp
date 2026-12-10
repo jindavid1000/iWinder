@@ -155,6 +155,26 @@ onchange="$('p_traverseLeftStart').readOnly=!this.checked;syncLeftHint()"></div>
 <div class="frow"><label>增速齿比</label><input type="number" step="0.1" id="p_encGearRatio"></div>
 </div>
 <div class="card">
+<h3>排线执行器</h3>
+<div class="frow"><label>驱动方式</label><select id="p_traverseDrive">
+<option value="0">舵机 PWM（原版）</option><option value="1">步进 STEP/DIR</option></select></div>
+<div class="frow"><label>传动比 (丝杆/电机)</label><input type="number" step="0.1" id="p_traverseGearRatio"></div>
+<div class="frow"><label>STEP 引脚</label><input type="number" step="1" id="p_pinStepperStep"></div>
+<div class="frow"><label>DIR 引脚</label><input type="number" step="1" id="p_pinStepperDir"></div>
+<div class="frow"><label>EN 引脚 (255=不接)</label><input type="number" step="1" id="p_pinStepperEnable"></div>
+<div class="frow"><label>方向反转</label><select id="p_stepperInvertDir">
+<option value="0">否</option><option value="1">是</option></select></div>
+<div class="frow"><label>EN 低有效</label><select id="p_stepperEnableActiveLow">
+<option value="1">是（A4988/DRV8825/TMC2209）</option><option value="0">否</option></select></div>
+<div class="frow"><label>整步/圈</label><input type="number" step="1" id="p_stepperFullStepsPerRev"></div>
+<div class="frow"><label>细分</label><input type="number" step="1" id="p_stepperMicrosteps"></div>
+<div class="frow"><label>满速 mm/s</label><input type="number" step="1" id="p_stepperMaxSpeedMmS"></div>
+<div class="frow"><label>加减速 mm/s²</label><input type="number" step="100" id="p_stepperAccelMmS2"></div>
+<div class="tip">步进变体（stepper-t8）：42 步进 + T8 导程 8 直驱，传动比 1.0，
+细分必须与驱动器跳线一致（1/16 → 400 步/mm）。切驱动方式后自动重配，
+但换引脚建议重启。详见 docs/硬件变体-stepper-t8.md。</div>
+</div>
+<div class="card">
 <h3>WiFi 配网</h3>
 <div class="frow"><label>WiFi 名称</label><input id="w_ssid" placeholder="家庭 WiFi SSID"></div>
 <div class="frow"><label>WiFi 密码</label><input id="w_pass" type="password" placeholder="WiFi 密码"></div>
@@ -198,7 +218,12 @@ const $=id=>document.getElementById(id);
 const FIELDS={driveMode:'p_driveMode',motorDriver:'p_motorDriver',traverseLeftStart:'p_traverseLeftStart',traverseRightEnd:'p_traverseRightEnd',
 travelRangeMm:'p_travelRangeMm',filamentDiameter:'p_filamentDiameter',spoolWidth:'p_spoolWidth',
 calIntervalRounds:'p_calIntervalRounds',hallSpoolMagnets:'p_hallSpoolMagnets',hallDebounceUs:'p_hallDebounceUs',
-traverseEncoder:'p_traverseEncoder',encGearRatio:'p_encGearRatio'};
+traverseEncoder:'p_traverseEncoder',encGearRatio:'p_encGearRatio',
+traverseDrive:'p_traverseDrive',traverseGearRatio:'p_traverseGearRatio',
+pinStepperStep:'p_pinStepperStep',pinStepperDir:'p_pinStepperDir',pinStepperEnable:'p_pinStepperEnable',
+stepperInvertDir:'p_stepperInvertDir',stepperEnableActiveLow:'p_stepperEnableActiveLow',stepperFullStepsPerRev:'p_stepperFullStepsPerRev',
+stepperMicrosteps:'p_stepperMicrosteps',stepperMaxSpeedMmS:'p_stepperMaxSpeedMmS',
+stepperAccelMmS2:'p_stepperAccelMmS2'};
 let stateName='idle';
 
 function tab(i){tabCtl.classList.toggle('on',i==0);tabPrm.classList.toggle('on',i==1);tabLic.classList.toggle('on',i==2);
@@ -296,7 +321,7 @@ const eb=$('errbox');
 if(s.state=='error'){eb.style.display='block';$('errcode').textContent='['+s.error_code+']';
 $('errmsg').textContent=s.error_msg||'';}else eb.style.display='none';
 if(window._otaWait&&s.ota_seq!==undefined&&s.ota_seq!=window._otaSeq){window._otaWait=false;const b=$('otaCheckBtn');b.disabled=false;b.textContent='检查更新';}
-if(!window._otaWait&&s.fw_version){if(s.ota_seq!==undefined)window._otaSeq=s.ota_seq;$('otaMsg').textContent='固件版本 v'+s.fw_version+(s.ota_msg?(' · '+s.ota_msg):'');}
+if(!window._otaWait&&s.fw_version){if(s.ota_seq!==undefined)window._otaSeq=s.ota_seq;$('otaMsg').textContent='固件版本 v'+s.fw_version+(s.hw_variant?(' · '+s.hw_variant):'')+(s.ota_msg?(' · '+s.ota_msg):'');}
 if(s.srv_license&&!$('licKey').value){$('licKey').value=s.srv_license;toast('许可证已自动填入，请点击激活');}
 if(s.device_id){$('licDev').textContent=s.device_id;
 $('licState').textContent=s.licensed?'已授权':'未授权';
