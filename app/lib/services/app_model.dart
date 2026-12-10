@@ -245,6 +245,8 @@ class AppModel extends ChangeNotifier {
 
   // 固件 OTA
   String? fwCurrent;          // 当前固件版本（状态回报）
+  // 硬件变体标识: servo / stepper-t8（状态回报，随 status 报文一起解析）
+  String? get hwVariant => status.hwVariant;
   bool fwUpdateAvailable = false;
   String? fwLatest;
   String? fwNotes;
@@ -279,6 +281,22 @@ class AppModel extends ChangeNotifier {
     _syncLeftStart();
   }
 
+  // 排线执行器（舵机 / 步进）—— 通过模型方法改，避免在界面层直接碰 notifyListeners
+  void setTraverseDrive(int v) {
+    config.traverseDrive = v;
+    notifyListeners();
+  }
+
+  void setStepperInvertDir(bool v) {
+    config.stepperInvertDir = v ? 1 : 0;
+    notifyListeners();
+  }
+
+  void setStepperEnableActiveLow(bool v) {
+    config.stepperEnableActiveLow = v ? 1 : 0;
+    notifyListeners();
+  }
+
   void setTraverseRightEnd(double v) {
     config.traverseRightEnd = v;
     _syncLeftStart();
@@ -309,6 +327,7 @@ class AppModel extends ChangeNotifier {
       switch (type) {
         case 'status':
           status = DeviceStatus.fromMap(msg);
+          if (msg['fw_version'] != null) fwCurrent = msg['fw_version'] as String;
           break;
         case 'error':
           lastError = msg['msg'] as String? ?? '未知错误';
@@ -345,9 +364,6 @@ class AppModel extends ChangeNotifier {
           licenseDeviceId = msg['device_id'] as String?;
           licenseOk = msg['licensed'] as bool? ?? false;
           licenseExpiry = msg['expiry'] as String?;
-          break;
-        case 'status':
-          if (msg['fw_version'] != null) fwCurrent = msg['fw_version'] as String;
           break;
         case 'license_apply':
         case 'license_query':

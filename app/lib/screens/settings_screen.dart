@@ -196,6 +196,58 @@ class SettingsScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
             ),
           ]),
+          _ParamCategory(title: '排线执行器（舵机 / 步进）', children: [
+            _DropdownField(label: '驱动方式', value: model.config.traverseDrive,
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('舵机 PWM（原版）')),
+                DropdownMenuItem(value: 1, child: Text('步进 STEP/DIR（stepper-t8）')),
+              ],
+              onChanged: (v) { if (v != null) model.setTraverseDrive(v); },
+            ),
+            _NumField(label: '传动比 (丝杆/电机)', value: model.config.traverseGearRatio,
+                onChanged: (v) => model.config.traverseGearRatio = v),
+            if (model.config.traverseDrive == 1) ...[
+              _NumField(label: 'STEP 引脚', value: model.config.pinStepperStep.toDouble(),
+                  onChanged: (v) => model.config.pinStepperStep = v.round()),
+              _NumField(label: 'DIR 引脚', value: model.config.pinStepperDir.toDouble(),
+                  onChanged: (v) => model.config.pinStepperDir = v.round()),
+              _NumField(label: 'EN 引脚 (255=不接)', value: model.config.pinStepperEnable.toDouble(),
+                  onChanged: (v) => model.config.pinStepperEnable = v.round()),
+              SwitchListTile(
+                title: const Text('方向反转'),
+                subtitle: const Text('右行实际往左走时打开', style: TextStyle(fontSize: 11)),
+                value: model.config.stepperInvertDir != 0,
+                onChanged: (v) => model.setStepperInvertDir(v),
+              ),
+              SwitchListTile(
+                title: const Text('EN 低电平使能'),
+                subtitle: const Text('A4988/DRV8825/TMC2209 均为低有效，一般不用改',
+                    style: TextStyle(fontSize: 11)),
+                value: model.config.stepperEnableActiveLow != 0,
+                onChanged: (v) => model.setStepperEnableActiveLow(v),
+              ),
+              _NumField(label: '整步/圈', value: model.config.stepperFullStepsPerRev.toDouble(),
+                  onChanged: (v) => model.config.stepperFullStepsPerRev = v.round()),
+              _NumField(label: '细分', value: model.config.stepperMicrosteps.toDouble(),
+                  onChanged: (v) => model.config.stepperMicrosteps = v.round()),
+              _NumField(label: '满速 (mm/s)', value: model.config.stepperMaxSpeedMmS,
+                  onChanged: (v) => model.config.stepperMaxSpeedMmS = v),
+              _NumField(label: '加减速 (mm/s²)', value: model.config.stepperAccelMmS2,
+                  onChanged: (v) => model.config.stepperAccelMmS2 = v),
+              Text(
+                '当前换算: ${model.config.stepperStepsPerMm.toStringAsFixed(1)} 步/mm'
+                '（= 整步 × 细分 ÷ (丝杆导程 × 传动比)）。'
+                '细分必须与驱动器 MS 跳线一致，否则走出的距离会成倍偏差。',
+                style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
+              ),
+            ],
+            const Text(
+              '舵机: 连续旋转舵机 + 36T:12T 齿轮增速（传动比 3.0），需跑一次「舵机速度标定」。\n'
+              '步进: 42 步进 + T8 导程 8 直驱（传动比 1.0），位置由步数直接给出，无需标定。\n'
+              '切换驱动方式后会自动重配，换引脚建议重启设备。详见 docs/硬件变体-stepper-t8.md。',
+              style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
+            ),
+          ]),
           _ParamCategory(title: '电机参数', children: [
             _NumField(label: '最低转速 (%)', value: model.config.motorMinSpeed.toDouble(),
                 onChanged: (v) => model.config.motorMinSpeed = v.round()),
@@ -269,7 +321,7 @@ class _FirmwareSection extends StatelessWidget {
                       fontWeight: FontWeight.bold)),
             ]),
             const SizedBox(height: 8),
-            Text('当前版本: v${m.fwCurrent ?? "--"}',
+            Text('当前版本: v${m.fwCurrent ?? "--"}${m.hwVariant != null ? " · ${m.hwVariant}" : ""}',
                 style: const TextStyle(fontSize: 13)),
             if (m.fwUpdateAvailable && m.fwLatest != null)
               Text('最新版本: v${m.fwLatest}',
