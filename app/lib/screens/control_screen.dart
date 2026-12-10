@@ -26,6 +26,15 @@ class ControlScreen extends StatelessWidget {
         children: [
           if (model.lastError != null) _ErrorBanner(model: model),
           _StateIndicator(state: s.state),
+          if (s.hwVariant != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(
+                '硬件: ${s.hwVariantLabel}（${s.hwVariant}）'
+                ' · 排线执行器: ${s.traverseDrive == 1 ? "步进 STEP/DIR" : "舵机 PWM"}',
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
           const SizedBox(height: 16),
           _MonitoringGrid(model: model),
           const SizedBox(height: 16),

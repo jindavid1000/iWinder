@@ -65,6 +65,19 @@ class DeviceConfig {
   int statusReportIntervalMs;
   bool wifiDisconnectStop;
 
+  // 排线执行器（扩展版本 stepper-t8：42 步进 + T8 导程 8 直驱）
+  int traverseDrive; // 0=舵机 PWM（原版） 1=步进 STEP/DIR
+  double traverseGearRatio; // 丝杆转速 / 电机转速（原版 3.0，直驱 1.0）
+  int pinStepperStep;
+  int pinStepperDir;
+  int pinStepperEnable;
+  int stepperInvertDir;
+  int stepperEnableActiveLow;
+  int stepperFullStepsPerRev;
+  int stepperMicrosteps;
+  double stepperMaxSpeedMmS;
+  double stepperAccelMmS2;
+
   DeviceConfig({
     this.pinMotorPwm = 4,
     this.pinServoPwm = 5,
@@ -111,6 +124,17 @@ class DeviceConfig {
     this.fullLoadWarnPct = 95,
     this.statusReportIntervalMs = 500,
     this.wifiDisconnectStop = false,
+    this.traverseDrive = 0,
+    this.traverseGearRatio = 3.0,
+    this.pinStepperStep = 26,
+    this.pinStepperDir = 25,
+    this.pinStepperEnable = 33,
+    this.stepperInvertDir = 0,
+    this.stepperEnableActiveLow = 1,
+    this.stepperFullStepsPerRev = 200,
+    this.stepperMicrosteps = 16,
+    this.stepperMaxSpeedMmS = 40.0,
+    this.stepperAccelMmS2 = 2000.0,
   });
 
   /// 从 ESP 返回的 JSON 参数对象构造
@@ -161,6 +185,17 @@ class DeviceConfig {
     c.fullLoadWarnPct = _i(m, 'fullLoadWarnPct', 95);
     c.statusReportIntervalMs = _i(m, 'statusReportIntervalMs', 500);
     c.wifiDisconnectStop = _i(m, 'wifiDisconnectStop', 0) != 0;
+    c.traverseDrive = _i(m, 'traverseDrive', 0);
+    c.traverseGearRatio = _d(m, 'traverseGearRatio', 3.0);
+    c.pinStepperStep = _i(m, 'pinStepperStep', 26);
+    c.pinStepperDir = _i(m, 'pinStepperDir', 25);
+    c.pinStepperEnable = _i(m, 'pinStepperEnable', 33);
+    c.stepperInvertDir = _i(m, 'stepperInvertDir', 0);
+    c.stepperEnableActiveLow = _i(m, 'stepperEnableActiveLow', 1);
+    c.stepperFullStepsPerRev = _i(m, 'stepperFullStepsPerRev', 200);
+    c.stepperMicrosteps = _i(m, 'stepperMicrosteps', 16);
+    c.stepperMaxSpeedMmS = _d(m, 'stepperMaxSpeedMmS', 40.0);
+    c.stepperAccelMmS2 = _d(m, 'stepperAccelMmS2', 2000.0);
     return c;
   }
 
@@ -211,7 +246,25 @@ class DeviceConfig {
     'fullLoadWarnPct': fullLoadWarnPct,
     'statusReportIntervalMs': statusReportIntervalMs,
     'wifiDisconnectStop': wifiDisconnectStop ? 1 : 0,
+    'traverseDrive': traverseDrive,
+    'traverseGearRatio': traverseGearRatio,
+    'pinStepperStep': pinStepperStep,
+    'pinStepperDir': pinStepperDir,
+    'pinStepperEnable': pinStepperEnable,
+    'stepperInvertDir': stepperInvertDir,
+    'stepperEnableActiveLow': stepperEnableActiveLow,
+    'stepperFullStepsPerRev': stepperFullStepsPerRev,
+    'stepperMicrosteps': stepperMicrosteps,
+    'stepperMaxSpeedMmS': stepperMaxSpeedMmS,
+    'stepperAccelMmS2': stepperAccelMmS2,
   };
+
+  /// 每毫米步数 = 整步/圈 × 细分 ÷ (丝杆导程 × 传动比)
+  double get stepperStepsPerMm {
+    final mmPerRev = leadScrewPitch * (traverseGearRatio > 0.01 ? traverseGearRatio : 1.0);
+    if (mmPerRev <= 0.001 || stepperMicrosteps <= 0 || stepperFullStepsPerRev <= 0) return 0;
+    return stepperFullStepsPerRev * stepperMicrosteps / mmPerRev;
+  }
 
   DeviceConfig copy() => DeviceConfig.fromMap(toMap());
 
@@ -246,6 +299,14 @@ class DeviceStatus {
   int uptime = 0;
   String? errorCode;
   String? errorMsg;
+  // 硬件变体（扩展版本 stepper-t8）
+  String? hwVariant;   // 编译期变体: 'servo' / 'stepper-t8'
+  int traverseDrive = 0; // 运行时实际生效的排线执行器: 0=舵机 1=步进
+
+  /// 硬件变体的中文标签（界面显示用）
+  String get hwVariantLabel => hwVariant == 'stepper-t8'
+      ? '步进 T8 直驱'
+      : (hwVariant == null ? '未知' : '舵机 + 齿轮');
 
   factory DeviceStatus.fromMap(Map<String, dynamic> m) {
     final s = DeviceStatus();
@@ -264,6 +325,8 @@ class DeviceStatus {
     s.uptime = (m['uptime'] as num?)?.toInt() ?? 0;
     s.errorCode = m['error_code'];
     s.errorMsg = m['error_msg'];
+    s.hwVariant = m['hw_variant'] as String?;
+    s.traverseDrive = (m['traverse_drive'] as num?)?.toInt() ?? 0;
     return s;
   }
 
