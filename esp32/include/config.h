@@ -117,9 +117,9 @@
 #define PIN_STEPPER_DIR           25      // DIR 方向电平
 #define PIN_STEPPER_ENABLE        33      // EN 使能（默认低有效；255 = 不接 EN）
 #define STEPPER_INVERT_DIR        0       // 方向反了改 1（等价于对调电机一相）
-#define STEPPER_EN_ACTIVE_LOW     1       // 1 = EN 低电平使能（A4988/DRV8825/TMC2209 默认）
+#define STEPPER_EN_ACTIVE_LOW     1       // 1 = EN 低电平使能（DRV8825 nENBL 低有效）
 #define STEPPER_FULL_STEPS_PER_REV 200    // 42 步进整步数/圈（1.8°）
-#define STEPPER_MICROSTEPS        16      // 驱动器细分（需与 MS1/MS2/MS3 跳线一致）
+#define STEPPER_MICROSTEPS        16      // 驱动器细分，需与 DRV8825 的 M0/M1/M2 设置一致（1/16 = M2 高、M0/M1 低）
 #define STEPPER_MAX_SPEED_MMS     40.0f   // 排线满速 (mm/s) = 300RPM@导程8，12V 下不失步
 #define STEPPER_ACCEL_MMS2        2000.0f // 加减速 (mm/s²)：20ms 到满速，起步/停止不丢步
 #define STEPPER_MIN_SPEED_MMS     0.1f    // 低于此速度视为停止（避免极低速共振噪声）
@@ -187,7 +187,7 @@
 #define MOTOR_RATED_VOLTAGE       6.0f
 #define MOTOR_RATED_RPM           40
 #define SERVO_MODEL_NAME          "鑫辉18KG"
-#define STEPPER_MODEL_NAME        "42BYGH 0.55N·m + TMC2209/A4988"
+#define STEPPER_MODEL_NAME        "42BYGH 0.55N·m + DRV8825"
 
 //============================================================================
 //  预设存储
@@ -279,7 +279,7 @@ struct DeviceConfig {
     uint8_t  stepperInvertDir;     // 1 = 反转方向
     uint8_t  stepperEnableActiveLow; // 1 = EN 低有效
     uint16_t stepperFullStepsPerRev; // 整步/圈（42 步进 = 200）
-    uint16_t stepperMicrosteps;      // 细分（需与驱动器跳线一致）
+    uint16_t stepperMicrosteps;      // 细分（需与 DRV8825 的 M0/M1/M2 设置一致，1/16 = M2 高、M0/M1 低）
     float    stepperMaxSpeedMmS;     // 满速 (mm/s)
     float    stepperAccelMmS2;       // 加减速 (mm/s²)
 

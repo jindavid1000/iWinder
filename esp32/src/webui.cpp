@@ -165,13 +165,13 @@ onchange="$('p_traverseLeftStart').readOnly=!this.checked;syncLeftHint()"></div>
 <div class="frow"><label>方向反转</label><select id="p_stepperInvertDir">
 <option value="0">否</option><option value="1">是</option></select></div>
 <div class="frow"><label>EN 低有效</label><select id="p_stepperEnableActiveLow">
-<option value="1">是（A4988/DRV8825/TMC2209）</option><option value="0">否</option></select></div>
+<option value="1">是（DRV8825 低有效，不用改）</option><option value="0">否</option></select></div>
 <div class="frow"><label>整步/圈</label><input type="number" step="1" id="p_stepperFullStepsPerRev"></div>
 <div class="frow"><label>细分</label><input type="number" step="1" id="p_stepperMicrosteps"></div>
 <div class="frow"><label>满速 mm/s</label><input type="number" step="1" id="p_stepperMaxSpeedMmS"></div>
 <div class="frow"><label>加减速 mm/s²</label><input type="number" step="100" id="p_stepperAccelMmS2"></div>
 <div class="tip">步进变体（stepper-t8）：42 步进 + T8 导程 8 直驱，传动比 1.0，
-细分必须与驱动器跳线一致（1/16 → 400 步/mm）。切驱动方式后自动重配，
+细分必须与 DRV8825 的 M0/M1/M2 一致（1/16 → 400 步/mm）。切驱动方式后自动重配，
 但换引脚建议重启。详见 docs/硬件变体-stepper-t8.md。</div>
 </div>
 <div class="card">

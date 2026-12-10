@@ -221,7 +221,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               SwitchListTile(
                 title: const Text('EN 低电平使能'),
-                subtitle: const Text('A4988/DRV8825/TMC2209 均为低有效，一般不用改',
+                subtitle: const Text('DRV8825 的 EN 低有效，一般不用改',
                     style: TextStyle(fontSize: 11)),
                 value: model.config.stepperEnableActiveLow != 0,
                 onChanged: (v) => model.setStepperEnableActiveLow(v),
@@ -237,7 +237,7 @@ class SettingsScreen extends StatelessWidget {
               Text(
                 '当前换算: ${model.config.stepperStepsPerMm.toStringAsFixed(1)} 步/mm'
                 '（= 整步 × 细分 ÷ (丝杆导程 × 传动比)）。'
-                '细分必须与驱动器 MS 跳线一致，否则走出的距离会成倍偏差。',
+                '细分必须与 DRV8825 的 M0/M1/M2 一致，否则走出的距离会成倍偏差。',
                 style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
               ),
             ],
