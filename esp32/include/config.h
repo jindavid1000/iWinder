@@ -30,7 +30,7 @@
   #define HW_VARIANT_DESC            "42步进(0.55N·m)+T8导程8直驱"
   #define LEAD_SCREW_PITCH_DEFAULT   8.0f    // T8 导程 8 (mm/圈)
   #define TRAVERSE_GEAR_RATIO_DEFAULT 1.0f   // 直驱，无齿轮
-  #define TRAVERSE_ENCODER_DEFAULT   0       // 步数即位置，开环已精确，无需 AS5600
+  #define TRAVERSE_ENCODER_DEFAULT   1       // 沿用原版 AS5600（磁铁贴丝杆轴端，位置不变）闭环；开环步数为可选
   #define TRAVERSE_SPEED_DEFAULT     40.0f   // 满速 mm/s（= 步进默认上限）
 #else
   #define HW_VARIANT_NAME            "servo"
@@ -50,7 +50,7 @@
 #define PIN_ENDSTOP           14       // Endstop 左限位信号（人视角左侧，绕线起始侧）
 #define PIN_ENDSTOP_RIGHT     32       // Endstop 右限位信号（人视角右侧，原点侧）
 #define PIN_HALL_SPOOL        27       // 霍尔 B — 料盘
-#define PIN_ENC_SDA           21       // AS5600 编码器 SDA（可选，闭环排线用）
+#define PIN_ENC_SDA           21       // AS5600 编码器 SDA（默认启用，闭环排线用）
 #define PIN_ENC_SCL           22       // AS5600 编码器 SCL
 
 //============================================================================
@@ -100,7 +100,9 @@
 
 // 排线位置反馈: 0=开环估算 1=AS5600 磁编码器闭环（原版默认，实测重复性 ±0.1mm）
 // 编码器直测丝杆 → 齿比 1.0，mm/圈 = 丝杆导程
-// stepper-t8 变体默认 0：步进电机的步数是确定性的，开环位置即精确位置
+// stepper-t8 变体同样默认 1：沿用原版 AS5600（磁铁贴丝杆轴端，位置不变），
+// 位置真值与驱动方式无关；丢步只会造成短暂跟随误差，不会累积坐标。
+// 想走纯步数开环（不加编码器）时把 TRAVERSE_ENCODER 切到 0 即可。
 #define TRAVERSE_ENCODER          TRAVERSE_ENCODER_DEFAULT
 #define ENC_GEAR_RATIO            1.0f
 #define SERVO_TRAVERSE_SPEED_RIGHT  TRAVERSE_SPEED_DEFAULT  // 右行线速度 (mm/s, 0=未标定)
@@ -240,8 +242,8 @@ struct DeviceConfig {
     float    servoTraverseSpeedRight;
     float    servoTraverseSpeedLeft;
 
-    // --- 排线编码器（可选 AS5600 闭环）---
-    uint8_t  traverseEncoder;      // 0=开环估算 1=AS5600 闭环
+    // --- 排线编码器（AS5600 闭环，两种变体默认开）---
+    uint8_t  traverseEncoder;      // 0=开环（步进按步数/舵机按标定估算） 1=AS5600 闭环
     uint8_t  pinEncSda;
     uint8_t  pinEncScl;
     float    encGearRatio;         // 丝杆转速 / 编码器轴转速

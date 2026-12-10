@@ -174,11 +174,11 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          _ParamCategory(title: '排线编码器 (可选 AS5600)', children: [
+          _ParamCategory(title: '排线编码器 (AS5600 闭环，默认开)', children: [
             _DropdownField(label: '位置反馈', value: model.config.traverseEncoder,
               items: const [
-                DropdownMenuItem(value: 0, child: Text('舵机开环估算（默认）')),
-                DropdownMenuItem(value: 1, child: Text('AS5600 编码器闭环')),
+                DropdownMenuItem(value: 0, child: Text('开环（步进按步数 / 舵机按标定估算）')),
+                DropdownMenuItem(value: 1, child: Text('AS5600 编码器闭环（默认）')),
               ],
               onChanged: (v) { if (v != null) { model.config.traverseEncoder = v; model.notifyListeners(); } },
             ),
@@ -190,9 +190,12 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: (v) => model.config.encGearRatio = v),
             Text(
               model.config.traverseEncoder == 1
-                ? '闭环模式：AS5600 装在舵机输出轴（未减速端）。齿比 = 丝杆转速 ÷ 编码器轴转速。'
-                  '切换后需跑一次「舵机速度标定」，会自动测出每圈位移并写入。'
-                : '未启用。装好 AS5600（SDA/SCL/3.3V/GND）后切到闭环可大幅提升排线定位精度。',
+                ? '闭环模式（默认）：AS5600 磁铁贴丝杆轴端，直测丝杆位移，与电机类型无关。'
+                  '齿比 = 丝杆转速 ÷ 编码器轴转速（舵机版 1.0；步进版直驱也是 1.0）。'
+                  '位置真值来自编码器，步进丢步只会造成短暂跟随误差，不会累积坐标；'
+                  '闭环标定可跑也可不跑（默认 8mm/圈 已经准确）。'
+                : '开环：不加 AS5600 时使用——步进按步数换算，舵机按「舵机速度标定」估算。'
+                  '步进开环下丢步会让坐标偏移，直到下一次限位锚定纠正。',
               style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
             ),
           ]),
@@ -243,7 +246,8 @@ class SettingsScreen extends StatelessWidget {
             ],
             const Text(
               '舵机: 连续旋转舵机 + 36T:12T 齿轮增速（传动比 3.0），需跑一次「舵机速度标定」。\n'
-              '步进: 42 步进 + T8 导程 8 直驱（传动比 1.0），位置由步数直接给出，无需标定。\n'
+              '步进: 42 步进 + T8 导程 8 直驱（传动比 1.0），位置仍默认由 AS5600 闭环给出（沿用）；\n'
+              '仅当切到开环时才按步数换算，那时丢步会让坐标偏移到下一次限位锚定。\n'
               '切换驱动方式后会自动重配，换引脚建议重启设备。详见 docs/硬件变体-stepper-t8.md。',
               style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
             ),

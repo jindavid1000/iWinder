@@ -40,8 +40,8 @@ class DeviceConfig {
   double servoTraverseSpeedRight;
   double servoTraverseSpeedLeft;
 
-  // 排线编码器（可选 AS5600 闭环）
-  int traverseEncoder; // 0=舵机开环估算 1=AS5600 闭环
+  // 排线编码器（沿用 AS5600 闭环，两种变体默认都开）
+  int traverseEncoder; // 0=开环（步进按步数/舵机按标定估算） 1=AS5600 闭环
   int pinEncSda;
   int pinEncScl;
   double encGearRatio; // 丝杆转速 / 编码器轴转速

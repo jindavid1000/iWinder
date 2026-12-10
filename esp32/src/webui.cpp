@@ -151,8 +151,10 @@ onchange="$('p_traverseLeftStart').readOnly=!this.checked;syncLeftHint()"></div>
 <div class="card">
 <h3>排线编码器</h3>
 <div class="frow"><label>位置反馈</label><select id="p_traverseEncoder">
-<option value="0">舵机开环估算</option><option value="1">AS5600 闭环</option></select></div>
+<option value="0">开环（步进按步数 / 舵机按标定估算）</option><option value="1">AS5600 闭环</option></select></div>
 <div class="frow"><label>增速齿比</label><input type="number" step="0.1" id="p_encGearRatio"></div>
+<div class="tip">默认 AS5600 闭环（两种变体都沿用）：磁铁贴丝杆轴端，编码器直测丝杆，齿比 1.0。
+未装编码器时才切到开环（步进按步数换算 / 舵机按速度标定估算）。</div>
 </div>
 <div class="card">
 <h3>排线执行器</h3>
@@ -172,7 +174,7 @@ onchange="$('p_traverseLeftStart').readOnly=!this.checked;syncLeftHint()"></div>
 <div class="frow"><label>加减速 mm/s²</label><input type="number" step="100" id="p_stepperAccelMmS2"></div>
 <div class="tip">步进变体（stepper-t8）：42 步进 + T8 导程 8 直驱，传动比 1.0，
 细分必须与 DRV8825 的 M0/M1/M2 一致（1/16 → 400 步/mm）。切驱动方式后自动重配，
-但换引脚建议重启。详见 docs/硬件变体-stepper-t8.md。</div>
+但换引脚建议重启。默认沿用原版 AS5600 闭环，见 docs/硬件变体-stepper-t8.md。</div>
 </div>
 <div class="card">
 <h3>WiFi 配网</h3>
@@ -186,7 +188,7 @@ onchange="$('p_traverseLeftStart').readOnly=!this.checked;syncLeftHint()"></div>
 <button class="save" onclick="saveParams()">保存并下发</button>
 <button class="calib" onclick="if(confirm('排线将满速运动数个来回进行标定，确认开始？'))cmd({cmd:'calibrate_servo'})">
 舵机速度标定</button>
-<div class="tip">标定需在待机状态进行；装了 AS5600 会同时标定编码器每圈位移。</div>
+<div class="tip">标定需在待机状态进行；装了 AS5600 会同时标定编码器每圈位移（闭环下默认 8mm/圈已准确，可跑也可不跑）。</div>
 </div>
 
 <div id="pageLic" style="display:none">
