@@ -113,6 +113,8 @@ QQ 交流群：1103884695
 > Vref 按 docs §4.2 对照表设置。
 > 真机台架实测固件：`pio run -e test_stepper_bench -t upload`，串口 115200，
 > 按 `?` 看命令（逐步验证接线/细分/方向，并实测速度上限与最低工作电流，见 docs §5.7）。
+> 只有步进的桌面测试固件：`pio run -e test_stepper_only -t upload`（只需 步进 + DRV8825 + ESP32，
+> 不接限位/编码器也能跑，验证 EN/方向/细分/脉冲/失步速度，见 docs §5.8）。
 
 | 项 | 原版（默认） | 扩展版 `stepper-t8` |
 |---|---|---|
