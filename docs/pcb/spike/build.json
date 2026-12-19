@@ -1,0 +1,178 @@
+{
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb-spike/docs/pcb/spike/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb-spike/docs/pcb/spike/design.json",
+  "name": "pcb-format-spike",
+  "schematic": {
+    "parts": 4,
+    "blocks": [],
+    "wiring": "ai-authored",
+    "segments": 12,
+    "flags": 3,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 4,
+    "mode": "routed",
+    "source": "record-emitter",
+    "layout": "ai-authored",
+    "tracks": 11,
+    "vias": 0,
+    "board": {
+      "width": 1574.8,
+      "height": 1181.1
+    },
+    "rats": 0
+  },
+  "bom": [
+    {
+      "ref": "J1",
+      "device": "1x15 2.54MM SOCKET",
+      "value": "HDR-15",
+      "footprint": "FP_HDR_15_2.54MM_F",
+      "lcsc": null
+    },
+    {
+      "ref": "J2",
+      "device": "1x15 2.54MM SOCKET",
+      "value": "HDR-15",
+      "footprint": "FP_HDR_15_2.54MM_F",
+      "lcsc": null
+    },
+    {
+      "ref": "J3",
+      "device": "SCREW TERMINAL 5.08MM",
+      "value": "TERM-2P",
+      "footprint": "FP_TERM_2P_5.08MM",
+      "lcsc": null
+    },
+    {
+      "ref": "R1",
+      "device": null,
+      "value": "10k",
+      "footprint": "FP_R0805",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 20,
+  "generatedAt": "2026-12-19T14:13:07.485Z",
+  "issues": [],
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 8,
+          "pins": 37,
+          "nets": 3,
+          "unconnected": 26
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 34,
+          "nets": 3
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 8,
+        "nets": 3,
+        "parts": 4
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 34
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 8,
+          "nets": 3,
+          "parts": 4
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 34
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb-spike/docs/pcb/spike/proj/sch/Schematic1/P1.esch2",
+        "findings": [],
+        "score": 100,
+        "counts": {
+          "parts": 4,
+          "wires": 12
+        }
+      }
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      }
+    ],
+    "errors": 0,
+    "warnings": 1,
+    "score": 96,
+    "counts": {
+      "pads": 34,
+      "tracks": 11,
+      "vias": 0,
+      "pours": 0
+    }
+  }
+}
