@@ -15,16 +15,16 @@
   },
   "pcb": {
     "parts": 29,
-    "mode": "placed-only",
+    "mode": "routed",
     "source": "record-emitter",
     "layout": "ai-authored",
-    "tracks": 0,
-    "vias": 0,
+    "tracks": 116,
+    "vias": 23,
     "board": {
       "width": 3937,
       "height": 2800
     },
-    "rats": 18
+    "rats": 1
   },
   "bom": [
     {
@@ -231,8 +231,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 45,
-  "generatedAt": "2026-12-19T15:48:00.468Z",
+  "elapsed_ms": 47,
+  "generatedAt": "2026-12-20T02:19:59.038Z",
   "issues": [],
   "validate": {
     "errors": [],
@@ -1174,19 +1174,31 @@
     "score": 0
   },
   "drc": {
-    "mode": "placed-only",
-    "skipped": [
-      "D004",
-      "D006"
+    "mode": "routed",
+    "skipped": [],
+    "findings": [
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"GND\" is not fully routed (21 pads in 19 disconnected groups)",
+        "net": "GND",
+        "pads": 21,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      }
     ],
-    "findings": [],
-    "errors": 0,
-    "warnings": 0,
-    "score": 100,
+    "errors": 1,
+    "warnings": 1,
+    "score": 84,
     "counts": {
       "pads": 95,
-      "tracks": 0,
-      "vias": 0,
+      "tracks": 116,
+      "vias": 23,
       "pours": 0
     }
   }
