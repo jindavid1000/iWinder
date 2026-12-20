@@ -40,10 +40,12 @@ sh client/review.sh                                                         # 9 
 | `post.js` 丝印自检（STRING/位号 ↔ 焊盘、过孔、丝印、板边 20 mil）· 本地 DRC D011 silkscreen on pad = 0 | 通过 |
 | `drc.json`（pour.js + post.js 之后、以及客户端保存后复检）：routed 模式 **100/100，0 错 0 警**；95 焊盘 / 127 段线（65 条折线）/ 28 过孔 / 1 铺铜 | 通过 |
 | 客户端 01：原理图 1 页（35 个符号）/ PCB 1 块（29 个元件全部对应） | 通过 |
-| 客户端 02：`importChanges(sch, true)` = true，保存 true，元件 29→29，位置变化 0；**新导入后铺铜未重建时 DRC 会报 18 条 GND Connection Error（正常现象，铺铜尚未填充；已保存过填充的工程重复跑时 02 直接 0 条）** | 通过 |
-| 客户端 03：`rebuildAllCopperRegions()` 后 POURED 1 个 / 63 个填充子区域（`keepIsland:false` 去孤岛）；GND 焊盘 21 个（16 个通孔 + 5 个 0805 顶层焊盘）；**客户端 DRC 重建后 0 条**；保存 true | 通过 |
+| 客户端 02：`importChanges(sch, true)` = true，保存 true，元件 29→29，位置变化 0；**新导入后铺铜未重建时 DRC 会报 19 条 GND Connection Error（正常现象，铺铜尚未填充；已保存过填充的工程重复跑时 02 直接 0 条）** | 通过 |
+| 客户端 03：`rebuildAllCopperRegions()` 后 POURED 1 个 / 64 个填充子区域（`keepIsland:false` 去孤岛）；GND 焊盘 21 个（16 个通孔 + 5 个 0805 顶层焊盘）；**客户端 DRC 重建后 0 条**；保存 true | 通过 |
 | 客户端 04：21 个 NC 引脚全部有 no-connect 标记（J10 8 + J11 9 + H1..H4 4）；ERC 1 条警告 `ATTRMATCHCODE`（位号 R_PD，与 `build.json` 的 schDrc 一致，非电气错误） | 通过 |
 | 客户端 07 + `verify.js`：焊盘 95/95 坐标/网络 0 不符；网表 18 网 0 差异、元件 29；LCSC 核对 25 件；BOM UTF-8 18 行（17 行带 LCSC，H1..H4 安装孔无 LCSC） | 通过 |
+| 针序翻转核对：J10/J11 排母 angle=180，pin1 在右端 x=1700（方焊盘）、pin15 在左端 x=300；客户端读回焊盘坐标一致，44 个走线端点落在同网焊盘（0 错配），关键脚逐脚有走线 | 通过 |
+| 原理图 PDF：客户端 `Merged sheet` 导出为 ZIP，`review.sh` 解包为真正 PDF（%PDF-1.4 头，10872084 bytes） | 通过 |
 
 客户端导出成品（全部在 `client-out/`）：
 
@@ -54,7 +56,7 @@ sh client/review.sh                                                         # 9 
 | `esp32-shield-netlist-client.enet` | 客户端导出的嘉立创 EDA 专业版网表（JSON） |
 | `esp32-shield-pickandplace.xlsx` | 坐标文件（PickAndPlace，xlsx，mm） |
 | `esp32-shield-pcb.pdf` | PCB 生产 PDF |
-| `esp32-shield-schematic.pdf` | 原理图合并图页 PDF（约 10 MB，通过 `sys_FileSystem.saveFileToFileSystem` 直接写盘，绕过 CLI invoke 8 MB 返回体限制） |
+| `esp32-shield-schematic.pdf` | 原理图合并图页 PDF（约 10 MB；客户端 `Merged sheet` 导出本是 ZIP，`review.sh` 在导出后解包出其中的 `SCH_Schematic1_*.pdf` 覆盖为真正的 PDF，已校验 `%PDF` 头） |
 | `esp32-shield-schematic.png` | 原理图 PNG（4096 宽） |
 | `esp32-shield-pcb-top.png` / `-bottom.png` | PCB 顶层（铜1/丝印3/板框11/多层12）/ 底层（铜2/丝印4/板框11/多层12）渲染 PNG |
 | `01-info.json` … `07-padcheck.json`、`export-*.json`、`image-*.json` | 每步客户端原始 JSON（成品数据已直接写盘，JSON 只留元数据/读回数据） |
@@ -75,7 +77,7 @@ sh client/review.sh                                                         # 9 
 | J4,J5,J6,J9 | 限位/霍尔/L298N 备用端子 3P | `KF2EDGV-5.08-3P`（KEFA） | **C441355** | `CONN-TH_3P-P5.08_KF2EDGV-5.08-3P` | J9 可不焊 |
 | J7 | AS5600 端子 4P | `KF2EDGV-5.08-4P`（KEFA） | **C441356** | `CONN-TH_4P-P5.08_KF2EDGV-5.08-4P` | 放顶边旋转 180° |
 | J8 | 舵机 3Pin 排针 2.54mm | `YXY-PZ2.54-1X3PIN-DIP`（YXY 义信盈） | **C56434580** | `HDR-TH_3P-P2.54-V-M-2` | 1=SERVO_F 2=5V 3=GND，可不焊 |
-| J10,J11 | ESP32 DevKit V1 30pin 排母 1×15 | `排母1X15P 2.54mm` | **C54104** | `HDR-TH_15P-P2.54-V-F` | J10 左列 USB 端，J11 右列 |
+| J10,J11 | ESP32 DevKit V1 30pin 排母 1×15 | `排母1X15P 2.54mm` | **C54104** | `HDR-TH_15P-P2.54-V-F` | J10 上排 / J11 下排，均水平翻转 180°（USB 朝左，pin1 在右） |
 | Q1 | MOS 3 位排母 | `KH-2.54FH-1X3P-H8.5`（kinghelm 金航标） | **C2932670** | `HDR-TH_3P-P2.54-V-F` | 1=G 2=D 3=S，插 IRLB8721 |
 | R_G | 150Ω 1/4W ±5% | `CFR-25JB-52-150R`（YAGEO 国巨） | **C1365790** | `RES-TH_BD2.4-L6.3-P10.30-D0.6` | 轴向 10.3mm |
 | R_PD | 10kΩ 1/4W ±5% | `CFR-25JB-52-10K`（YAGEO） | **C5618323** | `RES-TH_BD2.4-L6.3-P10.30-D0.6` | 轴向 10.3mm |
@@ -87,7 +89,24 @@ sh client/review.sh                                                         # 9 
 ## 电路事实与来源
 
 - 引脚来自 `esp32/include/config.h`：电机 PWM IO4；舵机 PWM IO5；左限位 IO14、右限位 IO32；霍尔 IO27；AS5600 SDA IO21 / SCL IO22；步进 STEP IO26 / DIR IO25 / EN IO33。
-- ESP32 DevKit V1 30pin 列顺序按公开引脚图（<https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1>、<https://randomnerdtutorials.com/esp32-pinout-reference-gpios/>）：USB 朝上左列自上而下 EN, VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN；右列 23, 22, TX0(1), RX0(3), 21, 19, 18, 5, TX2(17), RX2(16), 4, 2, 15, GND, 3V3。J10=左列、J11=右列、两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3。
+- ESP32 DevKit V1 30pin 列顺序按公开引脚图（<https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1>、<https://randomnerdtutorials.com/esp32-pinout-reference-gpios/>）：USB 朝上时左列自上而下 EN(1), VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN(15)；右列自上而下 23(1), 22, TX0, RX0, 21, 19, 18, 5, TX2, RX2, 4, 2, 15, GND, 3V3(15)。
+- **本板 USB 朝左插入**：把模块从「USB 朝上」顺时针旋转 90° 后，原左列变成上排 J10、原右列变成下排 J11，**靠 USB 的左端是 VIN/3V3（pin15），远离 USB 的右端是 EN/IO23（pin1）**。两排母已水平翻转 180°（angle=180，方焊盘/1 脚标记在右端），使物理脚号与实物一一对齐；严禁按 1 脚朝左直插，否则 IO 会接到 3V3 造成短路。两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3。
+
+**新针序表（USB 朝左，从上排/下排左端 x=300 到右端 x=1700；方焊盘=pin1 在右端）：**
+
+| 上排 J10，y=2290 | x=300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700■ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 脚号 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |
+| 实物信号 | VIN | GND | IO13 | IO12 | IO14 | IO27 | IO26 | IO25 | IO33 | IO32 | IO35 | IO34 | VN39 | VP36 | EN |
+| 本板网络 | NC | GND | NC | NC | LIM_L | HALL_SIG | STEP_PULSE | STEP_DIR | STEP_EN | LIM_R | NC | NC | NC | NC | NC |
+
+| 下排 J11，y=1290 | x=300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700■ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 脚号 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |
+| 实物信号 | 3V3 | GND | IO15 | IO2 | IO4 | RX2(IO16) | TX2(IO17) | IO5 | IO18 | IO19 | IO21 | RX0(IO3) | TX0(IO1) | IO22 | IO23 |
+| 本板网络 | 3V3 | GND | NC | NC | PWM_IO4 | NC | NC | SERVO_SIG | NC | NC | SDA | NC | NC | SCL | NC |
+
+■ = 方焊盘 / 1 脚标记（右端，远离 USB）。每针丝印在外侧竖排标注「针名 + 本板网络」，方向随翻转同步改到右端起排。
 - 网络（18 个）：24V / 12V / 5V / 3V3 / GND（全共地）+ STEP_EN(J10.7=IO33) / STEP_DIR(J10.8=IO25) / STEP_PULSE(J10.9=IO26) / LIM_L(J10.11=IO14) / LIM_R(J10.6=IO32) / HALL_SIG(J10.10=IO27) / SDA(J11.5=IO21) / SCL(J11.2=IO22) / SERVO_SIG(J11.8=IO5) / PWM_IO4(J11.11=IO4) / MOS_GATE / MOTOR_NEG / SERVO_F。以 `gen.js` / `design.json` 为准。
 - 电机：Q1 IRLB8721 插 3 位排母（1=G 2=D 3=S），G 经 R_G 150Ω 接 IO4、经 R_PD 10kΩ 下拉；D=J3.2 M−；S=GND；D1 1N5822 跨 M−/12V，阴极(2) 接 12V。
 - 去耦：24V 100µF/50V + 100nF、12V 220µF/25V + 100nF、5V 470µF/10V + 100nF、3V3 100µF/16V + 100nF（C1..C8）。
@@ -96,12 +115,12 @@ sh client/review.sh                                                         # 9 
 
 ## 板与摆放
 
-100 × 70 mm（3937 × 2800 mil），双层；全部通孔顶面摆放（0805 电容 C1/C3/C5/C7/C_SER 为顶层贴片）。摆放坐标（`design.json` 的 `pcb.place`，mil，原点左下，Y 向上）：
+100 × 71.12 mm（3937 × 2800 mil），双层；全部通孔顶面摆放（0805 电容 C1/C3/C5/C7/C_SER 为顶层贴片）。下单尺寸以 Gerber 板框为准（实测 3937 × 2800 mil = 100 × 71.12 mm）。摆放坐标（`design.json` 的 `pcb.place`，mil，原点左下，Y 向上）：
 
 | 位号 | 中心 [x,y,angle] | 焊盘 / 孔位（绝对坐标，mil） |
 | --- | --- | --- |
-| J10 | [1000,2290,0] | x=300+(i-1)*100, y=2290；i=1..15。接网络：6 LIM_R / 7 STEP_EN / 8 STEP_DIR / 9 STEP_PULSE / 10 HALL_SIG / 11 LIM_L / 14 GND |
-| J11 | [1000,1290,0] | x=300+(i-1)*100, y=1290；2 SCL / 5 SDA / 8 SERVO_SIG / 11 PWM_IO4 / 14 GND / 15 3V3 |
+| J10 | [1000,2290,180] | x=1700-(i-1)*100, y=2290；i=1..15（**pin1=EN 在右端 x=1700，pin15=VIN 在左端 x=300**）。接网络：6 LIM_R / 7 STEP_EN / 8 STEP_DIR / 9 STEP_PULSE / 10 HALL_SIG / 11 LIM_L / 14 GND |
+| J11 | [1000,1290,180] | x=1700-(i-1)*100, y=1290；i=1..15（**pin1=IO23 在右端 x=1700，pin15=3V3 在左端 x=300**）。接网络：2 SCL / 5 SDA / 8 SERVO_SIG / 11 PWM_IO4 / 14 GND / 15 3V3 |
 | J1 | [560,250,0] | x=160(24V) 360(12V) 560(5V) 760(3V3) 960(GND), y=250 |
 | J2 | [1650,250,0] | x=1150(24V) 1350(GND) 1550(3V3) 1750(STEP_EN) 1950(STEP_DIR) 2150(STEP_PULSE), y=250 |
 | J3 | [2450,250,0] | x=2350(12V) 2550(MOTOR_NEG), y=250 |
@@ -127,7 +146,7 @@ sh client/review.sh                                                         # 9 
 
 65 条折线 / 127 段 / 28 过孔（⌀24 / 孔 12 mil）。**顶层走横向车道，底层走纵向段**；排版/走线按 0805 顶层贴片、其余通孔优化。线宽：24V / 12V / MOTOR_NEG / GND 主干 80mil，5V / 3V3 40mil，信号 12mil，GND 0805 短段 20mil（`design.json` 的 `nets` 写对应 D002 下限）。
 
-主要车道（mil）：24V 顶层 y=140（板底）与 y=671；12V 顶层 y=858；5V 顶层 y=938；3V3 顶层 y=370；信号带 y=980/1020/1060/1100/1140/1180（LIM_L / PWM_IO4 / LIM_R / HALL_SIG / SDA / SCL）；J10 上方步进/舵机 y=2360/2390/2420/2450（STEP_PULSE / STEP_DIR / STEP_EN / SERVO_SIG）。底层纵向段：J1 电源立柱 360(12V)/560(5V)；GND 主干底板 y=140 x960→1650、x=1600 上层到 J11.14/J10.14 且 J1.5 经 x=1650 立柱接出；3V3 立柱 1720（J11.15）与总线 3500；J2 落柱 1850/1950/2200；PWM 2000 与 3300；5V 立柱 2385（J8.2）；MOTOR_NEG 立柱 2600（D1.1→J3.2）；12V 立柱 3220（D1.2）。
+主要车道（mil）：24V 顶层 y=140（板底）与 y=671；12V 顶层 y=858；5V 顶层 y=938；3V3 顶层 y=370（J11.15 翻转后 3V3 在左端 x=300，底层立柱 x=280 下到 y=370）；信号带 y=980/1020/1060/1100/1140/1180（LIM_L / PWM_IO4 / LIM_R / HALL_SIG / SDA / SCL）；J10 上方步进/舵机 y=2360/2390/2420/2450（STEP_EN / STEP_DIR / STEP_PULSE / SERVO_SIG，按 pin7→9 从矮到高错开避免交叉）。底层纵向段：J1 电源立柱 360(12V)/560(5V)；GND 主干底板 y=140 x960→460→400、窄颈 60mil 从 J1.2/J1.3 焊盘夹缝上到 y=1020 再回到 x=400 直落 J11.14/J10.14（均在左端 x=400），J1.5 经 x=960 立柱接出；3V3 左立柱 280（J11.15）与右侧总线 3500；J2 落柱 1850/1950/2200；PWM 2000 与 3300；5V 立柱 2385（J8.2）；MOTOR_NEG 立柱 2600（D1.1→J3.2）；12V 立柱 3220（D1.2）。J10/J11 信号下行穿排母间隙的过孔随翻转改为 x=650/750/1250 与 1350/1650。
 
 0805 电容 C1/C3/C5/C7/C_SER 的 GND 焊盘各用 20mil 顶层短段 + 过孔（x=960/1270/1550/1820, y=780；C_SER 在 1939.4,2760）接到底层铺铜，并用底层短线接到通孔 GND 焊盘，不靠孤岛判定。GND 铺铜由 `pour.js` 写全板底层 POUR（留边 20mil，`keepIsland:false`），21 个 GND 焊盘全部连通（16 通孔 + 5 顶层 0805，经上述过孔）。
 
@@ -135,7 +154,7 @@ sh client/review.sh                                                         # 9 
 
 `post.js` 在 build 之后给 `proj/pcb/PCB1.epcb2` 主文档追加 STRING + POLY（板名 + 阴极带 + USB 箭头），并整理位号：
 
-- J10/J11 每针外侧竖排文字：针名 + 网络短名（未用针 `EN NC` / `IO34 NC` 等，J10.15 标 `VIN`），行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`；USB 端 `USB` + 指向左板边的 POLY 箭头。
+- J10/J11 每针外侧竖排文字：针名 + 网络短名（未用针 `IO34 NC` / `VIN NC` 等；J10 pin1 在右端 x=1700、上方紧贴 R_SER.1 焊盘放不下长标签，只标 `EN`），行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`；标签从右端（pin1）起排，方向随排母翻转同步；USB 端 `USB` + 指向左板边的 POLY 箭头。
 - 端子孔位标签与位号/模块名：J1/J2/J3/J9 在焊盘上方 y=315/375/420；J4/J5/J6 在焊盘左侧（x=3550，RIGHT_MIDDLE）；J7 在顶边焊盘上方 y=2680 + 标题 y=2745 `J7 AS5600`；J8 排针针位用舵机线序 `SIG + -`（y=2565）+ `J8 SERVO 2.54`；另标 `0R`（R_SER）与 `DNP`（C_SER）。
 - Q1 `G D S` + `Q1 IRLB8721`；D1 `D1 1N5822` + 阴极带（靠 D1.2=12V）；板名 `iWinder ESP32-SHIELD 30P v1` 在 y=100 居中。
 - 位号 ATTR：隐藏 J1..J11/Q1/D1/H1..H4 的位号（避免与标签重复/压焊盘/安装孔）；R_G/R_PD/R_SER/C_SER/C1..C8 的位号横排移到器件旁空位（按客户端归一化的 `LEFT_BOTTOM` 锚点写坐标）。
@@ -149,6 +168,7 @@ sh client/review.sh                                                         # 9 
 4. **安装孔 H1..H4 非商城件**：保留内联封装 `MOUNT_HOLE_M3`，BOM 对应行无 LCSC 编号（不采购）。
 5. **五金本体/朝向**：J1..J9 为 KF2EDGV 5.08 插拔端子（顶面进线）、J7/J8 旋转 180°；排母/排针/端子实物轮廓以系统库封装为准，装配前确认插头方向与螺钉空间；H1 已因端子本体上移到左边缘中段。
 6. **BOM 编码**：客户端 `getBomFile('...', 'csv')` 原始是 UTF-16LE 制表符文本；`client/steps/05-export-one.js` 直接转成 UTF-8 写入 `client-out/esp32-shield-bom.csv`。若从 GUI 重新导出，注意自行转 UTF-8。
-7. **原理图 PDF**：约 10 MB，超过 CLI invoke 的 8 MB 返回体上限，所以 `05-export-one.js` 用 `eda.sys_FileSystem.saveFileToFileSystem` 直接落盘（其它导出同理直接写盘）。
-8. **铺铜重建**：客户端 `importChanges` 后铺铜不会自动填充；`03-pour.js` 必须调用 `pcb_PrimitivePour.rebuildAllCopperRegions()` 并等约 3 s，否则客户端 DRC 会报 18 条 GND Connection Error。已保存的 `proj/` 带重建后的填充，重复跑 `review.sh` 时 02 的 DRC 会是 0 条。
+7. **原理图 PDF**：约 10 MB，超过 CLI invoke 的 8 MB 返回体上限，所以 `05-export-one.js` 用 `eda.sys_FileSystem.saveFileToFileSystem` 直接落盘（其它导出同理直接写盘）。客户端 `getExportDocumentFile('Merged sheet')` 实际返回的是 ZIP（内含 `SCH_Schematic1_*.pdf`），`review.sh` 在导出后用 `unzip` 解包出真正的 PDF 覆盖同名文件并校验 `%PDF` 头；若手动从 GUI 导出，注意先解压再用。
+8. **铺铜重建**：客户端 `importChanges` 后铺铜不会自动填充；`03-pour.js` 必须调用 `pcb_PrimitivePour.rebuildAllCopperRegions()` 并等约 3 s，否则客户端 DRC 会报 19 条 GND Connection Error。已保存的 `proj/` 带重建后的填充，重复跑 `review.sh` 时 02 的 DRC 会是 0 条。
 9. **工具链补丁**：`docs/pcb/tools/easyeda-eprj3-skill/scripts/lib/cli-lib.js` 的本地修补（`sch_Document.save()` 后等异步持久化）是 4.1.128 必需，勿还原。
+10. **针序翻转实物复核（建议下单后、焊接前）**：J10/J11 已翻 180°（pin1/EN、IO23 在右端远离 USB，pin15/VIN、3V3 在左端靠 USB），仓库内已核对焊盘坐标/网络/走线/丝印一致，但请用一块标准 ESP32 DevKit V1 30pin 空板按丝印 USB 朝左方向试插，确认 3V3/VIN 落在左端、EN/IO23 落在右端后再焊接，避免 IO 误接 3V3。

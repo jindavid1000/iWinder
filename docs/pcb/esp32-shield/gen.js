@@ -8,7 +8,7 @@
  *  3) node gen.js --geometry geometry.json > design.json   （按真实 sheetAt 生成逐脚短桩导线）
  *
  * 电路事实来源：esp32/include/config.h（本仓库）+ 任务书端子表。
- * 板：100 x 70 mm（3937 x 2800 mil），双层；pcb.tracks/vias 由 route.js 从车道表写入。
+ * 板：100 × 71.12 mm（3937 × 2800 mil），双层；pcb.tracks/vias 由 route.js 从车道表写入。
  *
  * 器件来源（WIP③ 起全部换成立创商城标准件，design.json 用 "ic"+"lcsc"，符号/封装由客户端 4.1.128
  * 从系统库解析；焊盘/孔径以 build.js --geometry 的输出为准，README 元件表记录）：
@@ -119,12 +119,14 @@ for (const id of ['H1', 'H2', 'H3', 'H4']) {
   part({ id, symbol: colSym('MOUNT_HOLE', 'H', ['1']), footprint: mhole(), value: 'M3', name: '⌀3.2 安装孔', pins: { 1: 'NC' } });
 }
 
-// ---------- PCB 摆放（mil，Y-up，板 3937 x 2756 = 100 x 70 mm） ----------
+// ---------- PCB 摆放（mil，Y-up，板 3937 x 2800 = 100 × 71.12 mm） ----------
 const pcb = {
   mode: 'placed-only', // 布线由 route.js 写入（pcb.tracks / pcb.vias）
   place: {
-    // ESP32 排母两排，中心距 1000mil(25.4mm)，USB(pin1/EN) 朝左板边；WIP③ 上移 40mil 给电容/车道让位
-    J10: [1000, 2290, 0], J11: [1000, 1290, 0],
+    // ESP32 排母两排，中心距 1000mil(25.4mm)，USB 朝左板边；WIP③ 上移 40mil 给电容/车道让位。
+    // 水平旋转 180°：标准 30pin DevKit V1 在 USB 朝左（顶层看）时 VIN/3V3 靠左端、EN/IO23 在右端，
+    // 即 pin1(EN/IO23) 在右（x=1700），pin15(VIN/3V3) 在左（x=300）；不能按 1 脚朝左直插。
+    J10: [1000, 2290, 180], J11: [1000, 1290, 180],
     // 底边电源/功率端子组（KEFA KF2EDGV-5.08， courtyard 到 y=408）
     J1: [560, 250, 0], J2: [1650, 250, 0], J3: [2450, 250, 0], J9: [3100, 250, 0],
     // 右边信号端子组（pin1 朝下）。KF2EDGV 封装 courtyard 3P 长 610mil，右列 70mm 高放不下 4 个：

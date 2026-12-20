@@ -52,15 +52,15 @@ const center = (x, y, text, size = FS, origin = 'CENTER_MIDDLE') => ({ text, x, 
 const strings = [];
 const polys = [];
 
-// ---------- J10 / J11 针位标签 ----------
+// ---------- J10 / J11 针位标签（排母水平翻转 180°：pin1 在右端 x=1700，pin15 在左端 x=300） ----------
 const J10 = pinsOf('J10'); const J11 = pinsOf('J11');
 for (let i = 1; i <= 15; i += 1) {
-  const x = 300 + (i - 1) * 100;
+  const x = 1700 - (i - 1) * 100;
   for (const [names, pins, row, yAnchor] of [[JL, J10, 2290, 2350], [JR, J11, 1290, 1230]]) {
     const net = pins[i] || 'NC';
     const name = names[i - 1];
-    // J10.15 (VIN) 上方是 R_SER.1 焊盘，放不下 "VIN NC"，只标 "VIN"
-    const label = (row === 2290 && i === 15) ? 'VIN' : (net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`));
+    // J10 pin1 (EN) 在右端 x=1700，上方是 R_SER.1 焊盘，放不下 "EN NC"，只标 "EN"
+    const label = (row === 2290 && i === 1) ? 'EN' : (net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`));
     // J10（y=2290）标签在排上方，从 y=2350 向上；J11（y=1290）标签在排下方，顶端贴 y=1230 向下
     strings.push(row === 2290 ? column(x, yAnchor, label) : column(x, yAnchor - textW(label, FS), label));
   }

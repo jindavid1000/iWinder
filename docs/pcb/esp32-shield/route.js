@@ -14,20 +14,21 @@
  * 车道（y，mil）
  *   140   24V  顶层，板底（x 235→1150，J1.1→J2.1）
  *   140   GND  底层，板底（x 960→1650，J1.5→J11.14 主干）
- *   352   3V3  顶层，端子焊盘(≤305)与电解焊盘(≥505)之间（x 760→3500）
+ *   370   3V3  顶层，端子焊盘(≤305)与电解焊盘(≥505)之间（x 280→3500；J11.15 翻转后在左端 x=300）
  *   671   24V  顶层，电解焊盘(≤610)与 0805 焊盘(≥752)之间（x 160→821）
  *   858   12V  顶层带状区最低车道（x 360→3220）
- *   928   5V   （x 560→2385）
+ *   938   5V   （x 560→2385）
  *   980 / 1020 / 1060 / 1100 / 1140 / 1180   LIM_L / PWM_IO4 / LIM_R / HALL_SIG / SDA / SCL
- *   J10 排母（y=2290）上方：2360 STEP_PULSE  2390 STEP_DIR  2420 STEP_EN  2450 SERVO_SIG
- * 底层纵向段 x：J1 电源立柱 360(12V) / 560(5V)；GND 主干 960→1650→1600；3V3 立柱 1720（J11.15）、总线 3500；
- *   J2 落柱 1850(EN) / 1950(DIR) / 2200(STEP)；PWM 2000（上到 R_G.1）与 3300（下到 J9.3）；5V 立柱 2385（J8.2）；
- *   MOTOR_NEG 立柱 2600（D1.1→J3.2）；12V 立柱 3220（D1.2）。
- * J10 信号下行穿过 J11 排母两焊盘之间（间隙 33mil，12mil 线居中各 10.5）：LIM_R 750、HALL 1250、LIM_L 1350；
- *   PWM_IO4 从 J11.11 直下 1300；SERVO_SIG 从 J11.8 上行穿 J10 排母间隙 1050。SCL/SDA/PWM 底部 45° 内拐，
- *   过孔落在 x=350/650/1250（丝印列之间的空档）。
+ *   J10 排母（y=2290）上方：2360 STEP_EN  2390 STEP_DIR  2420 STEP_PULSE  2450 SERVO_SIG
+ * 底层纵向段 x：J1 电源立柱 360(12V) / 560(5V)；GND 窄颈 400→460→960 到 J1.5（y=140）；3V3 左立柱 280（J11.15）、
+ *   右侧总线 3500；J2 落柱 1850(EN) / 1950(DIR) / 2200(STEP)；PWM 2000（上到 R_G.1）与 3300（下到 J9.3）；
+ *   5V 立柱 2385（J8.2）；MOTOR_NEG 立柱 2600（D1.1→J3.2）；12V 立柱 3220（D1.2）。
+ * J10 翻转 180° 后焊盘 x：pin6 LIM_R=1200、pin10 HALL_SIG=800、pin11 LIM_L=700；J11 翻转后
+ *   pin2 SCL=1600、pin5 SDA=1300、pin8 SERVO_SIG=1000、pin11 PWM_IO4=700、pin15 3V3=300。
+ * J10 信号下行穿过 J11 排母两焊盘之间（间隙 33mil，12mil 线居中各 10.5）：LIM_R 1250、HALL 750、LIM_L 650；
+ *   PWM_IO4 从 J11.11 直下 700；SERVO_SIG 从 J11.8 上行穿 J10 排母间隙 1050；SCL/SDA 从 1600/1300 下到丝印列间空档的过孔 1650/1350。
  * 右侧：SCL 顶层 x=3000 竖向直上 J7.3(3000,2600)；SDA 顶层 x=3300 竖向到 2500 再 45° 进 J7.2(3200,2600)；
- *   HALL/LIM_R 顶层 x=3390/3420 竖向抬到 J6.2/J5.2；LIM_L 从 (3000,980) 45° 斜降到 y=620 直进 J4.2。
+ *   HALL/LIM_R 顶层 x=3390/3420 竖向抬到 J6.2/J5.2；LIM_L 从 (3500,930) 绕到 x=3700 进 J4.2。
  */
 const fs = require('fs');
 const path = require('path');
@@ -53,7 +54,7 @@ const P = {
 const LANE = {
   v24Top: 140, gndBot: 140, v3v3: 370, v24: 671, v12: 858, v5: 938,
   LIM_L: 980, PWM: 1020, LIM_R: 1060, HALL: 1100, SDA: 1140, SCL: 1180,
-  STEP: 2360, DIR: 2390, EN: 2420, SERVO: 2450,
+  STEP: 2420, DIR: 2390, EN: 2360, SERVO: 2450,
 };
 
 const tracks = [];
@@ -86,22 +87,24 @@ V('5V', 1410.6, LANE.v5);
 V('5V', 2385, LANE.v5);  T('5V', BOT, W.mid, [[2385, LANE.v5], [2385, 2500]]);                          // J8.2
 
 // ---------- 3V3 ----------
-T('3V3', TOP, W.mid, [[760, 250], [760, LANE.v3v3], [1550, LANE.v3v3], [P.c8_1, LANE.v3v3], [1720, LANE.v3v3], [3500, LANE.v3v3]]);
+// 排母翻转 180° 后 J11.15(3V3) 在左端 x=300（靠 USB）：底层从引脚向 left 边缘立柱 x=280 下到 y=370
+T('3V3', BOT, W.mid, [[300, 1290], [280, 1270], [280, LANE.v3v3]]);
+V('3V3', 280, LANE.v3v3);
+T('3V3', TOP, W.mid, [[280, LANE.v3v3], [760, LANE.v3v3], [1550, LANE.v3v3], [P.c8_1, LANE.v3v3], [3500, LANE.v3v3]]);
+T('3V3', TOP, W.mid, [[760, 250], [760, LANE.v3v3]]);                                                     // J1.4
 T('3V3', TOP, W.mid, [[1550, LANE.v3v3], [1550, 250]]);                                                  // J2.3
 T('3V3', TOP, W.mid, [[P.c8_1, LANE.v3v3], [P.c8_1, 540], [P.c7_1, P.y0805]]);                           // C8.1 → C7.1
-V('3V3', 1720, LANE.v3v3);  T('3V3', BOT, W.mid, [[1720, LANE.v3v3], [1720, 1290]]);                    // J11.15
 V('3V3', 3500, LANE.v3v3);
 T('3V3', BOT, W.mid, [[3500, LANE.v3v3], [3500, 420], [3500, 1040], [3500, 1660], [3500, 2600]]);      // 右侧总线
 for (const y of [420, 1040, 1660]) T('3V3', BOT, W.mid, [[3500, y], [3620, y]]);                        // J4.1 J5.1 J6.1
 T('3V3', BOT, W.mid, [[3500, 2600], [3400, 2600]]);                                                      // J7.1
 
 // ---------- GND 主干（J1.5 → J11.14 → J10.14），其余 GND 焊盘靠底层铺铜 ----------
-// J1.5 正上方是 C4.1（12V），80mil 上不去：底层下到板底 y=140，向东到 x=1650（J2.3/J2.4 之间 90mil 缝，
-// 以 60mil 立柱穿过），再 45° 回到 x=1600 直落 J11.14；J11.14 → J10.14 为 80mil 顶层主干。无过孔。
-T('GND', BOT, W.pwr, [[960, 250], [960, LANE.gndBot], [1650, LANE.gndBot]]);
-T('GND', BOT, 60, [[1650, LANE.gndBot], [1650, 400]]);
-T('GND', BOT, W.pwr, [[1650, 400], [1600, 450], [1600, 1290]]);
-T('GND', TOP, W.pwr, [[1600, 1290], [1600, 2290]]);
+// 排母翻转 180° 后 J11.14/J10.14 都在左端 x=400。J1.5 经底层板底 y=140 向西到 x=460，以 60mil 窄颈
+// 从 J1.2(12V,x=360)/J1.3(5V,x=560) 焊盘之间（夹缝 89.8mil，留 14.9mil 间距）上到 y=1020，
+// 45° 回到 x=400 直落 J11.14；J11.14 → J10.14 为 80mil 顶层主干。无过孔。
+T('GND', BOT, 60, [[400, 1290], [400, 1080], [460, 1020], [460, LANE.gndBot], [960, LANE.gndBot], [960, 250]]);
+T('GND', TOP, W.pwr, [[400, 1290], [400, 2290]]);
 // 0805 的 GND 焊盘：顶层短段 + 过孔接底层铺铜
 T('GND', TOP, W.gndStub, [[P.c1_2, P.y0805], [960, P.y0805]]);          V('GND', 960, P.y0805);
 T('GND', TOP, W.gndStub, [[P.c3_2, P.y0805], [1270, P.y0805]]);         V('GND', 1270, P.y0805);
@@ -115,13 +118,14 @@ T('GND', BOT, W.gndStub, [[1550, P.y0805], [1550, 540], [P.c6_2, 540]]);        
 T('GND', BOT, W.gndStub, [[1820, P.y0805], [1820, 540], [P.c8_2, 540]]);             // C7.2 过孔 → C8.2
 T('GND', BOT, W.gndStub, [[P.cser_2, 2760], [2500, 2760], [2500, 2500]]);            // C_SER.2 过孔 → J8.3
 
-// ---------- 步进 EN / DIR / STEP：J10 上方向东，底层落到 J2 ----------
+// ---------- 步进 EN / DIR / STEP：翻转后 J10.7=EN(1100)、J10.8=DIR(1000)、J10.9=STEP(900) ----------
+// 三条顶层横车道按 from-right-to-left 高度错开（1100 最矮 2360、1000 中 2390、900 最高 2420），避免交叉
 const X = { en: 1850, dir: 1950, step: 2200 };
-T('STEP_EN', TOP, W.sig, [[900, 2290], [900, LANE.EN], [X.en, LANE.EN]]);
+T('STEP_EN', TOP, W.sig, [[1100, 2290], [1100, LANE.EN], [X.en, LANE.EN]]);
 V('STEP_EN', X.en, LANE.EN);  T('STEP_EN', BOT, W.sig, [[X.en, LANE.EN], [X.en, 350], [1750, 300], [1750, 250]]);
 T('STEP_DIR', TOP, W.sig, [[1000, 2290], [1000, LANE.DIR], [X.dir, LANE.DIR]]);
 V('STEP_DIR', X.dir, LANE.DIR);  T('STEP_DIR', BOT, W.sig, [[X.dir, LANE.DIR], [X.dir, 250]]);
-T('STEP_PULSE', TOP, W.sig, [[1100, 2290], [1100, LANE.STEP], [X.step, LANE.STEP]]);
+T('STEP_PULSE', TOP, W.sig, [[900, 2290], [900, LANE.STEP], [X.step, LANE.STEP]]);
 V('STEP_PULSE', X.step, LANE.STEP);
 T('STEP_PULSE', BOT, W.sig, [[X.step, LANE.STEP], [X.step, 350], [2150, 300], [2150, 250]]);   // x=2150 会被 R_G.1/R_PD.1 挡住
 
@@ -133,29 +137,29 @@ T('SERVO_SIG', TOP, W.sig, [[1050, LANE.SERVO], [1700, LANE.SERVO], [1700, 2500]
 // ---------- SERVO_F：R_SER.2 → J8.1（直线）+ C_SER.1（绕开 C_SER.2）----------
 T('SERVO_F', TOP, W.sig, [[2300, 2500], [P.rser_2, 2500], [P.rser_2, 2620], [P.cser_1, 2620], [P.cser_1, P.yCser]]);
 
-// ---------- I2C ----------
-T('SCL', BOT, W.sig, [[400, 1290], [400, 1230], [350, LANE.SCL]]);
-V('SCL', 350, LANE.SCL);
-T('SCL', TOP, W.sig, [[350, LANE.SCL], [3000, LANE.SCL], [3000, 2600]]);                               // J7.3
-T('SDA', BOT, W.sig, [[700, 1290], [700, 1190], [650, LANE.SDA]]);
-V('SDA', 650, LANE.SDA);
-T('SDA', TOP, W.sig, [[650, LANE.SDA], [3300, LANE.SDA], [3300, 2500], [3200, 2600]]);                // J7.2
+// ---------- I2C：翻转后 J11.2=SCL(1600)、J11.5=SDA(1300)；过孔落在丝印列间空档 x=1650/1350 ----------
+T('SCL', BOT, W.sig, [[1600, 1290], [1600, 1230], [1650, LANE.SCL]]);
+V('SCL', 1650, LANE.SCL);
+T('SCL', TOP, W.sig, [[1650, LANE.SCL], [3000, LANE.SCL], [3000, 2600]]);                              // J7.3
+T('SDA', BOT, W.sig, [[1300, 1290], [1300, 1190], [1350, LANE.SDA]]);
+V('SDA', 1350, LANE.SDA);
+T('SDA', TOP, W.sig, [[1350, LANE.SDA], [3300, LANE.SDA], [3300, 2500], [3200, 2600]]);                // J7.2
 
-// ---------- 限位 / 霍尔 ----------
-T('LIM_R', BOT, W.sig, [[800, 2290], [800, 2190], [750, 2140], [750, LANE.LIM_R]]);
-V('LIM_R', 750, LANE.LIM_R);
-T('LIM_R', TOP, W.sig, [[750, LANE.LIM_R], [3420, LANE.LIM_R], [3420, 1240], [3620, 1240]]);          // J5.2
-T('HALL_SIG', BOT, W.sig, [[1200, 2290], [1200, 2190], [1250, 2140], [1250, LANE.HALL]]);
-V('HALL_SIG', 1250, LANE.HALL);
-T('HALL_SIG', TOP, W.sig, [[1250, LANE.HALL], [3390, LANE.HALL], [3390, 1860], [3620, 1860]]);        // J6.2
-T('LIM_L', BOT, W.sig, [[1300, 2290], [1300, 2190], [1350, 2140], [1350, LANE.LIM_L]]);
-V('LIM_L', 1350, LANE.LIM_L);
-T('LIM_L', TOP, W.sig, [[1350, LANE.LIM_L], [3500, LANE.LIM_L], [3500, 930], [3700, 930], [3700, 620], [3620, 620]]);   // J4.2：从 J5.1/J4.3 焊盘之间的缝穿到 J4 列右侧
+// ---------- 限位 / 霍尔：翻转后 J10.6=LIM_R(1200)、J10.10=HALL_SIG(800)、J10.11=LIM_L(700) ----------
+T('LIM_R', BOT, W.sig, [[1200, 2290], [1200, 2190], [1250, 2140], [1250, LANE.LIM_R]]);
+V('LIM_R', 1250, LANE.LIM_R);
+T('LIM_R', TOP, W.sig, [[1250, LANE.LIM_R], [3420, LANE.LIM_R], [3420, 1240], [3620, 1240]]);          // J5.2
+T('HALL_SIG', BOT, W.sig, [[800, 2290], [800, 2190], [750, 2140], [750, LANE.HALL]]);
+V('HALL_SIG', 750, LANE.HALL);
+T('HALL_SIG', TOP, W.sig, [[750, LANE.HALL], [3390, LANE.HALL], [3390, 1860], [3620, 1860]]);          // J6.2
+T('LIM_L', BOT, W.sig, [[700, 2290], [700, 2190], [650, 2140], [650, LANE.LIM_L]]);
+V('LIM_L', 650, LANE.LIM_L);
+T('LIM_L', TOP, W.sig, [[650, LANE.LIM_L], [3500, LANE.LIM_L], [3500, 930], [3700, 930], [3700, 620], [3620, 620]]);   // J4.2：从 J5.1/J4.3 焊盘之间的缝穿到 J4 列右侧
 
-// ---------- PWM（IO4）：J11.11 下到车道；分支 R_G.1 和 J9.3 ----------
-T('PWM_IO4', BOT, W.sig, [[1300, 1290], [1300, LANE.PWM + 50], [1250, LANE.PWM]]);
-V('PWM_IO4', 1250, LANE.PWM);
-T('PWM_IO4', TOP, W.sig, [[1250, LANE.PWM], [2000, LANE.PWM], [3300, LANE.PWM]]);
+// ---------- PWM（IO4）：翻转后 J11.11 在 x=700，下到车道；分支 R_G.1 和 J9.3 ----------
+T('PWM_IO4', BOT, W.sig, [[700, 1290], [700, LANE.PWM]]);
+V('PWM_IO4', 700, LANE.PWM);
+T('PWM_IO4', TOP, W.sig, [[700, LANE.PWM], [2000, LANE.PWM], [3300, LANE.PWM]]);
 V('PWM_IO4', 2000, LANE.PWM);  T('PWM_IO4', BOT, W.sig, [[2000, LANE.PWM], [2000, 1900]]);
 V('PWM_IO4', 2000, 1900);      T('PWM_IO4', TOP, W.sig, [[2000, 1900], [P.rg_1, 1900]]);
 V('PWM_IO4', 3300, LANE.PWM);  T('PWM_IO4', BOT, W.sig, [[3300, LANE.PWM], [3300, 250]]);           // J9.3

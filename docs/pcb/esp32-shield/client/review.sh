@@ -53,6 +53,26 @@ export_one netlist    esp32-shield-netlist-client.enet
 export_one pick-place esp32-shield-pickandplace.xlsx
 export_one pcb-pdf    esp32-shield-pcb.pdf
 export_one sch-pdf    esp32-shield-schematic.pdf
+# 客户端 getExportDocumentFile('Merged sheet') 返回的是 ZIP（内含 SCH_Schematic1_*.pdf），
+# 解包出真正的 PDF 覆盖同名文件，避免交付一个按 .pdf 打不开的 ZIP。
+node -e '
+const fs=require("fs"), cp=require("child_process"), os=require("os"), path=require("path");
+const dest=process.argv[1]; const buf=fs.readFileSync(dest);
+const isZip=buf[0]===0x50 && buf[1]===0x4b;
+const isPdf=buf[0]===0x25 && buf[1]===0x50;
+if (!isZip && !isPdf) { console.error("sch-pdf: 导出既不是 ZIP 也不是 PDF"); process.exit(1); }
+if (isPdf) { console.log("sch-pdf: 已是 PDF（"+buf.length+" bytes）"); process.exit(0); }
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"iwinder-schpdf-"));
+try {
+  cp.execFileSync("unzip",["-o","-q",dest,"-d",tmp]);
+  const pdfs=fs.readdirSync(tmp).filter(f=>/\.pdf$/i.test(f));
+  if (pdfs.length!==1) throw new Error("ZIP 内 PDF 数量="+pdfs.length+"（预期 1）");
+  const pdf=fs.readFileSync(path.join(tmp,pdfs[0]));
+  if (pdf[0]!==0x25||pdf[1]!==0x50) throw new Error("解出的文件不是 PDF（无 %PDF 头）");
+  fs.writeFileSync(dest,pdf);
+  console.log("sch-pdf: 解包 "+pdfs[0]+" -> esp32-shield-schematic.pdf（"+pdf.length+" bytes）");
+} finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+' "$OUT/esp32-shield-schematic.pdf" || status=1
 export_one sch-png    esp32-shield-schematic.png
 for side in top bottom; do
   dest="$OUT/esp32-shield-pcb-$side.png"
