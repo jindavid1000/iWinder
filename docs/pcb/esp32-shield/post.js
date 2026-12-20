@@ -1,24 +1,33 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.1：丝印跟着重新摆放的端子/电解/D1/电阻挪位，
- * 底层文字 mirror 改为 false——实测 4.1.128 的 Gerber 里 mirror=false 才是镜像字、从板底看是正的，见 post-lib.js）：
+ * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.2：背面端子/背面件的标注顶层也放一份、两面同位可读，
+ * J1 POWER IN 两面加大字号；v2.1：丝印跟着重新摆放的端子/电解/D1/电阻挪位，底层文字 mirror 改为 false——实测 4.1.128
+ * 的 Gerber 里 mirror=false 才是镜像字、从板底看是正的，见 post-lib.js）：
  *
  *  1) 翻面：按 design.json 里 parts[].side='bottom' 的位号，把 COMPONENT.layerId 改 2，
  *     其 ATTR 改底层丝印层 4（借鉴同仓库 power-shield/post.js 的机制，几何参数全用本板自己的；mirror=false）。
  *     背面朝上插装的件：J1..J9 全部接线端子、Q1(MOS 座)、D1(续流二极管)、C2/C4/C6/C8(电解)。
  *     J10/J11 ESP32 排母、0805 贴片、轴向小电阻留正面 layer 1。
- *  2) 双面丝印：底层（layer 4）放背面端子每孔网络名 / 1 号标记 / 用途说明（J4~J6 标签用 CENTER_MIDDLE 锚点把右缘
- *     停在 x=3550，避开焊盘），Q1 G/D/S、D1 阴极带、
- *     四个电解的位号/容量（y=880）+ 1 脚标记；顶层（layer 3）保留 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示。
+ *  2) 双面丝印：
+ *     - 背面件的标注（v2.2 起**两面同位各放一份**）：J1~J9 全部端子每孔网络名 / 1 号标记 / 用途说明（J4~J6 标签用
+ *       CENTER_MIDDLE 锚点把右缘停在 x=3550，避开焊盘）、Q1 G/D/S、D1 位号+阴极带、四个电解的位号/容量 + 1 脚标记。
+ *       底层（layer 4）给背面朝上使用时看；顶层（layer 3，正向字、坐标不镜像）给从正面看的人（EDA 默认视图 / 3D /
+ *       顶层 PNG）——用户反馈「POWER IN 没有标每个脚」就是因为顶层一个端子标注都没有。
+ *       唯一不同位的是电解的位号/容量：底层在 y=880（电解本体上方），顶层在 y=600（焊盘正上方）——顶层没有本体，
+ *       y=880 会跑到 0805 行 C1/C3/C5/C7 的上沿、像是在标那几个 0805。
+ *     - J1 POWER IN 两面都加大：每针 50 mil、标题 50 mil、线宽 8（其余端子 40 mil / 6）。
+ *     - 顶层（layer 3）另有 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示（这些本来就有）。
  *  3) 位号整理：隐藏与标签重复/压焊盘的位号；正面小器件位号横排移到器件旁空位。
  *
  *   node post.js
  * design.json 没有丝印字段，build.js --force 会重写 proj/，所以每次 build 后都要重跑本脚本。
  * 记录格式按 docs/pcb/tools/easyeda-eprj3-skill/docs/format-reference.md（STRING / POLY），
  * ticket 取文件内最大值 +1 递增，id 为未用过的 16 位十六进制串（post-lib.js）。
- * 写盘前按本地 DRC 同一套估算（drc.js stringRect：0.6em × 0.7em）自检两面丝印↔焊盘/过孔/丝印重叠，
- * 写盘后再跑一遍 runDrc / runValidate（D011 丝印压焊盘必须为 0）。
+ * 写盘前按本地 DRC 同一套估算（drc.js stringRect：0.6em × 0.7em；实测 4.1.128 的描边字：行高 1em、基线在行框底
+ * 上方 0.26em、大写高 0.56em，估算框比墨迹略宽、上下各多出几 mil）自检两面丝印↔对应层焊盘/过孔/同层丝印/板边，
+ * 顶层再查 ESP32 模块包络；写盘后再跑一遍 runDrc / runValidate（D011 丝印压焊盘必须为 0）。
+ * 两面同位的标注用 TB()：同一份坐标分别进 top / bot，selfCheck 按各自层的障碍分别查。
  */
 const fs = require('fs');
 const path = require('path');
@@ -29,15 +38,16 @@ const G = require(path.join(TOOL, 'lib', 'geom'));
 
 const FS = 40;            // 针位 / 端子标签字号（mil）
 const STROKE = 6;
+const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
+const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const STROKE_BIG = 8;
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.1';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.2';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
 const LAYER_TOP = 3;
 const LAYER_BOT = 4;
 const BOARD_NAME_RE = /^iWinder ESP32-SHIELD 30P v\d/;   // v1 / v2.x 板名都算「已追加」
-const SILK_MARK = 'J1 POWER IN';            // post.js 自己追加的底层标题，和板名一起作为「已经追加过」的标记
+const SILK_MARK = 'J1 POWER IN';            // post.js 自己追加的 J1 标题（两面），和板名一起作为「已经追加过」的标记
 
 // ESP32 DevKit V1 30pin 针名（与 gen.js 的 JL / JR 同序；GPIO 简写为 IO）
 const JL = ['EN', 'VP36', 'VN39', 'IO34', 'IO35', 'IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO12', 'IO13', 'GND', 'VIN'];
@@ -52,7 +62,7 @@ const textH = (size) => size * EM_H;
 
 // 竖排（angle 90）文字：origin LEFT_BOTTOM，锚点是文字的左下角（旋转后文字从锚点向上延伸，字高向 -x）
 const column = (xCenter, yBottom, text, size = FS) => ({ text, x: xCenter + textH(size) / 2, y: yBottom, size, stroke: STROKE, origin: 'LEFT_BOTTOM', angle: 90 });
-const center = (x, y, text, size = FS, origin = 'CENTER_MIDDLE') => ({ text, x, y, size, stroke: size === FS_BIG ? STROKE_BIG : STROKE, origin, angle: 0 });
+const center = (x, y, text, size = FS, origin = 'CENTER_MIDDLE') => ({ text, x, y, size, stroke: size >= FS_J1 ? STROKE_BIG : STROKE, origin, angle: 0 });
 
 const top = [];
 const bot = [];
@@ -60,6 +70,8 @@ const topPoly = [];
 const botPoly = [];
 const T = (o) => top.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0 }, o));
 const B = (o) => bot.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0 }, o));
+// 两面同位：同一份坐标各进 top / bot 一条（顶层字正向、不镜像）。顶层那条带 module 标记 → selfCheck 查 ESP32 模块包络。
+const TB = (o) => { T(Object.assign({ module: true }, o)); B(o); };
 
 // ---------- 顶层：J10 / J11 针位标签（排母水平翻转 180°：pin1 在右端 x=1700，pin15 在左端 x=300） ----------
 const J10 = pinsOf('J10'); const J11 = pinsOf('J11');
@@ -86,11 +98,13 @@ T(center(1990, 2560, '0R'));
 T(center(1905, 2600, 'DNP'));
 T(center(3000, 100, BOARD_NAME, FS_BIG));
 
-// ---------- 底层：背面端子孔位标签 + 1 号标记 + 用途说明（layer 4；文字 mirror=false，从板底看正向可读） ----------
-// [位号, 孔位标签, 位号+模块名, 标题中心 x（默认取首末孔中点）, 标题 y（默认 375）]
-// 标题默认在首末孔中点、y=445：端子本体上沿 407.6 与电解本体下沿 497.5 之间（v2.1 电解上移后才露出来；
-// v2.0 的标题 y=375 压在端子本体轮廓里）
-const TITLE_Y = 445;
+// ---------- 两面同位（顶层 layer 3 + 底层 layer 4）：背面端子孔位标签 + 1 号标记 + 用途说明 ----------
+// 这些端子焊在背面（面朝上使用），但顶层同一位置再放一份同样的字（不镜像），从正面看（EDA 默认视图 / 3D / 顶层 PNG）
+// 也知道每个端子每针是什么。顶层障碍（0805 焊盘、过孔、J10/J11 针名、板名、模块包络）由 selfCheck 按顶层再查一遍。
+// [位号, 孔位标签, 位号+模块名, 标题中心 x（默认取首末孔中点）, 标题 y]
+// 标题在首末孔中点、y=452：底层这里是端子本体上沿（轮廓线 y=429）与电解本体下沿（≈502）之间；v2.2 从 445 抬到 452，
+// 给加大后的 J1 标题留出离端子轮廓 ≥7 mil 的墨迹间隙（两面同高）
+const TITLE_Y = 452;
 const TERMS_BOTTOM = [
   ['J1', ['24V', '12V', '5V', '3V3', 'GND'], 'J1 POWER IN'],
   ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825'],
@@ -100,61 +114,69 @@ const TERMS_BOTTOM = [
 const GEO = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
 const padX = (ref, i) => GEO.footprints.find((f) => f.ref === ref).pads.find((p) => String(p.num) === String(i)).boardAt;
 for (const [ref, labels, title, tx, ty] of TERMS_BOTTOM) {
-  labels.forEach((t, k) => { const [x] = padX(ref, k + 1); B(center(x, 315, t, FS, 'CENTER_BOTTOM')); });
+  // J1 POWER IN 两面加大一档（50 mil / 线宽 8）：锚点 306 → 墨迹 319..347，与其它端子（锚点 315 → 墨迹 325..348）同一帽线，
+  // 离焊盘上缘 305 仍有 14 mil；估算框 306..341 不碰焊盘
+  const big = ref === 'J1';
+  labels.forEach((t, k) => { const [x] = padX(ref, k + 1); TB(center(x, big ? 306 : 315, t, big ? FS_J1 : FS, 'CENTER_BOTTOM')); });
   const xs = labels.map((_, k) => padX(ref, k + 1)[0]);
-  B(center(tx !== undefined ? tx : (xs[0] + xs[xs.length - 1]) / 2, ty !== undefined ? ty : TITLE_Y, title));
+  TB(center(tx !== undefined ? tx : (xs[0] + xs[xs.length - 1]) / 2, ty !== undefined ? ty : TITLE_Y, title, big ? FS_J1 : FS));
   // 1 号孔标记，放在孔位标签下方（焊盘下方）
-  B(center(padX(ref, 1)[0], 185, '1', 36, 'CENTER_TOP'));
+  TB(center(padX(ref, 1)[0], 185, '1', big ? FS : 36, 'CENTER_TOP'));
 }
-// 右列端子：标签在焊盘左侧（RIGHT_MIDDLE），位号/模块名放在相邻两孔之间的高度
+// 右列端子：标签在焊盘左侧（文字右缘停在 3550），位号/模块名放在相邻两孔之间的高度
 const TERMS_RIGHT = [
   ['J4', ['3V3', 'LIM_L', 'GND'], 'J4 LIMIT-L'],
   ['J5', ['3V3', 'LIM_R', 'GND'], 'J5 LIMIT-R'],
   ['J6', ['3V3', 'HALL_SIG', 'GND'], 'J6 HALL'],
 ];
 // 注意：底层文字 mirror=false 时，客户端把文字框绕「锚点」左右翻转——RIGHT_MIDDLE 的字会翻到锚点右边、压在焊盘上
-// （v2.1 首版就是这样，J4~J6 的标签盖住了焊盘）。所以底层一律用 CENTER_* 锚点：这里把中心放在 x = 3550 − 字宽/2，
+// （v2.1 首版就是这样，J4~J6 的标签盖住了焊盘）。所以底层一律用 CENTER_* 锚点：这里将中心放在 x = 3550 − 字宽/2，
 // 文字右缘仍停在 3550（J 列焊盘左缘 3595 之外）；selfCheck 拒绝底层用 LEFT_*/RIGHT_* 锚点。
 for (const [ref, labels, title] of TERMS_RIGHT) {
   const ys = labels.map((_, k) => padX(ref, k + 1)[1]);
-  const leftOfPads = (y, t) => B(center(3550 - textW(t, FS) / 2, y, t));
+  const leftOfPads = (y, t) => TB(center(3550 - textW(t, FS) / 2, y, t));
   labels.forEach((t, k) => leftOfPads(ys[k], t));
   leftOfPads((ys[0] + ys[1]) / 2, title);
   // 1 号孔标记：pin1 在最低 y，标在焊盘正下方
-  B(center(padX(ref, 1)[0], ys[0] - 95, '1', 36, 'CENTER_TOP'));
+  TB(center(padX(ref, 1)[0], ys[0] - 95, '1', 36, 'CENTER_TOP'));
 }
 // J7 在顶边、旋转 180°（pin1 在右）：孔位标签在焊盘上方，标题再上一行
-for (const [k, t] of ['3V3', 'SDA', 'SCL', 'GND'].entries()) B(center(padX('J7', k + 1)[0], 2680, t, FS, 'CENTER_BOTTOM'));
-B(center(3100, 2745, 'J7 AS5600'));
-B(center(padX('J7', 1)[0], 2520, '1', 36, 'CENTER_TOP'));   // pin1 在右端 x=3400
+for (const [k, t] of ['3V3', 'SDA', 'SCL', 'GND'].entries()) TB(center(padX('J7', k + 1)[0], 2680, t, FS, 'CENTER_BOTTOM'));
+TB(center(3100, 2745, 'J7 AS5600'));
+TB(center(padX('J7', 1)[0], 2520, '1', 36, 'CENTER_TOP'));   // pin1 在右端 x=3400
 // J8 舵机排针：针距只有 100mil，孔位标签用舵机线序 SIG / + / -
-for (const [k, t] of ['SIG', '+', '-'].entries()) B(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
-B(center(2400, 2640, 'J8 SERVO 2.54'));
-B(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
+for (const [k, t] of ['SIG', '+', '-'].entries()) TB(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
+TB(center(2400, 2640, 'J8 SERVO 2.54'));
+TB(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
 
-// ---------- 底层：Q1 / D1（已从正面移到背面）----------
-for (const [k, t] of ['G', 'D', 'S'].entries()) B(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
-B(center(2600, 2400, 'Q1 IRLB8721'));
+// ---------- 两面同位：Q1 / D1（已从正面移到背面）----------
+for (const [k, t] of ['G', 'D', 'S'].entries()) TB(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
+TB(center(2600, 2400, 'Q1 IRLB8721'));
 // D1 在 y=2070（本体 y 1955..2185）：位号写在本体上方、Q1 焊盘（下沿 2269）下方；阴极带在 D1.2 焊盘上方
-B(center(3080, 2215, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
-botPoly.push({ width: 8, path: [3215, 2180, 'L', 3215, 2360] });   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
+TB(center(3080, 2215, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
+const D1_BAND = { width: 8, path: [3215, 2180, 'L', 3215, 2360] };   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
+botPoly.push(D1_BAND);
+topPoly.push(D1_BAND);
 
-// ---------- 底层：四个电解电容（背面）位号 / 容量 / 1 脚（正极）标记 ----------
+// ---------- 四个电解电容（背面）位号 / 容量 / 1 脚（正极）标记 ----------
 // v2.1：电解一行在 y=660（本体 y 497..823），位号/容量写在电解上方 y=880（0805 行焊盘在顶层、过孔 ≤780），
-// 1 脚标记写在脚 1 焊盘下方、本体圆之外（圆在该 x 处的下缘 = cy − √(r²−dx²)，再留 12mil），不被本体盖住；
+// 1 脚标记写在脚 1 焊盘下方、本体圆之外（圆在该 x 处的下缘 = cy − √(r²−dx²），再留 12mil），不被本体盖住；
 // 库封装自带的 "+" 极性丝印仍在脚 1 旁。
+// v2.2：位号/容量顶层也放一份，但放在焊盘正上方 y=600（墨迹 ≈ 613..641，离焊盘上缘 ≥ 50mil）——顶层没有本体，
+// y=880 那一行紧贴 0805 C1/C3/C5/C7 的上沿，会看成是在标 0805。1 脚标记两面同位（脚 1 焊盘下方）。
 const ELCO_BOTTOM = [['C2', '100uF', 889.5], ['C4', '220uF', 1225], ['C6', '470uF', 1545], ['C8', '100uF', 1860]];
 for (const [ref, cap, cx] of ELCO_BOTTOM) {
   B(center(cx, 880, `${ref} ${cap}`));
+  T(center(cx, 600, `${ref} ${cap}`));
   const [px1, py1] = padX(ref, 1);
   const bb = GEO.footprints.find((f) => f.ref === ref).bbox;
   const r = Math.min(-bb.x1, bb.x2);
   const yTop = Math.floor(py1 - Math.sqrt(r * r - (px1 - cx) ** 2) - 12);
-  B(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
+  TB(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
 }
 
 // ---------- 位号 ATTR 整理 ----------
-// 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面的底层丝印代替）；正面贴片位号也隐藏避免压焊盘
+// 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；正面贴片位号也隐藏避免压焊盘
 const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1',
   'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4'];
 // v2.1：R_G/R_PD 横放在 (2660,1320/1480)，位号写到左端焊盘（x=2457）左侧；0805 位号在焊盘下方 y=725，x 避开同一高度的 GND/5V 过孔
@@ -163,13 +185,24 @@ const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空�
   C1: [860, 725], C3: [1175, 725], C5: [1512, 725], C7: [1810, 725]
 };
 
-// ---------- 自检：两面丝印估算框 ↔ 对应层焊盘、过孔、同层丝印、板边 ----------
+// ---------- 自检：两面丝印估算框 ↔ 对应层焊盘、过孔、同层丝印、板边（顶层另查 ESP32 模块包络）----------
 function rectOf(s) { return stringRect({ text: s.text, x: s.x, y: s.y, fontSize: s.size, angle: s.angle || 0, origin: s.origin }); }
 function overlaps(a, b) { return G.rectsOverlap(a, b); }
+// ESP32 DevKit V1 模块本体包络（与 bodyclear.js 的 MODULE 同一套常数和算法）：顶层丝印放进去会被插在 J10/J11 上的模块盖住
+const MODULE = { lenMM: 51.5, widthMM: 28.5, usbPcbMarginMM: 3.0, usbOverhangMM: 5.0 };
+const MIL_PER_MM = 39.3701;
+function moduleBox() {
+  const pinXs = ['J10', 'J11'].flatMap((ref) => GEO.footprints.find((f) => f.ref === ref).pads.map((p) => p.boardAt[0]));
+  const pinMin = Math.min(...pinXs);
+  const yc = (design.pcb.place.J10[1] + design.pcb.place.J11[1]) / 2;
+  const halfW = MODULE.widthMM / 2 * MIL_PER_MM;
+  return G.rect(pinMin - MODULE.usbOverhangMM * MIL_PER_MM, yc - halfW, pinMin + (MODULE.lenMM - MODULE.usbPcbMarginMM) * MIL_PER_MM, yc + halfW);
+}
 function selfCheck(geo) {
   const problems = [];
+  const module = moduleBox();
   const items = [
-    ...top.map((s) => ({ label: s.text, rect: rectOf(s), layer: LAYER_TOP })),
+    ...top.map((s) => ({ label: s.text, rect: rectOf(s), layer: LAYER_TOP, module: s.module })),
     ...bot.map((s) => ({ label: s.text, rect: rectOf(s), layer: LAYER_BOT })),
     ...Object.entries(MOVE_REFS).map(([ref, [x, y]]) => ({ label: `desig ${ref}`, rect: rectOf(center(x, y, ref)), layer: LAYER_TOP })),
   ];
@@ -184,6 +217,7 @@ function selfCheck(geo) {
       const vr = G.rect(v.x - v.width / 2, v.y - v.width / 2, v.x + v.width / 2, v.y + v.width / 2);
       if (overlaps(it.rect, vr)) problems.push(`silk "${it.label}" overlaps via (${v.net}) at ${v.x},${v.y}`);
     }
+    if (it.module && overlaps(it.rect, module)) problems.push(`顶层丝印 "${it.label}" 落在 ESP32 模块包络内（会被模块盖住）`);
   }
   // 底层文字只能是 CENTER_* 锚点（见 TERMS_RIGHT 处的说明）；估算框 stringRect 不考虑 mirror 翻转
   for (const s2 of bot) if (!/^CENTER/.test(s2.origin || 'CENTER_MIDDLE')) problems.push(`底层丝印 "${s2.text}" 用了 ${s2.origin} 锚点（mirror=false 时文字框会翻到锚点另一侧），请改用 CENTER_*`);
@@ -232,7 +266,8 @@ function main() {
       const [cx, cy] = MOVE_REFS[b.value]; const fs2 = Number(b.fontSize) || 45;
       return Object.assign(b, { x: cx - b.value.length * fs2 * EM_W / 2, y: cy - fs2 * EM_H / 2, angle: 0, origin: 'LEFT_BOTTOM', valueVisible: true });
     });
-  for (const s of top) doc.add('STRING', silkString(Object.assign({ layer: LAYER_TOP }, s)));
+  // module 只是 selfCheck 用的内部标记，不进记录
+  for (const s of top) { const { module, ...text } = s; doc.add('STRING', silkString(Object.assign({ layer: LAYER_TOP }, text))); }
   for (const s of bot) doc.add('STRING', silkString(Object.assign({ layer: LAYER_BOT }, s)));
   for (const p of topPoly) doc.add('POLY', silkPoly(Object.assign({ layer: LAYER_TOP }, p)));
   for (const p of botPoly) doc.add('POLY', silkPoly(Object.assign({ layer: LAYER_BOT }, p)));

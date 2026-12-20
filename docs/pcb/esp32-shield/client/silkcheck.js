@@ -15,11 +15,13 @@
  *  2) 导出的 Gerber（client-out/esp32-shield-gerber.zip）：
  *     - 底层 GBO 里「J1 POWER IN」最左边的字形必须是镜像的 N（宽 ≥9mil），而不是 J（宽 ≤7mil）→ 底层字从板底可读；
  *     - 顶层 GTO 里「J10 ESP32 LEFT」最左边的字形必须是 J（宽 ≤7mil）→ 顶层字仍正向（同时验证本检查方法本身没搞反）；
+ *     字形宽度/聚类阈值按该 STRING 的 fontSize 相对 40mil 缩放（v2.2 起 J1 POWER IN 两面都是 50mil）；
  *  3) 焊盘区不得有丝印笔画（Gerber 级的 D011，本地 drc.js 的 D011 只按估算字框查）：顶层 GTO ↔ 顶层/多层焊盘、
- *     底层 GBO ↔ 底层/多层焊盘，任何丝印笔画进到焊盘矩形内都算违例。客户端 PNG 里焊盘内的白色引脚号/网络名是编辑器
- *     随 Multi-Layer 焊盘画的显示层文字，不在 Gerber 里（本项目封装文档也没有焊盘级 ATTR），这一项同时把它核实掉：
- *     背面件（J1~J9/Q1/D1/C2/C4/C6/C8）焊盘区在 GTO 和 GBO 里都必须是 0 笔画。
- *     v2.1 首版的 J4~J6 标签（RIGHT_MIDDLE 锚点 + mirror=false）被客户端翻到锚点右侧压在焊盘上，就是这一项查出来的。
+ *     底层 GBO ↔ 底层/多层焊盘，任何丝印笔画（含封装轮廓线，v2.2 起长线也算）进到焊盘矩形内都算违例。客户端 PNG 里焊盘内的
+ *     白色引脚号/网络名是编辑器随 Multi-Layer 焊盘画的显示层文字，不在 Gerber 里（本项目封装文档也没有焊盘级 ATTR），
+ *     这一项同时把它核实掉：背面件（J1~J9/Q1/D1/C2/C4/C6/C8）焊盘区在 GTO 和 GBO 里都必须是 0 笔画。
+ *     v2.1 首版的 J4~J6 标签（RIGHT_MIDDLE 锚点 + mirror=false）被客户端翻到锚点右侧压在焊盘上，就是这一项查出来的；
+ *     v2.2 顶层也放了同一套端子标注（J1~J9/Q1/D1/电解），所以顶层 GTO 的这一项同样要看。
  */
 const fs = require('fs');
 const path = require('path');
@@ -57,7 +59,7 @@ for (const r of badTop) fail.push(`顶层 STRING "${r.body.text}" mirror=${r.bod
 for (const r of badAttr) fail.push(`底层位号 ${r.body.value} mirror=${r.body.mirror}（应为 false）`);
 
 // ---------- 2) Gerber 字形 ----------
-function gerberStrokes(entry) {
+function gerberStrokes(entry, maxLen = 45) {
   const text = execFileSync('unzip', ['-p', GERBER, entry], { encoding: 'utf8', maxBuffer: 64 << 20 });
   const strokes = []; let cur = null;
   for (const raw of text.split('\n')) {
@@ -67,8 +69,9 @@ function gerberStrokes(entry) {
     if (m[3] === '2') cur = p;
     else { if (cur) strokes.push([cur, p]); cur = p; }
   }
-  // 字形笔画都短于 45mil（字格 24×28mil）；封装轮廓线/长横线（如排母外形 100mil 竖线）不是字形，剔除
-  return strokes.filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= 45);
+  // 字形笔画都短于 45mil（40mil 字的字格 24×28mil；按字号缩放由调用方传 maxLen）；
+  // 封装轮廓线/长横线（如排母外形 100mil 竖线）不是字形，认字形时剔除；传 Infinity 则全部保留（焊盘区检查用）
+  return strokes.filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= maxLen);
 }
 const bboxOf = (idx, bb) => {
   const xs = []; const ys = [];
@@ -96,9 +99,9 @@ function mergeBoxes(boxes, gap, yTol) {
   return out;
 }
 // 字形：笔画按 8mil 间隔聚成一个个字形（drc.js stringRect 同一套 0.6em × 0.7em 字宽估算用来圈出这条文字的范围）
-function glyphs(strokes) {
+function glyphs(strokes, k = 1) {
   const sb = strokes.map(([a, b]) => ({ x1: Math.min(a[0], b[0]), x2: Math.max(a[0], b[0]), y1: Math.min(a[1], b[1]), y2: Math.max(a[1], b[1]) }));
-  return mergeBoxes(sb, 8, 4).map((g) => ({ box: g.box, strokes: g.members.length }));
+  return mergeBoxes(sb, 8 * k, 4 * k).map((g) => ({ box: g.box, strokes: g.members.length }));
 }
 function expectedRect(rec) {
   const b = rec.body; const w = b.text.length * b.fontSize * 0.6; const h = b.fontSize * 0.7;
@@ -113,17 +116,18 @@ else {
   for (const [key, c] of Object.entries(CHECK)) {
     const rec = strings.find((r) => r.body.text === c.text && r.body.layerId === c.layer);
     if (!rec) { fail.push(`工程里找不到 ${key === 'bottom' ? '底层' : '顶层'} STRING "${c.text}"`); continue; }
-    const box = expectedRect(rec); const pad = 14;                 // 字形估算框外放 14mil（真实字形比 0.6em 略宽）
-    const inText = glyphs(gerberStrokes(c.entry)).filter((g) => (g.box.x1 + g.box.x2) / 2 >= box.x1 - pad && (g.box.x1 + g.box.x2) / 2 <= box.x2 + pad
+    const box = expectedRect(rec); const k = (Number(rec.body.fontSize) || 40) / 40;   // 字形/外放阈值随字号缩放（40mil 为基准）
+    const pad = 14 * k;                                                      // 字形估算框外放 14mil（真实字形比 0.6em 略宽）
+    const inText = glyphs(gerberStrokes(c.entry, 45 * k), k).filter((g) => (g.box.x1 + g.box.x2) / 2 >= box.x1 - pad && (g.box.x1 + g.box.x2) / 2 <= box.x2 + pad
       && (g.box.y1 + g.box.y2) / 2 >= box.y1 - pad && (g.box.y1 + g.box.y2) / 2 <= box.y2 + pad);
     const left = inText.slice().sort((a, b) => a.box.x1 - b.box.x1)[0];
     const w = left ? Math.round((left.box.x2 - left.box.x1) * 10) / 10 : null;
-    // 这套描边字体：J ≈ 10.6mil 宽、钩是曲线 → ≥6 段短笔画；N ≈ 14.9mil 宽、直线 → ≤5 段
-    const isJ = left && w <= 12 && left.strokes >= 6;
-    const isN = left && w >= 13 && left.strokes <= 5;
+    // 这套描边字体（40mil）：J ≈ 10.6mil 宽、钩是曲线 → ≥6 段短笔画；N ≈ 14.9mil 宽、直线 → ≤5 段（都按字号缩放）
+    const isJ = left && w <= 12 * k && left.strokes >= 6;
+    const isN = left && w >= 13 * k && left.strokes <= 5;
     const mirrored = isN; const normal = isJ;
     const ok = (c.mirrored ? isN : isJ) && inText.length >= c.text.replace(/ /g, '').length;
-    gerber[key] = { text: c.text, anchor: [rec.body.x, rec.body.y], origin: rec.body.origin, entry: c.entry, expectedBox: Object.fromEntries(Object.entries(box).map(([k, v]) => [k, Math.round(v)])),
+    gerber[key] = { text: c.text, fontSize: rec.body.fontSize, anchor: [rec.body.x, rec.body.y], origin: rec.body.origin, entry: c.entry, expectedBox: Object.fromEntries(Object.entries(box).map(([k2, v]) => [k2, Math.round(v)])),
       glyphsInBox: inText.length, leftGlyphWidth: w, leftGlyphSegments: left ? left.strokes : 0, mirrored, normal, expectMirrored: c.mirrored, ok: !!ok };
     info(`Gerber ${key === 'bottom' ? '底层 GBO' : '顶层 GTO'}「${c.text}」：范围内 ${inText.length} 个字形，最左字形宽 ${w} mil / ${left ? left.strokes : 0} 段 → ${isN ? '镜像的 N（镜像字）' : isJ ? '正向的 J（正向字）' : '认不出'}，期望 ${c.mirrored ? '镜像字（板底可读）' : '正向字'} → ${ok ? 'OK' : 'FAIL'}`);
     if (!ok) fail.push(`Gerber ${c.entry} 的「${c.text}」不是${c.mirrored ? '镜像字（底层丝印从板底看会是反的）' : '正向字'}`);
@@ -141,7 +145,7 @@ if (fs.existsSync(GERBER)) {
     const pads = pg.pads.filter((p) => c.layers.includes(p.layer));
     const hitPads = new Map();                            // "REF.num" → 压到的笔画段数
     let strokesInPads = 0;
-    for (const [a, b] of gerberStrokes(c.entry, true)) {  // 含封装轮廓线：轮廓进焊盘同样算
+    for (const [a, b] of gerberStrokes(c.entry, Infinity)) {  // 含封装轮廓线（长线也算）：轮廓进焊盘同样算违例
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const steps = Math.max(1, Math.ceil(len / 2));
       const touched = new Set();
       for (let i2 = 0; i2 <= steps; i2 += 1) {            // 沿笔画每 2mil 取样
