@@ -55,31 +55,34 @@
       "lcsc": "C2689704"
     },
     "at": [
-      1100,
-      178,
-      0
+      828,
+      323,
+      180
     ],
     "bodyMM": {
       "x1": 54.11,
       "x2": 69.86,
-      "y1": 3.52,
-      "y2": 14.22,
+      "y1": 3.51,
+      "y2": 14.2,
       "w": 15.75,
       "h": 10.7
     },
-    "exit": "right（开口朝板右边外）",
+    "angle": 180,
+    "openSide": -1,
+    "backMM": 54.11,
+    "exit": "right（插口朝板右边外）",
     "faceMM": 69.86,
     "faceToEdgeMM": 1.22,
     "plugEnvelopeMM": {
       "shape": "⌀11 × 30",
       "x1": 69.86,
       "x2": 99.86,
-      "y1": 4.01,
-      "y2": 15.01,
-      "centerlineMM": 9.51
+      "y1": 2.71,
+      "y2": 13.71,
+      "centerlineMM": 8.21
     },
-    "gapToInnerMM": 1.513,
-    "gapToJ3MM": 2.387
+    "gapToInnerMM": 1.511,
+    "gapToJ3MM": 2.403
   },
   "moduleKeepout": {
     "xMaxBoardMil": -20,
@@ -186,10 +189,10 @@
       "y2": 1552.559
     },
     "J1": {
-      "x1": 654.0550000000001,
-      "y1": 40.204999999999984,
-      "x2": 1274.055,
-      "y2": 461.425
+      "x1": 653.9449999999999,
+      "y1": 39.57499999999993,
+      "x2": 1273.945,
+      "y2": 460.7950000000001
     }
   },
   "counts": {
@@ -204,8 +207,8 @@
     "board-to-module-keepout": 0.508,
     "plug-to-body": 1.027,
     "plug-to-plug": 1.027,
-    "jack-pad-to-edge": 1.032,
-    "jack-face-to-edge": 1.218
+    "jack-pad-to-edge": 3.615,
+    "jack-face-to-edge": 1.221
   },
   "violations": [],
   "offBoard": [],
@@ -467,10 +470,10 @@
       "envelopeMM": {
         "x1": 69.86,
         "x2": 99.86,
-        "y1": 4.01,
-        "y2": 15.01
+        "y1": 2.71,
+        "y2": 13.71
       },
-      "exit": "right（开口朝板右边外，⌀11×30 插头包络伸到板右边外）"
+      "exit": "right（插口朝板右边外，⌀11×30 插头包络伸到板右边外）"
     },
     "note": "包络 = 出线口平面向外 plugLength × 本体长度；与其它顶面器件的本体/包络比对。内列包络越过模块上方（高度：帽板顶面以上）。"
   },
@@ -479,7 +482,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J2",
-      "gapMM": 1.513,
+      "gapMM": 1.511,
       "minMM": 1.016,
       "ok": true
     },
@@ -487,7 +490,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J3",
-      "gapMM": 2.387,
+      "gapMM": 2.403,
       "minMM": 1.016,
       "ok": true
     },
@@ -495,7 +498,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J4",
-      "gapMM": 28.781,
+      "gapMM": 28.797,
       "minMM": 1.016,
       "ok": true
     },
@@ -503,7 +506,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J5",
-      "gapMM": 3.257,
+      "gapMM": 3.27,
       "minMM": 1.016,
       "ok": true
     },
@@ -511,7 +514,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J6",
-      "gapMM": 15.885,
+      "gapMM": 15.901,
       "minMM": 1.016,
       "ok": true
     },
@@ -639,7 +642,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J2",
-      "gapMM": 17.261,
+      "gapMM": 17.259,
       "minMM": 1.016,
       "ok": true
     },
@@ -647,7 +650,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J2",
-      "gapMM": 26.103,
+      "gapMM": 26.101,
       "minMM": 1.016,
       "ok": true
     },
@@ -655,7 +658,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J3",
-      "gapMM": 6.41,
+      "gapMM": 6.846,
       "minMM": 1.016,
       "ok": true
     },
@@ -663,7 +666,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J3",
-      "gapMM": 1.597,
+      "gapMM": 2.892,
       "minMM": 1.016,
       "ok": true
     },
@@ -671,7 +674,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J4",
-      "gapMM": 32.852,
+      "gapMM": 33.959,
       "minMM": 1.016,
       "ok": true
     },
@@ -679,7 +682,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J4",
-      "gapMM": 38.245,
+      "gapMM": 39.2,
       "minMM": 1.016,
       "ok": true
     },
@@ -687,7 +690,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J5",
-      "gapMM": 17.388,
+      "gapMM": 17.588,
       "minMM": 1.016,
       "ok": true
     },
@@ -695,7 +698,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J5",
-      "gapMM": 26.187,
+      "gapMM": 26.32,
       "minMM": 1.016,
       "ok": true
     },
@@ -703,7 +706,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J6",
-      "gapMM": 22.883,
+      "gapMM": 23.752,
       "minMM": 1.016,
       "ok": true
     },
@@ -711,7 +714,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J6",
-      "gapMM": 30.118,
+      "gapMM": 30.782,
       "minMM": 1.016,
       "ok": true
     },
@@ -719,7 +722,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J1",
-      "gapMM": 10.355,
+      "gapMM": 10.353,
       "minMM": 1.016,
       "ok": true
     },
@@ -727,7 +730,7 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J1",
-      "gapMM": 26.103,
+      "gapMM": 26.101,
       "minMM": 1.016,
       "ok": true
     },
@@ -799,7 +802,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J1",
-      "gapMM": 2.387,
+      "gapMM": 2.403,
       "minMM": 1.016,
       "ok": true
     },
@@ -807,7 +810,7 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J1",
-      "gapMM": 1.597,
+      "gapMM": 2.892,
       "minMM": 1.016,
       "ok": true
     },
@@ -879,7 +882,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J1",
-      "gapMM": 30.55,
+      "gapMM": 30.564,
       "minMM": 1.016,
       "ok": true
     },
@@ -887,7 +890,7 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J1",
-      "gapMM": 38.245,
+      "gapMM": 39.2,
       "minMM": 1.016,
       "ok": true
     },
@@ -959,7 +962,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J1",
-      "gapMM": 10.75,
+      "gapMM": 10.751,
       "minMM": 1.016,
       "ok": true
     },
@@ -967,7 +970,7 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J1",
-      "gapMM": 26.187,
+      "gapMM": 26.32,
       "minMM": 1.016,
       "ok": true
     },
@@ -1039,7 +1042,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J1",
-      "gapMM": 18.902,
+      "gapMM": 18.914,
       "minMM": 1.016,
       "ok": true
     },
@@ -1047,7 +1050,7 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J1",
-      "gapMM": 30.118,
+      "gapMM": 30.782,
       "minMM": 1.016,
       "ok": true
     },
@@ -1119,7 +1122,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 1 → board bottom",
-      "gapMM": 4.91,
+      "gapMM": 3.615,
       "minMM": 0.991,
       "ok": true
     },
@@ -1127,7 +1130,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 1 → board right",
-      "gapMM": 1.337,
+      "gapMM": 14.85,
       "minMM": 0.991,
       "ok": true
     },
@@ -1135,7 +1138,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 2 → board bottom",
-      "gapMM": 4.91,
+      "gapMM": 3.615,
       "minMM": 0.991,
       "ok": true
     },
@@ -1143,7 +1146,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 2 → board right",
-      "gapMM": 7.941,
+      "gapMM": 8.246,
       "minMM": 0.991,
       "ok": true
     },
@@ -1151,7 +1154,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 3 → board bottom",
-      "gapMM": 1.032,
+      "gapMM": 9.693,
       "minMM": 0.991,
       "ok": true
     },
@@ -1159,7 +1162,7 @@
       "kind": "jack-pad-to-edge",
       "a": "J1",
       "b": "pad 3 → board right",
-      "gapMM": 3.285,
+      "gapMM": 10.702,
       "minMM": 0.991,
       "ok": true
     },
@@ -1167,7 +1170,7 @@
       "kind": "jack-face-to-edge",
       "a": "J1",
       "b": "board right edge",
-      "gapMM": 1.218,
+      "gapMM": 1.221,
       "minMM": 1.149,
       "ok": true
     }

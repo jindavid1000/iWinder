@@ -129,8 +129,8 @@
       "lcsc": "C395733"
     }
   ],
-  "elapsed_ms": 46289,
-  "generatedAt": "2026-12-20T12:49:43.888Z",
+  "elapsed_ms": 48104,
+  "generatedAt": "2026-12-20T14:01:32.855Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -149,50 +149,50 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "d95bc575a14f53c1"
+            "sheet": "21e7206f506ee6f8",
+            "id": "05dab0e50e023a3d"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "9d256da67e4312fb"
+            "sheet": "21e7206f506ee6f8",
+            "id": "fae9ea2506dbb7f5"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "f504a4dd6cb9413a"
+            "sheet": "21e7206f506ee6f8",
+            "id": "41fb1f5b23a9c99e"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "0ff81bcfe37d2d66"
+            "sheet": "21e7206f506ee6f8",
+            "id": "cc8058ee08df1edf"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "875e2fcc189f57c7"
+            "sheet": "21e7206f506ee6f8",
+            "id": "22f01af7a3ac360a"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "3a5837a678eff76a"
+            "sheet": "21e7206f506ee6f8",
+            "id": "0a055cf60ad8e398"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "cfe144addc5b8d2a"
+            "sheet": "21e7206f506ee6f8",
+            "id": "8868ae0d3f8085c2"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "9ec4aed9eb62b396",
-            "id": "a452191f878fb4d1"
+            "sheet": "21e7206f506ee6f8",
+            "id": "6549776689c01150"
           }
         ]
       }
@@ -444,7 +444,7 @@
     }
   },
   "post": {
-    "appliedAt": "2026-12-20T12:49:44.086Z",
+    "appliedAt": "2026-12-20T14:01:33.050Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -457,27 +457,98 @@
     ],
     "designatorsHidden": 14,
     "attrRelayered": 24,
-    "recordsAdded": 53,
+    "recordsAdded": 65,
     "silk": {
-      "topStrings": 33,
+      "topStrings": 45,
       "bottomStrings": 13,
       "topPolys": 2,
       "bottomPolys": 4,
       "pour": 1,
-      "jackFootprintSilkTrimmed": 5
+      "jackFootprintSilkTrimmed": 3,
+      "jackFootprintSilkOriented": {
+        "openSide": -1,
+        "front": [
+          {
+            "before": [
+              -440.945,
+              -81.575,
+              "L",
+              -440.945,
+              278.425
+            ],
+            "after": [
+              -440.945,
+              -81.575,
+              "L",
+              -440.945,
+              -1.575
+            ]
+          }
+        ],
+        "back": {
+          "from": [
+            [
+              169.055,
+              166.324,
+              "L",
+              169.055,
+              278.425
+            ],
+            [
+              169.055,
+              -81.575,
+              "L",
+              169.055,
+              30.526
+            ]
+          ],
+          "to": [
+            182.055,
+            -81.575,
+            "L",
+            182.055,
+            278.425
+          ],
+          "shift": 13
+        },
+        "bore": [
+          -1.575,
+          197.807
+        ],
+        "boreFrom": "library bore rectangle",
+        "added": [
+          {
+            "ticket": 1924,
+            "id": "005dad047eaeca9a",
+            "path": [
+              -440.945,
+              197.807,
+              "L",
+              -440.945,
+              278.425
+            ]
+          }
+        ]
+      }
     },
     "jack": {
       "ref": "J1",
       "at": [
-        1100,
-        178,
-        0
+        828,
+        323,
+        180
       ],
-      "bodyMM": {
+      "angle": 180,
+      "openSide": -1,
+      "bodyMil": {
         "w": 620,
         "h": 421.22
       },
-      "face": 1274.055,
+      "bodyMM": {
+        "w": 15.75,
+        "h": 10.7
+      },
+      "face": 1273.945,
       "plugEnvelopeMM": {
         "d": 11,
         "len": 30
@@ -486,20 +557,20 @@
         {
           "num": "1",
           "net": "24V",
-          "x": 1230,
-          "y": 276
+          "x": 698,
+          "y": 225
         },
         {
           "num": "2",
           "net": "GND",
-          "x": 970,
-          "y": 276
+          "x": 958,
+          "y": 225
         },
         {
           "num": "3",
           "net": "GND",
-          "x": 1110,
-          "y": 80
+          "x": 818,
+          "y": 421
         }
       ]
     },

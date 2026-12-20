@@ -3,7 +3,7 @@
 /*
  * verify.js — 客户端复核结果的本地核对（review.sh 的 07 步之后）：
  *  1) 焊盘：client-out/07-padcheck.json 读回的全部焊盘坐标/网络 ↔ layout.js 模型（design.json 摆放 + lib-geo.json 封装焊盘，底层先按 y 镜像再旋转）
- *     逐脚比对（v3.1 共 48 个有网络的焊盘：排母 32 + 端子 13 + DC 母座 3），坐标 ±0.6 mil、网络一致；
+ *     逐脚比对（v3.1/v3.2 共 48 个有网络的焊盘：排母 32 + 端子 13 + DC 母座 3；v3.2 母座 angle=180，J1.1 (698,225) / J1.2 (958,225) / J1.3 (818,421)），坐标 ±0.6 mil、网络一致；
  *  2) 装配面：07-padcheck.json 读回的每个元件 layer ↔ design.json 的 side——排母 H1~H8 必须在底层 layer 2，DC 母座 J1 + 端子 J2~J6 在顶层 layer 1；
  *  3) 网表：客户端导出的 power-shield-netlist-client.enet ↔ design.json 的 parts[].pins 逐网络比对；所有商城件的 Supplier Part == design.json 的 lcsc；
  *  4) BOM：必须是 UTF-8，表头有 Supplier Part，每行都有 LCSC 编号（本板没有安装孔等非商城件）。
