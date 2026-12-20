@@ -1,0 +1,987 @@
+{
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/design.json",
+  "name": "power-shield-dcp3512",
+  "schematic": {
+    "parts": 18,
+    "blocks": [
+      "DCP3512 MODULE OUTPUT SOCKETS (TOP SIDE)",
+      "24V IN / 24V OUT -> MODULE",
+      "POWER BUS -> ESP32-SHIELD J1 + SPARES (BOTTOM SIDE)",
+      "OPTIONAL 100nF (DNP)",
+      "MOUNTING HOLES"
+    ],
+    "wiring": "ai-authored",
+    "segments": 31,
+    "flags": 31,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 18,
+    "mode": "routed",
+    "source": "client-update",
+    "layout": "ai-authored",
+    "tracks": 28,
+    "vias": 0,
+    "board": {
+      "width": 4881,
+      "height": 3228
+    },
+    "rats": 1
+  },
+  "bom": [
+    {
+      "ref": "H1",
+      "device": "HDR-F_2.54_1x2P",
+      "value": "HDR-F-1x2 2.54",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "lcsc": "C49661"
+    },
+    {
+      "ref": "H2",
+      "device": "HDR-F_2.54_1x2P",
+      "value": "HDR-F-1x2 2.54",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "lcsc": "C49661"
+    },
+    {
+      "ref": "H3",
+      "device": "HDR-F_2.54_1x2P",
+      "value": "HDR-F-1x2 2.54",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "lcsc": "C49661"
+    },
+    {
+      "ref": "H4",
+      "device": "HDR-F_2.54_1x2P",
+      "value": "HDR-F-1x2 2.54",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "lcsc": "C49661"
+    },
+    {
+      "ref": "J3",
+      "device": "DB2EV-5.08-5P-GN",
+      "value": "DB2EV-5.08-5P-GN",
+      "footprint": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
+      "lcsc": "C395763"
+    },
+    {
+      "ref": "J1",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J2",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J6",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J4",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J5",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "C1",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "value": "100nF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "lcsc": "C254067"
+    },
+    {
+      "ref": "C2",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "value": "100nF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "lcsc": "C254067"
+    },
+    {
+      "ref": "C3",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "value": "100nF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "lcsc": "C254067"
+    },
+    {
+      "ref": "C4",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "value": "100nF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "lcsc": "C254067"
+    },
+    {
+      "ref": "MH1",
+      "device": "安装孔1",
+      "value": "M3",
+      "footprint": "FP_MOUNT_HOLE_M3",
+      "lcsc": null
+    },
+    {
+      "ref": "MH2",
+      "device": "安装孔2",
+      "value": "M3",
+      "footprint": "FP_MOUNT_HOLE_M3",
+      "lcsc": null
+    },
+    {
+      "ref": "MH3",
+      "device": "安装孔3",
+      "value": "M3",
+      "footprint": "FP_MOUNT_HOLE_M3",
+      "lcsc": null
+    },
+    {
+      "ref": "MH4",
+      "device": "安装孔4",
+      "value": "M3",
+      "footprint": "FP_MOUNT_HOLE_M3",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 49801,
+  "generatedAt": "2026-12-20T04:33:37.624Z",
+  "issues": [],
+  "schDrc": {
+    "passed": true,
+    "counts": {
+      "fatalError": 0,
+      "error": 0,
+      "warn": 1
+    },
+    "total": 1,
+    "violations": [
+      {
+        "type": "warn",
+        "rule": "ATTRMATCHCODE",
+        "net": null,
+        "primitives": [
+          {
+            "name": "H1($1I6)",
+            "designator": null,
+            "sheet": "f8fd7cade53f63d6",
+            "id": "a09102c5a5760e9f"
+          },
+          {
+            "name": "H2($1I7)",
+            "designator": null,
+            "sheet": "f8fd7cade53f63d6",
+            "id": "2a8de4eb745ee4bd"
+          },
+          {
+            "name": "H3($1I8)",
+            "designator": null,
+            "sheet": "f8fd7cade53f63d6",
+            "id": "134499f9ea8fdaae"
+          },
+          {
+            "name": "H4($1I9)",
+            "designator": null,
+            "sheet": "f8fd7cade53f63d6",
+            "id": "3e6177e8455ce6e1"
+          }
+        ]
+      }
+    ]
+  },
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 50,
+          "pins": 66,
+          "nets": 6,
+          "unconnected": 4
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 35,
+          "nets": 6
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 31,
+        "nets": 6,
+        "parts": 18
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 35
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 31,
+          "nets": 6,
+          "parts": 18
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 35
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "intent": {
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "polarity",
+        "parts": 4
+      }
+    ],
+    "stats": {
+      "rules": 8,
+      "ran": 1
+    }
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
+        "findings": [],
+        "score": 100,
+        "counts": {
+          "parts": 18,
+          "wires": 31
+        }
+      }
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"GND\" is not fully routed (14 pads in 14 disconnected groups)",
+        "net": "GND",
+        "pads": 14,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      }
+    ],
+    "errors": 1,
+    "warnings": 1,
+    "score": 84,
+    "counts": {
+      "pads": 35,
+      "tracks": 28,
+      "vias": 0,
+      "pours": 0
+    }
+  },
+  "post": {
+    "appliedAt": "2026-12-20T04:33:37.834Z",
+    "terminalsFlippedToBottom": [
+      "J3",
+      "J1",
+      "J2",
+      "J6",
+      "J4",
+      "J5"
+    ],
+    "designatorsHidden": 18,
+    "attrRelayered": 18,
+    "recordsAdded": 68,
+    "silk": {
+      "topStrings": 26,
+      "bottomStrings": 34,
+      "topPolys": 7,
+      "pour": 1
+    },
+    "drc": {
+      "mode": "routed",
+      "skipped": [],
+      "findings": [],
+      "errors": 0,
+      "warnings": 0,
+      "score": 100,
+      "counts": {
+        "pads": 35,
+        "tracks": 28,
+        "vias": 0,
+        "pours": 1
+      }
+    },
+    "validate": {
+      "errors": [],
+      "warnings": []
+    },
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 31,
+          "nets": 6,
+          "parts": 18
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 35
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "client": {
+      "at": "2026-12-20T04:34:17.802Z",
+      "padCheck": {
+        "checked": 35,
+        "mismatches": 0,
+        "detail": {
+          "J3": {
+            "1": {
+              "want": [
+                3686,
+                200,
+                "24V"
+              ],
+              "got": [
+                3686,
+                200,
+                "24V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                3886,
+                200,
+                "12V"
+              ],
+              "got": [
+                3886,
+                200,
+                "12V"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                4086,
+                200,
+                "5V"
+              ],
+              "got": [
+                4086,
+                200,
+                "5V"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                4286,
+                200,
+                "3V3"
+              ],
+              "got": [
+                4286,
+                200,
+                "3V3"
+              ],
+              "ok": true
+            },
+            "5": {
+              "want": [
+                4486,
+                200,
+                "GND"
+              ],
+              "got": [
+                4486,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J1": {
+            "1": {
+              "want": [
+                3026,
+                200,
+                "24V"
+              ],
+              "got": [
+                3026,
+                200,
+                "24V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                3226,
+                200,
+                "GND"
+              ],
+              "got": [
+                3226,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J2": {
+            "1": {
+              "want": [
+                2366,
+                200,
+                "24V"
+              ],
+              "got": [
+                2366,
+                200,
+                "24V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                2566,
+                200,
+                "GND"
+              ],
+              "got": [
+                2566,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J6": {
+            "1": {
+              "want": [
+                1706,
+                200,
+                "12V"
+              ],
+              "got": [
+                1706,
+                200,
+                "12V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1906,
+                200,
+                "GND"
+              ],
+              "got": [
+                1906,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J4": {
+            "1": {
+              "want": [
+                1046,
+                200,
+                "ADJ"
+              ],
+              "got": [
+                1046,
+                200,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1246,
+                200,
+                "GND"
+              ],
+              "got": [
+                1246,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J5": {
+            "1": {
+              "want": [
+                386,
+                200,
+                "5V"
+              ],
+              "got": [
+                386,
+                200,
+                "5V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                586,
+                200,
+                "GND"
+              ],
+              "got": [
+                586,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "H1": {
+            "1": {
+              "want": [
+                3818,
+                758,
+                "3V3"
+              ],
+              "got": [
+                3818,
+                758,
+                "3V3"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                3818,
+                658,
+                "GND"
+              ],
+              "got": [
+                3818,
+                658,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "H2": {
+            "1": {
+              "want": [
+                2900,
+                758,
+                "5V"
+              ],
+              "got": [
+                2900,
+                758,
+                "5V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                2900,
+                658,
+                "GND"
+              ],
+              "got": [
+                2900,
+                658,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "H3": {
+            "1": {
+              "want": [
+                1981,
+                758,
+                "12V"
+              ],
+              "got": [
+                1981,
+                758,
+                "12V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1981,
+                658,
+                "GND"
+              ],
+              "got": [
+                1981,
+                658,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "H4": {
+            "1": {
+              "want": [
+                1063,
+                758,
+                "ADJ"
+              ],
+              "got": [
+                1063,
+                758,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1063,
+                658,
+                "GND"
+              ],
+              "got": [
+                1063,
+                658,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "C1": {
+            "1": {
+              "want": [
+                3818,
+                953,
+                "3V3"
+              ],
+              "got": [
+                3818,
+                953,
+                "3V3"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                3818,
+                1053,
+                "GND"
+              ],
+              "got": [
+                3818,
+                1053,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "C2": {
+            "1": {
+              "want": [
+                2900,
+                953,
+                "5V"
+              ],
+              "got": [
+                2900,
+                953,
+                "5V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                2900,
+                1053,
+                "GND"
+              ],
+              "got": [
+                2900,
+                1053,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "C3": {
+            "1": {
+              "want": [
+                1981,
+                953,
+                "12V"
+              ],
+              "got": [
+                1981,
+                953,
+                "12V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1981,
+                1053,
+                "GND"
+              ],
+              "got": [
+                1981,
+                1053,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "C4": {
+            "1": {
+              "want": [
+                1063,
+                953,
+                "ADJ"
+              ],
+              "got": [
+                1063,
+                953,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                1063,
+                1053,
+                "GND"
+              ],
+              "got": [
+                1063,
+                1053,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "MH1": {
+            "1": {
+              "want": [
+                157,
+                157,
+                ""
+              ],
+              "got": [
+                157,
+                157,
+                ""
+              ],
+              "ok": true
+            }
+          },
+          "MH2": {
+            "1": {
+              "want": [
+                4724,
+                157,
+                ""
+              ],
+              "got": [
+                4724,
+                157,
+                ""
+              ],
+              "ok": true
+            }
+          },
+          "MH3": {
+            "1": {
+              "want": [
+                157,
+                3071,
+                ""
+              ],
+              "got": [
+                157,
+                3071,
+                ""
+              ],
+              "ok": true
+            }
+          },
+          "MH4": {
+            "1": {
+              "want": [
+                4724,
+                3071,
+                ""
+              ],
+              "got": [
+                4724,
+                3071,
+                ""
+              ],
+              "ok": true
+            }
+          }
+        }
+      },
+      "drc": {
+        "categories": 1,
+        "violationCount": 14
+      },
+      "drcAfterPour": {
+        "pass": true,
+        "categories": 0
+      },
+      "pour": {
+        "borders": 1,
+        "pouredPrimitives": 1,
+        "subRegionsByBorder": {
+          "61a43f33bddf6c6c": 57
+        }
+      },
+      "localAfterClientSave": {
+        "drc": {
+          "mode": "routed",
+          "skipped": [],
+          "findings": [],
+          "errors": 0,
+          "warnings": 0,
+          "score": 100,
+          "counts": {
+            "pads": 35,
+            "tracks": 28,
+            "vias": 0,
+            "pours": 1
+          }
+        },
+        "validate": {
+          "errors": [],
+          "warnings": []
+        },
+        "netcheck": {
+          "match": true,
+          "summary": {
+            "schematic": {
+              "pins": 31,
+              "nets": 6,
+              "parts": 18
+            },
+            "pcb": [
+              {
+                "pcb": "PCB1",
+                "pads": 35
+              }
+            ],
+            "unconnected": 0
+          },
+          "issues": []
+        }
+      },
+      "files": {
+        "gerber": {
+          "file": "power-shield-dcp3512_gerber.zip",
+          "size": 148944
+        },
+        "pickAndPlace": {
+          "file": "power-shield-dcp3512_pickandplace.xlsx",
+          "size": 8272
+        },
+        "pdf": {
+          "file": "power-shield-dcp3512_pcb.pdf",
+          "size": 663310
+        },
+        "schPng": {
+          "file": "power-shield-dcp3512_schematic.png",
+          "size": 105362
+        },
+        "schSvg": {
+          "file": "power-shield-dcp3512_schematic.svg",
+          "size": 90834
+        },
+        "bom": {
+          "file": "power-shield-dcp3512_bom.csv",
+          "chars": 607
+        },
+        "netlist": {
+          "file": "power-shield-dcp3512_netlist.json",
+          "chars": 30915
+        },
+        "screenshotPcb": "out/*.png",
+        "schNetlist": "out/netlist-client.json"
+      }
+    }
+  }
+}

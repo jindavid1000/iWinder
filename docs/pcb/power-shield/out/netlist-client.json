@@ -1,0 +1,235 @@
+{
+  "version": "2.0.0",
+  "projectId": "4dd8b1b630bc1433b9bddbf446be97cf09d8c6b518721f76d135623fe1ea0ff5",
+  "parts": [
+    {
+      "ref": "C1",
+      "name": "={Value}",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "name": "={Value}",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "name": "={Value}",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "pins": {
+        "1": "12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "name": "={Value}",
+      "device": "CC1H104ZA1PD3F5O30MF",
+      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+      "pins": {
+        "1": "ADJ",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "H1",
+      "name": null,
+      "device": "HDR-F_2.54_1x2P",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "H2",
+      "name": null,
+      "device": "HDR-F_2.54_1x2P",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "H3",
+      "name": null,
+      "device": "HDR-F_2.54_1x2P",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "pins": {
+        "1": "12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "H4",
+      "name": null,
+      "device": "HDR-F_2.54_1x2P",
+      "footprint": "HDR-TH_2P-P2.54-V-F",
+      "pins": {
+        "1": "ADJ",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "pins": {
+        "1": "24V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "pins": {
+        "1": "24V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J3",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-5P-GN",
+      "footprint": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
+      "pins": {
+        "1": "24V",
+        "2": "12V",
+        "3": "5V",
+        "4": "3V3",
+        "5": "GND"
+      }
+    },
+    {
+      "ref": "J4",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "pins": {
+        "1": "ADJ",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J5",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J6",
+      "name": "={Manufacturer Part}",
+      "device": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "pins": {
+        "1": "12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "MH1",
+      "name": "安装孔1",
+      "device": "安装孔1",
+      "footprint": "MOUNT_HOLE_M3",
+      "pins": {
+        "1": ""
+      }
+    },
+    {
+      "ref": "MH2",
+      "name": "安装孔2",
+      "device": "安装孔2",
+      "footprint": "MOUNT_HOLE_M3",
+      "pins": {
+        "1": ""
+      }
+    },
+    {
+      "ref": "MH3",
+      "name": "安装孔3",
+      "device": "安装孔3",
+      "footprint": "MOUNT_HOLE_M3",
+      "pins": {
+        "1": ""
+      }
+    },
+    {
+      "ref": "MH4",
+      "name": "安装孔4",
+      "device": "安装孔4",
+      "footprint": "MOUNT_HOLE_M3",
+      "pins": {
+        "1": ""
+      }
+    }
+  ],
+  "nets": {
+    "12V": [
+      "C3.1",
+      "H3.1",
+      "J3.2",
+      "J6.1"
+    ],
+    "24V": [
+      "J1.1",
+      "J2.1",
+      "J3.1"
+    ],
+    "3V3": [
+      "C1.1",
+      "H1.1",
+      "J3.4"
+    ],
+    "5V": [
+      "C2.1",
+      "H2.1",
+      "J3.3",
+      "J5.1"
+    ],
+    "ADJ": [
+      "C4.1",
+      "H4.1",
+      "J4.1"
+    ],
+    "GND": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "H1.2",
+      "H2.2",
+      "H3.2",
+      "H4.2",
+      "J1.2",
+      "J2.2",
+      "J3.5",
+      "J4.2",
+      "J5.2",
+      "J6.2"
+    ]
+  },
+  "stats": {
+    "parts": 18,
+    "pins": 35,
+    "nets": 6
+  }
+}

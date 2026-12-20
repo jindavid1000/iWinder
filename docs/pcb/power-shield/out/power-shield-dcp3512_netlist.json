@@ -1,0 +1,1029 @@
+{
+  "version": "2.0.0",
+  "projectId": "4dd8b1b630bc1433b9bddbf446be97cf09d8c6b518721f76d135623fe1ea0ff5",
+  "components": {
+    "gge15": {
+      "props": {
+        "Footprint": "2e5ebdf31422b78e",
+        "Designator": "C1",
+        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
+        "Supplier Part": "C254067",
+        "Manufacturer": "Dersonic(德尔创)",
+        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
+        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
+        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
+        "Value": "100nF",
+        "Tolerance": "-20%~+80%",
+        "Voltage Rating": "50V",
+        "Pin Spacing": "2.54mm",
+        "Temperature Coefficient": "Y5V",
+        "Diameter": "5.3mm",
+        "Body Thickness": "2.2mm",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
+        "Unique ID": "gge15",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I16",
+        "DeviceName": "CC1H104ZA1PD3F5O30MF",
+        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+        "Device": "540aaea21aaeb0eb",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge16": {
+      "props": {
+        "Footprint": "2e5ebdf31422b78e",
+        "Designator": "C2",
+        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
+        "Supplier Part": "C254067",
+        "Manufacturer": "Dersonic(德尔创)",
+        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
+        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
+        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
+        "Value": "100nF",
+        "Tolerance": "-20%~+80%",
+        "Voltage Rating": "50V",
+        "Pin Spacing": "2.54mm",
+        "Temperature Coefficient": "Y5V",
+        "Diameter": "5.3mm",
+        "Body Thickness": "2.2mm",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
+        "Unique ID": "gge16",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I17",
+        "DeviceName": "CC1H104ZA1PD3F5O30MF",
+        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+        "Device": "540aaea21aaeb0eb",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge17": {
+      "props": {
+        "Footprint": "2e5ebdf31422b78e",
+        "Designator": "C3",
+        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
+        "Supplier Part": "C254067",
+        "Manufacturer": "Dersonic(德尔创)",
+        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
+        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
+        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
+        "Value": "100nF",
+        "Tolerance": "-20%~+80%",
+        "Voltage Rating": "50V",
+        "Pin Spacing": "2.54mm",
+        "Temperature Coefficient": "Y5V",
+        "Diameter": "5.3mm",
+        "Body Thickness": "2.2mm",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
+        "Unique ID": "gge17",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I18",
+        "DeviceName": "CC1H104ZA1PD3F5O30MF",
+        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+        "Device": "540aaea21aaeb0eb",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge18": {
+      "props": {
+        "Footprint": "2e5ebdf31422b78e",
+        "Designator": "C4",
+        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
+        "Supplier Part": "C254067",
+        "Manufacturer": "Dersonic(德尔创)",
+        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
+        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
+        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
+        "Value": "100nF",
+        "Tolerance": "-20%~+80%",
+        "Voltage Rating": "50V",
+        "Pin Spacing": "2.54mm",
+        "Temperature Coefficient": "Y5V",
+        "Diameter": "5.3mm",
+        "Body Thickness": "2.2mm",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
+        "Unique ID": "gge18",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I19",
+        "DeviceName": "CC1H104ZA1PD3F5O30MF",
+        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
+        "Device": "540aaea21aaeb0eb",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge5": {
+      "props": {
+        "Footprint": "348274047f9558d1",
+        "Designator": "H1",
+        "Add into BOM": "yes",
+        "Supplier Part": "C49661",
+        "Supplier Footprint": "插件",
+        "3D Model": "a9450ef445564560a104363b9aacde4e",
+        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
+        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge5",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I6",
+        "DeviceName": "HDR-F_2.54_1x2P",
+        "FootprintName": "HDR-TH_2P-P2.54-V-F",
+        "Device": "d07be38df335910e",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge6": {
+      "props": {
+        "Footprint": "348274047f9558d1",
+        "Designator": "H2",
+        "Add into BOM": "yes",
+        "Supplier Part": "C49661",
+        "Supplier Footprint": "插件",
+        "3D Model": "a9450ef445564560a104363b9aacde4e",
+        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
+        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge6",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I7",
+        "DeviceName": "HDR-F_2.54_1x2P",
+        "FootprintName": "HDR-TH_2P-P2.54-V-F",
+        "Device": "d07be38df335910e",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge7": {
+      "props": {
+        "Footprint": "348274047f9558d1",
+        "Designator": "H3",
+        "Add into BOM": "yes",
+        "Supplier Part": "C49661",
+        "Supplier Footprint": "插件",
+        "3D Model": "a9450ef445564560a104363b9aacde4e",
+        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
+        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge7",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I8",
+        "DeviceName": "HDR-F_2.54_1x2P",
+        "FootprintName": "HDR-TH_2P-P2.54-V-F",
+        "Device": "d07be38df335910e",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge8": {
+      "props": {
+        "Footprint": "348274047f9558d1",
+        "Designator": "H4",
+        "Add into BOM": "yes",
+        "Supplier Part": "C49661",
+        "Supplier Footprint": "插件",
+        "3D Model": "a9450ef445564560a104363b9aacde4e",
+        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
+        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge8",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I9",
+        "DeviceName": "HDR-F_2.54_1x2P",
+        "FootprintName": "HDR-TH_2P-P2.54-V-F",
+        "Device": "d07be38df335910e",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge10": {
+      "props": {
+        "Footprint": "a36919373afaff58",
+        "Designator": "J1",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C395733",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-2P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-2P-GN/376480.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "5767fd9142534b67822e9db144baeb64",
+        "3D Model Title": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "3D Model Transform": "399.999,334.645,0,0,0,0,0,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-2P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge10",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I11",
+        "DeviceName": "DB2EV-5.08-2P-GN",
+        "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "Device": "977c420b850068fc",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge11": {
+      "props": {
+        "Footprint": "a36919373afaff58",
+        "Designator": "J2",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C395733",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-2P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-2P-GN/376480.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "5767fd9142534b67822e9db144baeb64",
+        "3D Model Title": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "3D Model Transform": "399.999,334.645,0,0,0,0,0,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-2P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge11",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I12",
+        "DeviceName": "DB2EV-5.08-2P-GN",
+        "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "Device": "977c420b850068fc",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge9": {
+      "props": {
+        "Footprint": "3964feb9d0416497",
+        "Designator": "J3",
+        "LCSC Part Name": "无固定装置 1x5P 5.08mm 排数:1 每排P数:5",
+        "Supplier Part": "C395763",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-5P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-5P-GN/376510.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "578c8f0a51ac43b98cf34d4e2b94416e",
+        "3D Model Title": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
+        "3D Model Transform": "999.998,334.645,0,0,0,0,0.039,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x5P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "5P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "5",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-5P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x5P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:5;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge9",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I10",
+        "DeviceName": "DB2EV-5.08-5P-GN",
+        "FootprintName": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
+        "Device": "23a9e975bef36bbf",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge13": {
+      "props": {
+        "Footprint": "a36919373afaff58",
+        "Designator": "J4",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C395733",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-2P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-2P-GN/376480.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "5767fd9142534b67822e9db144baeb64",
+        "3D Model Title": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "3D Model Transform": "399.999,334.645,0,0,0,0,0,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-2P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge13",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I14",
+        "DeviceName": "DB2EV-5.08-2P-GN",
+        "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "Device": "977c420b850068fc",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge14": {
+      "props": {
+        "Footprint": "a36919373afaff58",
+        "Designator": "J5",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C395733",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-2P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-2P-GN/376480.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "5767fd9142534b67822e9db144baeb64",
+        "3D Model Title": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "3D Model Transform": "399.999,334.645,0,0,0,0,0,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-2P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge14",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I15",
+        "DeviceName": "DB2EV-5.08-2P-GN",
+        "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "Device": "977c420b850068fc",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge12": {
+      "props": {
+        "Footprint": "a36919373afaff58",
+        "Designator": "J6",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C395733",
+        "Manufacturer": "DORABO(地博电气)",
+        "Manufacturer Part": "DB2EV-5.08-2P-GN",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/DB2EV-5.08-2P-GN/376480.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "5767fd9142534b67822e9db144baeb64",
+        "3D Model Title": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "3D Model Transform": "399.999,334.645,0,0,0,0,0,-19.685,-157.48",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "630V",
+        "Wire Gauge - AWG": "-",
+        "Wire Gauge - mm2": "-",
+        "Operating Temperature": "-40℃~+105℃",
+        "Connection Type": "-",
+        "Outlet Direction (Vertical Basis)": "-",
+        "Name": "DB2EV-5.08-2P-GN",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge12",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I13",
+        "DeviceName": "DB2EV-5.08-2P-GN",
+        "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+        "Device": "977c420b850068fc",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge1": {
+      "props": {
+        "Footprint": "42a011a624b5edb1",
+        "Designator": "MH1",
+        "Name": "安装孔1",
+        "Description": "",
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Relevance": "[]",
+        "DeviceName": "安装孔1",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "a65e34ef556f821f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge2": {
+      "props": {
+        "Footprint": "42a011a624b5edb1",
+        "Designator": "MH2",
+        "Name": "安装孔2",
+        "Description": "",
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Relevance": "[]",
+        "DeviceName": "安装孔2",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "887f20aa79ed6252",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge3": {
+      "props": {
+        "Footprint": "42a011a624b5edb1",
+        "Designator": "MH3",
+        "Name": "安装孔3",
+        "Description": "",
+        "Unique ID": "gge3",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I4",
+        "Relevance": "[]",
+        "DeviceName": "安装孔3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "cc575938848d2f1f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge4": {
+      "props": {
+        "Footprint": "42a011a624b5edb1",
+        "Designator": "MH4",
+        "Name": "安装孔4",
+        "Description": "",
+        "Unique ID": "gge4",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I5",
+        "Relevance": "[]",
+        "DeviceName": "安装孔4",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "bbb8eb54ca9d3b9e",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.127,
+            "max": 2.54
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.20299934,
+            "max": 2.54
+          }
+        }
+      }
+    },
+    "netRule": {
+      "3V3": {
+        "net": "3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "5V": {
+        "net": "5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "12V": {
+        "net": "12V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADJ": {
+        "net": "ADJ",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "24V": {
+        "net": "24V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPair": {},
+  "differentialPairGroups": {}
+}

@@ -1,0 +1,5 @@
+# 过程文件：build.sh 每次重建都会生成，不入库
+t/
+build.log
+geo.json
+lib-geo.err

@@ -18,6 +18,10 @@
  * resulting PCB netlist is complete by construction — no netlist comparison is
  * needed afterwards.
  *
+ * Local patch (iWinder, client 4.1.128): sch_SourcePrimitive* writes take effect
+ * asynchronously (~1 s). Saving right after the last add() persisted nothing, so
+ * every sch_Document.save() below is preceded by a 1500 ms wait.
+ *
  * Placement uses two headless sessions: one places the symbols (and saves), a
  * second reopens the project for the PCB import — the client only exposes
  * freshly placed primitives to its netlist engine after a reload. The DRC check
@@ -393,7 +397,7 @@ for (const w of plan.wires || []) {
     }
   }
 }
-await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
 return out;
 `;
 
@@ -422,7 +426,7 @@ for (const f of plan.flags || []) {
     out.flags.push({ net: f.net, ok: false, error: String(e && e.message || e) });
   }
 }
-await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
 return out;
 `;
 
@@ -456,7 +460,7 @@ for (const s of plan.sch || []) {
   }
 }
 // the import reads the schematic source: persist the symbols first
-await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
 return out;
 `;
 
@@ -642,7 +646,7 @@ for (const [pageName, items] of byPage) {
     }
   }
 }
-await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
 return out;
 `;
 
@@ -682,7 +686,7 @@ for (const a of plan.attrs || []) {
   }
   out.attrs.push(rec);
 }
-await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
 return out;
 `;
 

@@ -1,0 +1,1514 @@
+{
+  "units": {
+    "pcb": "mil",
+    "schematic": "sheet units"
+  },
+  "parts": [
+    {
+      "ref": "H1",
+      "sheet": 1,
+      "bbox": {
+        "x1": -5,
+        "y1": -15,
+        "x2": 15,
+        "y2": 15
+      },
+      "place": [
+        200,
+        640,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "3V3",
+          "at": [
+            -15,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            185,
+            645
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -15,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            185,
+            635
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "H2",
+      "sheet": 1,
+      "bbox": {
+        "x1": -5,
+        "y1": -15,
+        "x2": 15,
+        "y2": 15
+      },
+      "place": [
+        340,
+        640,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "5V",
+          "at": [
+            -15,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            325,
+            645
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -15,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            325,
+            635
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "H3",
+      "sheet": 1,
+      "bbox": {
+        "x1": -5,
+        "y1": -15,
+        "x2": 15,
+        "y2": 15
+      },
+      "place": [
+        480,
+        640,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "12V",
+          "at": [
+            -15,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            465,
+            645
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -15,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            465,
+            635
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "H4",
+      "sheet": 1,
+      "bbox": {
+        "x1": -5,
+        "y1": -15,
+        "x2": 15,
+        "y2": 15
+      },
+      "place": [
+        620,
+        640,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "ADJ",
+          "at": [
+            -15,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            605,
+            645
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -15,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            605,
+            635
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -30,
+        "x2": 10,
+        "y2": 30
+      },
+      "place": [
+        200,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "24V",
+          "at": [
+            -20,
+            20
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            340
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "12V",
+          "at": [
+            -20,
+            10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            330
+          ]
+        },
+        {
+          "num": "3",
+          "name": "3",
+          "net": "5V",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            320
+          ]
+        },
+        {
+          "num": "4",
+          "name": "4",
+          "net": "3V3",
+          "at": [
+            -20,
+            -10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            310
+          ]
+        },
+        {
+          "num": "5",
+          "name": "5",
+          "net": "GND",
+          "at": [
+            -20,
+            -20
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -15,
+        "x2": 10,
+        "y2": 15
+      },
+      "place": [
+        200,
+        480,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "24V",
+          "at": [
+            -20,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            485
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            180,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -15,
+        "x2": 10,
+        "y2": 15
+      },
+      "place": [
+        360,
+        480,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "24V",
+          "at": [
+            -20,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            340,
+            485
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            340,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J6",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -15,
+        "x2": 10,
+        "y2": 15
+      },
+      "place": [
+        680,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "12V",
+          "at": [
+            -20,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            660,
+            325
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            660,
+            315
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -15,
+        "x2": 10,
+        "y2": 15
+      },
+      "place": [
+        400,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "ADJ",
+          "at": [
+            -20,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            380,
+            325
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            380,
+            315
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J5",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -15,
+        "x2": 10,
+        "y2": 15
+      },
+      "place": [
+        540,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "5V",
+          "at": [
+            -20,
+            5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            520,
+            325
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            -5
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            520,
+            315
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "sheet": 1,
+      "bbox": {
+        "x1": -8.5,
+        "y1": -10.5,
+        "x2": 8.5,
+        "y2": 10.5
+      },
+      "place": [
+        520,
+        480,
+        180
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "3V3",
+          "at": [
+            0,
+            -20
+          ],
+          "rotation": 270,
+          "length": 10,
+          "sheetAt": [
+            520,
+            500
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            0,
+            20
+          ],
+          "rotation": 90,
+          "length": 10,
+          "sheetAt": [
+            520,
+            460
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "sheet": 1,
+      "bbox": {
+        "x1": -8.5,
+        "y1": -10.5,
+        "x2": 8.5,
+        "y2": 10.5
+      },
+      "place": [
+        600,
+        480,
+        180
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "5V",
+          "at": [
+            0,
+            -20
+          ],
+          "rotation": 270,
+          "length": 10,
+          "sheetAt": [
+            600,
+            500
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            0,
+            20
+          ],
+          "rotation": 90,
+          "length": 10,
+          "sheetAt": [
+            600,
+            460
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "sheet": 1,
+      "bbox": {
+        "x1": -8.5,
+        "y1": -10.5,
+        "x2": 8.5,
+        "y2": 10.5
+      },
+      "place": [
+        680,
+        480,
+        180
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "12V",
+          "at": [
+            0,
+            -20
+          ],
+          "rotation": 270,
+          "length": 10,
+          "sheetAt": [
+            680,
+            500
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            0,
+            20
+          ],
+          "rotation": 90,
+          "length": 10,
+          "sheetAt": [
+            680,
+            460
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "sheet": 1,
+      "bbox": {
+        "x1": -8.5,
+        "y1": -10.5,
+        "x2": 8.5,
+        "y2": 10.5
+      },
+      "place": [
+        760,
+        480,
+        180
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "ADJ",
+          "at": [
+            0,
+            -20
+          ],
+          "rotation": 270,
+          "length": 10,
+          "sheetAt": [
+            760,
+            500
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            0,
+            20
+          ],
+          "rotation": 90,
+          "length": 10,
+          "sheetAt": [
+            760,
+            460
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "MH1",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -5,
+        "x2": 10,
+        "y2": 5
+      },
+      "place": [
+        820,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "NC",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 0,
+          "length": 10,
+          "sheetAt": [
+            800,
+            320
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "MH2",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -5,
+        "x2": 10,
+        "y2": 5
+      },
+      "place": [
+        880,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "NC",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 0,
+          "length": 10,
+          "sheetAt": [
+            860,
+            320
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "MH3",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -5,
+        "x2": 10,
+        "y2": 5
+      },
+      "place": [
+        940,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "NC",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 0,
+          "length": 10,
+          "sheetAt": [
+            920,
+            320
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "MH4",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -5,
+        "x2": 10,
+        "y2": 5
+      },
+      "place": [
+        1000,
+        320,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "NC",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 0,
+          "length": 10,
+          "sheetAt": [
+            980,
+            320
+          ]
+        }
+      ]
+    }
+  ],
+  "footprints": [
+    {
+      "ref": "H1",
+      "bbox": {
+        "x1": -112.874,
+        "y1": -54.213,
+        "x2": 112.874,
+        "y2": 54.212
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "3V3",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "H2",
+      "bbox": {
+        "x1": -112.874,
+        "y1": -54.213,
+        "x2": 112.874,
+        "y2": 54.212
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "5V",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "H3",
+      "bbox": {
+        "x1": -112.874,
+        "y1": -54.213,
+        "x2": 112.874,
+        "y2": 54.212
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "12V",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "H4",
+      "bbox": {
+        "x1": -112.874,
+        "y1": -54.213,
+        "x2": 112.874,
+        "y2": 54.212
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "ADJ",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 66.929,
+          "height": 66.929,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "bbox": {
+        "x1": -535.021,
+        "y1": -194.469,
+        "x2": 533.6,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "4",
+          "net": "3V3",
+          "at": [
+            200,
+            0
+          ],
+          "width": 110.236,
+          "height": 110.236,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "3",
+          "net": "5V",
+          "at": [
+            0,
+            0
+          ],
+          "width": 110.236,
+          "height": 110.236,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "2",
+          "net": "12V",
+          "at": [
+            -200,
+            0
+          ],
+          "width": 110.236,
+          "height": 110.236,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "24V",
+          "at": [
+            -400,
+            0
+          ],
+          "width": 110.236,
+          "height": 110.236,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "5",
+          "net": "GND",
+          "at": [
+            400,
+            0
+          ],
+          "width": 110.236,
+          "height": 110.236,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "bbox": {
+        "x1": -235.021,
+        "y1": -194.469,
+        "x2": 233.559,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "24V",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "bbox": {
+        "x1": -235.021,
+        "y1": -194.469,
+        "x2": 233.559,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "24V",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J6",
+      "bbox": {
+        "x1": -235.021,
+        "y1": -194.469,
+        "x2": 233.559,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "12V",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "bbox": {
+        "x1": -235.021,
+        "y1": -194.469,
+        "x2": 233.559,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "ADJ",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "J5",
+      "bbox": {
+        "x1": -235.021,
+        "y1": -194.469,
+        "x2": 233.559,
+        "y2": 153.639
+      },
+      "pads": [
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "1",
+          "net": "5V",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 125.984,
+          "height": 125.984,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "bbox": {
+        "x1": -104.05,
+        "y1": -54.050000000000004,
+        "x2": 103.85000000000001,
+        "y2": 53.85
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "3V3",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "bbox": {
+        "x1": -104.05,
+        "y1": -54.050000000000004,
+        "x2": 103.85000000000001,
+        "y2": 53.85
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "5V",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "bbox": {
+        "x1": -104.05,
+        "y1": -54.050000000000004,
+        "x2": 103.85000000000001,
+        "y2": 53.85
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "12V",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "bbox": {
+        "x1": -104.05,
+        "y1": -54.050000000000004,
+        "x2": 103.85000000000001,
+        "y2": 53.85
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "ADJ",
+          "at": [
+            -50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            50,
+            0
+          ],
+          "width": 59.055,
+          "height": 59.055,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "MH1",
+      "bbox": {
+        "x1": -80,
+        "y1": -80,
+        "x2": 80,
+        "y2": 80
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "NC",
+          "at": [
+            0,
+            0
+          ],
+          "width": 160,
+          "height": 160,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 126,
+            "height": 126
+          },
+          "layer": 12,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "MH2",
+      "bbox": {
+        "x1": -80,
+        "y1": -80,
+        "x2": 80,
+        "y2": 80
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "NC",
+          "at": [
+            0,
+            0
+          ],
+          "width": 160,
+          "height": 160,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 126,
+            "height": 126
+          },
+          "layer": 12,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "MH3",
+      "bbox": {
+        "x1": -80,
+        "y1": -80,
+        "x2": 80,
+        "y2": 80
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "NC",
+          "at": [
+            0,
+            0
+          ],
+          "width": 160,
+          "height": 160,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 126,
+            "height": 126
+          },
+          "layer": 12,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    },
+    {
+      "ref": "MH4",
+      "bbox": {
+        "x1": -80,
+        "y1": -80,
+        "x2": 80,
+        "y2": 80
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "NC",
+          "at": [
+            0,
+            0
+          ],
+          "width": 160,
+          "height": 160,
+          "hole": {
+            "holeType": "ROUND",
+            "width": 126,
+            "height": 126
+          },
+          "layer": 12,
+          "angle": 0,
+          "shape": "ELLIPSE"
+        }
+      ]
+    }
+  ]
+}

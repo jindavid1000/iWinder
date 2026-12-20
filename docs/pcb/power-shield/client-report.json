@@ -1,0 +1,692 @@
+{
+  "at": "2026-12-20T04:34:17.802Z",
+  "files": {
+    "gerber": {
+      "file": "power-shield-dcp3512_gerber.zip",
+      "size": 148944
+    },
+    "pickAndPlace": {
+      "file": "power-shield-dcp3512_pickandplace.xlsx",
+      "size": 8272
+    },
+    "pdf": {
+      "file": "power-shield-dcp3512_pcb.pdf",
+      "size": 663310
+    },
+    "schPng": {
+      "file": "power-shield-dcp3512_schematic.png",
+      "size": 105362
+    },
+    "schSvg": {
+      "file": "power-shield-dcp3512_schematic.svg",
+      "size": 90834
+    },
+    "bom": {
+      "file": "power-shield-dcp3512_bom.csv",
+      "chars": 607
+    },
+    "netlist": {
+      "file": "power-shield-dcp3512_netlist.json",
+      "chars": 30915
+    },
+    "screenshotPcb": "out/*.png",
+    "schNetlist": "out/netlist-client.json"
+  },
+  "localAfterClientSave": {
+    "drc": {
+      "mode": "routed",
+      "skipped": [],
+      "findings": [],
+      "errors": 0,
+      "warnings": 0,
+      "score": 100,
+      "counts": {
+        "pads": 35,
+        "tracks": 28,
+        "vias": 0,
+        "pours": 1
+      }
+    },
+    "validate": {
+      "errors": [],
+      "warnings": []
+    },
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 31,
+          "nets": 6,
+          "parts": 18
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 35
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    }
+  },
+  "pads": {
+    "total": 35
+  },
+  "drc": {
+    "rawType": "array",
+    "categories": 1,
+    "rawSample": "[{\"name\":\"Connection Error\",\"list\":[{\"name\":\"GND\",\"list\":[{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): H1_2\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err0\",\"position\":{\"x\":381.8,\"y\":65.8},\"name\":\"Common\",\"obj1\":\"d4d1fc05d5043101e10\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): H1_2\"}},\"objs\":[\"d4d1fc05d5043101e10\"],\"globalIndex\":\"err0\",\"pos\":{\"x\":381.8,\"y\":65.8},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): C1_2\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err1\",\"position\":{\"x\":381.8,\"y\":105.3},\"name\":\"Common\",\"obj1\":\"ccb5d7ffb14b334be10\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): C1_2\"}},\"objs\":[\"ccb5d7ffb14b334be10\"],\"globalIndex\":\"err1\",\"pos\":{\"x\":381.8,\"y\":105.3},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"type",
+    "violations": [
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H1_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): C1_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H3_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): C3_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H2_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): C2_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H4_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): C4_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J6_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J4_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J1_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J2_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J5_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): J3_5",
+        "net": "GND"
+      }
+    ],
+    "violationCount": 14
+  },
+  "pour": {
+    "borders": 1,
+    "pouredPrimitives": 1,
+    "subRegionsByBorder": {
+      "61a43f33bddf6c6c": 57
+    }
+  },
+  "components": 18,
+  "componentLayers": {
+    "C1": 1,
+    "C2": 1,
+    "C3": 1,
+    "C4": 1,
+    "H1": 1,
+    "H2": 1,
+    "H3": 1,
+    "H4": 1,
+    "J1": 2,
+    "J2": 2,
+    "J3": 2,
+    "J4": 2,
+    "J5": 2,
+    "J6": 2,
+    "MH1": 1,
+    "MH2": 1,
+    "MH3": 1,
+    "MH4": 1
+  },
+  "padCheck": {
+    "checked": 35,
+    "mismatches": 0,
+    "detail": {
+      "J3": {
+        "1": {
+          "want": [
+            3686,
+            200,
+            "24V"
+          ],
+          "got": [
+            3686,
+            200,
+            "24V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            3886,
+            200,
+            "12V"
+          ],
+          "got": [
+            3886,
+            200,
+            "12V"
+          ],
+          "ok": true
+        },
+        "3": {
+          "want": [
+            4086,
+            200,
+            "5V"
+          ],
+          "got": [
+            4086,
+            200,
+            "5V"
+          ],
+          "ok": true
+        },
+        "4": {
+          "want": [
+            4286,
+            200,
+            "3V3"
+          ],
+          "got": [
+            4286,
+            200,
+            "3V3"
+          ],
+          "ok": true
+        },
+        "5": {
+          "want": [
+            4486,
+            200,
+            "GND"
+          ],
+          "got": [
+            4486,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "J1": {
+        "1": {
+          "want": [
+            3026,
+            200,
+            "24V"
+          ],
+          "got": [
+            3026,
+            200,
+            "24V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            3226,
+            200,
+            "GND"
+          ],
+          "got": [
+            3226,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "J2": {
+        "1": {
+          "want": [
+            2366,
+            200,
+            "24V"
+          ],
+          "got": [
+            2366,
+            200,
+            "24V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            2566,
+            200,
+            "GND"
+          ],
+          "got": [
+            2566,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "J6": {
+        "1": {
+          "want": [
+            1706,
+            200,
+            "12V"
+          ],
+          "got": [
+            1706,
+            200,
+            "12V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1906,
+            200,
+            "GND"
+          ],
+          "got": [
+            1906,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "J4": {
+        "1": {
+          "want": [
+            1046,
+            200,
+            "ADJ"
+          ],
+          "got": [
+            1046,
+            200,
+            "ADJ"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1246,
+            200,
+            "GND"
+          ],
+          "got": [
+            1246,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "J5": {
+        "1": {
+          "want": [
+            386,
+            200,
+            "5V"
+          ],
+          "got": [
+            386,
+            200,
+            "5V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            586,
+            200,
+            "GND"
+          ],
+          "got": [
+            586,
+            200,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "H1": {
+        "1": {
+          "want": [
+            3818,
+            758,
+            "3V3"
+          ],
+          "got": [
+            3818,
+            758,
+            "3V3"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            3818,
+            658,
+            "GND"
+          ],
+          "got": [
+            3818,
+            658,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "H2": {
+        "1": {
+          "want": [
+            2900,
+            758,
+            "5V"
+          ],
+          "got": [
+            2900,
+            758,
+            "5V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            2900,
+            658,
+            "GND"
+          ],
+          "got": [
+            2900,
+            658,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "H3": {
+        "1": {
+          "want": [
+            1981,
+            758,
+            "12V"
+          ],
+          "got": [
+            1981,
+            758,
+            "12V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1981,
+            658,
+            "GND"
+          ],
+          "got": [
+            1981,
+            658,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "H4": {
+        "1": {
+          "want": [
+            1063,
+            758,
+            "ADJ"
+          ],
+          "got": [
+            1063,
+            758,
+            "ADJ"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1063,
+            658,
+            "GND"
+          ],
+          "got": [
+            1063,
+            658,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "C1": {
+        "1": {
+          "want": [
+            3818,
+            953,
+            "3V3"
+          ],
+          "got": [
+            3818,
+            953,
+            "3V3"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            3818,
+            1053,
+            "GND"
+          ],
+          "got": [
+            3818,
+            1053,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "C2": {
+        "1": {
+          "want": [
+            2900,
+            953,
+            "5V"
+          ],
+          "got": [
+            2900,
+            953,
+            "5V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            2900,
+            1053,
+            "GND"
+          ],
+          "got": [
+            2900,
+            1053,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "C3": {
+        "1": {
+          "want": [
+            1981,
+            953,
+            "12V"
+          ],
+          "got": [
+            1981,
+            953,
+            "12V"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1981,
+            1053,
+            "GND"
+          ],
+          "got": [
+            1981,
+            1053,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "C4": {
+        "1": {
+          "want": [
+            1063,
+            953,
+            "ADJ"
+          ],
+          "got": [
+            1063,
+            953,
+            "ADJ"
+          ],
+          "ok": true
+        },
+        "2": {
+          "want": [
+            1063,
+            1053,
+            "GND"
+          ],
+          "got": [
+            1063,
+            1053,
+            "GND"
+          ],
+          "ok": true
+        }
+      },
+      "MH1": {
+        "1": {
+          "want": [
+            157,
+            157,
+            ""
+          ],
+          "got": [
+            157,
+            157,
+            ""
+          ],
+          "ok": true
+        }
+      },
+      "MH2": {
+        "1": {
+          "want": [
+            4724,
+            157,
+            ""
+          ],
+          "got": [
+            4724,
+            157,
+            ""
+          ],
+          "ok": true
+        }
+      },
+      "MH3": {
+        "1": {
+          "want": [
+            157,
+            3071,
+            ""
+          ],
+          "got": [
+            157,
+            3071,
+            ""
+          ],
+          "ok": true
+        }
+      },
+      "MH4": {
+        "1": {
+          "want": [
+            4724,
+            3071,
+            ""
+          ],
+          "got": [
+            4724,
+            3071,
+            ""
+          ],
+          "ok": true
+        }
+      }
+    }
+  },
+  "drcAfterPour": {
+    "categories": 0,
+    "violationCount": 0,
+    "violations": [],
+    "pass": true
+  },
+  "saved": true,
+  "savedDocs": {
+    "saved": [
+      "PCB1",
+      "schematic"
+    ]
+  }
+}
