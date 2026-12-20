@@ -1,24 +1,27 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（客户端构建）之后，对 proj/pcb/PCB1.epcb2 做 design.json 表达不了的三件事：
+ * post.js — build.js（客户端构建）之后，对 proj/pcb/PCB1.epcb2 做 design.json 表达不了的几件事（v3.1 增加母座丝印 / 极性符号 / 库封装丝印裁短）：
  *   1) 翻面：H1~H8 排母按 design.json 的 parts[].side='bottom' 翻到底层（COMPONENT.layerId=2，位号等 ATTR 改底层丝印层 4、mirror=false）；
- *      J1~J6 端子留顶层（layer 1）。几何按 layout.js 的底面规则（先按 y 镜像再旋转 angle）反解过，翻面后焊盘落点不变。
+ *      J1 DC 母座 + J2~J6 端子留顶层（layer 1）。几何按 layout.js 的底面规则（先按 y 镜像再旋转 angle）反解过，翻面后焊盘落点不变。
  *   2) 丝印（全部按 layout.js 模型的几何算，两面 STRING 一律 mirror=false：4.1.128 的 Gerber 里 mirror=false 才是镜像字、板底可读）：
  *      顶面（layer 3，端子面 = 工作面）：内列每个端子每孔网络名（竖排，在排母焊点与内列本体之间的窄条）+ 1 号孔 "1"；
  *        内列位号+用途（竖排，在两列端子之间的缝里）；外列每孔网络名（竖排，同一条缝）+ 1 号孔 "1"；
  *        外列位号+用途（横排，J3 上方空白区）；板名（分行）；「此板扣在模块右侧排针上 · 底面朝下」。
+ *      v3.1 母座 J1（外列下方，开口朝右）：本体上沿 ↔ J3 本体下沿之间的条里横排「J1 24V IN」（silkcheck 对照字，不要改）+ 极性符号
+ *        （POLY：C 形环 + 中心点 + 「+」引线、环下端「-」引线；STRING：+ 和 -）+「DC 5.5×2.5」；底层在母座焊盘上方写「24V IN DC 5.5×2.5 内+ 外-」并在 1/2 号脚旁标 + / -。
  *      底层（layer 4，排母面）：每个排母 `Hk +ADJ/12V/5V/3.3V V+/GND 1^`（横排，在两列端子焊盘环之间）+ 1 号针三角；
  *        「此面朝下扣在 DCP3512 右侧排针 · 1号针(方)在每组最上」（竖排）。自动位号全部隐藏。
  *   3) 底层整板 GND 铺铜 POUR 记录（留板边 20mil）。
- *   然后自检丝印↔焊盘 / 丝印两两 / 距板边 ≥20mil / 底层锚点，再跑本地 DRC / validate / netcheck → drc.json。
+ *   再把母座所用库封装里压到自身焊盘外接矩形上的 4~5 段丝印裁短（post-lib.trimFootprintSilk，不动焊盘 / 孔），
+ *   然后自检丝印↔焊盘 / 丝印两两 / 距板边 ≥20mil / 底层锚点，再跑本地 DRC（长孔焊盘 D010 按两轴重算）/ validate / netcheck → drc.json。
  *
  *   node post.js [--allow-unmeasured] [--no-pour]
  * build.js --force 会重写 proj/，之后必须重跑本脚本（发现板名 STRING 已存在会拒绝重复追加）。
  */
 const fs = require('fs');
 const path = require('path');
-const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL } = require('./post-lib');
+const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk } = require('./post-lib');
 const L = require('./layout.js');
 
 const argv = process.argv.slice(2);
@@ -98,6 +101,35 @@ for (const t of outer) {
   }
 }
 
+// ---------------------------------------------------------------- 顶面：DC 母座 J1（v3.1）
+{
+  const j = model.jack; const jb = j.body;
+  const stripY1 = jb.y2 + 8; const stripY2 = model.term.J3.body.y1 - 8;       // 母座本体上沿 ↔ J3 本体下沿
+  const cy = Math.round((stripY1 + stripY2) / 2);
+  const R = 30;                                                           // 极性环半径
+  need(2 * R + 16 <= stripY2 - stripY1, `母座上沿到 J3 本体之间 ${(stripY2 - stripY1).toFixed(0)}mil 放不下极性符号（要 ≥${2 * R + 16}）`);
+  const x0 = Math.ceil(jb.x1) + 8;
+  const cx = x0 + R + 6;
+  // 极性符号（常见「C(+ -」画法）：C 形环开口朝右，环下端接「-」引线；中心点接「+」引线从开口穿出
+  const ring = [];
+  for (let a = -40; a >= -320; a -= 20) { const t = a * Math.PI / 180; ring.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); }   // -40° → +40°（绕过左边）
+  const open = (Math.sin(40 * Math.PI / 180)) * R; const close = (Math.cos(40 * Math.PI / 180)) * R;                              // 开口两端 (cx+close, cy±open)
+  const lead = 44; const sign = FS - 6;
+  const polyRing = [cx + lead, cy - open];
+  for (const p of ring) polyRing.push('L', Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10);
+  topPoly.push({ grp: 'J1-pol', width: 8, path: polyRing });
+  topPoly.push({ grp: 'J1-pol', width: 10, path: [cx + lead, cy + open, 'L', cx + 3, cy + Math.round(open / lead * 3), 'L', cx - 3, cy - Math.round(open / lead * 3)] });
+  T({ grp: 'J1-pol', text: '+', x: Math.round(cx + lead + 14), y: Math.round(cy + open), size: sign });
+  T({ grp: 'J1-pol', text: '-', x: Math.round(cx + lead + 14), y: Math.round(cy - open), size: sign });
+  const xText = cx + lead + 14 + textW('+', sign) / 2 + 10;
+  // 「J1 24V IN」是 client/silkcheck.js 的顶层对照字（最左字形 J、最右 N），文字不要改
+  const t1 = 'J1 24V IN'; const t2 = 'DC 5.5×2.5';
+  const x1 = xText + textW(t1, FS) / 2; const x2 = xText + textW(t1, FS) + 12 + textW(t2, FS) / 2;
+  need(x2 + textW(t2, FS) / 2 <= jb.x2 - 8, `母座上沿的丝印发不下「${t1}」「${t2}」（右端 ${(x2 + textW(t2, FS) / 2).toFixed(0)} 超过母座开口平面 ${jb.x2.toFixed(0)}）`);
+  T({ text: t1, x: Math.round(x1), y: cy });
+  T({ text: t2, x: Math.round(x2), y: cy });
+}
+
 // ---------------------------------------------------------------- 底层：排母
 {
   // 两列端子焊盘环之间（底层没有本体，只有焊盘环和铺铜）
@@ -126,6 +158,23 @@ for (const t of outer) {
     const x = Math.round(cellX1 + lineW / 2);
     vertical(bot, x, yc, s, FS);
   });
+  // v3.1：母座焊盘上方一行（1/2 号脚在 y≈276，上沿 ≈359；文字带 411~440）+ 1/2 号脚旁的 + / -（从板底看：1 号脚在右）
+  {
+    const j = model.jack; const jb = j.body;
+    const padTop = Math.max(...j.padRects.map((r) => r.y2));
+    // 这一行要在「H7 3.3V V+ 1^」（y = H7 1 号针 − 79）之上：两者 x 范围重叠
+    const h7Top = model.hdr.H7.pins[1][1] - 79 + textH(FS, 'H7 3.3V V+ 1^') / 2;
+    const yText = Math.round(Math.max(padTop + 10 + textH(FS) + 20, h7Top + 10 + textH(FS) / 2));
+    const ySign = Math.round(padTop + 10 + textH(FS) / 2);
+    need(yText + textH(FS) / 2 + 10 <= model.term.J3.body.y1, '底层母座说明离 J3 本体太近');
+    const text = '24V IN DC 5.5×2.5 内+ 外-';
+    const cx = Math.round((jb.x1 + jb.x2) / 2);
+    need(textW(text, FS) <= W - 40, '底层母座说明超出板宽');
+    B({ text, x: cx, y: yText });
+    const p1 = j.pinList.find((q) => q.num === '1'); const p2 = j.pinList.find((q) => q.num === '2');
+    B({ text: '+', x: p1.x, y: ySign });
+    B({ text: '-', x: p2.x, y: ySign });
+  }
 }
 
 // ---------------------------------------------------------------- 自检：丝印↔焊盘 / 丝印两两 / 板边 / 底层锚点
@@ -164,6 +213,7 @@ function selfCheck(geo) {
   }
   for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) {
     if (items[i].layer !== items[j].layer) continue;
+    if (items[i].s.grp && items[i].s.grp === items[j].s.grp) continue;              // 同一组图形（极性符号）内部不互比
     if (G.rectsOverlap(items[i].rect, items[j].rect)) problems.push(`silk ${items[i].label} overlaps silk ${items[j].label} (L${items[i].layer})`);
   }
   return problems;
@@ -194,15 +244,16 @@ function main() {
   let poured = 0;
   if (!argv.includes('--no-pour')) { doc.add('POUR', gndPour(W, H, 20)); poured = 1; }
   const n = doc.flush();
+  // v3.1：母座库封装丝印压到自身焊盘外接矩形的段裁短（silkcheck 按外接矩形判 D011）
+  const trimmed = trimFootprintSilk(PCB_FILE, 'J1', 12);
 
   const Dm = require(path.join(TOOL, 'lib', 'design'));
   const spec = Dm.readDesign(path.join(__dirname, 'design.json'));
   const dr = spec.pcbSpec.rules || {};
-  const { runDrc } = require(path.join(TOOL, 'lib', 'drc'));
-  const drc = runDrc(doc.file, {
+  const drc = runLocalDrc(doc.file, {
     netWidths: spec.netWidths || {}, noConnect: Dm.noConnectPins(spec),
     rules: { clearance: dr.clearance, minTrack: dr.trackWidth, edge: dr.edgeClearance, minDrill: dr.minDrill, minRing: dr.minRing, minAngle: dr.minAngle }
-  });
+  }, dr.minRing !== undefined ? dr.minRing : 4);
   const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
   const val = runValidate(path.join(__dirname, 'proj'));
   const NC = require(path.join(TOOL, 'lib', 'netcheck'));
@@ -213,11 +264,12 @@ function main() {
   report.post = {
     appliedAt: new Date().toISOString(),
     flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n,
-    silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured },
+    silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length },
+    jack: { ref: L.JACK, at: model.jack.at, bodyMM: { w: Number((model.jack.body.x2 - model.jack.body.x1).toFixed(2)), h: Number((model.jack.body.y2 - model.jack.body.y1).toFixed(2)) }, face: model.jack.face, plugEnvelopeMM: { d: params.jack.plugDiameter, len: params.jack.plugLength }, pins: model.jack.pinList },
     drc, validate: val, netcheck: { match: netcheck.match, summary: netcheck.summary, issues: netcheck.issues }
   };
   fs.writeFileSync(bf, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`post.js: 排母翻到底层 ${flipped} 个（ATTR 改层 ${relayered}），隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING，+${topPoly.length} / +${botPoly.length} POLY，铺铜 ${poured}；`
+  console.log(`post.js: 排母翻到底层 ${flipped} 个（ATTR 改层 ${relayered}），隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING，+${topPoly.length} / +${botPoly.length} POLY，铺铜 ${poured}；母座库封装丝印裁短 ${trimmed.length} 段；`
     + `DRC ${drc.errors}E/${drc.warnings}W (score ${drc.score})，validate ${val.errors.length}E/${val.warnings.length}W，netcheck ${netcheck.match ? 'OK' : 'FAIL'} → ${PCB_FILE}`);
   for (const f of drc.findings) console.log(`  drc ${f.code}: ${f.msg}`);
   if (drc.errors || val.errors.length || !netcheck.match) process.exit(1);
