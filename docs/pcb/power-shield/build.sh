@@ -1,8 +1,8 @@
 #!/bin/sh
-# build.sh — POWER-SHIELD v3 / v3.1（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
+# build.sh — POWER-SHIELD v3 / v3.1 / v3.2（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座，v3.2 = 母座转 180° + 顶面排母标注）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
 #   sh build.sh                      # 参数已实测（measured=true）
 #   sh build.sh --allow-unmeasured   # 只想预览占位参数版
-# 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印 + 母座封装丝印裁短 + 底层 GND 铺铜 + 本地 DRC（长孔 D010 两轴重算）
+# 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印（含顶面排母标注）+ 母座封装丝印按插口方向改 / 裁短 + 底层 GND 铺铜 + 本地 DRC（长孔 D010 两轴重算）
 #      → 帽板本体门禁（bodyclear.js）
 # 需要：Node ≥18、嘉立创 EDA 专业版 4.1.128（build.js --geometry 和构建要连本机客户端，没在跑时它自己拉起无头进程）；
 #      LCEDA_PRO_CLI 指向客户端可执行文件（默认 macOS 安装路径）。

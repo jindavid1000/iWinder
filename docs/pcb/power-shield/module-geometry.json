@@ -1,9 +1,13 @@
 {
   "_about": [
-    "鹿小班 DCP3512 四路电源模块「帽板」（POWER-SHIELD v3 / v3.1）的全部机械参数。v3 起本板不再整板托住模块，而是扣在模块右边缘的 4 组 2×4 输出排针上：",
+    "鹿小班 DCP3512 四路电源模块「帽板」（POWER-SHIELD v3 / v3.1 / v3.2）的全部机械参数。v3 起本板不再整板托住模块，而是扣在模块右边缘的 4 组 2×4 输出排针上：",
     "  底面 8 个 1×4 排母（H1~H8）插在排针上；顶面 5 个 5.08 插拔式端子分两列竖排，出线口朝板外。",
     "  v3.1（2026-12-20，用户原话「24v 输入用 dc5.5*2.5 的母座」）：24V 输入 J1 由外列下方的 2P 端子改成 DC 5.5×2.5 弯插母座（XKB DC-005I-5A-2.5，C2689704），开口朝板右边外；",
     "  母座本体 15.2×9.0mm 比 2P 端子长，放在外列下方后右端伸到 x≈69.9mm，板右边随之右移到 70.72mm（板宽 27.03 → 33.22mm，仍 ≤35mm），板高不变。",
+    "  v3.2（2026-12-20，用户原话「dc 要旋转 180 度，然后 2.54 的 4pin 丝印我看不到，没法验证是不是对的」）：J1 母座 angle 0 → 180。v3.1 按封装丝印 +x 侧的缺口把开口判成朝 +x，",
+    "  但库 3D 模型（客户端导出 OBJ 后沿轴线打射线：本地 −x 面 ⌀5.85 腔体深 10mm、中心触点缩进 2mm；+x 面只进去 0.28~0.85mm 就是实心背面）和图纸 PCB LAYOUT（中心针 1 号脚离本体 +x 端只有 0.70mm，焊脚全在 body 后部）",
+    "  都说明：**库封装本地 −x 才是插口，+x 是背面**。angle=0 时插口朝板左（朝端子列），所以 v3.2 改成 angle=180 让插口朝板右边外；板框、母座本体范围、开口平面位置都不变，只是 1 号脚（24V 中心针）换到靠背面一侧。",
+    "  同时顶面补 8 个排母的标注（每组一行「Hk 组 V+  Hk 组 GND」+ 每根排母 1 号针上方的「1^」，见 post.js）。",
     "来源：官方客户资料页 https://www.xinlucity.com/?s=resourcedetail/index/id/144.html（2026-12-20 采集），官方图见 reference/。厂商明确不提供原理图/PCB。",
     "单位 mm。模块坐标（用户视角）：原点 = 模块 PCB 左下角，x 向右、y 向上（模块顶边）。",
     "  排针在模块右边缘：从下到上依次 3.3V(红) · 5V(绿) · 12V(蓝) · +ADJ(黄)；每组 2 列 × 4 行，内侧列（靠模块中心）= V+、外侧列（靠板边）= GND，2.54mm 间距。",
@@ -17,24 +21,104 @@
   "module": {
     "name": "鹿小班 DCP3512 四路电源模块",
     "size": {
-      "w": 45.0,
-      "h": 60.0,
-      "thickness": 13.0,
+      "w": 45,
+      "h": 60,
+      "thickness": 13,
       "source": "manufacturer-datasheet 尺寸图 45.000×60.000mm；参数表 59.3×45×13mm（含元件/针高）",
       "_how": "w = 左右方向 PCB 外沿，h = 上下方向 PCB 外沿；13mm 为含元件总高，仅用于人工核对帽板底面高度"
     },
-    "keepoutX": 37.0,
+    "keepoutX": 37,
     "_keepout_about": "模块元件禁区：模块 x < keepoutX 的区域有 4 个小电解（⌀5~6mm，紧贴排针左侧，右缘约 x≈36.5~37）以及更左边的大电解 / DC 座 / 开关。帽板板框不得伸进这一带（bodyclear.js 核对）。帽板底面在模块 PCB 上方约 11mm（排母 8.5 + 排针塑垫 2.5），小电解高度若超过 10mm 需实物核对（README 人工项①）。",
     "headers": {
       "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板底面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。x 与 pin1Y 均由 reference/dcp3512-dimensions.png（尺寸图）像素拟合得到：板框上下边 y=75..682px 对应 60mm，V+ 列 x≈39.30 / GND 列 x≈41.87mm，逐针圆环中心换算到模块坐标；同列 4 针按 2.54 网格取整。颜色来自接口图。",
-      "H1": { "net": "ADJ", "color": "黄 yellow", "group": "ADJ", "column": "V+", "x": 39.36, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H2": { "net": "GND", "color": "黄 yellow", "group": "ADJ", "column": "GND", "x": 41.9, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H3": { "net": "12V", "color": "蓝 blue", "group": "12V", "column": "V+", "x": 39.36, "pin1Y": 40.06, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H4": { "net": "GND", "color": "蓝 blue", "group": "12V", "column": "GND", "x": 41.9, "pin1Y": 40.06, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H5": { "net": "5V", "color": "绿 green", "group": "5V", "column": "V+", "x": 39.36, "pin1Y": 27.55, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H6": { "net": "GND", "color": "绿 green", "group": "5V", "column": "GND", "x": 41.9, "pin1Y": 27.55, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H7": { "net": "3V3", "color": "红 red", "group": "3V3", "column": "V+", "x": 39.36, "pin1Y": 15.27, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
-      "H8": { "net": "GND", "color": "红 red", "group": "3V3", "column": "GND", "x": 41.9, "pin1Y": 15.27, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" }
+      "H1": {
+        "net": "ADJ",
+        "color": "黄 yellow",
+        "group": "ADJ",
+        "column": "V+",
+        "x": 39.36,
+        "pin1Y": 52.61,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H2": {
+        "net": "GND",
+        "color": "黄 yellow",
+        "group": "ADJ",
+        "column": "GND",
+        "x": 41.9,
+        "pin1Y": 52.61,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H3": {
+        "net": "12V",
+        "color": "蓝 blue",
+        "group": "12V",
+        "column": "V+",
+        "x": 39.36,
+        "pin1Y": 40.06,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H4": {
+        "net": "GND",
+        "color": "蓝 blue",
+        "group": "12V",
+        "column": "GND",
+        "x": 41.9,
+        "pin1Y": 40.06,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H5": {
+        "net": "5V",
+        "color": "绿 green",
+        "group": "5V",
+        "column": "V+",
+        "x": 39.36,
+        "pin1Y": 27.55,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H6": {
+        "net": "GND",
+        "color": "绿 green",
+        "group": "5V",
+        "column": "GND",
+        "x": 41.9,
+        "pin1Y": 27.55,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H7": {
+        "net": "3V3",
+        "color": "红 red",
+        "group": "3V3",
+        "column": "V+",
+        "x": 39.36,
+        "pin1Y": 15.27,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      },
+      "H8": {
+        "net": "GND",
+        "color": "红 red",
+        "group": "3V3",
+        "column": "GND",
+        "x": 41.9,
+        "pin1Y": 15.27,
+        "pitch": 2.54,
+        "pins": 4,
+        "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整"
+      }
     },
     "headers_about": "1 号针方向：V+ 列与 GND 列都是最上面那根为 1 号；V+ 列 1 号针为方形焊盘（接口图）。从上到下组序 ADJ → 12V → 5V → 3.3V。",
     "moduleHoles": {
@@ -42,10 +126,22 @@
       "diameter": 3.16,
       "radius": 1.58,
       "positions": [
-        [2.599, 2.8],
-        [42.35, 2.8],
-        [2.599, 57.2],
-        [42.35, 57.2]
+        [
+          2.599,
+          2.8
+        ],
+        [
+          42.35,
+          2.8
+        ],
+        [
+          2.599,
+          57.2
+        ],
+        [
+          42.35,
+          57.2
+        ]
       ],
       "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)；x 用标注值左下距左 2.599 / 孔距 39.751(右孔 42.35)，y 用像素拟合圆心（距下/距顶约 2.8mm）"
     }
@@ -59,41 +155,65 @@
     "topMargin": 8,
     "rightMargin": 0.85,
     "_margins": "bottomMargin（mm）= 最下面端子本体到板下边；topMargin（mil）= ADJ 顶层走线外缘到板上边（另加规则板边间距）；rightMargin（mm）= 外列端子出线口平面到板右边。",
-    "innerColumn": ["J2", "J5", "J6", "J4"],
-    "outerColumn": ["J3"],
+    "innerColumn": [
+      "J2",
+      "J5",
+      "J6",
+      "J4"
+    ],
+    "outerColumn": [
+      "J3"
+    ],
     "_columns": "顶面端子分两列竖排（针距沿 y）：内列靠排针、出线口朝左（线从帽板上方越过模块），外列出线口朝右板外；两列都按数组顺序从下往上排。v3.1 起外列只剩 J3（24V 输入 J1 改成 DC 母座，几何见 cap.jack 段）。内列相邻端子之间的缝隙用来穿过 3 条电源横线（innerGapNets，自下而上：3V3 / 5V / 12V 各从本组 1 号针上方穿出、跨过 GND 列）；横线穿过缝隙后进入车道接外列 J3 的对应孔，内列 J5.1(5V) / J6.1(12V) 由 L1 车道分支供电、J4.1(ADJ) 由 L1 从最上方供电、J2.1(24V) 是 24V 的源头。J3 必须在外列（针序 24V/12V/5V/3V3 自上而下，与排针各组的出线高度顺序一致，单层无交叉）。",
-    "innerGapNets": ["3V3", "5V", "12V"],
+    "innerGapNets": [
+      "3V3",
+      "5V",
+      "12V"
+    ],
     "columnGap": 2.2,
-    "bodyGap": 1.0,
-    "innerFaceFromGndPad": 1.0,
+    "bodyGap": 1,
+    "innerFaceFromGndPad": 1,
     "_gaps": "columnGap（mm）= 内列端子本体背面 ↔ 外列端子本体背面（中间放两列竖排丝印）；bodyGap（mm）= 同列相邻端子本体最小间隙（代码按 40mil=1.016mm 执行）；innerFaceFromGndPad（mm）= 内列端子出线口平面到 GND 列排母焊盘边缘（顶面焊点不压在端子本体下）。",
-    "padCenterClearance": 3.0,
-    "ports": { "3V3": "center", "5V": "top", "12V": "center" },
+    "padCenterClearance": 3,
+    "ports": {
+      "3V3": "center",
+      "5V": "top",
+      "12V": "center"
+    },
     "_ports": "3 条电源横线各自从所在组 1 号针上方穿出、跨过 GND 列（组间空隙里只能走 1 条 80mil 线）：band 由排针焊盘自动算出，ports 取 center/top。5V 取 top 是为了和外列 J3 的 3 号孔（5V）同高，直线进入。",
-    "alignOuter": { "J3": 3 },
-    "_alignOuter": "外列 J3 的第 3 孔对齐 5V 横线高度（直线进线）；v3.1 起外列只有 J3，J1 位置（J3 下方、紧贴板下边）让给 DC 母座（见 jack 段，母座本体更长更矮，可以和 J3 并存于板下端外列区）。",
-    "plugLength": 15.0,
+    "alignOuter": {
+      "J3": 3
+    },
+    "_alignOuter": "外列 J3 的第 3 孔对齐 5V 横线高度（直线进线）；v3.1 起外列只有 J3，J1 位置（J3 下方、紧贴板下边）让给 DC 母座（见 jack 段；v3.2 母座旋转 180° 后 3 号脚焊盘朝上、离 J3 本体 2.4mm，仍放得下）。",
+    "plugLength": 15,
     "_plug": "端子插头包络：从出线口平面向外 plugLength（mm），宽度 = 本体长度；bodyclear.js 核对任何端子的包络不被其它端子本体 / 包络挡住。",
     "laneGap": 7,
     "_lane": "laneGap（mil）= 竖车道线边到焊盘边缘的额外余量（规则间距 10mil 之外）。"
   },
   "jack": {
-    "_about": "v3.1 顶面 DC 母座（与 cap 段平级）。J1 = DC 5.5×2.5mm 弯插母座（XKB DC-005I-5A-2.5，C2689704，parts-lib.json DC_JACK），顶面 layer 1，angle=0：库封装本地 +x 侧是开口（丝印缺口），放在外列下方、开口朝板右边外；插头从右边插入。针序 1 = 中心针 24V，2 = 套筒 GND，3 = 开关脚（未插时与 2 闭合）GND。",
+    "_about": "v3.1/v3.2 顶面 DC 母座（与 cap 段平级）。J1 = DC 5.5×2.5mm 弯插母座（XKB DC-005I-5A-2.5，C2689704，parts-lib.json DC_JACK），顶面 layer 1，放在外列下方、插口朝板右边外，插头从右边插入。针序 1 = 中心针 24V，2 = 套筒 GND，3 = 开关脚（未插时与 2 闭合）GND。",
     "ref": "J1",
-    "angle": 0,
+    "angle": 180,
     "columnGap": 1.5,
     "_columnGap": "columnGap（mm）= 母座本体背面 ↔ 内列端子本体背面（两列端子之间那条缝的延伸；再往外就是板边）。母座 15.2mm 长，放进外列后背面必然越过外列背面（x≈54.8mm）伸进这条缝，所以按 ≥1.5mm 控制，丝印列之间也留出空隙。",
-    "bottomMargin": 1.0,
-    "_bottomMargin": "bottomMargin（mm）= 母座封装外框（含 3 号脚焊盘铜皮，它是整个封装最靠板边的部分）到板下边的最小距离；塑料本体本身离板边约 2mm。",
+    "bottomMargin": 1,
+    "_bottomMargin": "bottomMargin（mm）= 母座封装外框（旋转 180° 后，最靠板下边的是塑壳本体上沿丝印；最靠板上的才是 3 号脚焊盘铜皮）到板下边的最小距离；v3.1（angle=0）时最靠板边的是 3 号脚焊盘铜皮。",
     "rightMargin": 1.2,
-    "_rightMargin": "rightMargin（mm）= 母座开口平面到板右边的距离（板右边由母座决定，外列端子出线口平面仍在它左边约 5mm）。取 1.2 是为了让最靠前的 1 号脚焊盘铜皮（比开口平面缩进 0.12mm）离板右边也 ≥ bottomMargin（1.0mm）。",
-    "gapToNext": 1.0,
+    "_rightMargin": "rightMargin（mm）= 母座插口平面到板右边的距离（板右边由母座决定，外列端子出线口平面仍在它左边约 5mm）。v3.2 起最靠近插口的焊盘是 2 号脚（套筒 GND，铜皮右缘比插口平面缩进 7.0mm），最靠近板背边的是 1 号脚（铜皮左缘离背面 0.12mm）；板右边取 1.2mm 是沿用 v3.1（当时 1 号脚铜皮比开口平面缩进 0.12mm，要让它的环离板边 ≥ bottomMargin 1.0mm）。",
+    "gapToNext": 1,
     "_gapToNext": "gapToNext（mm）= 母座本体 ↔ 同面其它器件本体（外列 J3、内列端子）的最小间隙，代码按 40mil 执行。",
-    "plugDiameter": 11.0,
-    "plugLength": 30.0,
-    "_plug": "适配器插头包络：⌀11 × 30mm 的圆柱（按 5.5×2.5 公头的常见手柄尺寸），从母座开口平面向右伸出 plugLength；bodyclear.js 核对包络与其它端子本体 / 端子插头包络 ≥1mm。插头轴线离板面约 6.5mm，⌀11 的下缘离板面约 1mm，所以包络伸到板外不压板面。",
-    "pinNet": { "1": "24V", "2": "GND", "3": "GND" },
-    "_pinNet": "厂商图纸电路图：1 中心针，2 套筒，3 开关脚（未插时 3↔2 闭合，插入后断开）。内正外负 = 中心针 24V、套筒 GND；开关脚与套筒同网 GND，两种状态都不会把 24V 短到地。"
+    "plugDiameter": 11,
+    "plugLength": 30,
+    "_plug": "适配器插头包络：⌀11 × plugLength 的圆柱（按 5.5×2.5 公头的常见手柄尺寸），从母座插口平面向右伸出 plugLength；bodyclear.js 核对包络与其它端子本体 / 端子插头包络 ≥1mm。插头轴线离板面约 6.5mm，⌀11 的下缘离板面约 1mm，所以包络伸到板外不压板面。",
+    "pinNet": {
+      "1": "24V",
+      "2": "GND",
+      "3": "GND"
+    },
+    "_pinNet": "厂商图纸电路图：1 中心针，2 套筒，3 开关脚（未插时 3↔2 闭合，插入后断开）。内正外负 = 中心针 24V、套筒 GND；开关脚与套筒同网 GND，两种状态都不会把 24V 短到地。",
+    "openSide": -1,
+    "_angle": "angle（度）= 母座在顶面的旋转角。库封装本地 openSide（−1 = −x）是插口端：angle=180 把本地 −x 转到板 +x，插口才朝板右边外；angle=0 时插口朝板左（朝端子列），v3.1 就是这样放错的（用户在 3D 视图里看出）。layout.js 按 openSide 算开口平面，并断言开口必须朝 +x。",
+    "_openSide": "openSide = 库封装本地坐标里插口所在的 x 方向（−1 = 本地 −x，+1 = 本地 +x）。v3.2 按 3D 实体朝向核定，依据两条：\n  ① 库 3D 模型（DC-IN-TH_DC-005I-5A-2.5，设备属性 3D Model Transform = 379.9205,598.424,0,270,0,0,-141.732,86.063,-145.669）：客户端 4.1.128 把工程器件模型导出成 OBJ（eda.pcb_ManufactureData.get3DFile，mm，板坐标；v3.1 工程 angle=0，本体 x 16.74~31.94、y 2.53~11.53、z −3.7~11.08，三个焊脚实体与焊盘一一对上），沿 1/2 号脚轴线（离塑壳底 6.5mm）打射线：\n     从本地 −x 面（板左）进入，半径 2.0 / 2.6mm 处要走 10.0mm 才碰到内壁（⌀5.85 插孔），轴线上的中心触点缩进 2.0mm；从本地 +x 面（板右）进入只走 0.28mm（轴线）/ 0.85mm（半径 2.0）就碰到实心背面（中心针折弯的凸台）。⌀5.85 插孔和 ⌀2.5 中心孔只在 −x 面，+x 面是实心。\n  ② 厂商图纸 X-DC-005I-5A-2.5 A1（t/ds-C2689704.pdf，LCSC C2689704 datasheet）：PCB LAYOUT 三个焊脚 7.90 / 11.45 / 14.50mm 自左向右，本体长 15.20 → 中心针 1 号脚离右端 0.70mm、2 号 7.30mm、3 号 3.75mm，焊脚全部集中在 body 后部；弯插 DC-005 的中心针沿插孔轴线通到背面再折弯下板，所以焊脚所在的一端是背面，离焊脚最远的左端是插口（侧视图左端还有「PIN」标注和 3.51 的台阶）。库封装三个焊盘相对本体丝印外框正是 7.90 / 11.45 / 14.50（本地 −x 端为 0），即本地 −x = 图纸左端 = 插口。\n  v3.1 的错误：把库封装丝印本地 +x 侧的缺口当成开口。其实库封装丝印内部的插孔矩形（e10~e13，x −362~60 mil、y −2~198 mil，即 5.07 × 10.7mm）就是从本地 −x 端向内画的 ⌀5.85 插孔，与 3D 模型一致；+x 侧缺口只是库的画法。v3.2 起 post.js 把封装丝印改清楚：插口端（本地 −x）按插孔矩形留缺口，背面缺口补齐（post-lib.js orientFootprintSilk）。"
   },
   "terminals": {
     "_about": "5.08mm 插拔式端子（立创系统库 DB2EV-5.08-xP-GN），针距 5.08；两列竖排的几何见 cap 段。出线口在封装本地 +y 一侧（库封装丝印两个进线半圆在这一侧，v2 同一判断，实物确认见 README 人工项④）。",
@@ -109,17 +229,31 @@
       "ADJ": 80,
       "other": 40
     },
-    "via": { "diameter": 24, "drill": 12 },
+    "via": {
+      "diameter": 24,
+      "drill": 12
+    },
     "clearance": 10,
     "edgeClearance": 12
   },
   "design": {
-    "boardName": "iWinder POWER-SHIELD DCP3512 v3.1",
-    "boardNameLines": ["iWinder", "POWER-SHIELD", "DCP3512 v3.1"],
+    "boardName": "iWinder POWER-SHIELD DCP3512 v3.2",
+    "boardNameLines": [
+      "iWinder",
+      "POWER-SHIELD",
+      "DCP3512 v3.2"
+    ],
     "topNote": "此板扣在模块右侧排针上 · 底面朝下",
-    "topNoteLines": ["此板扣在", "模块右侧排针上", "底面朝下"],
+    "topNoteLines": [
+      "此板扣在",
+      "模块右侧排针上",
+      "底面朝下"
+    ],
     "bottomNote": "此面朝下扣在 DCP3512 右侧排针 · 1号针(方)在每组最上",
-    "bottomNoteLines": ["此面朝下扣在 DCP3512 右侧排针", "1号针(方)在每组最上"],
+    "bottomNoteLines": [
+      "此面朝下扣在 DCP3512 右侧排针",
+      "1号针(方)在每组最上"
+    ],
     "_design": "丝印文字（post.js 使用；boardNameLines/topNoteLines/bottomNoteLines 是窄板上分行后的实际写法，句意与 boardName/topNote/bottomNote 相同）。"
   }
 }

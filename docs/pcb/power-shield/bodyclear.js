@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * bodyclear.js — 帽板本体门禁（v3 / v3.1）。本地 DRC / 客户端 DRC 只查铜层，端子塑料本体互相贴死、插头被旁边端子挡住、
+ * bodyclear.js — 帽板本体门禁（v3 / v3.1 / v3.2）。本地 DRC / 客户端 DRC 只查铜层，端子塑料本体互相贴死、插头被旁边端子挡住、
  * 板框伸进模块元件区这类机械干涉它看不见，所以这里用 design.json 的 pcb.place + parts[].side、lib-geo.json 的
  * footprints[].bbox（客户端库封装 fullBBox ≈ 本体外形 + 5mil 余量）和 module-geometry.json 的 cap 段逐项算：
  *
@@ -15,8 +15,9 @@
  *   BOARD        板框不得与「模块元件禁区」（模块 x < module.keepoutX）相交；报告板框与模块右侧两颗 M3 孔的位置关系
  *   PLUG 40      插头包络 = 从出线口平面向外 cap.plugLength（15mm）、宽 = 本体长度；任何端子的包络与其它端子的本体 / 包络间隙 ≥ 1.0mm
  *                （内列包络伸到板左边外的模块上方——线从帽板上方越过模块；外列包络伸到板右边外）
- *   JACK 40/40   v3.1 DC 母座 J1：本体与全部顶面器件本体（外列 J3、内列端子）≥ 1.0mm；插头包络（⌀plugDiameter × plugLength，从开口平面向右伸到板外）
- *                与其它顶面器件本体 / 端子插头包络 ≥ 1.0mm；母座焊盘铜皮离板边 ≥ jack.bottomMargin（1.0mm）、开口平面离板右边 ≥ 0.5mm（信息）
+ *   JACK 40/40   v3.1/v3.2 DC 母座 J1（v3.2 起 angle=180，插口朝板右边外；插口平面 / 背面 / 插头包络按 layout.js 的 jack.face / jack.back / jack.plug 算，
+ *                与 angle 无关）：本体与全部顶面器件本体（外列 J3、内列端子）≥ 1.0mm；插头包络（⌀plugDiameter × plugLength，从插口平面向右伸到板外）
+ *                与其它顶面器件本体 / 端子插头包络 ≥ 1.0mm；母座焊盘铜皮离板边 ≥ jack.bottomMargin（1.0mm）、插口平面离板右边 ≥ 0.5mm（信息）
  * 底层 8 个排母：同组 V+/GND 两根 1×4 本体相接是设计使然（模块的 2×4 排针就是并排两列），只报告不判；排母在底面、端子在顶面，互不判。
  */
 const fs = require('fs');
@@ -73,7 +74,7 @@ for (const ref of L.TERM_ORDER) if (model.term[ref].column === 'inner') push('in
 const ko = model.moduleKeepout;
 const boardToKeepout = board.x1 - ko.xMax;           // 板左边在禁区右界右侧多少
 push('board-to-module-keepout', 'BOARD', 'MODULE x<keepoutX', boardToKeepout, RULE.BOARD, { boardMM: { x1: cap.left, x2: cap.left + model.W / MM, y1: cap.bottom, y2: cap.bottom + model.H / MM }, keepoutXMM: params.module.keepoutX });
-// 4) 插头包络（端子：出线口平面向外 15mm；母座：开口平面向右 ⌀11 × 30mm，伸到板右边外）
+// 4) 插头包络（端子：出线口平面向外 15mm；母座：插口平面向右 ⌀11 × 30mm，伸到板右边外）
 const plugBox = (ref) => (ref === jackRef ? jack.plug : model.term[ref].plug);
 const plugPairs = [];
 for (const a of top) {
@@ -84,12 +85,13 @@ for (const a of top) {
     push('plug-to-plug', a, b, L.rectGap(ea, plugBox(b)), RULE.PLUG, { envelope: ea });
   }
 }
-// 4b) 母座专项：焊盘铜皮 ↔ 板边（下边 / 右边），开口平面 ↔ 板右边（信息，≥ 0.5mm），包络在板外的部分（信息）
+// 4b) 母座专项：焊盘铜皮 ↔ 板边（下边 / 右边），插口平面 ↔ 板右边（信息，≥ 0.5mm）；v3.2 起母座本体在板下部，焊盘离板下边也要查
 for (const r of jack.padRects) {
   push('jack-pad-to-edge', jackRef, `pad ${r.num} → board bottom`, r.y1, Math.max(Math.round(JK.bottomMargin * MM), 12), { envelope: r });
   push('jack-pad-to-edge', jackRef, `pad ${r.num} → board right`, model.W - r.x2, Math.max(Math.round(JK.bottomMargin * MM), 12), { envelope: r });
 }
-push('jack-face-to-edge', jackRef, 'board right edge', model.W - jack.face, JK.rightMargin * MM - 2, { note: '开口平面到板右边' });
+push('jack-face-to-edge', jackRef, 'board right edge', model.W - jack.face, JK.rightMargin * MM - 2, { note: '插口平面到板右边' });
+if (jack.face !== jack.body.x2 || jack.exit !== 'right') throw new Error(`母座插口没有朝板右边外（face ${jack.face} / body.x2 ${jack.body.x2} / exit ${jack.exit}）：检查 module-geometry.json 的 jack.angle / jack.openSide`);
 // 本体在板框内
 const offBoard = top.concat(bottom).filter((r) => boxes[r].x1 < board.x1 || boxes[r].y1 < board.y1 || boxes[r].x2 > board.x2 || boxes[r].y2 > board.y2)
   .map((r) => ({ ref: r, box: boxes[r] }));
@@ -124,7 +126,7 @@ const result = {
   board: { mil: board, mm: { w: Number(mm(model.W).toFixed(2)), h: Number(mm(model.H).toFixed(2)) }, moduleX: [cap.left, Number((cap.left + mm(model.W)).toFixed(2))], moduleY: [cap.bottom, Number((cap.bottom + mm(model.H)).toFixed(2))] },
   boardSizeMM: { v2: [99.2, 86.0], v3: [27.03, 54.91], v31: [Number(mm(model.W).toFixed(2)), Number(mm(model.H).toFixed(2))] },
   jack: { ref: jackRef, part: { ic: (design.parts.find((p) => p.id === jackRef) || {}).ic, lcsc: (design.parts.find((p) => p.id === jackRef) || {}).lcsc }, at: jack.at, bodyMM: { x1: Number((cap.left + jack.body.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.body.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.body.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.body.y2 / MM).toFixed(2)), w: Number(((jack.body.x2 - jack.body.x1) / MM).toFixed(2)), h: Number(((jack.body.y2 - jack.body.y1) / MM).toFixed(2)) },
-    exit: 'right（开口朝板右边外）', faceMM: Number((cap.left + jack.face / MM).toFixed(2)), faceToEdgeMM: Number(mm(model.W - jack.face).toFixed(2)),
+    angle: jack.at[2], openSide: jack.openSide, backMM: Number((cap.left + jack.back / MM).toFixed(2)), exit: 'right（插口朝板右边外）', faceMM: Number((cap.left + jack.face / MM).toFixed(2)), faceToEdgeMM: Number(mm(model.W - jack.face).toFixed(2)),
     plugEnvelopeMM: { shape: `⌀${JK.plugDiameter} × ${JK.plugLength}`, x1: Number((cap.left + jack.plug.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.plug.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.plug.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.plug.y2 / MM).toFixed(2)), centerlineMM: Number((cap.bottom + jack.cy / MM).toFixed(2)) },
     gapToInnerMM: Number(mm(jack.body.x1 - model.term[cap.innerColumn[0]].body.x2).toFixed(3)), gapToJ3MM: Number(mm(model.term.J3.body.y1 - jack.body.y2).toFixed(3)) },
   moduleKeepout: { xMaxBoardMil: ko.xMax, xMaxMM: params.module.keepoutX, gapMM: Number(mm(boardToKeepout).toFixed(3)) },
@@ -135,7 +137,7 @@ const result = {
   violations: violations.map((p) => ({ kind: p.kind, a: p.a, b: p.b, gapMM: Number(mm(p.gap).toFixed(3)), minMM: Number(mm(Math.max(p.min, 0)).toFixed(3)) })),
   offBoard,
   headers: hdrPairs,
-  plugs: { inner: innerPlug, outer: outerPlug, jack: { ref: jackRef, envelopeMM: { x1: Number((cap.left + jack.plug.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.plug.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.plug.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.plug.y2 / MM).toFixed(2)) }, exit: 'right（开口朝板右边外，⌀11×30 插头包络伸到板右边外）' }, note: '包络 = 出线口平面向外 plugLength × 本体长度；与其它顶面器件的本体/包络比对。内列包络越过模块上方（高度：帽板顶面以上）。' },
+  plugs: { inner: innerPlug, outer: outerPlug, jack: { ref: jackRef, envelopeMM: { x1: Number((cap.left + jack.plug.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.plug.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.plug.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.plug.y2 / MM).toFixed(2)) }, exit: 'right（插口朝板右边外，⌀11×30 插头包络伸到板右边外）' }, note: '包络 = 出线口平面向外 plugLength × 本体长度；与其它顶面器件的本体/包络比对。内列包络越过模块上方（高度：帽板顶面以上）。' },
   pairs: all.map((p) => ({ kind: p.kind, a: p.a, b: p.b, gapMM: Number(mm(p.gap).toFixed(3)), minMM: Number(mm(Math.max(p.min, 0)).toFixed(3)), ok: p.ok }))
 };
 
@@ -150,7 +152,7 @@ if (jsonOnly) {
     out(`端子本体最小 3 对：${pairs.filter((p) => p.kind === 'terminal-body').sort((x, y) => x.gap - y.gap).slice(0, 3).map((p) => `${p.a}↔${p.b} ${f2(mm(p.gap))}mm`).join('；')}；内列出线口↔排母焊点 ${f2(minGapMM['inner-face-to-header-pad'])} mm`);
     out(`插头包络最小 3 对：${pairs.filter((p) => p.kind.startsWith('plug')).sort((x, y) => x.gap - y.gap).slice(0, 3).map((p) => `${p.kind} ${p.a}→${p.b} ${f2(mm(p.gap))}mm`).join('；')}`);
     out(`内列包络（出线口朝左）：${innerPlug.map((p) => `${p.ref} x ${p.envelopeMM.x1}..${p.envelopeMM.x2}`).join('；')}；外列包络（朝右）：${outerPlug.map((p) => `${p.ref} x ${p.envelopeMM.x1}..${p.envelopeMM.x2}`).join('；')}`);
-    out(`母座 ${jackRef}（${result.jack.part.ic} / ${result.jack.part.lcsc}）：摆放 [${jack.at.join(', ')}] angle=0 开口朝右，本体 x ${result.jack.bodyMM.x1}..${result.jack.bodyMM.x2} y ${result.jack.bodyMM.y1}..${result.jack.bodyMM.y2} mm（模块坐标），离内列本体 ${result.jack.gapToInnerMM} mm、离 J3 本体 ${result.jack.gapToJ3MM} mm；插头包络 ${result.jack.plugEnvelopeMM.shape} x ${result.jack.plugEnvelopeMM.x1}..${result.jack.plugEnvelopeMM.x2} y ${result.jack.plugEnvelopeMM.y1}..${result.jack.plugEnvelopeMM.y2}（轴线 y=${result.jack.plugEnvelopeMM.centerlineMM}），开口平面离板右边 ${result.jack.faceToEdgeMM} mm`);
+    out(`母座 ${jackRef}（${result.jack.part.ic} / ${result.jack.part.lcsc}）：摆放 [${jack.at.join(', ')}]（angle=${jack.at[2]}，插口朝板右边外），本体 x ${result.jack.bodyMM.x1}..${result.jack.bodyMM.x2} y ${result.jack.bodyMM.y1}..${result.jack.bodyMM.y2} mm（模块坐标），离内列本体 ${result.jack.gapToInnerMM} mm、离 J3 本体 ${result.jack.gapToJ3MM} mm；插头包络 ${result.jack.plugEnvelopeMM.shape} x ${result.jack.plugEnvelopeMM.x1}..${result.jack.plugEnvelopeMM.x2} y ${result.jack.plugEnvelopeMM.y1}..${result.jack.plugEnvelopeMM.y2}（轴线 y=${result.jack.plugEnvelopeMM.centerlineMM}），开口平面离板右边 ${result.jack.faceToEdgeMM} mm`);
     out(`底层排母本体：${hdrPairs.filter((h) => h.group).map((h) => `${h.a}↔${h.b} ${h.gapMM}mm`).join('；')}（同组并排相接，设计使然）`);
   }
   for (const p of violations) out(`  ✗ ${p.kind} ${p.a} ↔ ${p.b}：${f2(mm(p.gap))} mm < ${f2(mm(Math.max(p.min, 0)))} mm`);

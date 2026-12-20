@@ -6,7 +6,7 @@
  *   node route.js [--allow-unmeasured]        # 读 design.json + module-geometry.json + lib-geo.json，写回 pcb.tracks / pcb.vias
  *   node route.js --print                     # 只打印走线表（不动文件）
  *
- * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。v3.1：顶面器件 = DC 母座 J1 + 端子 J2~J6（都按 parts[].side 翻面规则）。
+ * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。v3.1/v3.2：顶面器件 = DC 母座 J1（v3.2 angle=180）+ 端子 J2~J6（都按 parts[].side 翻面规则）。
  * 写回前自检：design.json 的板框/摆放必须与当前参数一致；焊盘板坐标按 lib-geo.json 的封装焊盘 + design.json 的摆放
  * （底层器件先按 y 镜像再旋转，与客户端 4.1.128 一致）反算，每段线的端点落在同网焊盘/线段上，且每个非 GND 焊盘被同网线段覆盖。
  */

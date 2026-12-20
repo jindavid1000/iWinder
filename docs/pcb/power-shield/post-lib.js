@@ -169,16 +169,14 @@ function runLocalDrc(pcbFile, opts, minRing) {
 module.exports.runLocalDrc = runLocalDrc;
 module.exports.footprintPads = footprintPads;
 
-/** 把某个器件所用 FOOTPRINT 文档里、压到自身焊盘外接矩形（外放 margin mil）上的顶层丝印直线段裁短（只动丝印 POLY，不动焊盘 / 孔）。
- *  用于 DC 母座：立创库封装 DC-IN-TH_DC-005I-5A-2.5 的丝印有 4 段与自身焊盘外接矩形相切 / 微重叠（焊盘是椭圆，实际铜皮并不压丝印），
- *  但 silkcheck 按外接矩形判 D011。返回被裁的段（before / after）。 */
-function trimFootprintSilk(pcbFile, ref, margin = 12) {
+/** 找到某个位号所用 FOOTPRINT 文档在 epcb2 里的位置（trimFootprintSilk / orientFootprintSilk 共用）。
+ *  返回 { lines, docHeads, mainStart, mainEnd, fpStart, fpEnd, fpUuid }：fpStart..fpEnd 是该 FOOTPRINT 文档记录的行号范围（不含 DOCHEAD）。 */
+function footprintDoc(pcbFile, ref) {
   const lines = E.readLines(pcbFile);
   const docHeads = [];
   lines.forEach((l, i) => { if (E.isDocHeadLine(l)) { const r = E.parseRecord(l); docHeads.push({ i, docType: r.body.docType, uuid: r.body.uuid }); } });
-  const docOf = (i) => docHeads.reduce((acc, h, k) => (h.i <= i ? k : acc), -1);
   const mainIdx = docHeads.map((h, k) => (h.docType === 'PCB' ? k : -1)).filter((k) => k >= 0).pop();
-  if (mainIdx < 0) throw new Error('trimFootprintSilk: 找不到 PCB 主文档');
+  if (mainIdx < 0) throw new Error('footprintDoc: 找不到 PCB 主文档');
   const mainStart = docHeads[mainIdx].i;
   const mainEnd = mainIdx + 1 < docHeads.length ? docHeads[mainIdx + 1].i : lines.length;
   let fpUuid = null;
@@ -191,11 +189,106 @@ function trimFootprintSilk(pcbFile, ref, margin = 12) {
       if (q && q.type === 'ATTR' && q.body && q.body.key === 'Footprint' && q.body.parentId === parentId) fpUuid = q.body.value;
     }
   }
-  if (!fpUuid) throw new Error(`trimFootprintSilk: 找不到 ${ref} 的 Footprint 属性`);
+  if (!fpUuid) throw new Error(`footprintDoc: 找不到 ${ref} 的 Footprint 属性`);
   const fpIdx = docHeads.findIndex((h) => h.docType === 'FOOTPRINT' && h.uuid === fpUuid);
-  if (fpIdx < 0) throw new Error(`trimFootprintSilk: 工程里没有 FOOTPRINT 文档 ${fpUuid}`);
+  if (fpIdx < 0) throw new Error(`footprintDoc: 工程里没有 FOOTPRINT 文档 ${fpUuid}`);
   const fpStart = docHeads[fpIdx].i + 1;
   const fpEnd = fpIdx + 1 < docHeads.length ? docHeads[fpIdx + 1].i : lines.length;
+  return { lines, docHeads, mainStart, mainEnd, fpStart, fpEnd, fpUuid };
+}
+
+/** 封装文档里顶层丝印（layerId 3）的轴对齐两点半线段 → { i, r, vert, horiz, x1, y1, x2, y2, fixed, lo, hi }（lo/hi = 变化坐标的范围，fixed = 另一坐标）；不是就返回 null。 */
+function silkLineOf(r, i) {
+  if (!r || r.type !== 'POLY' || !r.body || r.body.layerId !== 3) return null;
+  const p = r.body.path;
+  if (!Array.isArray(p) || p.length !== 5 || p[2] !== 'L' || p.some((v, k) => k !== 2 && typeof v !== 'number')) return null;
+  const [x1, y1, , x2, y2] = p;
+  const vert = x1 === x2; const horiz = y1 === y2;
+  if (!vert && !horiz) return null;
+  const fixed = vert ? x1 : y1;
+  return { i, r, vert, horiz, x1, y1, x2, y2, fixed, lo: Math.min(vert ? y1 : x1, vert ? y2 : x2), hi: Math.max(vert ? y1 : x1, vert ? y2 : x2) };
+}
+
+/** 把某个器件所用 FOOTPRINT 文档里的顶层丝印按真实插口方向改清楚（v3.2，用于 DC 母座 J1；只动丝印 POLY，不动焊盘 / 孔 / 3D）。
+ *  背景：立创库封装 DC-IN-TH_DC-005I-5A-2.5 的 3D 模型和焊脚位置都说明本地 -x 端是插口（见 module-geometry.json jack._openSide），
+ *  但库丝印在外框 +x 侧（背面）留了缺口、-x 侧（插口端）反而是整条线，容易被读反（v3.1 就是这么读反的）。
+ *  做法：
+ *   1) 插口端（openSide 一侧的外框竖线）按内部插孔矩形的上下沿（两条长横线）留缺口——缺口 = 插口；
+ *   2) 背面（另一侧）的外框竖线合成一条并外移 shift mil，让它不再落在背面焊盘外接矩形 + padMargin 里（否则 trimFootprintSilk 会把它裁掉，
+ *      背面又出现缺口）；外框上 / 下横线在背面端的端点跟着外移，保持外框闭合。
+ *  返回改动记录 { openSide, front: [{before, after}], back: { from, to, shift }, bore: [yLo, yHi], boreFrom, added: [{ticket, id, path}] }。 */
+function orientFootprintSilk(pcbFile, ref, opts = {}) {
+  const openSide = opts.openSide === undefined ? 1 : opts.openSide;
+  const padMargin = opts.padMargin === undefined ? 12 : opts.padMargin;
+  const { lines, fpStart, fpEnd } = footprintDoc(pcbFile, ref);
+  const segs = []; const padRects = [];
+  for (let i = fpStart; i < fpEnd; i += 1) {
+    const r = E.parseRecord(lines[i]);
+    if (!r) continue;
+    const s = silkLineOf(r, i);
+    if (s && s.hi - s.lo >= 2) segs.push(s);
+    if (r.type === 'PAD' && r.body) {
+      const pb = r.body; const d = pb.defaultPad || {};
+      const ang = (pb.padAngle || 0) % 180; const w = ang === 0 ? (d.width || 20) : (d.height || 20); const h = ang === 0 ? (d.height || 20) : (d.width || 20);
+      padRects.push({ num: pb.num, x1: pb.centerX - w / 2, x2: pb.centerX + w / 2, y1: pb.centerY - h / 2, y2: pb.centerY + h / 2 });
+    }
+  }
+  const xs = segs.flatMap((s) => [s.x1, s.x2]); const ys = segs.flatMap((s) => [s.y1, s.y2]);
+  const minX = Math.min(...xs); const maxX = Math.max(...xs); const minY = Math.min(...ys); const maxY = Math.max(...ys);
+  const frontX = openSide === -1 ? minX : maxX; const backX = openSide === -1 ? maxX : minX;
+  const near = (a, b) => Math.abs(a - b) <= 0.5;
+  const front = segs.filter((s) => s.vert && near(s.fixed, frontX) && s.hi - s.lo >= 100);          // 插口端整条竖线
+  const back = segs.filter((s) => s.vert && near(s.fixed, backX));                                  // 背面竖线（可能已被裁成几段）
+  if (!front.length || !back.length) throw new Error(`orientFootprintSilk: ${ref} 的封装丝印外框找不到插口端 / 背面竖线（front x=${frontX} back x=${backX}）`);
+  // 内部插孔矩形：严格在外框内、长度 ≥200mil 的横线（库封装 e10 / e11）；找不到就按 1/2 号脚轴线 ±⌀5.85/2
+  const boreLines = segs.filter((s) => s.horiz && s.fixed > minY + 1 && s.fixed < maxY - 1 && s.hi - s.lo >= 200);
+  let yLo; let yHi; let boreFrom = 'library bore rectangle';
+  if (boreLines.length >= 2) { yLo = Math.min(...boreLines.map((s) => s.fixed)); yHi = Math.max(...boreLines.map((s) => s.fixed)); }
+  else {
+    const axisPads = padRects.filter((p) => p.num === '1' || p.num === '2');
+    const cy = axisPads.reduce((n, p) => n + (p.y1 + p.y2) / 2, 0) / axisPads.length;
+    yLo = cy - 115; yHi = cy + 115; boreFrom = 'fallback: ⌀5.85 around pad 1/2 axis';
+  }
+  if (!(yLo > minY && yHi < maxY)) throw new Error(`orientFootprintSilk: 插孔范围 ${yLo}..${yHi} 不在外框 ${minY}..${maxY} 内`);
+  // 背面竖线外移量：让线缘离背面焊盘外接矩形 ≥ padMargin（= trimFootprintSilk 的裁剪余量，外移后不会再被裁）
+  const backPads = padRects.filter((p) => (openSide === -1 ? p.x2 : -p.x1) > (openSide === -1 ? backX : -backX) - 40);
+  const worst = Math.max(...backPads.map((p) => (openSide === -1 ? p.x2 : -p.x1)));
+  const shift = Math.max(0, Math.ceil(worst + padMargin + 0.5 - (openSide === -1 ? backX : -backX)));
+  const backX2 = openSide === -1 ? backX + shift : backX - shift;
+  const changes = { openSide, front: [], back: { from: back.map((s) => [s.x1, s.y1, 'L', s.x2, s.y2]), to: null, shift }, bore: [yLo, yHi], boreFrom, added: [] };
+  const setLine = (s, x1, y1, x2, y2) => { lines[s.i] = E.formatRecord(s.r.head, Object.assign({}, s.r.body, { path: [x1, y1, 'L', x2, y2] })); return [x1, y1, 'L', x2, y2]; };
+  // 1) 插口端：第一条竖线留下段（外框下沿 → 插孔下沿），其余插口端竖线置零长度；上段（插孔上沿 → 外框上沿）新增一条记录
+  const f0 = front[0];
+  changes.front.push({ before: [f0.x1, f0.y1, 'L', f0.x2, f0.y2], after: setLine(f0, frontX, minY, frontX, yLo) });
+  for (const s of front.slice(1)) changes.front.push({ before: [s.x1, s.y1, 'L', s.x2, s.y2], after: setLine(s, s.x1, s.y1, s.x1, s.y1) });
+  // 2) 背面：第一条竖线改成外移后的整条（外框下沿 → 上沿），其余背面竖线置零长度
+  const b0 = back[0];
+  changes.back.to = setLine(b0, backX2, minY, backX2, maxY);
+  for (const s of back.slice(1)) setLine(s, s.x1, s.y1, s.x1, s.y1);
+  // 3) 外框上 / 下横线在背面端的端点跟着外移
+  for (const s of segs) {
+    if (!s.horiz || !(near(s.fixed, minY) || near(s.fixed, maxY))) continue;
+    if (near(s.x1, backX)) setLine(s, backX2, s.y1, s.x2, s.y2);
+    else if (near(s.x2, backX)) setLine(s, s.x1, s.y1, backX2, s.y2);
+  }
+  // 新增记录（插口端上段）：ticket = 全文件最大 ticket + 1，id 为未用过的 16 位十六进制；插在 FOOTPRINT 文档末尾
+  const ticket = E.maxTicketOfLines(lines) + 1;
+  const usedIds = new Set(lines.map((l) => E.parseRecord(l)).filter(Boolean).map((r) => r.id));
+  let id; do { id = crypto.randomBytes(8).toString('hex'); } while (usedIds.has(id));
+  const upper = [frontX, yHi, 'L', frontX, maxY];
+  lines.splice(fpEnd, 0, E.formatRecord({ type: 'POLY', ticket, id }, Object.assign({}, f0.r.body, { path: upper })));
+  changes.added.push({ ticket, id, path: upper });
+  E.writeLines(pcbFile, lines);
+  return changes;
+}
+module.exports.footprintDoc = footprintDoc;
+module.exports.orientFootprintSilk = orientFootprintSilk;
+
+/** 把某个器件所用 FOOTPRINT 文档里、压到自身焊盘外接矩形（外放 margin mil）上的顶层丝印直线段裁短（只动丝印 POLY，不动焊盘 / 孔）。
+ *  用于 DC 母座：立创库封装 DC-IN-TH_DC-005I-5A-2.5 的丝印有 4 段与自身焊盘外接矩形相切 / 微重叠（焊盘是椭圆，实际铜皮并不压丝印），
+ *  但 silkcheck 按外接矩形判 D011。返回被裁的段（before / after）。 */
+function trimFootprintSilk(pcbFile, ref, margin = 12) {
+  const { lines, fpStart, fpEnd } = footprintDoc(pcbFile, ref);
   const rects = [];
   for (let i = fpStart; i < fpEnd; i += 1) {
     const r = E.parseRecord(lines[i]);

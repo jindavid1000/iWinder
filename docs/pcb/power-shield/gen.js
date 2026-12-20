@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * POWER-SHIELD v3 / v3.1（鹿小班 DCP3512 四路电源模块帽板）— design.json 生成器（Node 无依赖）。
+ * POWER-SHIELD v3 / v3.1 / v3.2（鹿小班 DCP3512 四路电源模块帽板）— design.json 生成器（Node 无依赖）。
  * 电路来自官方接口图 + module-geometry.json；器件用立创系统库标准件（parts-lib.json，parts 写 "ic"+"lcsc"，
  * 客户端 4.1.128 解析实例化官方符号/封装）；PCB 摆放、走线由 layout.js 的模型算出；丝印在 post.js 里按模型生成。
  *
@@ -42,11 +42,11 @@ const TERM_NAME = {
   J2: '24V 输出→模块输入', J3: '→ESP32 扩展板 J1',
   J4: 'ADJ 输出', J5: '5V 备用', J6: '12V 备用'
 };
-// J1：DC 5.5×2.5 母座（v3.1）——1 中心针 24V / 2 套筒 GND / 3 开关脚 GND（未插时 3↔2 闭合，厂商图纸）
+// J1：DC 5.5×2.5 母座（v3.1 引入，v3.2 转 180° 让插口朝板右边外）——1 中心针 24V / 2 套筒 GND / 3 开关脚 GND（未插时 3↔2 闭合，厂商图纸）
 parts.push({
   id: L.JACK, ic: LIB.DC_JACK.ic, lcsc: LIB.DC_JACK.lcsc, side: L.TERM_SIDE,
   name: '24V 输入 DC 5.5×2.5 母座(适配器, 内正外负)', value: LIB.DC_JACK.ic,
-  pinoutSource: `立创系统库 ${LIB.DC_JACK.lcsc}；XKB DC-005I-5A-2.5 厂商图纸电路图：1 中心针 / 2 套筒 / 3 开关脚（未插时与 2 闭合）；库封装孔距 6.6 / 3.55 / 5.0mm 与图纸 PCB LAYOUT 一致`,
+  pinoutSource: `立创系统库 ${LIB.DC_JACK.lcsc}；XKB DC-005I-5A-2.5 厂商图纸电路图：1 中心针 / 2 套筒 / 3 开关脚（未插时与 2 闭合）；库封装孔距 6.6 / 3.55 / 5.0mm 与图纸 PCB LAYOUT 一致；库封装本地 -x 是插口（3D 模型射线 + 图纸焊脚位置核定），摆放 angle=180`,
   pins: Object.assign({}, L.JACK_PINS)
 });
 for (const ref of L.TERM_ORDER) {

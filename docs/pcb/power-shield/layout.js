@@ -1,6 +1,6 @@
 'use strict';
 /*
- * layout.js — POWER-SHIELD v3 / v3.1 参数化几何模型（帽板版）。
+ * layout.js — POWER-SHIELD v3 / v3.1 / v3.2 参数化几何模型（帽板版）。
  * 读 module-geometry.json（模块官方接口/尺寸 + cap 段帽板参数）+ lib-geo.json（立创系统库封装焊盘几何，由 build.js --geometry 取回），
  * 算出板框、8 个 1×4 排母（底面）/ 5 个 5.08 端子（顶面，两列竖排）/ 1 个 DC 5.5×2.5 母座 J1（顶面，外列下方，开口朝右板外）的位置角度、走线。
  * gen.js / route.js / post.js / client/verify.js / bodyclear.js 都从这一份数字出发。
@@ -13,17 +13,19 @@
  *     内列（靠排针）angle=90：1 号孔在下、出线口朝左（线从帽板上方越过模块）；
  *     外列 angle=270：1 号孔在上、出线口朝右板外（v3.1 起外列只有 J3）。
  *     出线口在封装本地 +y 一侧（库封装丝印的两个进线半圆在这一侧）。
- *   顶面（layer 1）DC 母座 J1（v3.1，XKB DC-005I-5A-2.5）：angle=0，库封装本地 +x 侧是开口，放在外列下方、开口朝右板外；
- *     本体背面离内列端子本体 ≥ cap.jack.columnGap，下边（含 3 号脚铜皮）离板下边 ≥ cap.jack.bottomMargin，上边离 J3 本体 ≥ gapToNext，
- *     板右边 = 开口平面 + rightMargin（比外列端子出线口平面更靠右，板宽因此从 27.03 增到 33.22mm，仍 ≤35mm）。
- *     插头包络 ⌀plugDiameter × plugLength 从开口平面向右伸出板外（bodyclear.js 核对不与 J3 本体 / 端子插头包络相挡）。
+ *   顶面（layer 1）DC 母座 J1（v3.1，XKB DC-005I-5A-2.5；v3.2 转 180°）：放在外列下方、插口朝右板外。库封装本地 -x 侧才是插口（jack.openSide=-1：
+ *     按 3D 实体朝向核定，见 module-geometry.json jack._openSide），所以 angle=180（v3.1 的 angle=0 让插口朝板左、朝端子列，是错的）。
+ *     本体背面（插口的另一端）离内列端子本体 ≥ cap.jack.columnGap，封装外框最低点离板下边 ≥ cap.jack.bottomMargin，最高点离 J3 本体 ≥ gapToNext，
+ *     板右边 = 插口平面 + rightMargin（比外列端子出线口平面更靠右，板宽因此从 27.03 增到 33.58mm，仍 ≤35mm）。
+ *     插头包络 ⌀plugDiameter × plugLength 从插口平面向右伸出板外（bodyclear.js 核对不与 J3 本体 / 端子插头包络相挡）。
  *
  * 布线拓扑（全部顶层 80mil、0 过孔，底层整片 GND 铺铜）：
  *   排针焊盘是通孔，顶层直接从 V+ 列取电。GND 列挡在 V+ 列右边，同一组内焊盘间隙 0.84mm 过不了 80mil 线，
  *   只有组间空隙（3.2mm）能各穿 1 条：三条横线分别从 3.3V / 5V / 12V 组 1 号针上方穿出（自下而上 3V3→5V→12V），ADJ 从最上面绕。
  *   内列相邻端子之间留缝让横线穿过去；横线穿过内列后进入车道 L1/L2，再接到外列 J3 的对应孔（J3 针序自上而下 24V/12V/5V/3V3，正好与横线高度同序，无交叉）。
- *   内列 J6.1(12V) / J5.1(5V) 由 L1 车道分支供电，J4.1(ADJ) 由 L1 从最上方下来；24V 从 J2.1 经 L3 上去，在母座焊盘上方转横线到母座 1 号脚（中心针），
- *   L4 车道从这条横线起上去到 J3.1。
+ *   内列 J6.1(12V) / J5.1(5V) 由 L1 车道分支供电，J4.1(ADJ) 由 L1 从最上方下来；24V（v3.2）：J2.1 横线直进母座 1 号脚（中心针，旋转后在母座背面一侧），
+ *   再从 1 号脚向下到板下边车道、从 1/2 号脚焊盘下方绕过（3 号脚 GND 焊盘在 1 号脚正上方、x 只差 37mil，80mil 线从母座上方过不去），
+ *   向右到 L4（母座 2 号脚焊盘右侧）后上到 J3.1。
  */
 const fs = require('fs');
 const path = require('path');
@@ -279,10 +281,10 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   const ADJ_TOP = { lo: bands.ADJ.lo };
   const adjY = Math.max(Math.ceil(innerTop + half), Math.ceil(ADJ_TOP.lo));   // ADJ 横线：贴内列最上端子本体上沿，且高于 ADJ 组 1 号针
   portY.ADJ = adjY;
-  // ---- DC 母座 J1（顶面 angle=0，开口朝 +x）：外列下方，背面离内列本体 columnGap，下边（含 3 号脚铜皮）离板下边 bottomMargin
+  // ---- DC 母座 J1（顶面；v3.2 angle=180，库封装本地 openSide=-1 是插口 → 板 +x）：外列下方，背面离内列本体 columnGap，外框最低点离板下边 bottomMargin
   const jackGap = Math.max(Math.round(JK.columnGap * MIL_PER_MM), 40);
   const jack = placeJack(JK, jbb, jfp.pads, innerBack, jackGap);
-  const jackFace = jack.face;
+  const jackFace = jack.face;                                             // 插口平面（placeJack 已断言朝 +x）
   const W = Math.max(Math.ceil(jackFace + mmf(JK.rightMargin)), Math.ceil(outerFace + mmf(cap.rightMargin)), mm2mil(Md.size.w - cap.left));
   need(W > outerFace && W > jackFace, '板宽小于外列出线口平面 / 母座开口平面');
   need(jack.body.y2 + Math.max(Math.round(JK.gapToNext * MIL_PER_MM), 40) <= term.J3.body.y1, `${JACK} 母座本体上沿 ${jack.body.y2} 离 J3 本体下沿 ${term.J3.body.y1} 不足 ${JK.gapToNext}mm：把 J3 上移或板加高`);
@@ -292,17 +294,18 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   need(jack.body.x1 >= 0 && jack.body.y1 >= mmf(JK.bottomMargin) - 1 && jack.body.x2 <= W && jack.body.y2 <= H, `${JACK} 母座本体 ${JSON.stringify(jack.body)} 超出板框或离板下边不足`);
   notes.push(`板框 ${(W / MIL_PER_MM).toFixed(2)}×${(H / MIL_PER_MM).toFixed(2)}mm（${W}×${H} mil）：模块 x ${cap.left}→${(cap.left + W / MIL_PER_MM).toFixed(2)}，y ${cap.bottom}→${(cap.bottom + H / MIL_PER_MM).toFixed(2)}；`
     + `排母 V+ 列 x=${vplusX} GND 列 x=${gndX}；内列针列 x=${oxIn}（出线口朝左，平面 x=${(oxIn - entryHalf).toFixed(1)}），外列针列 x=${oxOut}（出线口朝右，平面 x=${outerFace.toFixed(1)}）；`
-    + `母座 ${JACK} angle=0 摆放 [${jack.at.join(', ')}]，本体 x ${jack.body.x1}→${jack.body.x2}（开口平面 x=${jackFace.toFixed(1)}，离板右边 ${(W - jackFace).toFixed(1)}），y ${jack.body.y1}→${jack.body.y2}；离内列本体 ${(jack.body.x1 - innerBack).toFixed(1)}，离 J3 本体 ${(term.J3.body.y1 - jack.body.y2).toFixed(1)} mil`);
+    + `母座 ${JACK} angle=${jack.angle} 摆放 [${jack.at.join(', ')}]，本体 x ${jack.body.x1}→${jack.body.x2}（背面 x=${jack.back.toFixed(1)}，插口平面 x=${jackFace.toFixed(1)}，离板右边 ${(W - jackFace).toFixed(1)}），y ${jack.body.y1}→${jack.body.y2}；离内列本体 ${(jack.body.x1 - innerBack).toFixed(1)}，离 J3 本体 ${(term.J3.body.y1 - jack.body.y2).toFixed(1)} mil；`
+    + `焊盘 ${jack.pinList.map((q) => `${q.num}(${q.net}) (${q.x},${q.y})`).join(' / ')}`);
 
   // ---- 车道（顶层竖线）
   const laneGap = cap.laneGap || 0;
   const L1 = Math.ceil(innerPadR + clr + half + laneGap);
   const L2 = L1 + pitch / 2;
-  const L3 = Math.floor(outerPadL - clr - half - laneGap);
-  const L4 = Math.ceil(outerPadR + clr + half + laneGap);
-  need(L2 + half + clr <= L3 - half && L3 + half + clr <= outerPadL, '车道 L2/L3 放不下');
+  need(L2 + half + clr <= outerPadL - half, '车道 L2 放不下');
+  // L4 在外列焊盘右侧，还要在母座最靠插口的焊盘（v3.2：2 号脚 GND）右侧——24V 沿板下边从母座焊盘下方绕到 L4 再上到 J3.1
+  const L4 = Math.max(Math.ceil(outerPadR + clr + half + laneGap), Math.ceil(Math.max(...jack.padRects.map((r) => r.x2)) + clr + half + laneGap));
   need(L4 + half + (R.edgeClearance || 12) <= W, `L4 车道离板右边不够：加大 cap.rightMargin`);
-  const lanes = { L1, L2, L3, L4 };
+  const lanes = { L1, L2, L4 };
 
   // ---- 走线（mil，顶层 layer 1），全部 80mil、0 过孔
   const TOP = 1; const tracks = []; const vias = [];
@@ -321,13 +324,16 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   Tt('12V', [[L1, P('J3', 2)[1]], [L1, P('J6', 1)[1]], P('J6', 1)]);
   // ADJ：从 ADJ 组 1 号针上方绕过 GND 列顶针和内列最上端子本体上沿 → L1 → 下来到 J4.1（内列最上端子的 1 号孔）
   Tt('ADJ', [V('ADJ', 1), [vplusX, adjY], [L1, adjY], [L1, P('J4', 1)[1]], P('J4', 1)]);
-  // 24V：J2.1 → L3 → 在母座焊盘上沿上方 yJ 转横线（越过 2 号脚 GND 焊盘上方）→ 母座 1 号脚（中心针）；L4 从这条横线上的 (L4, yJ) 起上到 J3.1
+  // 24V（v3.2，母座 angle=180：1 号脚 24V 中心针在母座背面一侧，3 号脚 GND 在 1/2 号脚连线上方 5mm，2 号脚 GND 靠近插口）：
+  //   J2.1 → 沿 J2.1 的高度横线直进 1 号脚；给 J3.1 的支路从 (1 号脚 x, J2.1 高度) 向下到板下边车道 yB（从 1/2 号脚焊盘下方绕过 3 号脚），
+  //   向右到 L4（母座 2 号脚焊盘右侧）→ 上到 J3.1。母座上沿 ↔ J3 本体之间只有 2.4mm，3 号脚 GND 焊盘又正对 1 号脚，80mil 线过不去，所以走板下边。
   const JP = (i) => { const q = jack.pinList.find((p) => p.num === String(i)); return [q.x, q.y]; };
-  const padTop = Math.max(...jack.padRects.map((r) => r.y2));
-  const yJ = Math.ceil(padTop + clr + half + laneGap);
-  Tt('24V', [P('J2', 1), [L3, P('J2', 1)[1]], [L3, yJ], [JP(1)[0], yJ], JP(1)]);
-  Tt('24V', [[L4, yJ], [L4, P('J3', 1)[1]], P('J3', 1)]);
-  jack.yJ = yJ;
+  const xJ = JP(1)[0]; const yJ2 = P('J2', 1)[1];
+  const yB = Math.floor(Math.min(...jack.padRects.map((r) => r.y1)) - clr - half - laneGap);
+  need(yB - half >= (R.edgeClearance || 12), `板下边车道 y=${yB} 离板下边不够（线缘 ${yB - half} < 板边间距 ${R.edgeClearance || 12}）：减小 cap.bottomMargin / jack.bottomMargin`);
+  Tt('24V', [P('J2', 1), [xJ, yJ2], JP(1)]);
+  Tt('24V', [[xJ, yJ2], [xJ, yB], [L4, yB], [L4, P('J3', 1)[1]], P('J3', 1)]);
+  jack.yJ = null; jack.yB = yB;
   // GND 全靠底层铺铜（8 个排母的 GND 列 16 针 + 6 个端子的 GND 孔）。
 
   // ---- 自检：横线 ↔ 穿过缝隙旁的孔、车道 ↔ 焊盘、端子本体 ↔ 排母焊点
@@ -389,13 +395,17 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
     };
   }
 
-  /** DC 母座摆放（angle=0，开口朝 +x）：背面 = 内列本体背面 + gap；下边（含 3 号脚铜皮）离板下边 bottomMargin。 */
+  /** DC 母座摆放：angle = module-geometry.json 的 jack.angle（0 / 180），插口在封装本地 jack.openSide（-1 / +1）一侧；摆放后插口必须朝板 +x（板右边外）。
+   *  背面（插口的另一端）= 内列本体背面 + gap；封装外框最低点（旋转后）离板下边 bottomMargin。 */
   function placeJack(jk, bb, fpPads, innerBackX, gap) {
     const angle = jk.angle || 0;
-    need(angle === 0, `${JACK} 母座只支持 angle=0（库封装本地 +x 是开口，朝板右边外），实得 ${angle}`);
+    need(angle === 0 || angle === 180, `${JACK} 母座只支持 angle=0 / 180，实得 ${angle}`);
+    const openSide = jk.openSide === undefined ? 1 : jk.openSide;
+    need(openSide === -1 || openSide === 1, `${JACK} jack.openSide 必须是 -1（封装本地 -x 是插口）或 +1，实得 ${openSide}`);
     // lib-geo.json 的焊盘 width/height 是封装本地尺寸且不带旋转（build.js 只记 padAngle，库解析结果里是 rotation），
-    // 这里按「焊盘外接矩形必须落在封装 fullBBox 内」推断每个焊盘的轴对齐尺寸；两个方向都放得下时沿用第一个已定向的同高焊盘（1/2 号脚对称）
-    const bbx0 = showBbox(bb, angle, TERM_SIDE);
+    // 这里按「焊盘外接矩形必须落在封装 fullBBox 内」推断每个焊盘的轴对齐尺寸；两个方向都放得下时沿用第一个已定向的同高焊盘（1/2 号脚对称）。
+    // 推断在封装本地坐标里做（不旋转），之后再按 angle 把焊盘中心 / 外接矩形转过去
+    const bbx0 = showBbox(bb, 0, TERM_SIDE);
     const orient = (q, w, h) => ({ x1: q.at[0] - w / 2, x2: q.at[0] + w / 2, y1: q.at[1] - h / 2, y2: q.at[1] + h / 2 });
     const inside = (r) => r.x1 >= bbx0.x1 - 0.01 && r.x2 <= bbx0.x2 + 0.01 && r.y1 >= bbx0.y1 - 0.01 && r.y2 <= bbx0.y2 + 0.01;
     const seenY = new Map();
@@ -408,7 +418,7 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
       seenY.set(q.at[1], sw);
       const w = sw ? q.height : q.width; const h = sw ? q.width : q.height;
       const d = rot([q.at[0], q.at[1]], angle);
-      return { num: String(q.num), x: Math.round(d[0]), y: Math.round(d[1]), w, h };
+      return { num: String(q.num), x: Math.round(d[0]), y: Math.round(d[1]), w, h };                                   // 0° / 180° 下外接矩形的 x / y 向尺寸不变
     });
     need(JSON.stringify(pads.map((q) => q.num).sort()) === JSON.stringify(['1', '2', '3']), `${JACK} 母座封装应为 1/2/3 三个焊盘，实得 ${pads.map((q) => q.num).join(',')}`);
     const bbx = showBbox(bb, angle, TERM_SIDE);
@@ -423,8 +433,12 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
     }
     const body = { x1: ox + bbx.x1, y1: oy + bbx.y1, x2: ox + bbx.x2, y2: oy + bbx.y2 };
     const cy = (pins[1][1] + pins[2][1]) / 2;                            // 1/2 号脚同高 = 插头轴线
-    return { ref: JACK, n: pads.length, kind: 'jack', column: 'jack', side: TERM_SIDE, exit: 'right', at: [ox, oy, angle], x: ox, y: oy,
-      pins, pinList, padRects, body, face: body.x2, back: body.x1, cx: (body.x1 + body.x2) / 2, cy, plug: null, yJ: null };
+    // 插口方向：封装本地 openSide 经 angle 旋转后在板上的 x 方向（180° 取反）；本板要求插口朝板 +x（板右边外）
+    const openDir = openSide * (angle === 180 ? -1 : 1);
+    need(openDir === 1, `${JACK} 母座插口朝板 ${openDir === 1 ? '+x' : '-x（朝端子列）'}：jack.angle=${angle} + jack.openSide=${openSide} 的组合不对——库封装本地 ${openSide === -1 ? '−x' : '+x'} 是插口，要让插口朝板右边外需 angle=${openSide === 1 ? 0 : 180}`);
+    return { ref: JACK, n: pads.length, kind: 'jack', column: 'jack', side: TERM_SIDE, exit: 'right', angle, openSide,
+      at: [ox, oy, angle], x: ox, y: oy,
+      pins, pinList, padRects, body, face: body.x2, back: body.x1, cx: (body.x1 + body.x2) / 2, cy, plug: null, yJ: null, yB: null };
   }
 
   return {
