@@ -2,209 +2,25 @@
   "version": "2.0.0",
   "projectId": "4dd8b1b630bc1433b9bddbf446be97cf09d8c6b518721f76d135623fe1ea0ff5",
   "components": {
-    "gge15": {
+    "gge5": {
       "props": {
-        "Footprint": "2e5ebdf31422b78e",
-        "Designator": "C1",
-        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
-        "Supplier Part": "C254067",
-        "Manufacturer": "Dersonic(德尔创)",
-        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
-        "Supplier Footprint": "插件,P=2.54mm",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
-        "Supplier": "LCSC",
+        "Footprint": "7887d48f477cc74a",
+        "Designator": "H1",
         "Add into BOM": "yes",
-        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
-        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
-        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
-        "Value": "100nF",
-        "Tolerance": "-20%~+80%",
-        "Voltage Rating": "50V",
-        "Pin Spacing": "2.54mm",
-        "Temperature Coefficient": "Y5V",
-        "Diameter": "5.3mm",
-        "Body Thickness": "2.2mm",
-        "Name": "100nF",
-        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
-        "Unique ID": "gge15",
+        "Supplier Part": "C2718488",
+        "Supplier Footprint": "插件",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge5",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I16",
-        "DeviceName": "CC1H104ZA1PD3F5O30MF",
-        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-        "Device": "540aaea21aaeb0eb",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "3V3",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge16": {
-      "props": {
-        "Footprint": "2e5ebdf31422b78e",
-        "Designator": "C2",
-        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
-        "Supplier Part": "C254067",
-        "Manufacturer": "Dersonic(德尔创)",
-        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
-        "Supplier Footprint": "插件,P=2.54mm",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
-        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
-        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
-        "Value": "100nF",
-        "Tolerance": "-20%~+80%",
-        "Voltage Rating": "50V",
-        "Pin Spacing": "2.54mm",
-        "Temperature Coefficient": "Y5V",
-        "Diameter": "5.3mm",
-        "Body Thickness": "2.2mm",
-        "Name": "100nF",
-        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
-        "Unique ID": "gge16",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I17",
-        "DeviceName": "CC1H104ZA1PD3F5O30MF",
-        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-        "Device": "540aaea21aaeb0eb",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "5V",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge17": {
-      "props": {
-        "Footprint": "2e5ebdf31422b78e",
-        "Designator": "C3",
-        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
-        "Supplier Part": "C254067",
-        "Manufacturer": "Dersonic(德尔创)",
-        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
-        "Supplier Footprint": "插件,P=2.54mm",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
-        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
-        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
-        "Value": "100nF",
-        "Tolerance": "-20%~+80%",
-        "Voltage Rating": "50V",
-        "Pin Spacing": "2.54mm",
-        "Temperature Coefficient": "Y5V",
-        "Diameter": "5.3mm",
-        "Body Thickness": "2.2mm",
-        "Name": "100nF",
-        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
-        "Unique ID": "gge17",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I18",
-        "DeviceName": "CC1H104ZA1PD3F5O30MF",
-        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-        "Device": "540aaea21aaeb0eb",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "12V",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge18": {
-      "props": {
-        "Footprint": "2e5ebdf31422b78e",
-        "Designator": "C4",
-        "LCSC Part Name": "100nF -20%~+80% 50V 停产",
-        "Supplier Part": "C254067",
-        "Manufacturer": "Dersonic(德尔创)",
-        "Manufacturer Part": "CC1H104ZA1PD3F5O30MF",
-        "Supplier Footprint": "插件,P=2.54mm",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC1H104ZA1PD3F5O30MF/248617.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "ad23374a1d7d4d08a9199c602c7613e0",
-        "3D Model Title": "CAP-TH_BD5.0-W2.5-P2.54",
-        "3D Model Transform": "196.785,98.425,0,0,0,0,0,0,-137.795",
-        "Value": "100nF",
-        "Tolerance": "-20%~+80%",
-        "Voltage Rating": "50V",
-        "Pin Spacing": "2.54mm",
-        "Temperature Coefficient": "Y5V",
-        "Diameter": "5.3mm",
-        "Body Thickness": "2.2mm",
-        "Name": "100nF",
-        "Description": "容值:100nF;精度:-20%~+80%;额定电压:50V;温度系数:Y5V;",
-        "Unique ID": "gge18",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I19",
-        "DeviceName": "CC1H104ZA1PD3F5O30MF",
-        "FootprintName": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-        "Device": "540aaea21aaeb0eb",
+        "Channel ID": "$1I6",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -223,51 +39,21 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge5": {
-      "props": {
-        "Footprint": "348274047f9558d1",
-        "Designator": "H1",
-        "Add into BOM": "yes",
-        "Supplier Part": "C49661",
-        "Supplier Footprint": "插件",
-        "3D Model": "a9450ef445564560a104363b9aacde4e",
-        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
-        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
-        "Description": "",
-        "Name": "",
-        "Unique ID": "gge5",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I6",
-        "DeviceName": "HDR-F_2.54_1x2P",
-        "FootprintName": "HDR-TH_2P-P2.54-V-F",
-        "Device": "d07be38df335910e",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "3V3",
+          "net": "ADJ",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
-        "2": {
+        "3": {
           "name": "",
-          "number": "2",
-          "net": "GND",
+          "number": "3",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ADJ",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -276,23 +62,23 @@
     },
     "gge6": {
       "props": {
-        "Footprint": "348274047f9558d1",
+        "Footprint": "7887d48f477cc74a",
         "Designator": "H2",
         "Add into BOM": "yes",
-        "Supplier Part": "C49661",
+        "Supplier Part": "C2718488",
         "Supplier Footprint": "插件",
-        "3D Model": "a9450ef445564560a104363b9aacde4e",
-        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
-        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
         "Description": "",
         "Name": "",
         "Unique ID": "gge6",
         "Reuse Block": "",
         "Group ID": "",
         "Channel ID": "$1I7",
-        "DeviceName": "HDR-F_2.54_1x2P",
-        "FootprintName": "HDR-TH_2P-P2.54-V-F",
-        "Device": "d07be38df335910e",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -304,13 +90,27 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "5V",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "2": {
           "name": "",
           "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
           "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
@@ -320,23 +120,23 @@
     },
     "gge7": {
       "props": {
-        "Footprint": "348274047f9558d1",
+        "Footprint": "7887d48f477cc74a",
         "Designator": "H3",
         "Add into BOM": "yes",
-        "Supplier Part": "C49661",
+        "Supplier Part": "C2718488",
         "Supplier Footprint": "插件",
-        "3D Model": "a9450ef445564560a104363b9aacde4e",
-        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
-        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
         "Description": "",
         "Name": "",
         "Unique ID": "gge7",
         "Reuse Block": "",
         "Group ID": "",
         "Channel ID": "$1I8",
-        "DeviceName": "HDR-F_2.54_1x2P",
-        "FootprintName": "HDR-TH_2P-P2.54-V-F",
-        "Device": "d07be38df335910e",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -355,7 +155,21 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "GND",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "12V",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -364,23 +178,23 @@
     },
     "gge8": {
       "props": {
-        "Footprint": "348274047f9558d1",
+        "Footprint": "7887d48f477cc74a",
         "Designator": "H4",
         "Add into BOM": "yes",
-        "Supplier Part": "C49661",
+        "Supplier Part": "C2718488",
         "Supplier Footprint": "插件",
-        "3D Model": "a9450ef445564560a104363b9aacde4e",
-        "3D Model Title": "HDR-TH_2P-P2.54-F-LI-1X2P",
-        "3D Model Transform": "215.7476,98.425,0,0,0,0,0,0,-129.921",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
         "Description": "",
         "Name": "",
         "Unique ID": "gge8",
         "Reuse Block": "",
         "Group ID": "",
         "Channel ID": "$1I9",
-        "DeviceName": "HDR-F_2.54_1x2P",
-        "FootprintName": "HDR-TH_2P-P2.54-V-F",
-        "Device": "d07be38df335910e",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -392,7 +206,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "ADJ",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -402,13 +216,259 @@
           "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge9": {
+      "props": {
+        "Footprint": "7887d48f477cc74a",
+        "Designator": "H5",
+        "Add into BOM": "yes",
+        "Supplier Part": "C2718488",
+        "Supplier Footprint": "插件",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge9",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I10",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
         }
       },
       "altLibs": {}
     },
     "gge10": {
       "props": {
-        "Footprint": "a36919373afaff58",
+        "Footprint": "7887d48f477cc74a",
+        "Designator": "H6",
+        "Add into BOM": "yes",
+        "Supplier Part": "C2718488",
+        "Supplier Footprint": "插件",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge10",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I11",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge11": {
+      "props": {
+        "Footprint": "7887d48f477cc74a",
+        "Designator": "H7",
+        "Add into BOM": "yes",
+        "Supplier Part": "C2718488",
+        "Supplier Footprint": "插件",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge11",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I12",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge12": {
+      "props": {
+        "Footprint": "7887d48f477cc74a",
+        "Designator": "H8",
+        "Add into BOM": "yes",
+        "Supplier Part": "C2718488",
+        "Supplier Footprint": "插件",
+        "3D Model": "d187812051054f85879fcaa51a310d8e",
+        "3D Model Title": "HDR-TH_4P-P2.54-V-F",
+        "3D Model Transform": "419.6842,98.464,0,0,0,0,0,0,-118.11",
+        "Description": "",
+        "Name": "",
+        "Unique ID": "gge12",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I13",
+        "DeviceName": "HDR-F_2.54_1x4P",
+        "FootprintName": "HDR-TH_4P-P2.54-V-F",
+        "Device": "a8f75d2f8693c02c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge15": {
+      "props": {
+        "Footprint": "0b1499c47efef619",
         "Designator": "J1",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -440,13 +500,13 @@
         "Outlet Direction (Vertical Basis)": "-",
         "Name": "DB2EV-5.08-2P-GN",
         "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
-        "Unique ID": "gge10",
+        "Unique ID": "gge15",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I11",
+        "Channel ID": "$1I16",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "977c420b850068fc",
+        "Device": "31cf5253d8c5f24d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -472,9 +532,9 @@
       },
       "altLibs": {}
     },
-    "gge11": {
+    "gge16": {
       "props": {
-        "Footprint": "a36919373afaff58",
+        "Footprint": "0b1499c47efef619",
         "Designator": "J2",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -506,13 +566,13 @@
         "Outlet Direction (Vertical Basis)": "-",
         "Name": "DB2EV-5.08-2P-GN",
         "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
-        "Unique ID": "gge11",
+        "Unique ID": "gge16",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I12",
+        "Channel ID": "$1I17",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "977c420b850068fc",
+        "Device": "31cf5253d8c5f24d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -538,9 +598,9 @@
       },
       "altLibs": {}
     },
-    "gge9": {
+    "gge14": {
       "props": {
-        "Footprint": "3964feb9d0416497",
+        "Footprint": "a676ba342001ff18",
         "Designator": "J3",
         "LCSC Part Name": "无固定装置 1x5P 5.08mm 排数:1 每排P数:5",
         "Supplier Part": "C395763",
@@ -572,13 +632,13 @@
         "Outlet Direction (Vertical Basis)": "-",
         "Name": "DB2EV-5.08-5P-GN",
         "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x5P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:5;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
-        "Unique ID": "gge9",
+        "Unique ID": "gge14",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I10",
+        "Channel ID": "$1I15",
         "DeviceName": "DB2EV-5.08-5P-GN",
         "FootprintName": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
-        "Device": "23a9e975bef36bbf",
+        "Device": "d27e2195fc86325e",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -627,7 +687,7 @@
     },
     "gge13": {
       "props": {
-        "Footprint": "a36919373afaff58",
+        "Footprint": "0b1499c47efef619",
         "Designator": "J4",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -665,7 +725,7 @@
         "Channel ID": "$1I14",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "977c420b850068fc",
+        "Device": "31cf5253d8c5f24d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -691,9 +751,9 @@
       },
       "altLibs": {}
     },
-    "gge14": {
+    "gge17": {
       "props": {
-        "Footprint": "a36919373afaff58",
+        "Footprint": "0b1499c47efef619",
         "Designator": "J5",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -725,13 +785,13 @@
         "Outlet Direction (Vertical Basis)": "-",
         "Name": "DB2EV-5.08-2P-GN",
         "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
-        "Unique ID": "gge14",
+        "Unique ID": "gge17",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I15",
+        "Channel ID": "$1I18",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "977c420b850068fc",
+        "Device": "31cf5253d8c5f24d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -757,9 +817,9 @@
       },
       "altLibs": {}
     },
-    "gge12": {
+    "gge18": {
       "props": {
-        "Footprint": "a36919373afaff58",
+        "Footprint": "0b1499c47efef619",
         "Designator": "J6",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -791,13 +851,13 @@
         "Outlet Direction (Vertical Basis)": "-",
         "Name": "DB2EV-5.08-2P-GN",
         "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:630V;线规 - AWG:-;线规 - 平方毫米:-;工作温度:-40℃~+105℃;",
-        "Unique ID": "gge12",
+        "Unique ID": "gge18",
         "Reuse Block": "",
         "Group ID": "",
-        "Channel ID": "$1I13",
+        "Channel ID": "$1I19",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "977c420b850068fc",
+        "Device": "31cf5253d8c5f24d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -825,7 +885,7 @@
     },
     "gge1": {
       "props": {
-        "Footprint": "42a011a624b5edb1",
+        "Footprint": "63c7ed8baea76fd9",
         "Designator": "MH1",
         "Name": "安装孔1",
         "Description": "",
@@ -837,7 +897,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔1",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "a65e34ef556f821f",
+        "Device": "c6a92ac6e2fcddf1",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -858,7 +918,7 @@
     },
     "gge2": {
       "props": {
-        "Footprint": "42a011a624b5edb1",
+        "Footprint": "63c7ed8baea76fd9",
         "Designator": "MH2",
         "Name": "安装孔2",
         "Description": "",
@@ -870,7 +930,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔2",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "887f20aa79ed6252",
+        "Device": "c8cac749bb2f394c",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -891,7 +951,7 @@
     },
     "gge3": {
       "props": {
-        "Footprint": "42a011a624b5edb1",
+        "Footprint": "63c7ed8baea76fd9",
         "Designator": "MH3",
         "Name": "安装孔3",
         "Description": "",
@@ -903,7 +963,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔3",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "cc575938848d2f1f",
+        "Device": "870832cc691f28aa",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -924,7 +984,7 @@
     },
     "gge4": {
       "props": {
-        "Footprint": "42a011a624b5edb1",
+        "Footprint": "63c7ed8baea76fd9",
         "Designator": "MH4",
         "Name": "安装孔4",
         "Description": "",
@@ -936,7 +996,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔4",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "bbb8eb54ca9d3b9e",
+        "Device": "47bb0dd939897e18",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -984,8 +1044,8 @@
       }
     },
     "netRule": {
-      "3V3": {
-        "net": "3V3",
+      "ADJ": {
+        "net": "ADJ",
         "ruleMap": {
           "TrackPhysics": ""
         }
@@ -996,20 +1056,20 @@
           "TrackPhysics": ""
         }
       },
-      "5V": {
-        "net": "5V",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "12V": {
         "net": "12V",
         "ruleMap": {
           "TrackPhysics": ""
         }
       },
-      "ADJ": {
-        "net": "ADJ",
+      "5V": {
+        "net": "5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "3V3": {
+        "net": "3V3",
         "ruleMap": {
           "TrackPhysics": ""
         }

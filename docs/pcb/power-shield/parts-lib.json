@@ -1,22 +1,22 @@
 {
   "_about": [
     "本板用的立创商城 / 嘉立创 EDA 专业版系统库标准件（design.json 的 parts 用 \"ic\" + \"lcsc\" 引用，客户端 4.1.128 解析并实例化官方符号和封装）。",
-    "选取口径（2026-12-20，客户端离线系统库 lib_Device.search / getByLcscIds 查得）：带 3D 模型、直插、同一系列；优先基础库（JLCPCB Part Class = Basic Part）。",
-    "客户端离线库不提供实时库存，下面这些在库里都标 Extended Part（扩展库）；库存以下单时立创商城页面为准。",
+    "选取口径（2026-12-20，客户端离线系统库 lib_Device.search / getByLcscIds 查得）：带 3D 模型、直插、同一系列；厂商字段按库记录原文填写（2026-12-20 已用 getByLcscIds 重新核对，端子厂商为 DORABO(地博电气)，旧记录 DEBO(得波) 有误已更正）。",
+    "客户端离线库不提供实时库存，扩展库件库存以下单时立创商城页面为准。",
     "安装孔：离线库里没有搜到合适的 Ø3.2mm 安装孔封装（只有 M3-TH_BD6.0-D4.3/D4.5 等 4.3mm 以上的），保留内联封装 MOUNT_HOLE_M3（1 脚 NC）。"
   ],
   "client": "嘉立创EDA(专业版) 4.1.128",
   "parts": {
-    "HDR_1X2": {
-      "use": "H1~H4 模块输出排母 1×2 2.54",
-      "ic": "HDR-F_2.54_1x2P",
-      "lcsc": "C49661",
-      "symbol": "Header-Female-2.54_1x2",
-      "footprint": "HDR-TH_2P-P2.54-V-F",
-      "model3d": "HDR-TH_2P-P2.54-F-LI-1X2P",
-      "class": "Extended Part（扩展库）",
-      "manufacturer": "BOOMELE(博穆精密) 2.54-1*2P母，额定 3A，方孔顶部，直插",
-      "note": "同一 C 编号在库里有两条器件记录（2.54-1*2P母 / HDR-F_2.54_1x2P），符号、封装、3D 模型 uuid 相同；design.json 用 ic=HDR-F_2.54_1x2P 精确命中。"
+    "HDR_1X4": {
+      "use": "H1~H8 模块输出排母 1×4 2.54（4 组 × V+/GND 各一列）",
+      "ic": "HDR-F_2.54_1x4P",
+      "lcsc": "C2718488",
+      "symbol": "2.54-1*4P母",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "model3d": "有（HDR-TH_4P-P2.54-V-F）",
+      "class": "系统库标准件（库记录未标注扩展库）",
+      "manufacturer": "系统库 2.54-1*4P母（库记录未标注厂商）",
+      "note": "C2718488 为 1×4 直插排母，带 3D 模型；8 个 1×4 正好对插模块 4 组 2×4 排针。曾考虑用 C124378(1×4 针, Ckmtw) 拼，本设计需要母座故选 C2718488。"
     },
     "TERM_2P": {
       "use": "J1/J2/J4/J5/J6 背面 5.08 插拔式螺丝端子 2P",
@@ -26,8 +26,8 @@
       "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
       "model3d": "有",
       "class": "Extended Part（扩展库）",
-      "manufacturer": "DEBO(得波) DB2EV-5.08-2P-GN 绿色直插插拔式接线端子",
-      "note": "与 J3 同系列（DB2EV-5.08-xP-GN）。"
+      "manufacturer": "DORABO(地博电气) DB2EV-5.08-2P-GN 绿色直插插拔式接线端子",
+      "note": "与 J3 同系列（DB2EV-5.08-xP-GN）；厂商字段 2026-12-20 按库记录更正为 DORABO(地博电气)。"
     },
     "TERM_5P": {
       "use": "J3 背面 5.08 插拔式螺丝端子 5P",
@@ -37,19 +37,8 @@
       "footprint": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
       "model3d": "有",
       "class": "Extended Part（扩展库）",
-      "manufacturer": "DEBO(得波) DB2EV-5.08-5P-GN 绿色直插插拔式接线端子",
-      "note": "与 J1/J2/J4/J5/J6 同系列。"
-    },
-    "CAP_100N": {
-      "use": "C1~C4 可选 100nF（默认不焊）",
-      "ic": "CC1H104ZA1PD3F5O30MF",
-      "lcsc": "C254067",
-      "symbol": "CC1H104ZA1PD3F5O30MF",
-      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-      "model3d": "有",
-      "class": "Extended Part（扩展库）",
-      "manufacturer": "Samsung Electro-Mechanics CC1 系列 100nF 50V 径向瓷片，脚距 2.54mm",
-      "note": "库里的基础库没有 2.54 脚距直插 100nF；此件为扩展库。"
+      "manufacturer": "DORABO(地博电气) DB2EV-5.08-5P-GN 绿色直插插拔式接线端子",
+      "note": "与 J1/J2/J4/J5/J6 同系列；厂商字段 2026-12-20 按库记录更正为 DORABO(地博电气)。"
     },
     "MOUNT_HOLE": {
       "use": "MH1~MH4 板角安装孔 Ø3.2（M3）",
@@ -57,5 +46,8 @@
       "class": "内联封装（库内未选到）",
       "note": "离线库没有合适的 Ø3.2 安装孔封装；用内联封装：孔 ⌀3.2mm(126mil)、焊盘 160mil、1 脚 NC（与 ESP32 扩展板一致）。"
     }
+  },
+  "removed": {
+    "CAP_100N": "C254067（100nF 50V）库记录标注「停产」，可选去耦电容 C1~C4 已整体删除，BOM 不再出现该料号。"
   }
 }

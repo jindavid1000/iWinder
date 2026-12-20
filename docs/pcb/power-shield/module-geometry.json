@@ -1,129 +1,63 @@
 {
   "_about": [
-    "鹿小班 DCP3512 V2.0 四路电源模块（LM2596×4）在本板上的全部机械参数。",
-    "!!! 警告：凡是 \"source\" 写着 photo-estimate 的值都是按产品照比例估的占位值，没有量过。参数未实测前不得下单。 !!!",
-    "单位 mm。坐标系（用户视角）：把模块按板上丝印箭头方向插到排母上——模块的 DC 插座 / 输入端子那一边朝本板右板边——",
-    "  然后从本板正面（元件面）看下去：原点 = 模块 PCB 的左下角（靠 ADJ 排母 H4 和 J5 那一角），x 向右，y 向上（朝本板顶边）。",
-    "  量法见 README.md「参数怎么量」。改完任何值后跑 sh build.sh 重建；脚本会按这些值重算板尺寸、排母/端子位置、走线和丝印。"
+    "鹿小班 DCP3512 V2.1 四路电源模块（官方资料页 V2.1，实物照片 V2.0）在本板上的全部机械参数。",
+    "来源：官方客户资料页 https://www.xinlucity.com/?s=resourcedetail/index/id/144.html（2026-12-20 采集），官方图见 reference/。厂商明确不提供原理图/PCB。",
+    "单位 mm。坐标系（用户视角）：把模块输出排针插到本板正面排母上——模块的 DC 插座 / 输入端子那一边朝本板左板边——",
+    "  然后从本板正面（元件面）看下去：原点 = 模块 PCB 的左下角，x 向右，y 向上（朝本板顶边）。",
+    "  排针在模块右边缘：从下到上依次 3.3V(红) · 5V(绿) · 12V(蓝) · +ADJ(黄)；每组 2 列 × 4 行，",
+    "  内侧列（靠模块中心）= V+、外侧列（靠板边）= GND，2.54mm 间距。1 号针 = 每组最上面那根（V+ 列最上针为方形焊盘）。",
+    "  pin1Y = 该列 1 号针中心到模块下边沿的距离；pin i 的 y = pin1Y - (i-1)*pitch。",
+    "改完任何值后跑 sh build.sh 重建；脚本会按这些值重算板尺寸、排母/端子位置、走线和丝印。"
   ],
-  "measured": false,
-  "_measured_note": "实测并把下面的占位值全部改对之后，把 measured 改成 true（README 的下单前检查会引用它）。",
-  "source_default": "photo-estimate 待实测",
+  "measured": true,
+  "source": "manufacturer-datasheet 2026-12-20",
+  "sourceUrl": "https://www.xinlucity.com/?s=resourcedetail/index/id/144.html",
+  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/），已按图精算并对 2.54 网格取整；实物复核仍列为下单前人工确认项。",
   "module": {
-    "name": "鹿小班 DCP3512 V2.0 四路电源模块",
+    "name": "鹿小班 DCP3512 V2.1 四路电源模块",
     "size": {
-      "w": 100,
-      "h": 60,
-      "source": "photo-estimate 待实测",
-      "_how": "模块 PCB 外形：w = 左右方向长度，h = 上下方向高度（卡尺量外沿）"
+      "w": 45.0,
+      "h": 60.0,
+      "thickness": 13.0,
+      "source": "manufacturer-datasheet 尺寸图 45.000×60.000mm；参数表 59.3×45×13mm（含元件/针高）",
+      "_how": "w = 左右方向 PCB 外沿，h = 上下方向 PCB 外沿；13mm 为含元件总高，仅丝印说明不用于板框"
     },
     "headers": {
-      "_about": "模块上 4 个 1×2 彩色排针（红=3.3V 绿=5V 蓝=12V 黄=ADJ，丝印电压在上、GND 在下——来自产品照，未实测）。center = 两根针中心连线的中点，相对模块左下角（用户视角，见文件头）。占位值假设从左到右是 ADJ(黄) · 12V(蓝) · 5V(绿) · 3.3V(红)，即 3.3V 靠近 DC 插座一侧。",
-      "H1": {
-        "net": "3V3",
-        "color": "红 red",
-        "center": [
-          85,
-          6
-        ],
-        "pitch": 2.54,
-        "orientation": "vertical",
-        "vplusPin": 1,
-        "source": "photo-estimate 待实测"
-      },
-      "H2": {
-        "net": "5V",
-        "color": "绿 green",
-        "center": [
-          61.67,
-          6
-        ],
-        "pitch": 2.54,
-        "orientation": "vertical",
-        "vplusPin": 1,
-        "source": "photo-estimate 待实测"
-      },
-      "H3": {
-        "net": "12V",
-        "color": "蓝 blue",
-        "center": [
-          38.33,
-          6
-        ],
-        "pitch": 2.54,
-        "orientation": "vertical",
-        "vplusPin": 1,
-        "source": "photo-estimate 待实测"
-      },
-      "H4": {
-        "net": "ADJ",
-        "color": "黄 yellow",
-        "center": [
-          15,
-          6
-        ],
-        "pitch": 2.54,
-        "orientation": "vertical",
-        "vplusPin": 1,
-        "source": "photo-estimate 待实测"
-      }
+      "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板正面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。颜色来自接口图。",
+      "H1": { "net": "ADJ", "color": "黄 yellow", "group": "ADJ", "column": "V+", "x": 39.36, "pin1Y": 48.82, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H2": { "net": "GND", "color": "黄 yellow", "group": "ADJ", "column": "GND", "x": 41.9, "pin1Y": 48.82, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H3": { "net": "12V", "color": "蓝 blue", "group": "12V", "column": "V+", "x": 39.36, "pin1Y": 36.42, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H4": { "net": "GND", "color": "蓝 blue", "group": "12V", "column": "GND", "x": 41.9, "pin1Y": 36.42, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H5": { "net": "5V", "color": "绿 green", "group": "5V", "column": "V+", "x": 39.36, "pin1Y": 24.02, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H6": { "net": "GND", "color": "绿 green", "group": "5V", "column": "GND", "x": 41.9, "pin1Y": 24.02, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H7": { "net": "3V3", "color": "红 red", "group": "3V3", "column": "V+", "x": 39.36, "pin1Y": 11.62, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
+      "H8": { "net": "GND", "color": "红 red", "group": "3V3", "column": "GND", "x": 41.9, "pin1Y": 11.62, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" }
     },
-    "vplusPin_about": "本板排母 Hk 的 1 号针在上方（靠模块顶边一侧）、2 号针在下方。vplusPin = 模块 V+ 落在本板排母的哪一针：1 = V+ 在上、GND 在下；2 = GND 在上、V+ 在下。占位 1，必须用万用表确认（见 README）。",
-    "orientation_about": "vertical = 两根针上下排列（产品照如此）。如果是左右排列（horizontal）脚本会直接报错，需要先改 layout.js。",
+    "headers_about": "1 号针方向：V+ 列与 GND 列都是最上面那根为 1 号；V+ 列 1 号针为方形焊盘（接口图）。从上到下组序 ADJ → 12V → 5V → 3.3V。",
     "inputTerminal": {
       "_about": "只用于丝印：在本板左边画箭头 + 「模块 DC 插座/输入端子朝这边」。不焊任何东西。",
-      "center": [
-        94,
-        22
-      ],
-      "dcJack": [
-        91,
-        40
-      ],
-      "switch": [
-        94,
-        11
-      ],
-      "source": "photo-estimate 待实测"
+      "center": [8, 30],
+      "dcJack": [8, 12],
+      "switch": [8, 48],
+      "source": "manufacturer-datasheet 接口图/产品图（位置为示意，仅丝印用）"
     },
     "moduleHoles": {
-      "_about": "模块自身四角安装孔（相对模块左下角）。本板只在丝印上画圈做标记，不钻孔；要不要加支柱/对应孔等实测后再定。",
-      "diameter": 3.2,
+      "_about": "模块自身四角 M3 安装孔（相对模块左下角）。本板只在丝印上画圈做标记，不钻孔；是否加支柱等人工确认。",
+      "diameter": 3.16,
+      "radius": 1.58,
       "positions": [
-        [
-          3.5,
-          3.5
-        ],
-        [
-          96.5,
-          3.5
-        ],
-        [
-          3.5,
-          56.5
-        ],
-        [
-          96.5,
-          56.5
-        ]
+        [2.599, 2.6],
+        [42.35, 2.6],
+        [2.599, 56.575],
+        [42.35, 56.575]
       ],
-      "source": "photo-estimate 待实测"
+      "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)，左下孔距左 2.599 / 距下 2.600，孔距 39.751(水平) / 53.975(垂直)"
     }
   },
   "board": {
-    "_about": "本板 = 模块 + 四周留边。留边不小于 marginMin（任务书：各 ≥8mm 放端子）；脚本只会按需要把 bottom/left/right 加大（放车道、让排母避开 J3），不会减小。",
-    "marginMin": {
-      "left": 8,
-      "right": 8,
-      "top": 8,
-      "bottom": 8
-    },
-    "margin": {
-      "left": 12,
-      "right": 12,
-      "top": 10,
-      "bottom": 12
-    },
+    "_about": "本板 = 模块 + 四周留边。下边还要放背面端子排与走线车道，脚本会按需要加大；不会减小。",
+    "marginMin": { "left": 8, "right": 8, "top": 8, "bottom": 8 },
+    "margin": { "left": 8, "right": 8, "top": 8, "bottom": 18 },
     "mountHole": {
       "_about": "本板四角安装孔：Ø3.2（M3），金属化孔带 4.06mm 焊盘环、不接网络（与 ESP32 扩展板一致）。inset = 孔中心到板边距离。",
       "diameter": 3.2,
@@ -133,32 +67,31 @@
     }
   },
   "terminals": {
-    "_about": "本板背面 5.08mm 插拔式螺丝端子，沿底边从左到右：J3(5P) · J1 · J2 · J6 · J4 · J5，全部 1 号孔在右、本体长边朝板边（顺序与朝向由 layout.js 决定，为的是单层布线无交叉）。gap 是最小间隙，脚本会按板宽自动拉开。",
+    "_about": "本板背面 5.08mm 插拔式螺丝端子，沿底边从左到右：J4(ADJ) · J3(5P 电源总线) · J1(24V IN) · J2(→模块输入) · J6(12V 备用) · J5(5V 备用)。底层 angle=0，顶层视角 1 号孔在左（x 小端）、板底视角在右。gap 是端子间最小间隙。",
     "pitch": 5.08,
     "padFromEdge": 5.08,
-    "gap": 5.08,
-    "rowStartX": 7.5,
+    "gap": 1.5,
+    "rowStartX": 10.0,
     "source": "本板设计值（非模块参数）"
   },
   "rules": {
-    "_about": "线宽（mil）与过孔；24V 80mil，其余 40mil。载流能力未验证（待实测 / 按线宽表自行核对）。",
+    "_about": "线宽（mil）与过孔。24V 与各输出电源通道 80mil（1oz 铜 / 10°C 温升约 3.6A，满足 <3.5A 标称）；其余信号 40mil。未实测项见 README。",
     "trackWidth": {
       "24V": 80,
-      "12V": 40,
-      "5V": 40,
-      "3V3": 40,
-      "ADJ": 40
+      "12V": 80,
+      "5V": 80,
+      "3V3": 80,
+      "ADJ": 80,
+      "other": 40
     },
-    "via": {
-      "diameter": 24,
-      "drill": 12
-    },
+    "via": { "diameter": 24, "drill": 12 },
     "clearance": 10,
     "edgeClearance": 12
   },
   "design": {
-    "boardName": "iWinder POWER-SHIELD DCP3512 v1",
-    "warning": "极性未实测 插模块前用万用表确认",
-    "optionalCaps": true
+    "boardName": "iWinder POWER-SHIELD DCP3512 v2",
+    "warning": "参考官方接口图 插模块前用万用表复核极性/针序",
+    "optionalCaps": false,
+    "optionalCapsNote": "C1~C4 已删除：立创库 C254067(100nF) 标注「停产」，且 8 个排母下无空间，默认不焊故直接移除"
   }
 }

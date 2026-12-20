@@ -24,9 +24,8 @@ const model = L.buildModel(L.loadParams(), L.loadLibGeo(), { allowUnmeasured: ar
 
 // 期望的焊盘板坐标（layout.js 模型；底层器件已按客户端镜像规则反解）
 const expect = {};
-for (const ref of L.TERM_ORDER) expect[ref] = Object.fromEntries(model.term[ref].pins.map((q) => [String(q.num), [q.x, q.y, q.net]]));
-for (const k of L.HEADERS) expect[k] = { 1: [...model.hdr[k].p1, model.hdr[k].pins[1]], 2: [...model.hdr[k].p2, model.hdr[k].pins[2]] };
-for (const id of Object.keys(model.caps)) expect[id] = { 1: [...model.caps[id].p1, model.caps[id].rail], 2: [...model.caps[id].p2, 'GND'] };
+for (const ref of L.TERM_ORDER) expect[ref] = Object.fromEntries(model.term[ref].pinList.map((q) => [String(q.num), [q.x, q.y, q.net]]));
+for (const k of L.HEADERS) expect[k] = Object.fromEntries(model.hdr[k].pinList.map((q) => [String(q.num), [q.x, q.y, q.net]]));
 for (const h of model.holes) expect[h.ref] = { 1: [h.x, h.y, ''] };
 
 const EDA = path.join(TOOL, 'eda.js');

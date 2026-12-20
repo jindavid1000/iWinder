@@ -7,8 +7,8 @@
  *   node route.js --print                     # 只打印走线表（不动文件）
  *
  * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。
- * 写回前自检：design.json 的板框 / 摆放必须与当前参数一致（防止改了参数没重跑 gen.js），
- * 且每段线的每个端点都落在同网焊盘 / 同网同层线段上（按 lib-geo.json 的官方封装焊盘 + design.json 的 pcb.place 换算核对）。
+ * 写回前自检：design.json 的板框/摆放必须与当前参数一致，每段线的端点落在同网焊盘/线段上，
+ * 且每个非 GND 焊盘被同网线段覆盖（V+ 列 4 针由一条竖线串起，中间 2 针落在线段身上）。
  */
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +19,7 @@ const need = (c, m) => { if (!c) throw new Error(`route: ${m}`); };
 const file = path.join(__dirname, 'design.json');
 const model = L.buildModel(L.loadParams(), L.loadLibGeo(), { allowUnmeasured: argv.includes('--allow-unmeasured') });
 const tracks = model.tracks; const vias = model.vias;
-const { W24, W40 } = model;
+const { W24 } = model;
 
 if (argv.includes('--print')) {
   console.log(JSON.stringify({ tracks, vias }, null, 1));
@@ -33,7 +33,6 @@ if (design.board.width !== model.W || design.board.height !== model.H) {
 const place = {};
 for (const k of L.HEADERS) place[k] = model.hdr[k].at;
 for (const ref of L.TERM_ORDER) place[ref] = model.term[ref].at;
-for (const id of Object.keys(model.caps)) place[id] = model.caps[id].at;
 for (const h of model.holes) place[h.ref] = [h.x, h.y, 0];
 for (const [ref, at] of Object.entries(place)) {
   const d = design.pcb.place[ref];
@@ -43,11 +42,10 @@ for (const [ref, at] of Object.entries(place)) {
   }
 }
 
-// ---------- 自检（有 lib-geo.json 时用客户端解析出的官方封装焊盘坐标）----------
+// ---------- 自检（lib-geo.json 里客户端解析出的官方封装焊盘坐标）----------
 const geoFile = path.join(__dirname, 'lib-geo.json');
 if (fs.existsSync(geoFile)) {
   const geo = JSON.parse(fs.readFileSync(geoFile, 'utf8'));
-  // geo.json 可能是 circuit 阶段的（没有 boardAt）：按 design.json 的 pcb.place 把局部焊盘坐标转成板坐标
   const R = (x, y, a) => { const r = a * Math.PI / 180; return [Math.round(x * Math.cos(r) - y * Math.sin(r)), Math.round(x * Math.sin(r) + y * Math.cos(r))]; };
   const pads = [];
   for (const f of geo.footprints || []) {
@@ -56,7 +54,6 @@ if (fs.existsSync(geoFile)) {
       if (!p.net || p.net === 'NC') continue;
       let x; let y;
       if (p.boardAt) { [x, y] = p.boardAt; } else { need(pl, `design.json 没有 ${f.ref} 的 pcb.place`); const o = R(p.at[0], p.at[1], pl[2]); x = pl[0] + o[0]; y = pl[1] + o[1]; }
-      // 底层器件：客户端把封装按 y 镜像后再旋转（layout.js placeFor 同一规则）
       if (pl && model.term[f.ref] && model.term[f.ref].side === 'bottom') { const o = R(p.at[0], -p.at[1], pl[2]); x = pl[0] + o[0]; y = pl[1] + o[1]; }
       pads.push({ ref: f.ref, num: String(p.num), net: p.net, x, y, w: p.width, h: p.height });
     }
@@ -65,23 +62,31 @@ if (fs.existsSync(geoFile)) {
   for (const t of tracks) for (let i = 1; i < t.points.length; i += 1) segs.push({ net: t.net, layer: t.layer, a: t.points[i - 1], b: t.points[i] });
   const problems = [];
   const onPad = (net, e) => pads.some((p) => p.net === net && Math.abs(p.x - e[0]) <= p.w / 2 && Math.abs(p.y - e[1]) <= p.h / 2);
+  const endpoint = (o, e) => (o.a[0] === e[0] && o.a[1] === e[1]) || (o.b[0] === e[0] && o.b[1] === e[1]);
   for (const s of segs) {
     for (const e of [s.a, s.b]) {
       const onVia = vias.some((v) => v.net === s.net && v.at[0] === e[0] && v.at[1] === e[1]);
-      const onSeg = segs.some((o) => o !== s && o.net === s.net && o.layer === s.layer && ((o.a[0] === e[0] && o.a[1] === e[1]) || (o.b[0] === e[0] && o.b[1] === e[1])));
-      const onBody = segs.some((o) => o !== s && o.net === s.net && o.layer === s.layer && !(o.a[0] === e[0] && o.a[1] === e[1]) && !(o.b[0] === e[0] && o.b[1] === e[1])
+      const onSeg = segs.some((o) => o !== s && o.net === s.net && o.layer === s.layer && endpoint(o, e));
+      const onBody = segs.some((o) => o !== s && o.net === s.net && o.layer === s.layer && !endpoint(o, e)
         && ((o.a[0] === o.b[0] && o.a[0] === e[0] && e[1] > Math.min(o.a[1], o.b[1]) && e[1] < Math.max(o.a[1], o.b[1]))
           || (o.a[1] === o.b[1] && o.a[1] === e[1] && e[0] > Math.min(o.a[0], o.b[0]) && e[0] < Math.max(o.a[0], o.b[0]))));
       if (!onPad(s.net, e) && !onVia && !onSeg && !onBody) problems.push(`${s.net} endpoint ${e} touches nothing`);
     }
   }
-  // 每个非 GND 焊盘至少是一段线的端点；GND 靠铺铜
+  // 每个非 GND 焊盘至少被同网线段覆盖（端点或线段身上）
   for (const p of pads) {
     if (p.net === 'GND') continue;
-    if (!segs.some((s) => s.net === p.net && [s.a, s.b].some((e) => Math.abs(p.x - e[0]) <= p.w / 2 && Math.abs(p.y - e[1]) <= p.h / 2))) problems.push(`pad ${p.ref}.${p.num} (${p.net}) is not a segment endpoint`);
+    const touched = segs.some((s) => {
+      if (s.net !== p.net) return false;
+      if ([s.a, s.b].some((e) => Math.abs(p.x - e[0]) <= p.w / 2 && Math.abs(p.y - e[1]) <= p.h / 2)) return true;
+      if (s.a[0] === s.b[0] && Math.abs(s.a[0] - p.x) <= p.w / 2 && p.y > Math.min(s.a[1], s.b[1]) && p.y < Math.max(s.a[1], s.b[1])) return true;
+      if (s.a[1] === s.b[1] && Math.abs(s.a[1] - p.y) <= p.h / 2 && p.x > Math.min(s.a[0], s.b[0]) && p.x < Math.max(s.a[0], s.b[0])) return true;
+      return false;
+    });
+    if (!touched) problems.push(`pad ${p.ref}.${p.num} (${p.net}) is not covered by any segment`);
   }
   if (problems.length) { for (const p of problems) console.error(`  ✗ ${p}`); process.exit(1); }
-  console.log(`route.js: 自检通过（${pads.length} 个有网络的焊盘对照 geo.json）`);
+  console.log(`route.js: 自检通过（${pads.length} 个有网络的焊盘，${segs.length} 段线对照 geo.json）`);
 } else {
   console.log('route.js: 没有 lib-geo.json，跳过焊盘坐标自检');
 }
@@ -89,7 +94,7 @@ if (fs.existsSync(geoFile)) {
 design.pcb.mode = 'routed';
 design.pcb.tracks = tracks;
 design.pcb.vias = vias;
-design.nets = { '24V': { width: W24 }, '12V': { width: W40 }, '5V': { width: W40 }, '3V3': { width: W40 }, ADJ: { width: W40 } };
+design.nets = { '24V': { width: W24 }, '12V': { width: W24 }, '5V': { width: W24 }, '3V3': { width: W24 }, ADJ: { width: W24 } };
 fs.writeFileSync(file, `${JSON.stringify(design, null, 2)}\n`, 'utf8');
 const nSeg = tracks.reduce((n, t) => n + t.points.length - 1, 0);
 const len = tracks.reduce((n, t) => n + t.points.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - t.points[i][0], p[1] - t.points[i][1]), 0), 0);

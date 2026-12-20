@@ -5,15 +5,13 @@
   "schematic": {
     "parts": 18,
     "blocks": [
-      "DCP3512 MODULE OUTPUT SOCKETS (TOP SIDE)",
-      "24V IN / 24V OUT -> MODULE",
-      "POWER BUS -> ESP32-SHIELD J1 + SPARES (BOTTOM SIDE)",
-      "OPTIONAL 100nF (DNP)",
+      "DCP3512 MODULE OUTPUT SOCKETS (TOP SIDE) 8x 1x4",
+      "24V IN / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (BOTTOM SIDE)",
       "MOUNTING HOLES"
     ],
     "wiring": "ai-authored",
-    "segments": 31,
-    "flags": 31,
+    "segments": 47,
+    "flags": 47,
     "ports": 0,
     "layout": {
       "strategy": "ai-authored"
@@ -24,42 +22,77 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 28,
+    "tracks": 38,
     "vias": 0,
     "board": {
-      "width": 4881,
-      "height": 3228
+      "width": 3904,
+      "height": 3386
     },
     "rats": 1
   },
   "bom": [
     {
       "ref": "H1",
-      "device": "HDR-F_2.54_1x2P",
-      "value": "HDR-F-1x2 2.54",
-      "footprint": "HDR-TH_2P-P2.54-V-F",
-      "lcsc": "C49661"
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
     },
     {
       "ref": "H2",
-      "device": "HDR-F_2.54_1x2P",
-      "value": "HDR-F-1x2 2.54",
-      "footprint": "HDR-TH_2P-P2.54-V-F",
-      "lcsc": "C49661"
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
     },
     {
       "ref": "H3",
-      "device": "HDR-F_2.54_1x2P",
-      "value": "HDR-F-1x2 2.54",
-      "footprint": "HDR-TH_2P-P2.54-V-F",
-      "lcsc": "C49661"
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
     },
     {
       "ref": "H4",
-      "device": "HDR-F_2.54_1x2P",
-      "value": "HDR-F-1x2 2.54",
-      "footprint": "HDR-TH_2P-P2.54-V-F",
-      "lcsc": "C49661"
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H5",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H6",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H7",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H8",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "J4",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
     },
     {
       "ref": "J3",
@@ -83,20 +116,6 @@
       "lcsc": "C395733"
     },
     {
-      "ref": "J6",
-      "device": "DB2EV-5.08-2P-GN",
-      "value": "DB2EV-5.08-2P-GN",
-      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-      "lcsc": "C395733"
-    },
-    {
-      "ref": "J4",
-      "device": "DB2EV-5.08-2P-GN",
-      "value": "DB2EV-5.08-2P-GN",
-      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-      "lcsc": "C395733"
-    },
-    {
       "ref": "J5",
       "device": "DB2EV-5.08-2P-GN",
       "value": "DB2EV-5.08-2P-GN",
@@ -104,32 +123,11 @@
       "lcsc": "C395733"
     },
     {
-      "ref": "C1",
-      "device": "CC1H104ZA1PD3F5O30MF",
-      "value": "100nF",
-      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-      "lcsc": "C254067"
-    },
-    {
-      "ref": "C2",
-      "device": "CC1H104ZA1PD3F5O30MF",
-      "value": "100nF",
-      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-      "lcsc": "C254067"
-    },
-    {
-      "ref": "C3",
-      "device": "CC1H104ZA1PD3F5O30MF",
-      "value": "100nF",
-      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-      "lcsc": "C254067"
-    },
-    {
-      "ref": "C4",
-      "device": "CC1H104ZA1PD3F5O30MF",
-      "value": "100nF",
-      "footprint": "CAP-TH_L5.0-W2.5-P2.54-D0.7",
-      "lcsc": "C254067"
+      "ref": "J6",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
     },
     {
       "ref": "MH1",
@@ -160,8 +158,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 49801,
-  "generatedAt": "2026-12-20T04:33:37.624Z",
+  "elapsed_ms": 47690,
+  "generatedAt": "2026-12-20T06:46:17.328Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -180,26 +178,50 @@
           {
             "name": "H1($1I6)",
             "designator": null,
-            "sheet": "f8fd7cade53f63d6",
-            "id": "a09102c5a5760e9f"
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "74e0f2496ec27707"
           },
           {
             "name": "H2($1I7)",
             "designator": null,
-            "sheet": "f8fd7cade53f63d6",
-            "id": "2a8de4eb745ee4bd"
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "df3abd84ed41fc08"
           },
           {
             "name": "H3($1I8)",
             "designator": null,
-            "sheet": "f8fd7cade53f63d6",
-            "id": "134499f9ea8fdaae"
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "8d0babe16d2d2001"
           },
           {
             "name": "H4($1I9)",
             "designator": null,
-            "sheet": "f8fd7cade53f63d6",
-            "id": "3e6177e8455ce6e1"
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "d1de6587e3f473b0"
+          },
+          {
+            "name": "H5($1I10)",
+            "designator": null,
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "336059b341ad4fbb"
+          },
+          {
+            "name": "H6($1I11)",
+            "designator": null,
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "05489f6c57a36b94"
+          },
+          {
+            "name": "H7($1I12)",
+            "designator": null,
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "1bddc08942f98a03"
+          },
+          {
+            "name": "H8($1I13)",
+            "designator": null,
+            "sheet": "7dadc3956b0f9dc3",
+            "id": "e2141d18ef23fd81"
           }
         ]
       }
@@ -216,8 +238,8 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 50,
-          "pins": 66,
+          "components": 66,
+          "pins": 98,
           "nets": 6,
           "unconnected": 4
         }
@@ -225,7 +247,7 @@
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 35,
+          "pads": 51,
           "nets": 6
         }
       ]
@@ -235,14 +257,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 31,
+        "pins": 47,
         "nets": 6,
         "parts": 18
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 35
+          "pads": 51
         }
       ],
       "unconnected": 0
@@ -256,14 +278,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 31,
+          "pins": 47,
           "nets": 6,
           "parts": 18
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 35
+            "pads": 51
           }
         ],
         "unconnected": 0
@@ -280,21 +302,104 @@
       "built": []
     },
     "ncViolations": [],
-    "suspicions": []
-  },
-  "intent": {
-    "errors": [],
-    "warnings": [],
-    "checks": [
+    "suspicions": [
       {
-        "id": "polarity",
-        "parts": 4
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "12V",
+        "pins": [
+          "H3.1",
+          "H3.2",
+          "H3.3",
+          "H3.4"
+        ],
+        "msg": "every mapped pin of H3 sits on \"12V\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "3V3",
+        "pins": [
+          "H7.1",
+          "H7.2",
+          "H7.3",
+          "H7.4"
+        ],
+        "msg": "every mapped pin of H7 sits on \"3V3\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "5V",
+        "pins": [
+          "H5.1",
+          "H5.2",
+          "H5.3",
+          "H5.4"
+        ],
+        "msg": "every mapped pin of H5 sits on \"5V\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "ADJ",
+        "pins": [
+          "H1.1",
+          "H1.2",
+          "H1.3",
+          "H1.4"
+        ],
+        "msg": "every mapped pin of H1 sits on \"ADJ\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H2.1",
+          "H2.2",
+          "H2.3",
+          "H2.4"
+        ],
+        "msg": "every mapped pin of H2 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H4.1",
+          "H4.2",
+          "H4.3",
+          "H4.4"
+        ],
+        "msg": "every mapped pin of H4 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H6.1",
+          "H6.2",
+          "H6.3",
+          "H6.4"
+        ],
+        "msg": "every mapped pin of H6 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H8.1",
+          "H8.2",
+          "H8.3",
+          "H8.4"
+        ],
+        "msg": "every mapped pin of H8 sits on \"GND\" — the part is shorted"
       }
-    ],
-    "stats": {
-      "rules": 8,
-      "ran": 1
-    }
+    ]
   },
   "lint": {
     "sheets": [
@@ -305,7 +410,7 @@
         "score": 100,
         "counts": {
           "parts": 18,
-          "wires": 31
+          "wires": 47
         }
       }
     ],
@@ -321,9 +426,9 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"GND\" is not fully routed (14 pads in 14 disconnected groups)",
+        "msg": "net \"GND\" is not fully routed (22 pads in 22 disconnected groups)",
         "net": "GND",
-        "pads": 14,
+        "pads": 22,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -337,29 +442,29 @@
     "warnings": 1,
     "score": 84,
     "counts": {
-      "pads": 35,
-      "tracks": 28,
+      "pads": 51,
+      "tracks": 38,
       "vias": 0,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-20T04:33:37.834Z",
+    "appliedAt": "2026-12-20T06:46:17.491Z",
     "terminalsFlippedToBottom": [
+      "J4",
       "J3",
       "J1",
       "J2",
-      "J6",
-      "J4",
-      "J5"
+      "J5",
+      "J6"
     ],
     "designatorsHidden": 18,
     "attrRelayered": 18,
-    "recordsAdded": 68,
+    "recordsAdded": 73,
     "silk": {
-      "topStrings": 26,
+      "topStrings": 23,
       "bottomStrings": 34,
-      "topPolys": 7,
+      "topPolys": 15,
       "pour": 1
     },
     "drc": {
@@ -370,8 +475,8 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 35,
-        "tracks": 28,
+        "pads": 51,
+        "tracks": 38,
         "vias": 0,
         "pours": 1
       }
@@ -384,14 +489,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 31,
+          "pins": 47,
           "nets": 6,
           "parts": 18
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 35
+            "pads": 51
           }
         ],
         "unconnected": 0
@@ -399,20 +504,48 @@
       "issues": []
     },
     "client": {
-      "at": "2026-12-20T04:34:17.802Z",
+      "at": "2026-12-20T06:46:56.159Z",
       "padCheck": {
-        "checked": 35,
+        "checked": 51,
         "mismatches": 0,
         "detail": {
+          "J4": {
+            "1": {
+              "want": [
+                394,
+                200,
+                "ADJ"
+              ],
+              "got": [
+                394,
+                200,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                594,
+                200,
+                "GND"
+              ],
+              "got": [
+                594,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
           "J3": {
             "1": {
               "want": [
-                3686,
+                853,
                 200,
                 "24V"
               ],
               "got": [
-                3686,
+                853,
                 200,
                 "24V"
               ],
@@ -420,12 +553,12 @@
             },
             "2": {
               "want": [
-                3886,
+                1053,
                 200,
                 "12V"
               ],
               "got": [
-                3886,
+                1053,
                 200,
                 "12V"
               ],
@@ -433,12 +566,12 @@
             },
             "3": {
               "want": [
-                4086,
+                1253,
                 200,
                 "5V"
               ],
               "got": [
-                4086,
+                1253,
                 200,
                 "5V"
               ],
@@ -446,12 +579,12 @@
             },
             "4": {
               "want": [
-                4286,
+                1453,
                 200,
                 "3V3"
               ],
               "got": [
-                4286,
+                1453,
                 200,
                 "3V3"
               ],
@@ -459,12 +592,12 @@
             },
             "5": {
               "want": [
-                4486,
+                1653,
                 200,
                 "GND"
               ],
               "got": [
-                4486,
+                1653,
                 200,
                 "GND"
               ],
@@ -474,12 +607,12 @@
           "J1": {
             "1": {
               "want": [
-                3026,
+                1912,
                 200,
                 "24V"
               ],
               "got": [
-                3026,
+                1912,
                 200,
                 "24V"
               ],
@@ -487,12 +620,12 @@
             },
             "2": {
               "want": [
-                3226,
+                2112,
                 200,
                 "GND"
               ],
               "got": [
-                3226,
+                2112,
                 200,
                 "GND"
               ],
@@ -502,12 +635,12 @@
           "J2": {
             "1": {
               "want": [
-                2366,
+                2371,
                 200,
                 "24V"
               ],
               "got": [
-                2366,
+                2371,
                 200,
                 "24V"
               ],
@@ -515,68 +648,12 @@
             },
             "2": {
               "want": [
-                2566,
+                2571,
                 200,
                 "GND"
               ],
               "got": [
-                2566,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J6": {
-            "1": {
-              "want": [
-                1706,
-                200,
-                "12V"
-              ],
-              "got": [
-                1706,
-                200,
-                "12V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                1906,
-                200,
-                "GND"
-              ],
-              "got": [
-                1906,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J4": {
-            "1": {
-              "want": [
-                1046,
-                200,
-                "ADJ"
-              ],
-              "got": [
-                1046,
-                200,
-                "ADJ"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                1246,
-                200,
-                "GND"
-              ],
-              "got": [
-                1246,
+                2571,
                 200,
                 "GND"
               ],
@@ -586,12 +663,12 @@
           "J5": {
             "1": {
               "want": [
-                386,
+                2830,
                 200,
                 "5V"
               ],
               "got": [
-                386,
+                2830,
                 200,
                 "5V"
               ],
@@ -599,12 +676,40 @@
             },
             "2": {
               "want": [
-                586,
+                3030,
                 200,
                 "GND"
               ],
               "got": [
-                586,
+                3030,
+                200,
+                "GND"
+              ],
+              "ok": true
+            }
+          },
+          "J6": {
+            "1": {
+              "want": [
+                3289,
+                200,
+                "12V"
+              ],
+              "got": [
+                3289,
+                200,
+                "12V"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                3489,
+                200,
+                "GND"
+              ],
+              "got": [
+                3489,
                 200,
                 "GND"
               ],
@@ -614,27 +719,53 @@
           "H1": {
             "1": {
               "want": [
-                3818,
-                758,
-                "3V3"
+                2616,
+                2631,
+                "ADJ"
               ],
               "got": [
-                3818,
-                758,
-                "3V3"
+                2616,
+                2631,
+                "ADJ"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                3818,
-                658,
-                "GND"
+                2616,
+                2531,
+                "ADJ"
               ],
               "got": [
-                3818,
-                658,
-                "GND"
+                2616,
+                2531,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2616,
+                2431,
+                "ADJ"
+              ],
+              "got": [
+                2616,
+                2431,
+                "ADJ"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2616,
+                2331,
+                "ADJ"
+              ],
+              "got": [
+                2616,
+                2331,
+                "ADJ"
               ],
               "ok": true
             }
@@ -642,26 +773,52 @@
           "H2": {
             "1": {
               "want": [
-                2900,
-                758,
-                "5V"
+                2716,
+                2631,
+                "GND"
               ],
               "got": [
-                2900,
-                758,
-                "5V"
+                2716,
+                2631,
+                "GND"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                2900,
-                658,
+                2716,
+                2531,
                 "GND"
               ],
               "got": [
-                2900,
-                658,
+                2716,
+                2531,
+                "GND"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2716,
+                2431,
+                "GND"
+              ],
+              "got": [
+                2716,
+                2431,
+                "GND"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2716,
+                2331,
+                "GND"
+              ],
+              "got": [
+                2716,
+                2331,
                 "GND"
               ],
               "ok": true
@@ -670,27 +827,53 @@
           "H3": {
             "1": {
               "want": [
-                1981,
-                758,
+                2616,
+                2143,
                 "12V"
               ],
               "got": [
-                1981,
-                758,
+                2616,
+                2143,
                 "12V"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                1981,
-                658,
-                "GND"
+                2616,
+                2043,
+                "12V"
               ],
               "got": [
-                1981,
-                658,
-                "GND"
+                2616,
+                2043,
+                "12V"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2616,
+                1943,
+                "12V"
+              ],
+              "got": [
+                2616,
+                1943,
+                "12V"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2616,
+                1843,
+                "12V"
+              ],
+              "got": [
+                2616,
+                1843,
+                "12V"
               ],
               "ok": true
             }
@@ -698,138 +881,268 @@
           "H4": {
             "1": {
               "want": [
-                1063,
-                758,
-                "ADJ"
+                2716,
+                2143,
+                "GND"
               ],
               "got": [
-                1063,
-                758,
-                "ADJ"
+                2716,
+                2143,
+                "GND"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                1063,
-                658,
+                2716,
+                2043,
                 "GND"
               ],
               "got": [
-                1063,
-                658,
+                2716,
+                2043,
                 "GND"
-              ],
-              "ok": true
-            }
-          },
-          "C1": {
-            "1": {
-              "want": [
-                3818,
-                953,
-                "3V3"
-              ],
-              "got": [
-                3818,
-                953,
-                "3V3"
               ],
               "ok": true
             },
-            "2": {
+            "3": {
               "want": [
-                3818,
-                1053,
+                2716,
+                1943,
                 "GND"
               ],
               "got": [
-                3818,
-                1053,
+                2716,
+                1943,
+                "GND"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2716,
+                1843,
+                "GND"
+              ],
+              "got": [
+                2716,
+                1843,
                 "GND"
               ],
               "ok": true
             }
           },
-          "C2": {
+          "H5": {
             "1": {
               "want": [
-                2900,
-                953,
+                2616,
+                1655,
                 "5V"
               ],
               "got": [
-                2900,
-                953,
+                2616,
+                1655,
                 "5V"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                2900,
-                1053,
-                "GND"
+                2616,
+                1555,
+                "5V"
               ],
               "got": [
-                2900,
-                1053,
-                "GND"
+                2616,
+                1555,
+                "5V"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2616,
+                1455,
+                "5V"
+              ],
+              "got": [
+                2616,
+                1455,
+                "5V"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2616,
+                1355,
+                "5V"
+              ],
+              "got": [
+                2616,
+                1355,
+                "5V"
               ],
               "ok": true
             }
           },
-          "C3": {
+          "H6": {
             "1": {
               "want": [
-                1981,
-                953,
-                "12V"
+                2716,
+                1655,
+                "GND"
               ],
               "got": [
-                1981,
-                953,
-                "12V"
+                2716,
+                1655,
+                "GND"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                1981,
-                1053,
+                2716,
+                1555,
                 "GND"
               ],
               "got": [
-                1981,
-                1053,
+                2716,
+                1555,
+                "GND"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2716,
+                1455,
+                "GND"
+              ],
+              "got": [
+                2716,
+                1455,
+                "GND"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2716,
+                1355,
+                "GND"
+              ],
+              "got": [
+                2716,
+                1355,
                 "GND"
               ],
               "ok": true
             }
           },
-          "C4": {
+          "H7": {
             "1": {
               "want": [
-                1063,
-                953,
-                "ADJ"
+                2616,
+                1166,
+                "3V3"
               ],
               "got": [
-                1063,
-                953,
-                "ADJ"
+                2616,
+                1166,
+                "3V3"
               ],
               "ok": true
             },
             "2": {
               "want": [
-                1063,
-                1053,
+                2616,
+                1066,
+                "3V3"
+              ],
+              "got": [
+                2616,
+                1066,
+                "3V3"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2616,
+                966,
+                "3V3"
+              ],
+              "got": [
+                2616,
+                966,
+                "3V3"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2616,
+                866,
+                "3V3"
+              ],
+              "got": [
+                2616,
+                866,
+                "3V3"
+              ],
+              "ok": true
+            }
+          },
+          "H8": {
+            "1": {
+              "want": [
+                2716,
+                1166,
                 "GND"
               ],
               "got": [
-                1063,
-                1053,
+                2716,
+                1166,
+                "GND"
+              ],
+              "ok": true
+            },
+            "2": {
+              "want": [
+                2716,
+                1066,
+                "GND"
+              ],
+              "got": [
+                2716,
+                1066,
+                "GND"
+              ],
+              "ok": true
+            },
+            "3": {
+              "want": [
+                2716,
+                966,
+                "GND"
+              ],
+              "got": [
+                2716,
+                966,
+                "GND"
+              ],
+              "ok": true
+            },
+            "4": {
+              "want": [
+                2716,
+                866,
+                "GND"
+              ],
+              "got": [
+                2716,
+                866,
                 "GND"
               ],
               "ok": true
@@ -853,12 +1166,12 @@
           "MH2": {
             "1": {
               "want": [
-                4724,
+                3747,
                 157,
                 ""
               ],
               "got": [
-                4724,
+                3747,
                 157,
                 ""
               ],
@@ -869,12 +1182,12 @@
             "1": {
               "want": [
                 157,
-                3071,
+                3229,
                 ""
               ],
               "got": [
                 157,
-                3071,
+                3229,
                 ""
               ],
               "ok": true
@@ -883,13 +1196,13 @@
           "MH4": {
             "1": {
               "want": [
-                4724,
-                3071,
+                3747,
+                3229,
                 ""
               ],
               "got": [
-                4724,
-                3071,
+                3747,
+                3229,
                 ""
               ],
               "ok": true
@@ -899,7 +1212,7 @@
       },
       "drc": {
         "categories": 1,
-        "violationCount": 14
+        "violationCount": 22
       },
       "drcAfterPour": {
         "pass": true,
@@ -909,7 +1222,7 @@
         "borders": 1,
         "pouredPrimitives": 1,
         "subRegionsByBorder": {
-          "61a43f33bddf6c6c": 57
+          "fb496837dac4d1d1": 89
         }
       },
       "localAfterClientSave": {
@@ -921,8 +1234,8 @@
           "warnings": 0,
           "score": 100,
           "counts": {
-            "pads": 35,
-            "tracks": 28,
+            "pads": 51,
+            "tracks": 38,
             "vias": 0,
             "pours": 1
           }
@@ -935,14 +1248,14 @@
           "match": true,
           "summary": {
             "schematic": {
-              "pins": 31,
+              "pins": 47,
               "nets": 6,
               "parts": 18
             },
             "pcb": [
               {
                 "pcb": "PCB1",
-                "pads": 35
+                "pads": 51
               }
             ],
             "unconnected": 0
@@ -953,31 +1266,31 @@
       "files": {
         "gerber": {
           "file": "power-shield-dcp3512_gerber.zip",
-          "size": 148944
+          "size": 164780
         },
         "pickAndPlace": {
           "file": "power-shield-dcp3512_pickandplace.xlsx",
-          "size": 8272
+          "size": 8225
         },
         "pdf": {
           "file": "power-shield-dcp3512_pcb.pdf",
-          "size": 663310
+          "size": 736184
         },
         "schPng": {
           "file": "power-shield-dcp3512_schematic.png",
-          "size": 105362
+          "size": 100876
         },
         "schSvg": {
           "file": "power-shield-dcp3512_schematic.svg",
-          "size": 90834
+          "size": 130767
         },
         "bom": {
           "file": "power-shield-dcp3512_bom.csv",
-          "chars": 607
+          "chars": 517
         },
         "netlist": {
           "file": "power-shield-dcp3512_netlist.json",
-          "chars": 30915
+          "chars": 31065
         },
         "screenshotPcb": "out/*.png",
         "schNetlist": "out/netlist-client.json"
