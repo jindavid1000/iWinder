@@ -1,112 +1,154 @@
-# ESP32 30pin 扩展板（WIP②：布线 + 底层 GND 铺铜 + 丝印文字，待客户端复核）
+# ESP32 30pin 扩展板（WIP③：立创商城标准件 + 客户端 4.1.128 复核 / 导出）
 
-状态：**routed（脚本生成，未在客户端打开过）**。原理图 + 摆放（WIP①）+ 全部布线 + 底层 GND 铺铜 + 顶层丝印文字已由脚本生成，本地 DRC（routed 模式）0 错误 0 警告，原理图↔PCB 网表一致。
+状态：**脚本生成 + 客户端 4.1.128 无头复核完成**。全部可采购器件已换成立创商城标准件（带 LCSC 编号、官方符号 / 封装 / 3D），仅 M3 安装孔保留内联封装；原理图 + 摆放 + 布线 + 底层 GND 铺铜 + 顶层丝印由脚本生成。本地铺铜后 DRC 0 错 0 警、原理图↔PCB 网表一致；客户端里完成原理图→PCB 更新、铺铜重建、客户端 DRC 0 条、保存、焊盘/网表核对，并从客户端导出 Gerber / BOM / PDF / PNG / 坐标 / 网表到 `client-out/`。
 
 ## 复现
 
 ```sh
-node gen.js > design.json                                                   # 1 初版
-node ../tools/easyeda-eprj3-skill/scripts/build.js --design design.json --dir t --geometry > geo.json   # 2 焊盘坐标
+node gen.js > design.json                                                   # 1 初版（电路 + 摆放 + 原理图骨架）
+node ../tools/easyeda-eprj3-skill/scripts/build.js --design design.json --dir t --geometry > geo.json   # 2 官方符号/封装几何
 node gen.js --geometry geo.json > design.json                               # 3 逐脚短桩导线
 node route.js                                                               # 4 车道表 → pcb.mode/tracks/vias（写回 design.json）
 node ../tools/easyeda-eprj3-skill/scripts/build.js --design design.json --dir proj --force --report build.json   # 5
 node pour.js                                                                # 6 底层 GND 铺铜（POUR 记录）
 node post.js                                                                # 7 顶层丝印文字 + 位号整理
-node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json           # 8 铺铜后的 DRC
+node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json   # 8 铺铜后的本地 DRC
+sh client/review.sh                                                         # 9 客户端 4.1.128 复核 + 导出（无头）
 ```
 
-第 5 步的 `build.js` 在铺铜之前跑自己的 DRC，所以 `build.json` 的 `drc` 段固定是「D004 GND 未连满 + D006 无铺铜」并以退出码 1 结束（其余门禁正常）；这是工具链限制（`build.js` 不写 POUR，`design.json` 也没有铺铜字段），不是布线缺陷。铺铜后的权威结果看第 8 步的 `drc.json`。`build.js --force` 会重写 `proj/`，之后必须重跑第 6、7 步（post.js 发现板名 STRING 已存在会拒绝重复追加）。
+第 5 步的 `build.js` 在铺铜之前跑自己的 DRC，所以 `build.json` 的 `drc` 段固定是「D004 GND 未连满 + D006 无铺铜」并以退出码 1 结束（其余门禁正常）；这是工具链限制（`build.js` 不写 POUR，`design.json` 也没有铺铜字段），不是布线缺陷。铺铜后的权威结果看第 8、9 步。`build.js --force` 会重写 `proj/`，之后必须重跑第 6、7、9 步（`post.js` 发现板名 STRING 已存在会拒绝重复追加）。
 
-最近一次结果：
+第 9 步 `client/review.sh`（headless，不点 GUI，`VISIBLE=1` 才显示窗口）：
+
+| 步 | 脚本 | 做什么 |
+| --- | --- | --- |
+| 01 | `client/steps/01-info.js` | 轮询等工程树/原理图页/PCB 加载，报告 1 页原理图 / 1 块 PCB / 35 个原理图符号 / 29 个 PCB 元件 |
+| 02 | `client/steps/02-import-drc.js` | `pcb_Document.importChanges(sch, true)`（强制原理图→PCB 更新）、客户端 DRC、保存 |
+| 03 | `client/steps/03-pour.js` | `pcb_PrimitivePour.rebuildAllCopperRegions()` 重建铺铜（等 3 s）、重查 POURED / GND 焊盘 / 客户端 DRC、保存 |
+| 04 | `client/steps/04-nc-erc.js` | 给 design.json 标 NC 的 21 个引脚打客户端 no-connect 标记，跑原理图 ERC，保存 |
+| 05 | `client/steps/05-export-one.js` | 导出 Gerber / BOM（转 UTF-8）/ 网表 / 坐标 xlsx / PCB PDF / 原理图 PDF+PNG 直接写盘到 `client-out/` |
+| 06 | `client/steps/06-pcb-image.js` | 按层过滤后导出 PCB 顶层/底层 PNG（`client-out/esp32-shield-pcb-top.png` / `-bottom.png`） |
+| 07 | `client/steps/07-padcheck.js` + `client/verify.js` | 读回客户端 95 个焊盘坐标/网络、29 个元件；与 `geo.json` / `design.json` / 客户端网表 / BOM 逐项核对 |
+
+`client/verify.js` 的核对项：95 焊盘坐标（±0.6 mil）与网络 0 不符；18 个网络 ↔ `design.json` 逐网络一致；25 个商城件的客户端网表 `Supplier Part` 与 `design.json` 的 `lcsc` 一致；BOM 必须是合法 UTF-8、表头有 `Supplier Part`、除安装孔 H1..H4 外每行都有 LCSC 编号。客户端保存后的 `proj/` 再由 `review.sh` 最后一步跑一遍本地 DRC 写回 `drc.json`。
+
+最近一次结果（2026-12-20，客户端 4.1.128）：
 
 | 检查 | 结果 |
 | --- | --- |
-| `build.json`（铺铜前）：validate 0/0 · ERC 0/0 · lint 0 错 / 69 警告（L010 原理图短桩提示，WIP① 已有）· netcheck OK 74 脚 · audit ok · DRC 1 错（D004 GND）+ 1 警告（D006） | 符合预期 |
-| `drc.json`（pour.js + post.js 之后）：routed 模式 **100/100，0 错误 0 警告**；95 焊盘 / 116 段线 / 23 过孔 / 1 铺铜 | 通过 |
-| `padcheck.js`（真实多边形门禁：焊盘/孔/过孔/走线间距、同网焊盘重叠）：0 错 0 警告 | 通过 |
-| `netlist.js --audit`：spec 29 件 ↔ 原理图 ↔ PCB 一致，netcheck OK，mechanical OK | 通过 |
+| `build.json`（铺铜前）：validate 0/0 · ERC 0/0 · lint 0 错 / 69 警告（L010 原理图短桩提示）· netcheck OK 74 脚 · audit ok · DRC 1 错（D004 GND）+ 1 警告（D006）· schDrc 1 警告（ATTRMATCHCODE，R_PD） | 符合预期 |
+| `post.js` 丝印自检（STRING/位号 ↔ 焊盘、过孔、丝印、板边 20 mil）· 本地 DRC D011 silkscreen on pad = 0 | 通过 |
+| `drc.json`（pour.js + post.js 之后、以及客户端保存后复检）：routed 模式 **100/100，0 错 0 警**；95 焊盘 / 127 段线（65 条折线）/ 28 过孔 / 1 铺铜 | 通过 |
+| 客户端 01：原理图 1 页（35 个符号）/ PCB 1 块（29 个元件全部对应） | 通过 |
+| 客户端 02：`importChanges(sch, true)` = true，保存 true，元件 29→29，位置变化 0；**新导入后铺铜未重建时 DRC 会报 18 条 GND Connection Error（正常现象，铺铜尚未填充；已保存过填充的工程重复跑时 02 直接 0 条）** | 通过 |
+| 客户端 03：`rebuildAllCopperRegions()` 后 POURED 1 个 / 63 个填充子区域（`keepIsland:false` 去孤岛）；GND 焊盘 21 个（16 个通孔 + 5 个 0805 顶层焊盘）；**客户端 DRC 重建后 0 条**；保存 true | 通过 |
+| 客户端 04：21 个 NC 引脚全部有 no-connect 标记（J10 8 + J11 9 + H1..H4 4）；ERC 1 条警告 `ATTRMATCHCODE`（位号 R_PD，与 `build.json` 的 schDrc 一致，非电气错误） | 通过 |
+| 客户端 07 + `verify.js`：焊盘 95/95 坐标/网络 0 不符；网表 18 网 0 差异、元件 29；LCSC 核对 25 件；BOM UTF-8 18 行（17 行带 LCSC，H1..H4 安装孔无 LCSC） | 通过 |
+
+客户端导出成品（全部在 `client-out/`）：
+
+| 文件 | 说明 |
+| --- | --- |
+| `esp32-shield-gerber.zip` | Gerber：顶/底铜、顶/底丝印、顶/底阻焊、顶锡膏、板框、钻孔图、PTH 钻孔、过孔钻孔、飞针测试 JSON |
+| `esp32-shield-bom.csv` | BOM（**UTF-8** 制表符分隔，客户端原始 UTF-16LE 在 `05-export-one.js` 转 UTF-8）；17 行带 LCSC 编号 + H1..H4 安装孔行 |
+| `esp32-shield-netlist-client.enet` | 客户端导出的嘉立创 EDA 专业版网表（JSON） |
+| `esp32-shield-pickandplace.xlsx` | 坐标文件（PickAndPlace，xlsx，mm） |
+| `esp32-shield-pcb.pdf` | PCB 生产 PDF |
+| `esp32-shield-schematic.pdf` | 原理图合并图页 PDF（约 10 MB，通过 `sys_FileSystem.saveFileToFileSystem` 直接写盘，绕过 CLI invoke 8 MB 返回体限制） |
+| `esp32-shield-schematic.png` | 原理图 PNG（4096 宽） |
+| `esp32-shield-pcb-top.png` / `-bottom.png` | PCB 顶层（铜1/丝印3/板框11/多层12）/ 底层（铜2/丝印4/板框11/多层12）渲染 PNG |
+| `01-info.json` … `07-padcheck.json`、`export-*.json`、`image-*.json` | 每步客户端原始 JSON（成品数据已直接写盘，JSON 只留元数据/读回数据） |
+
+## 元件表（立创商城标准件，`design.json` 用 `ic` + `lcsc`）
+
+| 位号 | 用途 | 器件（系统库名） | LCSC 编号 | 官方封装 | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| C1,C3,C5,C7,C_SER | 100nF 去耦 / 舵机滤波（C_SER 默认不焊） | `CC0805KRX7R9BB104`（YAGEO 国巨） | **C49678** | `C0805`（0805 50V X7R，基础库） | 仅顶层贴片焊盘 |
+| C2 | 24V 100µF/50V | `100UF50VF120GF`（Econd 米朗） | **C46867072** | `CAP-TH_BD8.0-P3.50-D0.5-FD` | 针距 3.5mm |
+| C4 | 12V 220µF/25V | `220uF25V6.3x12KM`（Econd） | **C49332845** | `CAP-TH_BD6.3-P2.50-D0.6-FD` | 针距 2.5mm |
+| C6 | 5V 470µF/10V | `470uF10V6.3x11GL`（Econd） | **C49304896** | `CAP-TH_BD6.3-P2.50-D0.5-FD` | 针距 2.5mm |
+| C8 | 3V3 100µF/16V | `100uF16V6.3x11KM`（Econd） | **C49304900** | `CAP-TH_BD6.3-P2.50-D0.5-FD` | 针距 2.5mm |
+| D1 | 1N5822 续流二极管 | `1N5822_C2476`（MDD 辰达） | **C2476** | `DO-201AD_BD5.3-L8.4-P12.50-D1.4-FD` | 引脚 1=A 2=K（K 接 12V） |
+| J1 | 电源输入 5.08mm 插拔端子 5P | `KF2EDGV-5.08-5P`（KEFA 科发） | **C441357** | `CONN-TH_5P-P5.08_KF2EDGV-5.08-5P` | 1=24V 2=12V 3=5V 4=3V3 5=GND |
+| J2 | 步进驱动 DRV8825 端子 6P | `KF2EDGV-5.08-6P`（KEFA） | **C441358** | `CONN-TH_6P-P5.08_KF2EDGV-5.08-6P` | 舵机版可不焊 |
+| J3 | 收线电机端子 2P | `KF2EDGV-5.08-2P`（KEFA） | **C441354** | `CONN-TH_P5.08_KF2EDGV-5.08-2P` | 1=12V 2=MOTOR_NEG |
+| J4,J5,J6,J9 | 限位/霍尔/L298N 备用端子 3P | `KF2EDGV-5.08-3P`（KEFA） | **C441355** | `CONN-TH_3P-P5.08_KF2EDGV-5.08-3P` | J9 可不焊 |
+| J7 | AS5600 端子 4P | `KF2EDGV-5.08-4P`（KEFA） | **C441356** | `CONN-TH_4P-P5.08_KF2EDGV-5.08-4P` | 放顶边旋转 180° |
+| J8 | 舵机 3Pin 排针 2.54mm | `YXY-PZ2.54-1X3PIN-DIP`（YXY 义信盈） | **C56434580** | `HDR-TH_3P-P2.54-V-M-2` | 1=SERVO_F 2=5V 3=GND，可不焊 |
+| J10,J11 | ESP32 DevKit V1 30pin 排母 1×15 | `排母1X15P 2.54mm` | **C54104** | `HDR-TH_15P-P2.54-V-F` | J10 左列 USB 端，J11 右列 |
+| Q1 | MOS 3 位排母 | `KH-2.54FH-1X3P-H8.5`（kinghelm 金航标） | **C2932670** | `HDR-TH_3P-P2.54-V-F` | 1=G 2=D 3=S，插 IRLB8721 |
+| R_G | 150Ω 1/4W ±5% | `CFR-25JB-52-150R`（YAGEO 国巨） | **C1365790** | `RES-TH_BD2.4-L6.3-P10.30-D0.6` | 轴向 10.3mm |
+| R_PD | 10kΩ 1/4W ±5% | `CFR-25JB-52-10K`（YAGEO） | **C5618323** | `RES-TH_BD2.4-L6.3-P10.30-D0.6` | 轴向 10.3mm |
+| R_SER | 0Ω 1/4W | `RN1/4W0RT/BA1`（Tyohm 幸亚） | **C410698** | `RES-TH_BD2.5-L6.5-P10.50-D0.6` | 默认焊 0Ω 直通；要 RC 滤波时换 1kΩ 1/4W |
+| H1..H4 | M3 安装孔 ⌀3.2mm | —（内联封装 `MOUNT_HOLE_M3`） | —（无） | 焊盘 ⌀160mil / 孔 126mil | 非商城件、BOM 无 LCSC 编号，不在立创商城采购 |
+
+> 库存 / 是否为扩展库以下单时立创商城页面为准（离线系统库不提供实时库存）。BOM 导出的 100nF 行把 C_SER 一起合并成 5 个（C1,C3,C5,C7,C_SER）：若 C_SER 不焊，可少买 1 个 100nF；C_SER 位置在板上已标 `DNP`。
 
 ## 电路事实与来源
 
 - 引脚来自 `esp32/include/config.h`：电机 PWM IO4；舵机 PWM IO5；左限位 IO14、右限位 IO32；霍尔 IO27；AS5600 SDA IO21 / SCL IO22；步进 STEP IO26 / DIR IO25 / EN IO33。
-- ESP32 DevKit V1 30pin 列顺序按公开引脚图（如 <https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1> 、<https://randomnerdtutorials.com/esp32-pinout-reference-gpios/>）：USB 朝上左列自上而下 EN, VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN；右列 23, 22, TX0(1), RX0(3), 21, 19, 18, 5, TX2(17), RX2(16), 4, 2, 15, GND, 3V3。J10=左列、J11=右列；两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3 网络。
-- 网络：24V / 12V / 5V / 3V3 / GND（全共地）+ 信号网 STEP_EN(J10.7=IO33) / STEP_DIR(J10.8=IO25) / STEP_PULSE(J10.9=IO26)、LIM_L(J10.11=IO14) / LIM_R(J10.6=IO32) / HALL_SIG(J10.10=IO27)、SDA(J11.5=IO21) / SCL(J11.2=IO22)、SERVO_SIG(J11.8=IO5)、PWM_IO4(J11.11=IO4)、MOS_GATE、MOTOR_NEG、RC_NODE。以 `geo.json` / `gen.js` 为准。
-- 电机：Q1 IRLB8721 插 3 位排母（1=G 2=D 3=S），G 经 R_G 150Ω 接 IO4、经 R_PD 10kΩ 下拉；D=J3 M−；S=GND；D1 1N5822（DO-201AD）跨 M+/M−，阴极朝 M+（M+ 接 12V）。
-- 去耦：24V 100µF/50V、12V 220µF/25V、5V 470µF/10V、3V3 100µF/16V，各配 100nF（C1..C8）。舵机 RC（R_SER 1k + C_SER 100nF，R_SER.2/C_SER.1 = RC_NODE，C_SER.2 = GND）是 SERVO_SIG 对地的吸收网络，默认不焊；J8.1 直接是 SERVO_SIG。
-- J9 备用 L298N 端子（12V / GND / PWM_IO4），可不焊。
+- ESP32 DevKit V1 30pin 列顺序按公开引脚图（<https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1>、<https://randomnerdtutorials.com/esp32-pinout-reference-gpios/>）：USB 朝上左列自上而下 EN, VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN；右列 23, 22, TX0(1), RX0(3), 21, 19, 18, 5, TX2(17), RX2(16), 4, 2, 15, GND, 3V3。J10=左列、J11=右列、两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3。
+- 网络（18 个）：24V / 12V / 5V / 3V3 / GND（全共地）+ STEP_EN(J10.7=IO33) / STEP_DIR(J10.8=IO25) / STEP_PULSE(J10.9=IO26) / LIM_L(J10.11=IO14) / LIM_R(J10.6=IO32) / HALL_SIG(J10.10=IO27) / SDA(J11.5=IO21) / SCL(J11.2=IO22) / SERVO_SIG(J11.8=IO5) / PWM_IO4(J11.11=IO4) / MOS_GATE / MOTOR_NEG / SERVO_F。以 `gen.js` / `design.json` 为准。
+- 电机：Q1 IRLB8721 插 3 位排母（1=G 2=D 3=S），G 经 R_G 150Ω 接 IO4、经 R_PD 10kΩ 下拉；D=J3.2 M−；S=GND；D1 1N5822 跨 M−/12V，阴极(2) 接 12V。
+- 去耦：24V 100µF/50V + 100nF、12V 220µF/25V + 100nF、5V 470µF/10V + 100nF、3V3 100µF/16V + 100nF（C1..C8）。
+- 舵机：J8.1 经 R_SER（默认 0Ω）到 SERVO_F；C_SER（100nF 0805，默认不焊）从 SERVO_F 到 GND；要 RC 滤波时 R_SER 换 1kΩ 并焊 C_SER。
+- J2 步进驱动端子、J9 备用 L298N 端子（12V/GND/PWM_IO4）、J8 舵机排针可焊可不焊。
 
-## 封装尺寸来源（gen.js 内注释同）
+## 板与摆放
 
-| 封装 | 尺寸 | 来源 |
+100 × 70 mm（3937 × 2800 mil），双层；全部通孔顶面摆放（0805 电容 C1/C3/C5/C7/C_SER 为顶层贴片）。摆放坐标（`design.json` 的 `pcb.place`，mil，原点左下，Y 向上）：
+
+| 位号 | 中心 [x,y,angle] | 焊盘 / 孔位（绝对坐标，mil） |
 | --- | --- | --- |
-| SOC_1x15_2.54（J10/J11）、SOC_3P（Q1） | 焊盘 ⌀1.524mm、孔 ⌀1.016mm（40mil） | 与 docs/pcb/spike 已验证值一致 |
-| TERM_5.08（J1..J9） | 焊盘 110x110mil、孔 47mil（⌀1.1938mm）、针距 200mil | spike 同款通用值 |
-| DO-201AD（D1） | 轴向跨距 400mil、孔 40mil（引线 ⌀1.0mm） | 1N5822 手册（DO-201AD 引线 ⌀1.0~1.2mm） |
-| AXIAL_RES_7.62（R_*） | 跨距 300mil、孔 36mil（引线 ⌀0.55~0.7mm） | 通用轴向电阻 |
-| 电解 / 瓷片（C_*） | 电解针距 140mil（3.5mm）、瓷片 100mil，孔 36mil | 通用径向 |
-| MOUNT_HOLE_M3（H1..H4） | 孔 ⌀3.2mm（126mil）、焊盘 160mil | M3 螺栓 |
+| J10 | [1000,2290,0] | x=300+(i-1)*100, y=2290；i=1..15。接网络：6 LIM_R / 7 STEP_EN / 8 STEP_DIR / 9 STEP_PULSE / 10 HALL_SIG / 11 LIM_L / 14 GND |
+| J11 | [1000,1290,0] | x=300+(i-1)*100, y=1290；2 SCL / 5 SDA / 8 SERVO_SIG / 11 PWM_IO4 / 14 GND / 15 3V3 |
+| J1 | [560,250,0] | x=160(24V) 360(12V) 560(5V) 760(3V3) 960(GND), y=250 |
+| J2 | [1650,250,0] | x=1150(24V) 1350(GND) 1550(3V3) 1750(STEP_EN) 1950(STEP_DIR) 2150(STEP_PULSE), y=250 |
+| J3 | [2450,250,0] | x=2350(12V) 2550(MOTOR_NEG), y=250 |
+| J4 | [3620,620,90] | x=3620, y=420(3V3) 620(LIM_L) 820(GND) |
+| J5 | [3620,1240,90] | y=1040(3V3) 1240(LIM_R) 1440(GND) |
+| J6 | [3620,1860,90] | y=1660(3V3) 1860(HALL_SIG) 2060(GND) |
+| J7 | [3100,2600,180] | y=2600, x=2800(GND) 3000(SCL) 3200(SDA) 3400(3V3)；顶边，pin1 在右 |
+| J8 | [2400,2500,180] | y=2500, x=2300(SERVO_F) 2400(5V) 2500(GND)；旋转 180° 使 1=SIG 在左 |
+| J9 | [3100,250,0] | x=2900(12V) 3100(GND) 3300(PWM_IO4), y=250 |
+| Q1 | [2600,2300,0] | x=2500(G) 2600(D) 2700(S), y=2300 |
+| D1 | [2900,2100,0] | x=2600(MOTOR_NEG/A) 3200(12V/K), y=2100 |
+| R_G | [2300,1900,0] | x=2097.24(PWM_IO4) 2502.76(MOS_GATE), y=1900 |
+| R_PD | [2300,1600,0] | x=2097.24(MOS_GATE) 2502.76(GND), y=1600 |
+| R_SER | [1900,2500,0] | x=1693.31(SERVO_SIG) 2106.69(SERVO_F), y=2500 |
+| C_SER | [1900,2700,0] | x=1860.63(SERVO_F) 1939.37(GND), y=2700（0805，顶层） |
+| C1/C3/C5/C7 | y=780（x=860/1170/1450/1730） | 焊盘 x±39.37（0805，顶层）；脚1 24V/12V/5V/3V3，脚2 GND |
+| C2/C4/C6/C8 | y=575/540/540/540（x=750/1180/1460/1740） | 针距 137.8/98.4/98.4/98.4 mil；脚1 24V/12V/5V/3V3，脚2 GND |
+| H1/H2/H3/H4 | [100,1800] / [3800,100] / [100,2700] / [3800,2700] | M3 孔；H1 从左下角上移到左边缘中段（KF2EDGV-5P 本体压到原左下角） |
 
-## 板
-
-100 x 70mm（3937 x 2800 mil），双层。ESP32 排母靠上侧、USB（J10.1/EN）朝左板边；电源端子 J1/J2/J3/J9 沿底边；信号端子 J4..J7 沿右边（pin1 朝下）、J8 在顶边；去耦两排（瓷片 y=600、电解 y=430mil 行）在电源端子上方；Q1/D1/R_G/R_PD 靠近 J3。
-
-## 端子坐标（mil，原点左下）
-
-| 位号 | 中心 [x,y,angle] | 引脚绝对坐标（pin i，i=1..N） |
-| --- | --- | --- |
-| J1 5P | [560,250,0] | x=560+(i-3)*200, y=250 → 160(24V)/360(12V)/560(5V)/760(3V3)/960(GND) |
-| J2 6P | [1650,250,0] | x=1650+(i-3.5)*200 → 1150(24V)/1350(GND)/1550(3V3)/1750(EN)/1950(DIR)/2150(STEP) |
-| J3 2P | [2450,250,0] | x=2350(M+ 12V)/2550(M− MOTOR_NEG), y=250 |
-| J4 3P | [3620,700,90] | x=3620, y=700+(i-2)*200 → 500(3V3)/700(LIM_L)/900(GND) |
-| J5 3P | [3620,1240,90] | y=1040(3V3)/1240(LIM_R)/1440(GND) |
-| J6 3P | [3620,1780,90] | y=1580(3V3)/1780(HALL_SIG)/1980(GND) |
-| J7 4P | [3620,2400,90] | y=2100(3V3)/2300(SDA)/2500(SCL)/2700(GND) |
-| J8 3P | [2400,2500,0] | x=2200(SERVO_SIG)/2400(5V)/2600(GND), y=2500 |
-| J9 3P | [3100,250,0] | x=2900(12V)/3100(GND)/3300(PWM_IO4), y=250 |
-
-其余器件中心：Q1 [2600,2300]（G 2500 / D 2600 / S 2700），D1 [3100,2300]（A 2900 = MOTOR_NEG / K 3300 = 12V），R_G [2300,1900]（1 2150 = PWM_IO4 / 2 2450 = MOS_GATE），R_PD [2300,1600]（1 2150 = MOS_GATE / 2 2450 = GND），R_SER [1900,2500]（1 1750 = SERVO_SIG / 2 2050 = RC_NODE），C_SER [1800,2700]（1 1750 = RC_NODE / 2 1850 = GND），J10 [1000,2250]（焊盘 x=300+(i-1)*100，i=1..15），J11 [1000,1250]（同 x 规律），C1/C3/C5/C7 y=600（x=700/870/1040/1210，焊盘 ±50），C2/C4/C6/C8 y=430（x=750/960/1170/1380，焊盘 ±70），H1 [100,100]、H2 [3800,100]、H3 [100,2700]、H4 [3800,2700]。完整逐焊盘坐标见 `geo.json`（`footprints[].pads[].boardAt`）。
+逐焊盘精确坐标见 `geo.json`（`footprints[].pads[].boardAt`）与客户端读回 `client-out/07-padcheck.json`（95 个焊盘已核对）。
 
 ## 布线（route.js 车道表）
 
-全部通孔，两层都可落焊盘。**顶层走横向车道、底层走纵向段**，换层处过孔 ⌀24 / 孔 12mil（共 23 个）。线宽：24V / 12V / MOTOR_NEG 80mil，5V / 3V3 40mil，信号 12mil（`design.json` 的 `nets` 字段把前五个写成 D002 线宽下限）。
+65 条折线 / 127 段 / 28 过孔（⌀24 / 孔 12 mil）。**顶层走横向车道，底层走纵向段**；排版/走线按 0805 顶层贴片、其余通孔优化。线宽：24V / 12V / MOTOR_NEG / GND 主干 80mil，5V / 3V3 40mil，信号 12mil，GND 0805 短段 20mil（`design.json` 的 `nets` 写对应 D002 下限）。
 
-横向车道（y，mil；x 为起点→终点）：
+主要车道（mil）：24V 顶层 y=140（板底）与 y=671；12V 顶层 y=858；5V 顶层 y=938；3V3 顶层 y=370；信号带 y=980/1020/1060/1100/1140/1180（LIM_L / PWM_IO4 / LIM_R / HALL_SIG / SDA / SCL）；J10 上方步进/舵机 y=2360/2390/2420/2450（STEP_PULSE / STEP_DIR / STEP_EN / SERVO_SIG）。底层纵向段：J1 电源立柱 360(12V)/560(5V)；GND 主干底板 y=140 x960→1650、x=1600 上层到 J11.14/J10.14 且 J1.5 经 x=1650 立柱接出；3V3 立柱 1720（J11.15）与总线 3500；J2 落柱 1850/1950/2200；PWM 2000 与 3300；5V 立柱 2385（J8.2）；MOTOR_NEG 立柱 2600（D1.1→J3.2）；12V 立柱 3220（D1.2）。
 
-| y | 网络 | x 范围 | 说明 |
-| --- | --- | --- | --- |
-| 140 | 24V | 235→1150 | 板底车道，J1.1 → J2.1，绕开 H1 焊盘 |
-| 352 | 3V3 | 760→3450 | 端子焊盘(≤305)与电解电容焊盘(≥400)之间；分支 C7.1/C8.1/J2.3，过孔到 J11.15 |
-| 520 | GND | 960→1600 | 底层；电解(≤460)与瓷片(≥570)焊盘之间 |
-| 680 | 24V | 160→665 | 只到 C1.1/C2.1 |
-| 772 | 12V | 360→3330 | 分支 C3.1/C4.1（经 y=520 短车道绕开 C3.2）、J3.1、J9.1、D1.2 |
-| 844 | 5V | 560→2380 | 分支 C5.1/C6.1（C6.1 经 y=520 短车道绕开 C5.2）、J8.2 |
-| 892 / 932 / 972 / 1012 / 1052 / 1092 | LIM_L / PWM_IO4 / LIM_R / HALL_SIG / SDA / SCL | J10/J11 → 右侧 | 带状区信号车道，间距 40mil，右侧在顶层竖向抬到 J5.2/J6.2/J7.2/J7.3 的高度（x=3420/3390/3360/3250），LIM_L 45° 斜降到 y=700 |
-| 2320 / 2350 / 2380 / 2410 | STEP_PULSE / STEP_DIR / STEP_EN / SERVO_SIG | J10 上方 → 东 | EN/DIR/STEP 过孔后底层直落 J2.4/J2.5/J2.6；SERVO 到 R_SER.1 与 J8.1 |
-
-底层纵向段（x，mil）：J1 电源立柱 360(12V) / 560(5V)；GND 主干 960→1600；J11.15 的 3V3 立柱 1700；J2 落柱 1750(EN) / 1950(DIR) / 2100→2150(STEP，x=2150 会被 R_PD.1/R_G.1 挡住，到底部 45° 回到焊盘中心)；PWM 2050（上到 R_G.1）与 3250（下到 J9.3）；5V 立柱 2380（上到 J8.2）；MOTOR_NEG 立柱 2580（Q1.2 → J3.2）；12V 立柱 3330（上到 D1.2）；3V3 右侧总线 3450（y 352→2100，J4.1/J5.1/J6.1/J7.1 由底层短横段接入）。
-
-J10 信号下行穿过 J11 排母两焊盘之间（间隙 40mil，线居中，两侧各 14mil）：LIM_R x=750、HALL_SIG x=1250、LIM_L x=1350；PWM_IO4 从 J11.11 直下 x=1300；SERVO_SIG 从 J11.8 上行穿 J10 排母间隙 x=1050。SCL/SDA/PWM 的底部 45° 内拐把过孔放到 x=350/650/1250（丝印列之间的空档）。
-
-GND：底层铺铜覆盖全板（`pour.js`，留板边 20mil，POUR 记录 `POUR_GND_BOTTOM`），21 个 GND 焊盘靠铺铜连接；另有 J1.5 → J11.14 → J10.14 主干：J1.5 正上方是 C4.1/C4.2 之间 80mil 的缝，只能以 **60mil** 立柱穿过电解行到 y=520，恢复 80mil 沿底层到 x=1600 直落 J11.14，再以 **80mil 顶层**主干到 J10.14（无过孔）。
-
-MOS_GATE：R_PD.1 → y=1790 车道 → R_G.2 → 45° → Q1.1。MOTOR_NEG：Q1.2 绕开 Q1.3（y=2200 顶层）到 D1.1，同时底层立柱到 J3.2。RC_NODE：R_SER.2 → y=2620 → 绕开 C_SER.2 → C_SER.1。
+0805 电容 C1/C3/C5/C7/C_SER 的 GND 焊盘各用 20mil 顶层短段 + 过孔（x=960/1270/1550/1820, y=780；C_SER 在 1939.4,2760）接到底层铺铜，并用底层短线接到通孔 GND 焊盘，不靠孤岛判定。GND 铺铜由 `pour.js` 写全板底层 POUR（留边 20mil，`keepIsland:false`），21 个 GND 焊盘全部连通（16 通孔 + 5 顶层 0805，经上述过孔）。
 
 ## 丝印（post.js，顶层 layerId 3）
 
-`design.json` 没有丝印字段，`build.js` 也不写字符串，所以 `post.js` 在 build 之后直接给 `proj/pcb/PCB1.epcb2` 主文档末尾追加 80 条 STRING + 2 条 POLY（格式按 format-reference.md；ticket 取文件内最大值 +1，id 为未用过的 16 位十六进制串，写盘后再跑一遍 validate / DRC）。字号 40 / 线宽 6（板名 60 / 8），ASCII：
+`post.js` 在 build 之后给 `proj/pcb/PCB1.epcb2` 主文档追加 STRING + POLY（板名 + 阴极带 + USB 箭头），并整理位号：
 
-- J10 / J11 每个针位旁、两排外侧竖排（angle 90）：ESP32 针名 + 本板网络名，如 `IO26 STEP` `IO32 LIM_R` `IO27 HALL` `IO21 SDA` `3V3` `GND`，未用针 `EN NC` `IO34 NC`（GPIO 简写为 IO；网络短名 STEP/DIR/EN/HALL/SERVO/PWM）。行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`。USB 端 `USB` + 指向左板边的 POLY 箭头。
-- 端子：底边 J1/J2/J3/J9 的孔位标签在焊盘上方 y=315，位号 + 模块名在 y=375（`J1 POWER IN`、`J2 STEPPER DRV8825`、`J3 MOTOR`、`J9 L298N SPARE`）；右列 J4..J7 的标签在焊盘左侧（`3V3 LIM_L GND` 等），位号 + 模块名（`J4 LIMIT-L` `J5 LIMIT-R` `J6 HALL` `J7 AS5600`）放在前两孔之间的高度；J8 在焊盘上方（`SERVO_SIG 5V GND`，`J8 SERVO`）。
-- Q1：焊盘上方 `G D S`，下方 `Q1 IRLB8721`；D1：`D1 1N5822` + 阴极带（POLY 竖条，靠 D1.2 = 阴极 = 12V 一侧）；板名 `iWinder ESP32-SHIELD 30P v1` 在右下。
-- 位号（Designator ATTR）：build.js 把每个位号竖排放在器件中心，端子/排母/Q1/安装孔的位号因此压在焊盘上，且与上面的标签重复 → 隐藏 J1..J11、Q1、D1、H1..H4 的位号；R_G / R_PD / R_SER / C_SER / C1..C8 的位号改为横排放到器件旁的空位（R_G 上方、C1 行上方 y=670、C2 行下方 y=365 等）。
-- 本地只按 drc.js 的字宽估算（0.6em × 0.7em）自检丝印↔焊盘 / 过孔 / 丝印两两不重叠、距板边 ≥ 20mil；真实字体宽度、竖排文字的锚点/旋转在客户端的渲染需复核。
+- J10/J11 每针外侧竖排文字：针名 + 网络短名（未用针 `EN NC` / `IO34 NC` 等，J10.15 标 `VIN`），行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`；USB 端 `USB` + 指向左板边的 POLY 箭头。
+- 端子孔位标签与位号/模块名：J1/J2/J3/J9 在焊盘上方 y=315/375/420；J4/J5/J6 在焊盘左侧（x=3550，RIGHT_MIDDLE）；J7 在顶边焊盘上方 y=2680 + 标题 y=2745 `J7 AS5600`；J8 排针针位用舵机线序 `SIG + -`（y=2565）+ `J8 SERVO 2.54`；另标 `0R`（R_SER）与 `DNP`（C_SER）。
+- Q1 `G D S` + `Q1 IRLB8721`；D1 `D1 1N5822` + 阴极带（靠 D1.2=12V）；板名 `iWinder ESP32-SHIELD 30P v1` 在 y=100 居中。
+- 位号 ATTR：隐藏 J1..J11/Q1/D1/H1..H4 的位号（避免与标签重复/压焊盘/安装孔）；R_G/R_PD/R_SER/C_SER/C1..C8 的位号横排移到器件旁空位（按客户端归一化的 `LEFT_BOTTOM` 锚点写坐标）。
+- 丝印自检：`post.js` 按 `drc.js` 同一套 0.6em × 0.7em 字宽估算检查 STRING + 位号 ↔ 焊盘 / 过孔 / 丝印 / 板边（≥20mil），本地 DRC `D011` 0 条；客户端 DRC 重建后 0 条。真实字形宽度以客户端渲染/实物为准。
 
-## 本步已知未决 / 只能客户端复核
+## 遗留 / 只能手动确认的项
 
-1. **客户端打开复核**：`.eprj3` 仍未在客户端打开过（WIP① 时屏幕锁定、LCEDA-Pro CLI 起服务失败）。需确认 29 元件 / 116 段线 / 23 过孔 / 1 铺铜，并跑客户端 DRC（阻抗、差分、生产公差等本地不查的规则）。
-2. **铺铜**：POUR 只是区域记录，填充由客户端打开时重建（`keepIsland:false` 删孤岛）。本地 DRC 只按「POUR 多边形盖住 GND 焊盘」判定连通，不证明实际填充连续；需在客户端重建后逐个确认 21 个 GND 焊盘都连上（尤其 R_PD.2 所在的 5V/MOTOR_NEG 立柱之间、J4.3/J5.3/J6.3 所在的 3V3 总线与端子列之间的口袋），以及与走线的间距。
-3. 两排排母之间（y 1250~2250）并非完全无铜：有 4 段底层短纵段（LIM_R / SERVO / HALL / LIM_L 穿过排母间隙）和 x=1600 的 GND 顶层主干；没有横向车道。
-4. **丝印在客户端的渲染**：竖排针位标签假设文字绕锚点（LEFT_BOTTOM）旋转 90°，实际字宽/字高与估算有偏差时可能压到相邻焊盘或过孔；客户端 DRC 的「丝印压焊盘 / 压过孔」以实际字形为准。位号 ATTR 被隐藏/移动的清单见上。
-5. `pcb.tracks` 只有正交/45° 折线，无圆弧、无泪滴；NC 标记（no-connect）在客户端补打。
-6. 排母/端子为通孔顶面摆放（`pcb.place` 只放顶层）；端子为插拔式、本体朝板外焊接面，装配朝向需客户端复核。
-7. Gerber / BOM / 坐标文件导出留给下一步。
+1. **下单前建议在可见客户端里过一遍**：`proj/esp32-shield-30p.eprj3` 已被无头 4.1.128 打开、导入、重建铺铜、保存并复核；下单前可在 GUI 打开看一遍 3D / 丝印 / 端子朝向（`VISIBLE=1 client/review.sh` 会显示窗口），不是强制步骤。
+2. **ERC 1 条警告**：`ATTRMATCHCODE`（R_PD 器件属性与供应商编号匹配提示），与 `build.json` 的 schDrc 相同，非电气错误；要消除可在客户端对 R_PD 做「放置更新的器件」刷新。
+3. **可选焊位**：J2（步进端子）、J9（备用 L298N）、J8（舵机排针）可焊可不焊；C_SER 默认不焊（DNP）；R_SER 默认焊 0Ω 直通（要 RC 滤波换 1kΩ + 焊 C_SER）。BOM 含所有这些可选位（C_SER 合并在 100nF 行），按需少买/不贴。
+4. **安装孔 H1..H4 非商城件**：保留内联封装 `MOUNT_HOLE_M3`，BOM 对应行无 LCSC 编号（不采购）。
+5. **五金本体/朝向**：J1..J9 为 KF2EDGV 5.08 插拔端子（顶面进线）、J7/J8 旋转 180°；排母/排针/端子实物轮廓以系统库封装为准，装配前确认插头方向与螺钉空间；H1 已因端子本体上移到左边缘中段。
+6. **BOM 编码**：客户端 `getBomFile('...', 'csv')` 原始是 UTF-16LE 制表符文本；`client/steps/05-export-one.js` 直接转成 UTF-8 写入 `client-out/esp32-shield-bom.csv`。若从 GUI 重新导出，注意自行转 UTF-8。
+7. **原理图 PDF**：约 10 MB，超过 CLI invoke 的 8 MB 返回体上限，所以 `05-export-one.js` 用 `eda.sys_FileSystem.saveFileToFileSystem` 直接落盘（其它导出同理直接写盘）。
+8. **铺铜重建**：客户端 `importChanges` 后铺铜不会自动填充；`03-pour.js` 必须调用 `pcb_PrimitivePour.rebuildAllCopperRegions()` 并等约 3 s，否则客户端 DRC 会报 18 条 GND Connection Error。已保存的 `proj/` 带重建后的填充，重复跑 `review.sh` 时 02 的 DRC 会是 0 条。
+9. **工具链补丁**：`docs/pcb/tools/easyeda-eprj3-skill/scripts/lib/cli-lib.js` 的本地修补（`sch_Document.save()` 后等异步持久化）是 4.1.128 必需，勿还原。

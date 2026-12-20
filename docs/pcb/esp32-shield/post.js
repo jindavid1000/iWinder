@@ -56,16 +56,17 @@ const polys = [];
 const J10 = pinsOf('J10'); const J11 = pinsOf('J11');
 for (let i = 1; i <= 15; i += 1) {
   const x = 300 + (i - 1) * 100;
-  for (const [names, pins, row, yAnchor] of [[JL, J10, 2250, 2310], [JR, J11, 1250, 1190]]) {
+  for (const [names, pins, row, yAnchor] of [[JL, J10, 2290, 2350], [JR, J11, 1290, 1230]]) {
     const net = pins[i] || 'NC';
     const name = names[i - 1];
-    const label = net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`);
-    // J10（y=2250）标签在排上方，从 y=2310 向上；J11（y=1250）标签在排下方，顶端贴 y=1190 向下
-    strings.push(row === 2250 ? column(x, yAnchor, label) : column(x, yAnchor - textW(label, FS), label));
+    // J10.15 (VIN) 上方是 R_SER.1 焊盘，放不下 "VIN NC"，只标 "VIN"
+    const label = (row === 2290 && i === 15) ? 'VIN' : (net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`));
+    // J10（y=2290）标签在排上方，从 y=2350 向上；J11（y=1290）标签在排下方，顶端贴 y=1230 向下
+    strings.push(row === 2290 ? column(x, yAnchor, label) : column(x, yAnchor - textW(label, FS), label));
   }
 }
-strings.push(center(1930, 2250, 'J10 ESP32 LEFT'));
-strings.push(center(1930, 1250, 'J11 ESP32 RIGHT'));
+strings.push(center(1930, 2290, 'J10 ESP32 LEFT'));
+strings.push(center(1930, 1290, 'J11 ESP32 RIGHT'));
 
 // ---------- USB 端：文字 + 指向左板边的箭头 ----------
 strings.push(center(215, 1750, 'USB', FS_BIG, 'LEFT_MIDDLE'));
@@ -76,7 +77,7 @@ polys.push({ width: 8, path: [180, 1772, 'L', 100, 1772, 100, 1792, 30, 1750, 10
 const TERMS_BOTTOM = [
   ['J1', ['24V', '12V', '5V', '3V3', 'GND'], 'J1 POWER IN'],
   // J2 标题右移并抬高，避开 J11.15 的 3V3 过孔 (1700,352) 和 C8.2 焊盘
-  ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825', 1720, 384],
+  ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825', 1720, 420],
   ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
   ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],
 ];
@@ -92,23 +93,29 @@ const TERMS_RIGHT = [
   ['J4', ['3V3', 'LIM_L', 'GND'], 'J4 LIMIT-L'],
   ['J5', ['3V3', 'LIM_R', 'GND'], 'J5 LIMIT-R'],
   ['J6', ['3V3', 'HALL_SIG', 'GND'], 'J6 HALL'],
-  ['J7', ['3V3', 'SDA', 'SCL', 'GND'], 'J7 AS5600'],
 ];
 for (const [ref, labels, title] of TERMS_RIGHT) {
   const ys = labels.map((_, k) => padX(ref, k + 1)[1]);
   labels.forEach((t, k) => strings.push(center(3550, ys[k], t, FS, 'RIGHT_MIDDLE')));
   strings.push(center(3550, (ys[0] + ys[1]) / 2, title, FS, 'RIGHT_MIDDLE'));
 }
+// J7 在顶边、旋转 180°（pin1 在右）：孔位标签在焊盘上方，标题再上一行
+for (const [k, t] of ['3V3', 'SDA', 'SCL', 'GND'].entries()) strings.push(center(padX('J7', k + 1)[0], 2680, t, FS, 'CENTER_BOTTOM'));
+strings.push(center(3100, 2745, 'J7 AS5600'));
 // J8 舵机端子：孔位标签在焊盘上方，位号/模块名再上一行
-for (const [k, t] of ['SERVO_SIG', '5V', 'GND'].entries()) strings.push(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
-strings.push(center(2400, 2640, 'J8 SERVO'));
+// J8 舵机排针：针距只有 100mil，孔位标签用舵机线序 SIG / + / -（网络名见 README）
+for (const [k, t] of ['SIG', '+', '-'].entries()) strings.push(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
+strings.push(center(2400, 2640, 'J8 SERVO 2.54'));
+// R_SER / C_SER 的装配提示：R_SER 默认 0Ω 直通，C_SER 默认不焊
+strings.push(center(1990, 2560, '0R'));
+strings.push(center(1905, 2600, 'DNP'));
 
 // ---------- Q1 / D1 / 板名 ----------
 for (const [k, t] of ['G', 'D', 'S'].entries()) strings.push(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
-strings.push(center(2600, 2120, 'Q1 IRLB8721'));
+strings.push(center(2600, 2400, 'Q1 IRLB8721'));
 strings.push(center(3080, 2346, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
 polys.push({ width: 8, path: [3215, 2210, 'L', 3215, 2390] });   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
-strings.push(center(3000, 448, BOARD_NAME, FS_BIG));
+strings.push(center(3000, 100, BOARD_NAME, FS_BIG));
 
 // ---------- 位号 ATTR 整理 ----------
 const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1', 'H1', 'H2', 'H3', 'H4'];
@@ -160,8 +167,13 @@ function main() {
   }
   const hidden = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designator' && r.body.parentId && HIDE_REFS.includes(r.body.value),
     (b) => Object.assign(b, { valueVisible: false }));
+  // 客户端重新导入后会把 ATTR 的 origin 归一化成 LEFT_BOTTOM 而不改 x/y，所以这里直接按 LEFT_BOTTOM 写左下角坐标
+  // （字宽按 drc.js 同一套估算 0.6em × 0.7em），客户端保存/导入后文字不会跳位。
   const moved = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designator' && r.body.parentId && MOVE_REFS[r.body.value],
-    (b) => Object.assign(b, { x: MOVE_REFS[b.value][0], y: MOVE_REFS[b.value][1], angle: 0, origin: 'CENTER_MIDDLE', valueVisible: true }));
+    (b) => {
+      const [cx, cy] = MOVE_REFS[b.value]; const fs2 = Number(b.fontSize) || 45;
+      return Object.assign(b, { x: cx - b.value.length * fs2 * EM_W / 2, y: cy - fs2 * EM_H / 2, angle: 0, origin: 'LEFT_BOTTOM', valueVisible: true });
+    });
   for (const s of strings) doc.add('STRING', silkString(s));
   for (const p of polys) doc.add('POLY', silkPoly(p));
   const n = doc.flush();
