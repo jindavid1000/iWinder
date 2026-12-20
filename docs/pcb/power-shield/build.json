@@ -6,11 +6,11 @@
     "parts": 14,
     "blocks": [
       "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
-      "24V IN / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (TOP SIDE, VERTICAL COLUMNS)"
+      "24V IN (DC 5.5x2.5 JACK) / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (TOP SIDE)"
     ],
     "wiring": "ai-authored",
-    "segments": 47,
-    "flags": 47,
+    "segments": 48,
+    "flags": 48,
     "ports": 0,
     "layout": {
       "strategy": "ai-authored"
@@ -24,7 +24,7 @@
     "tracks": 37,
     "vias": 0,
     "board": {
-      "width": 1064,
+      "width": 1322,
       "height": 2162
     },
     "rats": 1
@@ -88,10 +88,10 @@
     },
     {
       "ref": "J1",
-      "device": "DB2EV-5.08-2P-GN",
-      "value": "DB2EV-5.08-2P-GN",
-      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-      "lcsc": "C395733"
+      "device": "DC-005I-5A-2.5",
+      "value": "DC-005I-5A-2.5",
+      "footprint": "DC-IN-TH_DC-005I-5A-2.5",
+      "lcsc": "C2689704"
     },
     {
       "ref": "J2",
@@ -129,8 +129,8 @@
       "lcsc": "C395733"
     }
   ],
-  "elapsed_ms": 43021,
-  "generatedAt": "2026-12-20T11:45:45.989Z",
+  "elapsed_ms": 46289,
+  "generatedAt": "2026-12-20T12:49:43.888Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -149,50 +149,50 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "11ca7b1ad63e1e16"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "d95bc575a14f53c1"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "02753d307897002e"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "9d256da67e4312fb"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "7faee47e073924f4"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "f504a4dd6cb9413a"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "43cbfe16aadbda26"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "0ff81bcfe37d2d66"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "e8e6a9ab66e9783c"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "875e2fcc189f57c7"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "898b926c14519955"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "3a5837a678eff76a"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "15b675593afd5123"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "cfe144addc5b8d2a"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "ef5c3ce2b72b9fa9",
-            "id": "ef3095e02cca590e"
+            "sheet": "9ec4aed9eb62b396",
+            "id": "a452191f878fb4d1"
           }
         ]
       }
@@ -209,8 +209,8 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 62,
-          "pins": 94,
+          "components": 63,
+          "pins": 96,
           "nets": 6,
           "unconnected": 0
         }
@@ -218,7 +218,7 @@
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 47,
+          "pads": 48,
           "nets": 6
         }
       ]
@@ -228,14 +228,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 47,
+        "pins": 48,
         "nets": 6,
         "parts": 14
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 47
+          "pads": 48
         }
       ],
       "unconnected": 0
@@ -249,14 +249,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 47,
+          "pins": 48,
           "nets": 6,
           "parts": 14
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 47
+            "pads": 48
           }
         ],
         "unconnected": 0
@@ -381,7 +381,7 @@
         "score": 100,
         "counts": {
           "parts": 14,
-          "wires": 47
+          "wires": 48
         }
       }
     ],
@@ -397,9 +397,9 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"GND\" is not fully routed (22 pads in 22 disconnected groups)",
+        "msg": "net \"GND\" is not fully routed (23 pads in 23 disconnected groups)",
         "net": "GND",
-        "pads": 22,
+        "pads": 23,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -407,20 +407,44 @@
         "level": "warn",
         "msg": "no copper pour on the board (expected a ground plane)",
         "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.1 has a -23.6 mil annular ring (copper 78.74, drill 125.985) — min 4",
+        "net": "24V",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.2 has a -23.6 mil annular ring (copper 78.74, drill 125.985) — min 4",
+        "net": "GND",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.3 has a -23.6 mil annular ring (copper 78.74, drill 125.984) — min 4",
+        "net": "GND",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
       }
     ],
     "errors": 1,
-    "warnings": 1,
-    "score": 84,
+    "warnings": 4,
+    "score": 75,
     "counts": {
-      "pads": 47,
+      "pads": 48,
       "tracks": 37,
       "vias": 0,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-20T11:45:46.135Z",
+    "appliedAt": "2026-12-20T12:49:44.086Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -433,13 +457,51 @@
     ],
     "designatorsHidden": 14,
     "attrRelayered": 24,
-    "recordsAdded": 48,
+    "recordsAdded": 53,
     "silk": {
       "topStrings": 33,
-      "bottomStrings": 10,
-      "topPolys": 0,
+      "bottomStrings": 13,
+      "topPolys": 2,
       "bottomPolys": 4,
-      "pour": 1
+      "pour": 1,
+      "jackFootprintSilkTrimmed": 5
+    },
+    "jack": {
+      "ref": "J1",
+      "at": [
+        1100,
+        178,
+        0
+      ],
+      "bodyMM": {
+        "w": 620,
+        "h": 421.22
+      },
+      "face": 1274.055,
+      "plugEnvelopeMM": {
+        "d": 11,
+        "len": 30
+      },
+      "pins": [
+        {
+          "num": "1",
+          "net": "24V",
+          "x": 1230,
+          "y": 276
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "x": 970,
+          "y": 276
+        },
+        {
+          "num": "3",
+          "net": "GND",
+          "x": 1110,
+          "y": 80
+        }
+      ]
     },
     "drc": {
       "mode": "routed",
@@ -449,10 +511,67 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 47,
+        "pads": 48,
         "tracks": 37,
         "vias": 0,
         "pours": 1
+      },
+      "slotRingReeval": {
+        "rule": "D010 对长孔焊盘按两轴环宽重算（≥ minRing 4 mil 即真实环宽达标，去掉工具链按圆孔估算的误报）",
+        "minRing": 4,
+        "pads": [
+          {
+            "ref": "J1",
+            "num": "1",
+            "padMil": [
+              78.7,
+              165.4
+            ],
+            "slotMil": [
+              39.4,
+              126
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          },
+          {
+            "ref": "J1",
+            "num": "2",
+            "padMil": [
+              78.7,
+              165.4
+            ],
+            "slotMil": [
+              39.4,
+              126
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          },
+          {
+            "ref": "J1",
+            "num": "3",
+            "padMil": [
+              165.4,
+              78.7
+            ],
+            "slotMil": [
+              126,
+              39.4
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          }
+        ]
       }
     },
     "validate": {
@@ -463,14 +582,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 47,
+          "pins": 48,
           "nets": 6,
           "parts": 14
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 47
+            "pads": 48
           }
         ],
         "unconnected": 0

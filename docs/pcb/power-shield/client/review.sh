@@ -1,13 +1,13 @@
 #!/bin/sh
-# review.sh — POWER-SHIELD v3（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
+# review.sh — POWER-SHIELD v3 / v3.1（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
 #   client/review.sh            # headless 会话（隐藏渲染）；嘉立创 EDA 无头进程由 lceda.sh 自己起（先清残留 socket，再 open --headless）
 #   VISIBLE=1 client/review.sh  # 可见窗口（屏幕上会出现嘉立创 EDA 窗口）
 #
 # 步骤：清残留 socket → 打开工程 → 01 工程信息 → 02 原理图→PCB 更新(importChanges) + 客户端 DRC → 03 重建铺铜 + 客户端 DRC
 #      → 04 NC 标记 + ERC → 05 导出（Gerber/BOM UTF-8/网表/坐标/PCB PDF/原理图 PDF+PNG）
-#      → 06 PCB 顶层/底层 PNG（+ 板底视角图）→ 07 焊盘读回 → verify.js 焊盘/网表/BOM/装配面核对
+#      → 06 PCB 顶层/底层 PNG（+ 板底视角图）→ 07 焊盘读回 → verify.js 焊盘（48 个：排母 32 + 端子 13 + 母座 3）/网表/BOM/装配面核对
 #      → silkcheck.js 丝印可读性（工程 mirror 标志 + Gerber 底层字必须是镜像字 + 两面丝印笔画 vs 焊盘）
-#      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc.json）→ bodyclear.js 帽板本体门禁复检（bodyclear.json）→ GATE
+#      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc-local.js → drc.json；长孔焊盘 D010 按两轴重算）→ bodyclear.js 帽板本体门禁复检（bodyclear.json）→ GATE
 # 每步的原始 JSON 在 client-out/，导出成品也落在 client-out/（power-shield-*）。客户端在 02/03/04 之后会把工程写回 proj/。
 set -u
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,7 +31,7 @@ console.log(JSON.stringify(nc));')"
 NCOMP="$(node -e 'const d=JSON.parse(require("fs").readFileSync("design.json","utf8")); console.log(d.parts.length);')"
 NGND="$(node -e '
 const L=require("./layout.js"); const m=L.buildModel(L.loadParams(), L.loadLibGeo()); let n=0;
-for (const k of L.HEADERS) n+=m.hdr[k].pinList.filter(q=>q.net==="GND").length; for (const r of L.TERM_ORDER) n+=m.term[r].pinList.filter(q=>q.net==="GND").length; console.log(n);')"
+for (const k of L.HEADERS) n+=m.hdr[k].pinList.filter(q=>q.net==="GND").length; for (const r of L.TERM_ORDER) n+=m.term[r].pinList.filter(q=>q.net==="GND").length; n+=m.jack.pinList.filter(q=>q.net==="GND").length; console.log(n);')"
 echo "review: sch $SCH page $PAGE pcb $PCB; NC pins: $NC; parts $NCOMP; GND pads $NGND"
 
 status=0
@@ -97,10 +97,10 @@ node "$DIR/client/silkcheck.js" || status=1
 
 # 关闭客户端会话后，对客户端保存过的 proj/ 重新跑本地 DRC + 帽板本体门禁（design.json/lib-geo.json 没变，结果应与 build.sh 一致）
 lc_close "$SID"; SID=""
-if node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json; then
+if node drc-local.js > client-out/.drc-local.log 2>&1; then
   node -e '
 const r=JSON.parse(require("fs").readFileSync("drc.json","utf8"));
-console.log("本地 DRC（客户端保存后）: "+r.mode+"，"+r.errors+" 错 "+r.warnings+" 警，score "+r.score+"，pads "+r.counts.pads+" tracks "+r.counts.tracks+" vias "+r.counts.vias+" pours "+r.counts.pours);' || status=1
+console.log("本地 DRC（客户端保存后）: "+r.mode+"，"+r.errors+" 错 "+r.warnings+" 警，score "+r.score+"，pads "+r.counts.pads+" tracks "+r.counts.tracks+" vias "+r.counts.vias+" pours "+r.counts.pours+(r.slotRingReeval?"；长孔焊盘 D010 两轴重算 "+r.slotRingReeval.pads.length+" 个（J1 母座，环宽 "+r.slotRingReeval.pads.map(p=>p.ringMil.join("/")).join(" ")+" mil）":""));' || status=1
 else
   echo "本地 DRC（客户端保存后）: FAILED（详见 drc.json）"; status=1
 fi
@@ -118,7 +118,7 @@ if (nc) { console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.ski
 let body=null, silk=null;
 try { body=JSON.parse(fs.readFileSync("bodyclear.json","utf8")); } catch { body=null; }
 try { silk=JSON.parse(fs.readFileSync(out+"/silkcheck.json","utf8")); } catch { silk=null; }
-if (body) console.log("帽板本体（bodyclear）: 板 "+body.board.mm.w+"×"+body.board.mm.h+"mm，违例 "+body.violations.length+" 对；最小 端子本体 "+body.minGapMM["terminal-body"]+"mm / 内列出线口↔排母焊点 "+body.minGapMM["inner-face-to-header-pad"]+"mm / 板框↔模块禁区 "+body.moduleKeepout.gapMM+"mm / 插头包络↔本体 "+body.minGapMM["plug-to-body"]+"mm / 包络↔包络 "+body.minGapMM["plug-to-plug"]+"mm");
+if (body) console.log("帽板本体（bodyclear）: 板 "+body.board.mm.w+"×"+body.board.mm.h+"mm，违例 "+body.violations.length+" 对；最小 端子本体 "+body.minGapMM["terminal-body"]+"mm / 内列出线口↔排母焊点 "+body.minGapMM["inner-face-to-header-pad"]+"mm / 板框↔模块禁区 "+body.moduleKeepout.gapMM+"mm / 插头包络↔本体 "+body.minGapMM["plug-to-body"]+"mm / 包络↔包络 "+body.minGapMM["plug-to-plug"]+"mm"+(body.jack?"；母座 "+body.jack.part.ic+" / "+body.jack.part.lcsc+" 摆放 ["+body.jack.at.join(",")+"] 开口朝右，本体 x "+body.jack.bodyMM.x1+".."+body.jack.bodyMM.x2+" y "+body.jack.bodyMM.y1+".."+body.jack.bodyMM.y2+"mm，↔内列 "+body.jack.gapToInnerMM+" / ↔J3 "+body.jack.gapToJ3MM+" / 母座插头包络("+body.jack.plugEnvelopeMM.shape+")↔J3插头包络 "+Math.min(...body.pairs.filter(p=>p.kind==="plug-to-plug"&&((p.a==="J1"&&p.b==="J3")||(p.a==="J3"&&p.b==="J1"))).map(p=>p.gapMM))+"mm":""));
 if (silk && silk.gerber) console.log("丝印可读性（silkcheck）: 工程 mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"不是镜像字 ✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"不是正向字 ✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");

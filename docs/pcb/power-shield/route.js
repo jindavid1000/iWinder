@@ -6,7 +6,7 @@
  *   node route.js [--allow-unmeasured]        # 读 design.json + module-geometry.json + lib-geo.json，写回 pcb.tracks / pcb.vias
  *   node route.js --print                     # 只打印走线表（不动文件）
  *
- * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。
+ * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。v3.1：顶面器件 = DC 母座 J1 + 端子 J2~J6（都按 parts[].side 翻面规则）。
  * 写回前自检：design.json 的板框/摆放必须与当前参数一致；焊盘板坐标按 lib-geo.json 的封装焊盘 + design.json 的摆放
  * （底层器件先按 y 镜像再旋转，与客户端 4.1.128 一致）反算，每段线的端点落在同网焊盘/线段上，且每个非 GND 焊盘被同网线段覆盖。
  */
@@ -33,6 +33,7 @@ if (design.board.width !== model.W || design.board.height !== model.H) {
 const place = {};
 for (const k of L.HEADERS) place[k] = model.hdr[k].at;
 for (const ref of L.TERM_ORDER) place[ref] = model.term[ref].at;
+place[L.JACK] = model.jack.at;
 for (const [ref, at] of Object.entries(place)) {
   const d = design.pcb.place[ref];
   if (!d || d.some((v, i) => v !== at[i])) {
@@ -42,7 +43,7 @@ for (const [ref, at] of Object.entries(place)) {
 }
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 for (const k of L.HEADERS) need(sideOf[k] === 'bottom', `${k} 的 side 应为 bottom`);
-for (const ref of L.TERM_ORDER) need(sideOf[ref] === 'top', `${ref} 的 side 应为 top`);
+for (const ref of L.TOP_ORDER) need(sideOf[ref] === 'top', `${ref} 的 side 应为 top`);
 
 // ---------- 自检（lib-geo.json 里客户端解析出的官方封装焊盘坐标 → 板坐标）----------
 const geoFile = path.join(__dirname, 'lib-geo.json');
@@ -63,6 +64,7 @@ if (fs.existsSync(geoFile)) {
   const expect = {};
   for (const k of L.HEADERS) for (const q of model.hdr[k].pinList) expect[`${k}.${q.num}`] = q;
   for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) expect[`${ref}.${q.num}`] = q;
+  for (const q of model.jack.pinList) expect[`${L.JACK}.${q.num}`] = q;
   need(pads.length === Object.keys(expect).length, `lib-geo 焊盘数 ${pads.length} ≠ 模型 ${Object.keys(expect).length}`);
   for (const p of pads) { const e = expect[`${p.ref}.${p.num}`]; need(e && e.x === p.x && e.y === p.y && e.net === p.net, `${p.ref}.${p.num} 板坐标 ${JSON.stringify([p.x, p.y, p.net])} ≠ 模型 ${JSON.stringify(e && [e.x, e.y, e.net])}`); }
 

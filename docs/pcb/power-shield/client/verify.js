@@ -3,8 +3,8 @@
 /*
  * verify.js — 客户端复核结果的本地核对（review.sh 的 07 步之后）：
  *  1) 焊盘：client-out/07-padcheck.json 读回的全部焊盘坐标/网络 ↔ layout.js 模型（design.json 摆放 + lib-geo.json 封装焊盘，底层先按 y 镜像再旋转）
- *     逐脚比对（47 个有网络的焊盘：排母 32 + 端子 15），坐标 ±0.6 mil、网络一致；
- *  2) 装配面：07-padcheck.json 读回的每个元件 layer ↔ design.json 的 side——排母 H1~H8 必须在底层 layer 2，端子 J1~J6 在顶层 layer 1；
+ *     逐脚比对（v3.1 共 48 个有网络的焊盘：排母 32 + 端子 13 + DC 母座 3），坐标 ±0.6 mil、网络一致；
+ *  2) 装配面：07-padcheck.json 读回的每个元件 layer ↔ design.json 的 side——排母 H1~H8 必须在底层 layer 2，DC 母座 J1 + 端子 J2~J6 在顶层 layer 1；
  *  3) 网表：客户端导出的 power-shield-netlist-client.enet ↔ design.json 的 parts[].pins 逐网络比对；所有商城件的 Supplier Part == design.json 的 lcsc；
  *  4) BOM：必须是 UTF-8，表头有 Supplier Part，每行都有 LCSC 编号（本板没有安装孔等非商城件）。
  * 任一不符退出码 1。
@@ -29,6 +29,7 @@ const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top'
 const expectedPads = [];
 for (const k of L.HEADERS) for (const q of model.hdr[k].pinList) expectedPads.push({ ref: k, num: String(q.num), x: q.x, y: q.y, net: normNet(q.net) });
 for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) expectedPads.push({ ref, num: String(q.num), x: q.x, y: q.y, net: normNet(q.net) });
+for (const q of model.jack.pinList) expectedPads.push({ ref: L.JACK, num: String(q.num), x: q.x, y: q.y, net: normNet(q.net) });
 
 // 1) 焊盘坐标/网络
 const padOutRaw = fs.readFileSync(path.join(outDir, '07-padcheck.json'), 'utf8').trim();
@@ -52,7 +53,7 @@ for (const e of expectedPads) {
   if (ok) used.add(best);
   else { padMismatch += 1; fail.push(`焊盘不符 ${e.ref}.${e.num}: 期望 (${e.x},${e.y}) net=${e.net} 通孔, 客户端 ${a ? `(${a.x},${a.y}) net=${a.net} layer=${a.layer} 距离 ${bd.toFixed(2)}` : '未找到'}`); }
 }
-info(`焊盘核对：${expectedPads.length} 个（排母 ${L.HEADERS.length * L.PIN_COUNT} + 端子 ${expectedPads.length - L.HEADERS.length * L.PIN_COUNT}），坐标/网络/通孔不符 ${padMismatch} 个；PCB 元件 ${padRes.components ? padRes.components.length : '?'} 个（期望 ${design.parts.length}）`);
+info(`焊盘核对：${expectedPads.length} 个（排母 ${L.HEADERS.length * L.PIN_COUNT} + 端子 ${model.jack ? expectedPads.length - L.HEADERS.length * L.PIN_COUNT - model.jack.pinList.length : expectedPads.length - L.HEADERS.length * L.PIN_COUNT} + DC 母座 ${model.jack ? model.jack.pinList.length : 0}），坐标/网络/通孔不符 ${padMismatch} 个；PCB 元件 ${padRes.components ? padRes.components.length : '?'} 个（期望 ${design.parts.length}）`);
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`PCB 元件数不符：客户端 ${padRes.components ? padRes.components.length : '?'} ≠ design ${design.parts.length}`);
 
 // 2) 装配面 layer：元件层 ↔ design.json 的 side（底层=2 / 顶层=1），防止翻面回归
@@ -64,7 +65,7 @@ for (const c of padRes.components || []) {
   if (Number(c.layer) !== want) { layerMismatch += 1; fail.push(`装配面不符 ${c.ref}: 期望 layer ${want}(${want === 2 ? '底面' : '顶面'})，客户端 ${c.layer}`); }
 }
 for (const ref of Object.keys(sideOf)) if (!(padRes.components || []).some((c) => c.ref === ref)) fail.push(`装配面核对缺少元件 ${ref}`);
-info(`装配面核对：${layerChecked} 个元件 layer，底面排母 ${nBottom} 个 / 顶面端子 ${nTop} 个，不符 ${layerMismatch} 个`);
+info(`装配面核对：${layerChecked} 个元件 layer，底面排母 ${nBottom} 个 / 顶面母座+端子 ${nTop} 个，不符 ${layerMismatch} 个`);
 
 // 3) 客户端网表 ↔ design.json；LCSC 编号
 const netFile = path.join(outDir, 'power-shield-netlist-client.enet');
@@ -110,7 +111,7 @@ for (const k of netKeys) {
 }
 info(`网表核对：${netKeys.length} 个网络，差异 ${netDiff} 个；元件 ${netComps} 个；LCSC 编号核对 ${design.parts.filter((p) => p.lcsc).length} 个`);
 
-// 4) BOM：UTF-8 + LCSC（本板 14 件全是商城件）
+// 4) BOM：UTF-8 + LCSC（本板 14 件全是商城件；v3.1 BOM 4 行：排母 / 2P 端子 / 5P 端子 / DC 母座）
 const bomFile = path.join(outDir, 'power-shield-bom.csv');
 let bomRows = 0; let bomLcsc = 0; let bomNoLcsc = 0;
 if (!fs.existsSync(bomFile)) fail.push('缺少 BOM power-shield-bom.csv');

@@ -6,9 +6,66 @@
   "warnings": 0,
   "score": 100,
   "counts": {
-    "pads": 47,
+    "pads": 48,
     "tracks": 37,
     "vias": 0,
     "pours": 1
+  },
+  "slotRingReeval": {
+    "rule": "D010 对长孔焊盘按两轴环宽重算（≥ minRing 4 mil 即真实环宽达标，去掉工具链按圆孔估算的误报）",
+    "minRing": 4,
+    "pads": [
+      {
+        "ref": "J1",
+        "num": "1",
+        "padMil": [
+          78.7,
+          165.4
+        ],
+        "slotMil": [
+          39.4,
+          126
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      },
+      {
+        "ref": "J1",
+        "num": "2",
+        "padMil": [
+          78.7,
+          165.4
+        ],
+        "slotMil": [
+          39.4,
+          126
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      },
+      {
+        "ref": "J1",
+        "num": "3",
+        "padMil": [
+          165.4,
+          78.7
+        ],
+        "slotMil": [
+          126,
+          39.4
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      }
+    ]
   }
 }

@@ -1,12 +1,12 @@
 #!/bin/sh
-# build.sh — POWER-SHIELD v3（DCP3512 帽板）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
+# build.sh — POWER-SHIELD v3 / v3.1（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
 #   sh build.sh                      # 参数已实测（measured=true）
 #   sh build.sh --allow-unmeasured   # 只想预览占位参数版
-# 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印 + 底层 GND 铺铜 + 本地 DRC
+# 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印 + 母座封装丝印裁短 + 底层 GND 铺铜 + 本地 DRC（长孔 D010 两轴重算）
 #      → 帽板本体门禁（bodyclear.js）
 # 需要：Node ≥18、嘉立创 EDA 专业版 4.1.128（build.js --geometry 和构建要连本机客户端，没在跑时它自己拉起无头进程）；
 #      LCEDA_PRO_CLI 指向客户端可执行文件（默认 macOS 安装路径）。
-# 门禁：validate/ERC/lint 错误 0；铺铜前 DRC 只允许 D004 GND 未连满 + D006 无铺铜（工具链限制，铺铜后看第 6 步）；netcheck/audit OK；
+# 门禁：validate/ERC/lint 错误 0；铺铜前 DRC 只允许 D004 GND 未连满 + D006 无铺铜（工具链限制，铺铜后看第 6 步；D010 对母座长孔焊盘的 3 条警告是工具链按圆孔估算的误报，第 6 步 drc-local 按两轴重算）；netcheck/audit OK；
 #      原理图 DRC 错误 0；post.js 丝印自检 + 本地 DRC 0 错 0 警；bodyclear 0 违例。
 set -e
 cd "$(dirname "$0")"
