@@ -1,13 +1,12 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/design.json",
   "name": "power-shield-dcp3512",
   "schematic": {
-    "parts": 18,
+    "parts": 14,
     "blocks": [
-      "DCP3512 MODULE OUTPUT SOCKETS (TOP SIDE) 8x 1x4",
-      "24V IN / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (BOTTOM SIDE)",
-      "MOUNTING HOLES"
+      "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
+      "24V IN / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (TOP SIDE, VERTICAL COLUMNS)"
     ],
     "wiring": "ai-authored",
     "segments": 47,
@@ -18,15 +17,15 @@
     }
   },
   "pcb": {
-    "parts": 18,
+    "parts": 14,
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 38,
+    "tracks": 37,
     "vias": 0,
     "board": {
-      "width": 3904,
-      "height": 3386
+      "width": 1064,
+      "height": 2162
     },
     "rats": 1
   },
@@ -88,7 +87,14 @@
       "lcsc": "C2718488"
     },
     {
-      "ref": "J4",
+      "ref": "J1",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J2",
       "device": "DB2EV-5.08-2P-GN",
       "value": "DB2EV-5.08-2P-GN",
       "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
@@ -102,14 +108,7 @@
       "lcsc": "C395763"
     },
     {
-      "ref": "J1",
-      "device": "DB2EV-5.08-2P-GN",
-      "value": "DB2EV-5.08-2P-GN",
-      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-      "lcsc": "C395733"
-    },
-    {
-      "ref": "J2",
+      "ref": "J4",
       "device": "DB2EV-5.08-2P-GN",
       "value": "DB2EV-5.08-2P-GN",
       "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
@@ -128,38 +127,10 @@
       "value": "DB2EV-5.08-2P-GN",
       "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
       "lcsc": "C395733"
-    },
-    {
-      "ref": "MH1",
-      "device": "安装孔1",
-      "value": "M3",
-      "footprint": "FP_MOUNT_HOLE_M3",
-      "lcsc": null
-    },
-    {
-      "ref": "MH2",
-      "device": "安装孔2",
-      "value": "M3",
-      "footprint": "FP_MOUNT_HOLE_M3",
-      "lcsc": null
-    },
-    {
-      "ref": "MH3",
-      "device": "安装孔3",
-      "value": "M3",
-      "footprint": "FP_MOUNT_HOLE_M3",
-      "lcsc": null
-    },
-    {
-      "ref": "MH4",
-      "device": "安装孔4",
-      "value": "M3",
-      "footprint": "FP_MOUNT_HOLE_M3",
-      "lcsc": null
     }
   ],
-  "elapsed_ms": 47338,
-  "generatedAt": "2026-12-20T06:53:55.595Z",
+  "elapsed_ms": 43021,
+  "generatedAt": "2026-12-20T11:45:45.989Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -176,52 +147,52 @@
         "net": null,
         "primitives": [
           {
-            "name": "H1($1I6)",
+            "name": "H1($1I2)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "888998717fa6dad0"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "11ca7b1ad63e1e16"
           },
           {
-            "name": "H2($1I7)",
+            "name": "H2($1I3)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "d3c59c3e6e3380b4"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "02753d307897002e"
           },
           {
-            "name": "H3($1I8)",
+            "name": "H3($1I4)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "2b74db35f1f80c70"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "7faee47e073924f4"
           },
           {
-            "name": "H4($1I9)",
+            "name": "H4($1I5)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "3832cb88c4d4ea17"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "43cbfe16aadbda26"
           },
           {
-            "name": "H5($1I10)",
+            "name": "H5($1I6)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "90a2c5d53d870fd8"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "e8e6a9ab66e9783c"
           },
           {
-            "name": "H6($1I11)",
+            "name": "H6($1I7)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "0752fbf411c3e1fe"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "898b926c14519955"
           },
           {
-            "name": "H7($1I12)",
+            "name": "H7($1I8)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "0389fcd21f815add"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "15b675593afd5123"
           },
           {
-            "name": "H8($1I13)",
+            "name": "H8($1I9)",
             "designator": null,
-            "sheet": "5fe2d012f4bbb311",
-            "id": "6fde8a17ff6a55d7"
+            "sheet": "ef5c3ce2b72b9fa9",
+            "id": "ef3095e02cca590e"
           }
         ]
       }
@@ -238,16 +209,16 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 66,
-          "pins": 98,
+          "components": 62,
+          "pins": 94,
           "nets": 6,
-          "unconnected": 4
+          "unconnected": 0
         }
       ],
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 51,
+          "pads": 47,
           "nets": 6
         }
       ]
@@ -259,12 +230,12 @@
       "schematic": {
         "pins": 47,
         "nets": 6,
-        "parts": 18
+        "parts": 14
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 51
+          "pads": 47
         }
       ],
       "unconnected": 0
@@ -280,12 +251,12 @@
         "schematic": {
           "pins": 47,
           "nets": 6,
-          "parts": 18
+          "parts": 14
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 51
+            "pads": 47
           }
         ],
         "unconnected": 0
@@ -405,11 +376,11 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-power-pcb/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [],
         "score": 100,
         "counts": {
-          "parts": 18,
+          "parts": 14,
           "wires": 47
         }
       }
@@ -442,29 +413,32 @@
     "warnings": 1,
     "score": 84,
     "counts": {
-      "pads": 51,
-      "tracks": 38,
+      "pads": 47,
+      "tracks": 37,
       "vias": 0,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-20T06:53:55.754Z",
-    "terminalsFlippedToBottom": [
-      "J4",
-      "J3",
-      "J1",
-      "J2",
-      "J5",
-      "J6"
+    "appliedAt": "2026-12-20T11:45:46.135Z",
+    "flippedToBottom": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
     ],
-    "designatorsHidden": 18,
-    "attrRelayered": 18,
-    "recordsAdded": 73,
+    "designatorsHidden": 14,
+    "attrRelayered": 24,
+    "recordsAdded": 48,
     "silk": {
-      "topStrings": 23,
-      "bottomStrings": 34,
-      "topPolys": 15,
+      "topStrings": 33,
+      "bottomStrings": 10,
+      "topPolys": 0,
+      "bottomPolys": 4,
       "pour": 1
     },
     "drc": {
@@ -475,8 +449,8 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 51,
-        "tracks": 38,
+        "pads": 47,
+        "tracks": 37,
         "vias": 0,
         "pours": 1
       }
@@ -491,810 +465,17 @@
         "schematic": {
           "pins": 47,
           "nets": 6,
-          "parts": 18
+          "parts": 14
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 51
+            "pads": 47
           }
         ],
         "unconnected": 0
       },
       "issues": []
-    },
-    "client": {
-      "at": "2026-12-20T06:54:34.381Z",
-      "padCheck": {
-        "checked": 51,
-        "mismatches": 0,
-        "detail": {
-          "J4": {
-            "1": {
-              "want": [
-                394,
-                200,
-                "ADJ"
-              ],
-              "got": [
-                394,
-                200,
-                "ADJ"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                594,
-                200,
-                "GND"
-              ],
-              "got": [
-                594,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J3": {
-            "1": {
-              "want": [
-                853,
-                200,
-                "24V"
-              ],
-              "got": [
-                853,
-                200,
-                "24V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                1053,
-                200,
-                "12V"
-              ],
-              "got": [
-                1053,
-                200,
-                "12V"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                1253,
-                200,
-                "5V"
-              ],
-              "got": [
-                1253,
-                200,
-                "5V"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                1453,
-                200,
-                "3V3"
-              ],
-              "got": [
-                1453,
-                200,
-                "3V3"
-              ],
-              "ok": true
-            },
-            "5": {
-              "want": [
-                1653,
-                200,
-                "GND"
-              ],
-              "got": [
-                1653,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J1": {
-            "1": {
-              "want": [
-                1912,
-                200,
-                "24V"
-              ],
-              "got": [
-                1912,
-                200,
-                "24V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2112,
-                200,
-                "GND"
-              ],
-              "got": [
-                2112,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J2": {
-            "1": {
-              "want": [
-                2371,
-                200,
-                "24V"
-              ],
-              "got": [
-                2371,
-                200,
-                "24V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2571,
-                200,
-                "GND"
-              ],
-              "got": [
-                2571,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J5": {
-            "1": {
-              "want": [
-                2830,
-                200,
-                "5V"
-              ],
-              "got": [
-                2830,
-                200,
-                "5V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                3030,
-                200,
-                "GND"
-              ],
-              "got": [
-                3030,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "J6": {
-            "1": {
-              "want": [
-                3289,
-                200,
-                "12V"
-              ],
-              "got": [
-                3289,
-                200,
-                "12V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                3489,
-                200,
-                "GND"
-              ],
-              "got": [
-                3489,
-                200,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "H1": {
-            "1": {
-              "want": [
-                2616,
-                2780,
-                "ADJ"
-              ],
-              "got": [
-                2616,
-                2780,
-                "ADJ"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2616,
-                2680,
-                "ADJ"
-              ],
-              "got": [
-                2616,
-                2680,
-                "ADJ"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2616,
-                2580,
-                "ADJ"
-              ],
-              "got": [
-                2616,
-                2580,
-                "ADJ"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2616,
-                2480,
-                "ADJ"
-              ],
-              "got": [
-                2616,
-                2480,
-                "ADJ"
-              ],
-              "ok": true
-            }
-          },
-          "H2": {
-            "1": {
-              "want": [
-                2716,
-                2780,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2780,
-                "GND"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2716,
-                2680,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2680,
-                "GND"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2716,
-                2580,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2580,
-                "GND"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2716,
-                2480,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2480,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "H3": {
-            "1": {
-              "want": [
-                2616,
-                2286,
-                "12V"
-              ],
-              "got": [
-                2616,
-                2286,
-                "12V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2616,
-                2186,
-                "12V"
-              ],
-              "got": [
-                2616,
-                2186,
-                "12V"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2616,
-                2086,
-                "12V"
-              ],
-              "got": [
-                2616,
-                2086,
-                "12V"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2616,
-                1986,
-                "12V"
-              ],
-              "got": [
-                2616,
-                1986,
-                "12V"
-              ],
-              "ok": true
-            }
-          },
-          "H4": {
-            "1": {
-              "want": [
-                2716,
-                2286,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2286,
-                "GND"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2716,
-                2186,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2186,
-                "GND"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2716,
-                2086,
-                "GND"
-              ],
-              "got": [
-                2716,
-                2086,
-                "GND"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2716,
-                1986,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1986,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "H5": {
-            "1": {
-              "want": [
-                2616,
-                1794,
-                "5V"
-              ],
-              "got": [
-                2616,
-                1794,
-                "5V"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2616,
-                1694,
-                "5V"
-              ],
-              "got": [
-                2616,
-                1694,
-                "5V"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2616,
-                1594,
-                "5V"
-              ],
-              "got": [
-                2616,
-                1594,
-                "5V"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2616,
-                1494,
-                "5V"
-              ],
-              "got": [
-                2616,
-                1494,
-                "5V"
-              ],
-              "ok": true
-            }
-          },
-          "H6": {
-            "1": {
-              "want": [
-                2716,
-                1794,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1794,
-                "GND"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2716,
-                1694,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1694,
-                "GND"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2716,
-                1594,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1594,
-                "GND"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2716,
-                1494,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1494,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "H7": {
-            "1": {
-              "want": [
-                2616,
-                1310,
-                "3V3"
-              ],
-              "got": [
-                2616,
-                1310,
-                "3V3"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2616,
-                1210,
-                "3V3"
-              ],
-              "got": [
-                2616,
-                1210,
-                "3V3"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2616,
-                1110,
-                "3V3"
-              ],
-              "got": [
-                2616,
-                1110,
-                "3V3"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2616,
-                1010,
-                "3V3"
-              ],
-              "got": [
-                2616,
-                1010,
-                "3V3"
-              ],
-              "ok": true
-            }
-          },
-          "H8": {
-            "1": {
-              "want": [
-                2716,
-                1310,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1310,
-                "GND"
-              ],
-              "ok": true
-            },
-            "2": {
-              "want": [
-                2716,
-                1210,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1210,
-                "GND"
-              ],
-              "ok": true
-            },
-            "3": {
-              "want": [
-                2716,
-                1110,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1110,
-                "GND"
-              ],
-              "ok": true
-            },
-            "4": {
-              "want": [
-                2716,
-                1010,
-                "GND"
-              ],
-              "got": [
-                2716,
-                1010,
-                "GND"
-              ],
-              "ok": true
-            }
-          },
-          "MH1": {
-            "1": {
-              "want": [
-                157,
-                157,
-                ""
-              ],
-              "got": [
-                157,
-                157,
-                ""
-              ],
-              "ok": true
-            }
-          },
-          "MH2": {
-            "1": {
-              "want": [
-                3747,
-                157,
-                ""
-              ],
-              "got": [
-                3747,
-                157,
-                ""
-              ],
-              "ok": true
-            }
-          },
-          "MH3": {
-            "1": {
-              "want": [
-                157,
-                3229,
-                ""
-              ],
-              "got": [
-                157,
-                3229,
-                ""
-              ],
-              "ok": true
-            }
-          },
-          "MH4": {
-            "1": {
-              "want": [
-                3747,
-                3229,
-                ""
-              ],
-              "got": [
-                3747,
-                3229,
-                ""
-              ],
-              "ok": true
-            }
-          }
-        }
-      },
-      "drc": {
-        "categories": 1,
-        "violationCount": 22
-      },
-      "drcAfterPour": {
-        "pass": true,
-        "categories": 0
-      },
-      "pour": {
-        "borders": 1,
-        "pouredPrimitives": 1,
-        "subRegionsByBorder": {
-          "5d30fa710918f807": 89
-        }
-      },
-      "localAfterClientSave": {
-        "drc": {
-          "mode": "routed",
-          "skipped": [],
-          "findings": [],
-          "errors": 0,
-          "warnings": 0,
-          "score": 100,
-          "counts": {
-            "pads": 51,
-            "tracks": 38,
-            "vias": 0,
-            "pours": 1
-          }
-        },
-        "validate": {
-          "errors": [],
-          "warnings": []
-        },
-        "netcheck": {
-          "match": true,
-          "summary": {
-            "schematic": {
-              "pins": 47,
-              "nets": 6,
-              "parts": 18
-            },
-            "pcb": [
-              {
-                "pcb": "PCB1",
-                "pads": 51
-              }
-            ],
-            "unconnected": 0
-          },
-          "issues": []
-        }
-      },
-      "files": {
-        "gerber": {
-          "file": "power-shield-dcp3512_gerber.zip",
-          "size": 164831
-        },
-        "pickAndPlace": {
-          "file": "power-shield-dcp3512_pickandplace.xlsx",
-          "size": 8227
-        },
-        "pdf": {
-          "file": "power-shield-dcp3512_pcb.pdf",
-          "size": 736503
-        },
-        "schPng": {
-          "file": "power-shield-dcp3512_schematic.png",
-          "size": 100876
-        },
-        "schSvg": {
-          "file": "power-shield-dcp3512_schematic.svg",
-          "size": 130767
-        },
-        "bom": {
-          "file": "power-shield-dcp3512_bom.csv",
-          "chars": 517
-        },
-        "netlist": {
-          "file": "power-shield-dcp3512_netlist.json",
-          "chars": 31065
-        },
-        "screenshotPcb": "out/*.png",
-        "schNetlist": "out/netlist-client.json"
-      }
     }
   }
 }

@@ -7,8 +7,8 @@
  *   node route.js --print                     # 只打印走线表（不动文件）
  *
  * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。
- * 写回前自检：design.json 的板框/摆放必须与当前参数一致，每段线的端点落在同网焊盘/线段上，
- * 且每个非 GND 焊盘被同网线段覆盖（V+ 列 4 针由一条竖线串起，中间 2 针落在线段身上）。
+ * 写回前自检：design.json 的板框/摆放必须与当前参数一致；焊盘板坐标按 lib-geo.json 的封装焊盘 + design.json 的摆放
+ * （底层器件先按 y 镜像再旋转，与客户端 4.1.128 一致）反算，每段线的端点落在同网焊盘/线段上，且每个非 GND 焊盘被同网线段覆盖。
  */
 const fs = require('fs');
 const path = require('path');
@@ -33,7 +33,6 @@ if (design.board.width !== model.W || design.board.height !== model.H) {
 const place = {};
 for (const k of L.HEADERS) place[k] = model.hdr[k].at;
 for (const ref of L.TERM_ORDER) place[ref] = model.term[ref].at;
-for (const h of model.holes) place[h.ref] = [h.x, h.y, 0];
 for (const [ref, at] of Object.entries(place)) {
   const d = design.pcb.place[ref];
   if (!d || d.some((v, i) => v !== at[i])) {
@@ -41,8 +40,11 @@ for (const [ref, at] of Object.entries(place)) {
     process.exit(1);
   }
 }
+const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
+for (const k of L.HEADERS) need(sideOf[k] === 'bottom', `${k} 的 side 应为 bottom`);
+for (const ref of L.TERM_ORDER) need(sideOf[ref] === 'top', `${ref} 的 side 应为 top`);
 
-// ---------- 自检（lib-geo.json 里客户端解析出的官方封装焊盘坐标）----------
+// ---------- 自检（lib-geo.json 里客户端解析出的官方封装焊盘坐标 → 板坐标）----------
 const geoFile = path.join(__dirname, 'lib-geo.json');
 if (fs.existsSync(geoFile)) {
   const geo = JSON.parse(fs.readFileSync(geoFile, 'utf8'));
@@ -50,14 +52,20 @@ if (fs.existsSync(geoFile)) {
   const pads = [];
   for (const f of geo.footprints || []) {
     const pl = design.pcb.place[f.ref];
+    if (!pl) continue;
     for (const p of f.pads || []) {
       if (!p.net || p.net === 'NC') continue;
-      let x; let y;
-      if (p.boardAt) { [x, y] = p.boardAt; } else { need(pl, `design.json 没有 ${f.ref} 的 pcb.place`); const o = R(p.at[0], p.at[1], pl[2]); x = pl[0] + o[0]; y = pl[1] + o[1]; }
-      if (pl && model.term[f.ref] && model.term[f.ref].side === 'bottom') { const o = R(p.at[0], -p.at[1], pl[2]); x = pl[0] + o[0]; y = pl[1] + o[1]; }
-      pads.push({ ref: f.ref, num: String(p.num), net: p.net, x, y, w: p.width, h: p.height });
+      const [x, y] = sideOf[f.ref] === 'bottom' ? R(p.at[0], -p.at[1], pl[2]) : R(p.at[0], p.at[1], pl[2]);
+      pads.push({ ref: f.ref, num: String(p.num), net: p.net, x: pl[0] + x, y: pl[1] + y, w: p.width, h: p.height });
     }
   }
+  // 与模型逐脚对照
+  const expect = {};
+  for (const k of L.HEADERS) for (const q of model.hdr[k].pinList) expect[`${k}.${q.num}`] = q;
+  for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) expect[`${ref}.${q.num}`] = q;
+  need(pads.length === Object.keys(expect).length, `lib-geo 焊盘数 ${pads.length} ≠ 模型 ${Object.keys(expect).length}`);
+  for (const p of pads) { const e = expect[`${p.ref}.${p.num}`]; need(e && e.x === p.x && e.y === p.y && e.net === p.net, `${p.ref}.${p.num} 板坐标 ${JSON.stringify([p.x, p.y, p.net])} ≠ 模型 ${JSON.stringify(e && [e.x, e.y, e.net])}`); }
+
   const segs = [];
   for (const t of tracks) for (let i = 1; i < t.points.length; i += 1) segs.push({ net: t.net, layer: t.layer, a: t.points[i - 1], b: t.points[i] });
   const problems = [];
@@ -85,8 +93,19 @@ if (fs.existsSync(geoFile)) {
     });
     if (!touched) problems.push(`pad ${p.ref}.${p.num} (${p.net}) is not covered by any segment`);
   }
+  // 线段两两：不同网络不得相碰（含间隙 < 规则 10mil）
+  for (let i = 0; i < segs.length; i += 1) for (let j = i + 1; j < segs.length; j += 1) {
+    const a = segs[i]; const b = segs[j];
+    if (a.net === b.net) continue;
+    const gap = L.rectGap(segBox(a), segBox(b));
+    if (gap < 10) problems.push(`${a.net} 与 ${b.net} 线段间隙 ${gap.toFixed(1)} mil < 10（${JSON.stringify([a.a, a.b])} / ${JSON.stringify([b.a, b.b])}）`);
+  }
+  function segBox(s) {
+    const h = W24 / 2;
+    return { x1: Math.min(s.a[0], s.b[0]) - h, y1: Math.min(s.a[1], s.b[1]) - h, x2: Math.max(s.a[0], s.b[0]) + h, y2: Math.max(s.a[1], s.b[1]) + h };
+  }
   if (problems.length) { for (const p of problems) console.error(`  ✗ ${p}`); process.exit(1); }
-  console.log(`route.js: 自检通过（${pads.length} 个有网络的焊盘，${segs.length} 段线对照 geo.json）`);
+  console.log(`route.js: 自检通过（${pads.length} 个有网络的焊盘，${segs.length} 段线对照 lib-geo.json，不同网络线段间隙 ≥10mil）`);
 } else {
   console.log('route.js: 没有 lib-geo.json，跳过焊盘坐标自检');
 }

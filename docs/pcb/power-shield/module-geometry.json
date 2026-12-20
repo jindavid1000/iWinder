@@ -1,29 +1,30 @@
 {
   "_about": [
-    "鹿小班 DCP3512 V2.1 四路电源模块（官方资料页 V2.1，实物照片 V2.0）在本板上的全部机械参数。",
+    "鹿小班 DCP3512 四路电源模块「帽板」（POWER-SHIELD v3）的全部机械参数。v3 起本板不再整板托住模块，而是扣在模块右边缘的 4 组 2×4 输出排针上：",
+    "  底面 8 个 1×4 排母（H1~H8）插在排针上；顶面 6 个 5.08 插拔式端子分两列竖排，出线口朝板外。",
     "来源：官方客户资料页 https://www.xinlucity.com/?s=resourcedetail/index/id/144.html（2026-12-20 采集），官方图见 reference/。厂商明确不提供原理图/PCB。",
-    "单位 mm。坐标系（用户视角）：把模块输出排针插到本板正面排母上——模块的 DC 插座 / 输入端子那一边朝本板左板边——",
-    "  然后从本板正面（元件面）看下去：原点 = 模块 PCB 的左下角，x 向右，y 向上（朝本板顶边）。",
-    "  排针在模块右边缘：从下到上依次 3.3V(红) · 5V(绿) · 12V(蓝) · +ADJ(黄)；每组 2 列 × 4 行，",
-    "  内侧列（靠模块中心）= V+、外侧列（靠板边）= GND，2.54mm 间距。1 号针 = 每组最上面那根（V+ 列最上针为方形焊盘）。",
-    "  pin1Y = 该列 1 号针中心到模块下边沿的距离；pin i 的 y = pin1Y - (i-1)*pitch。",
-    "改完任何值后跑 sh build.sh 重建；脚本会按这些值重算板尺寸、排母/端子位置、走线和丝印。"
+    "单位 mm。模块坐标（用户视角）：原点 = 模块 PCB 左下角，x 向右、y 向上（模块顶边）。",
+    "  排针在模块右边缘：从下到上依次 3.3V(红) · 5V(绿) · 12V(蓝) · +ADJ(黄)；每组 2 列 × 4 行，内侧列（靠模块中心）= V+、外侧列（靠板边）= GND，2.54mm 间距。",
+    "  1 号针 = 每组最上面那根（V+ 列最上针为方形焊盘）。pin1Y = 该列 1 号针中心到模块下边沿的距离；pin i 的 y = pin1Y - (i-1)*pitch。",
+    "改完任何值后跑 sh build.sh 重建；脚本按这些值重算板框、排母/端子位置、走线和丝印。"
   ],
   "measured": true,
   "source": "manufacturer-datasheet 2026-12-20",
   "sourceUrl": "https://www.xinlucity.com/?s=resourcedetail/index/id/144.html",
-  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/）。pin1Y 于 2026-12-20 用尺寸图像素级复核（拟合排针圆环中心 + 板框 60mm 换算），修正原来整体偏低约 3.7mm 的偏差；同列 4 针按 2.54 网格取整。实物复核仍列为下单前人工确认项。",
+  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/）。pin1Y 于 2026-12-20 用尺寸图像素级复核（拟合排针圆环中心 + 板框 60mm 换算）；同列 4 针按 2.54 网格取整。v3 复核：reference/dcp3512-product.png 按排针塑壳（38.1~43.2mm）定标后，右侧 4 个小电解位于 x≈30.5~36.5mm，排针塑壳 x≈38.1~43.2mm，与下表一致。实物复核仍列为下单前人工确认项。",
   "module": {
-    "name": "鹿小班 DCP3512 V2.1 四路电源模块",
+    "name": "鹿小班 DCP3512 四路电源模块",
     "size": {
       "w": 45.0,
       "h": 60.0,
       "thickness": 13.0,
       "source": "manufacturer-datasheet 尺寸图 45.000×60.000mm；参数表 59.3×45×13mm（含元件/针高）",
-      "_how": "w = 左右方向 PCB 外沿，h = 上下方向 PCB 外沿；13mm 为含元件总高，仅丝印说明不用于板框"
+      "_how": "w = 左右方向 PCB 外沿，h = 上下方向 PCB 外沿；13mm 为含元件总高，仅用于人工核对帽板底面高度"
     },
+    "keepoutX": 37.0,
+    "_keepout_about": "模块元件禁区：模块 x < keepoutX 的区域有 4 个小电解（⌀5~6mm，紧贴排针左侧，右缘约 x≈36.5~37）以及更左边的大电解 / DC 座 / 开关。帽板板框不得伸进这一带（bodyclear.js 核对）。帽板底面在模块 PCB 上方约 11mm（排母 8.5 + 排针塑垫 2.5），小电解高度若超过 10mm 需实物核对（README 人工项①）。",
     "headers": {
-      "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板正面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。x 与 pin1Y 均由 reference/dcp3512-dimensions.png（尺寸图，非产品照片）像素拟合得到：板框上下边 y=75..682px 对应 60mm，V+ 列 x≈39.30 / GND 列 x≈41.87mm，逐针圆环中心换算到模块坐标；同列 4 针按 2.54 网格取整。颜色来自接口图。",
+      "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板底面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。x 与 pin1Y 均由 reference/dcp3512-dimensions.png（尺寸图）像素拟合得到：板框上下边 y=75..682px 对应 60mm，V+ 列 x≈39.30 / GND 列 x≈41.87mm，逐针圆环中心换算到模块坐标；同列 4 针按 2.54 网格取整。颜色来自接口图。",
       "H1": { "net": "ADJ", "color": "黄 yellow", "group": "ADJ", "column": "V+", "x": 39.36, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
       "H2": { "net": "GND", "color": "黄 yellow", "group": "ADJ", "column": "GND", "x": 41.9, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
       "H3": { "net": "12V", "color": "蓝 blue", "group": "12V", "column": "V+", "x": 39.36, "pin1Y": 40.06, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
@@ -34,15 +35,8 @@
       "H8": { "net": "GND", "color": "红 red", "group": "3V3", "column": "GND", "x": 41.9, "pin1Y": 15.27, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" }
     },
     "headers_about": "1 号针方向：V+ 列与 GND 列都是最上面那根为 1 号；V+ 列 1 号针为方形焊盘（接口图）。从上到下组序 ADJ → 12V → 5V → 3.3V。",
-    "inputTerminal": {
-      "_about": "只用于丝印：在本板左边画箭头 + 「模块 DC 插座/输入端子朝这边」。不焊任何东西。",
-      "center": [8, 30],
-      "dcJack": [8, 12],
-      "switch": [8, 48],
-      "source": "manufacturer-datasheet 接口图/产品图（位置为示意，仅丝印用）"
-    },
     "moduleHoles": {
-      "_about": "模块自身四角 M3 安装孔（相对模块左下角）。本板只在丝印上画圈做标记，不钻孔；是否加支柱等人工确认。",
+      "_about": "模块自身四角 M3 安装孔（相对模块左下角）。v3 帽板会从上方盖住模块右侧的两个孔（x≈42.35），螺钉头高度低于帽板底面（约 11mm）；本板不钻这些孔。",
       "diameter": 3.16,
       "radius": 1.58,
       "positions": [
@@ -51,31 +45,42 @@
         [2.599, 57.2],
         [42.35, 57.2]
       ],
-      "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)；x 用标注值左下距左 2.599 / 孔距 39.751(右孔 42.35)，y 用 2026-12-20 像素拟合圆心（距下/距顶约 2.8mm），与图上 53.975 垂直标注差约 0.4mm，仅丝印圈用"
+      "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)；x 用标注值左下距左 2.599 / 孔距 39.751(右孔 42.35)，y 用像素拟合圆心（距下/距顶约 2.8mm）"
     }
   },
-  "board": {
-    "_about": "本板 = 模块 + 四周留边。下边还要放背面端子排与走线车道，脚本会按需要加大；不会减小。",
-    "marginMin": { "left": 8, "right": 8, "top": 8, "bottom": 8 },
-    "margin": { "left": 8, "right": 8, "top": 8, "bottom": 18 },
-    "mountHole": {
-      "_about": "本板四角安装孔：Ø3.2（M3），金属化孔带 4.06mm 焊盘环、不接网络（与 ESP32 扩展板一致）。inset = 孔中心到板边距离。",
-      "diameter": 3.2,
-      "pad": 4.06,
-      "inset": 4.0,
-      "source": "本板设计值（非模块参数）"
-    }
+  "cap": {
+    "_about": "帽板几何（本板设计值，非模块参数）。坐标系 = 本板：原点在板框左下角，x 向右、y 向上，单位 mil（mm 输入按 39.3701 换算）。板左边界 = 模块 x = left，板下边界 = 模块 y = bottom。",
+    "left": 37.5,
+    "bottom": 2.5,
+    "_left_bottom": "left 不得小于 module.keepoutX + 0.5（排针 V+ 列焊盘外留 ≥1mm，同时不进元件禁区）；bottom 让最下面的排针焊盘（3.3V 组 4 号针）离板边 ≥1mm，并让最下面两个端子本体离板边 ≥ bottomMargin。",
+    "bottomMargin": 1.15,
+    "topMargin": 8,
+    "rightMargin": 0.85,
+    "_margins": "bottomMargin（mm）= 最下面端子本体到板下边；topMargin（mil）= ADJ 顶层走线外缘到板上边（另加规则板边间距）；rightMargin（mm）= 外列端子出线口平面到板右边。",
+    "innerColumn": ["J2", "J5", "J6", "J4"],
+    "outerColumn": ["J1", "J3"],
+    "_columns": "顶面端子分两列竖排（针距沿 y）：内列靠排针、出线口朝左（线从帽板上方越过模块），外列出线口朝右板外；两列都按数组顺序从下往上排。内列相邻端子之间的缝隙用来穿过 3 条电源横线（innerGapNets，自下而上：3V3 / 5V / 12V 各从本组 1 号针上方穿出、跨过 GND 列）；横线穿过缝隙后进入车道接外列 J3 的对应孔，内列 J5.1(5V) / J6.1(12V) 由 L1 车道分支供电、J4.1(ADJ) 由 L1 从最上方供电、J2.1(24V) 是 24V 的源头。J3 必须在外列（针序 24V/12V/5V/3V3 自上而下，与排针各组的出线高度顺序一致，单层无交叉）。",
+    "innerGapNets": ["3V3", "5V", "12V"],
+    "columnGap": 2.2,
+    "bodyGap": 1.0,
+    "innerFaceFromGndPad": 1.0,
+    "_gaps": "columnGap（mm）= 内列端子本体背面 ↔ 外列端子本体背面（中间放两列竖排丝印）；bodyGap（mm）= 同列相邻端子本体最小间隙（代码按 40mil=1.016mm 执行）；innerFaceFromGndPad（mm）= 内列端子出线口平面到 GND 列排母焊盘边缘（顶面焊点不压在端子本体下）。",
+    "padCenterClearance": 3.0,
+    "ports": { "3V3": "center", "5V": "top", "12V": "center" },
+    "_ports": "3 条电源横线各自从所在组 1 号针上方穿出、跨过 GND 列（组间空隙里只能走 1 条 80mil 线）：band 由排针焊盘自动算出，ports 取 center/top。5V 取 top 是为了和外列 J3 的 3 号孔（5V）同高，直线进入。",
+    "alignOuter": { "J3": 3 },
+    "_alignOuter": "外列 J3 的第 3 孔对齐 5V 横线高度（直线进线），J1 放在 J3 下方、紧贴板下边。",
+    "plugLength": 15.0,
+    "_plug": "端子插头包络：从出线口平面向外 plugLength（mm），宽度 = 本体长度；bodyclear.js 核对任何端子的包络不被其它端子本体 / 包络挡住。",
+    "laneGap": 7,
+    "_lane": "laneGap（mil）= 竖车道线边到焊盘边缘的额外余量（规则间距 10mil 之外）。"
   },
   "terminals": {
-    "_about": "本板背面 5.08mm 插拔式螺丝端子，沿底边从左到右：J4(ADJ) · J3(5P 电源总线) · J1(24V IN) · J2(→模块输入) · J6(12V 备用) · J5(5V 备用)。底层 angle=0，顶层视角 1 号孔在左（x 小端）、板底视角在右。gap 是端子间最小间隙。",
-    "pitch": 5.08,
-    "padFromEdge": 5.08,
-    "gap": 1.5,
-    "rowStartX": 10.0,
-    "source": "本板设计值（非模块参数）"
+    "_about": "5.08mm 插拔式端子（立创系统库 DB2EV-5.08-xP-GN），针距 5.08；两列竖排的几何见 cap 段。出线口在封装本地 +y 一侧（库封装丝印两个进线半圆在这一侧，v2 同一判断，实物确认见 README 人工项④）。",
+    "pitch": 5.08
   },
   "rules": {
-    "_about": "线宽（mil）与过孔。24V 与各输出电源通道 80mil（1oz 铜 / 10°C 温升约 3.6A，满足 <3.5A 标称）；其余信号 40mil。未实测项见 README。",
+    "_about": "线宽（mil）与过孔。24V 与各输出电源通道 80mil（1oz 铜 / 10°C 温升约 3.6A，满足 <3.5A 标称）；未实测项见 README。",
     "trackWidth": {
       "24V": 80,
       "12V": 80,
@@ -89,9 +94,12 @@
     "edgeClearance": 12
   },
   "design": {
-    "boardName": "iWinder POWER-SHIELD DCP3512 v2",
-    "warning": "参考官方接口图 插模块前用万用表复核极性/针序",
-    "optionalCaps": false,
-    "optionalCapsNote": "C1~C4 已删除：立创库 C254067(100nF) 标注「停产」，且 8 个排母下无空间，默认不焊故直接移除"
+    "boardName": "iWinder POWER-SHIELD DCP3512 v3",
+    "boardNameLines": ["iWinder", "POWER-SHIELD", "DCP3512 v3"],
+    "topNote": "此板扣在模块右侧排针上 · 底面朝下",
+    "topNoteLines": ["此板扣在", "模块右侧排针上", "底面朝下"],
+    "bottomNote": "此面朝下扣在 DCP3512 右侧排针 · 1号针(方)在每组最上",
+    "bottomNoteLines": ["此面朝下扣在 DCP3512 右侧排针", "1号针(方)在每组最上"],
+    "_design": "丝印文字（post.js 使用；boardNameLines/topNoteLines/bottomNoteLines 是窄板上分行后的实际写法，句意与 boardName/topNote/bottomNote 相同）。"
   }
 }
