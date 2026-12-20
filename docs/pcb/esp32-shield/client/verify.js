@@ -2,7 +2,7 @@
 'use strict';
 /*
  * verify.js — 客户端复核结果的本地核对（review.sh 最后一步）：
- *  1) 焊盘：client-out/07-padcheck.json 读回的 95 个焊盘坐标/网络 ↔ geo.json 逐脚比对；
+ *  1) 焊盘：client-out/07-padcheck.json 读回的 96 个焊盘坐标/网络（v2.3：J1 6P） ↔ geo.json 逐脚比对；
  *  2) 网表：客户端导出的 esp32-shield-netlist-client.enet ↔ design.json 的 parts[].pins 逐网络比对；
  *     同时核对所有立创商城件的 Supplier Part == design.json 的 lcsc 编号；
  *  3) BOM：必须是 UTF-8（不是 UTF-16LE），表头有 Supplier Part，除安装孔 H1..H4 外每行都有 LCSC 编号。

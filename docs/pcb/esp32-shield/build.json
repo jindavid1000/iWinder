@@ -6,8 +6,8 @@
     "parts": 29,
     "blocks": [],
     "wiring": "ai-authored",
-    "segments": 74,
-    "flags": 5,
+    "segments": 75,
+    "flags": 6,
     "ports": 0,
     "layout": {
       "strategy": "ai-authored"
@@ -18,8 +18,8 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 131,
-    "vias": 27,
+    "tracks": 133,
+    "vias": 23,
     "board": {
       "width": 3937,
       "height": 2800
@@ -43,10 +43,10 @@
     },
     {
       "ref": "J1",
-      "device": "KF2EDGV-5.08-5P",
-      "value": "KF2EDGV-5.08-5P",
-      "footprint": "CONN-TH_5P-P5.08_KF2EDGV-5.08-5P",
-      "lcsc": "C441357"
+      "device": "KF2EDGV-5.08-6P",
+      "value": "KF2EDGV-5.08-6P",
+      "footprint": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+      "lcsc": "C441358"
     },
     {
       "ref": "J2",
@@ -183,10 +183,10 @@
     },
     {
       "ref": "C6",
-      "device": "470uF10V6.3x11GL",
-      "value": "470µF/10V",
-      "footprint": "CAP-TH_BD6.3-P2.50-D0.5-FD",
-      "lcsc": "C49304896"
+      "device": "KNH2220UF35V149EC0020",
+      "value": "220µF/35V",
+      "footprint": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+      "lcsc": "C2944314"
     },
     {
       "ref": "C7",
@@ -231,18 +231,31 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 60353,
-  "generatedAt": "2026-12-20T13:07:23.038Z",
+  "elapsed_ms": 60617,
+  "generatedAt": "2026-12-20T14:00:17.956Z",
   "issues": [],
   "schDrc": {
     "passed": true,
     "counts": {
       "fatalError": 0,
       "error": 0,
-      "warn": 1
+      "warn": 2
     },
-    "total": 1,
+    "total": 2,
     "violations": [
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "net": null,
+        "primitives": [
+          {
+            "name": "$1N16",
+            "designator": null,
+            "sheet": "216783db8d1acd0a",
+            "id": "6362befb0e72f138"
+          }
+        ]
+      },
       {
         "type": "warn",
         "rule": "ATTRMATCHCODE",
@@ -251,8 +264,8 @@
           {
             "name": "R_PD($1I20)",
             "designator": null,
-            "sheet": "d4401021338eae9d",
-            "id": "0173f9fe5afc625d"
+            "sheet": "216783db8d1acd0a",
+            "id": "bd26db0ab74b6e15"
           }
         ]
       }
@@ -269,17 +282,17 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 35,
-          "pins": 100,
-          "nets": 18,
+          "components": 36,
+          "pins": 102,
+          "nets": 19,
           "unconnected": 21
         }
       ],
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 95,
-          "nets": 18
+          "pads": 96,
+          "nets": 19
         }
       ]
     }
@@ -288,14 +301,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 74,
-        "nets": 18,
+        "pins": 75,
+        "nets": 19,
         "parts": 29
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 95
+          "pads": 96
         }
       ],
       "unconnected": 0
@@ -309,14 +322,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 74,
-          "nets": 18,
+          "pins": 75,
+          "nets": 19,
           "parts": 29
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 95
+            "pads": 96
           }
         ],
         "unconnected": 0
@@ -773,7 +786,7 @@
         "score": 0,
         "counts": {
           "parts": 29,
-          "wires": 74
+          "wires": 75
         }
       }
     ],
@@ -1220,9 +1233,9 @@
     "warnings": 1,
     "score": 84,
     "counts": {
-      "pads": 95,
-      "tracks": 131,
-      "vias": 27,
+      "pads": 96,
+      "tracks": 133,
+      "vias": 23,
       "pours": 0
     }
   }

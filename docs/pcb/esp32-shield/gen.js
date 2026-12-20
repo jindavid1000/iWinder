@@ -15,12 +15,16 @@
  *  - J10/J11 排母 1x15 2.54：C54104「排母1X15P 2.54mm」 封装 HDR-TH_15P-P2.54-V-F
  *  - Q1 MOS 座 排母 1x3 2.54：C2932670 kinghelm KH-2.54FH-1X3P-H8.5，封装 HDR-TH_3P-P2.54-V-F
  *  - J8 舵机座 排针 1x3 2.54：C56434580 YXY-PZ2.54-1X3PIN-DIP，封装 HDR-TH_3P-P2.54-V-M-2
- *  - J1..J9 5.08 插拔式端子 KEFA KF2EDGV-5.08：2P C441354 / 3P C441355 / 4P C441356 / 5P C441357 / 6P C441358
+ *  - J1..J9 5.08 插拔式端子 KEFA KF2EDGV-5.08：2P C441354 / 3P C441355 / 4P C441356 / 6P C441358（v2.3 起 J1 也是 6P）
  *  - 轴向电阻 1/4W 插件：150Ω C1365790 / 10kΩ C5618323（YAGEO 国巨 CFR-25JB，D2.4xL6.3 P10.3）、
  *    0Ω C410698（Tyohm 幸亚 RN1/4W0RT/BA1，P10.5）。器件名含 Ω/± 的库件（CCO/VO 系列）客户端 add 接口按名查不到，故选 ASCII 名。
  *  - 瓷片 100nF：C49678 YAGEO CC0805KRX7R9BB104（0805 50V X7R，基础库）
- *  - 径向电解 Econd（米朗）：100µF/50V C46867072（D8x12 P3.5）、220µF/25V C49332845、470µF/10V C49304896、
- *    100µF/16V C49304900（均 D6.3 P2.5）
+ *  - 径向电解 Econd（米朗）：100µF/50V C46867072（D8x12 P3.5）、220µF/25V C49332845、100µF/16V C49304900（均 D6.3 P2.5）；
+ *    v2.3：C6 由 470µF/10V（5V 轨）换成 ADJ 轨电解 KNSCHA KNH 220µF/35V C2944314（D6.3×14.9 P2.5，低 ESR 40mΩ / 纹波 1.7A）
+ *
+ * v2.3（2026-12-20）：电源座 J1 5P→6P，针序 1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND（与电源板 J3 6P 的总线针序一致）；
+ *   舵机 J8.2 由 5V 改接 ADJ（用户决策「舵机应该使用 adj，所以 adj 是要从电源引到 esp32 扩展板的」）；
+ *   5V 针成为纯过针（J1.3 无负载，只保留电源旗标，不布线）；C5/C6 改挂 ADJ 轨。
  *  - D1 1N5822：C2476 MDD（辰达）DO-201AD P12.5，引脚 1=A 2=K
  *  - H1..H4 安装孔：非商城件，保留内联封装（M3 孔 ⌀3.2mm、焊盘 ⌀160mil），不进 BOM
  */
@@ -36,11 +40,11 @@ const DEV = {
   hdr3f: LC('KH-2.54FH-1X3P-H8.5', 'C2932670'),
   hdr3m: LC('YXY-PZ2.54-1X3PIN-DIP', 'C56434580'),
   kf2: LC('KF2EDGV-5.08-2P', 'C441354'), kf3: LC('KF2EDGV-5.08-3P', 'C441355'),
-  kf4: LC('KF2EDGV-5.08-4P', 'C441356'), kf5: LC('KF2EDGV-5.08-5P', 'C441357'), kf6: LC('KF2EDGV-5.08-6P', 'C441358'),
+  kf4: LC('KF2EDGV-5.08-4P', 'C441356'), kf6: LC('KF2EDGV-5.08-6P', 'C441358'),
   r150: LC('CFR-25JB-52-150R', 'C1365790'), r10k: LC('CFR-25JB-52-10K', 'C5618323'), r0: LC('RN1/4W0RT/BA1', 'C410698'),
   c100n: LC('CC0805KRX7R9BB104', 'C49678'),
   e100_50: LC('100UF50VF120GF', 'C46867072'), e220_25: LC('220uF25V6.3x12KM', 'C49332845'),
-  e470_10: LC('470uF10V6.3x11GL', 'C49304896'), e100_16: LC('100uF16V6.3x11KM', 'C49304900'),
+  e220_35: LC('KNH2220UF35V149EC0020', 'C2944314'), e100_16: LC('100uF16V6.3x11KM', 'C49304900'),
   d5822: LC('1N5822_C2476', 'C2476'),
 };
 
@@ -73,8 +77,9 @@ part({
   autoNC: true,
 });
 
-part({ id: 'J1', ...DEV.kf5,
-  name: '电源输入 5.08mm 插拔式端子', value: 'KF2EDGV-5.08-5P', pins: { 1: '24V', 2: '12V', 3: '5V', 4: '3V3', 5: 'GND' } });
+// v2.3：J1 6P，针序与电源板 J3（6P）一致：1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND；5V 为纯过针（本板无 5V 负载，只留旗标不布线）
+part({ id: 'J1', ...DEV.kf6,
+  name: '电源输入 5.08mm 插拔式端子（与电源板 J3 6P 总线针序一致）', value: 'KF2EDGV-5.08-6P', pins: { 1: '24V', 2: '12V', 3: '5V', 4: 'ADJ', 5: '3V3', 6: 'GND' } });
 part({ id: 'J2', ...DEV.kf6,
   name: '步进驱动 DRV8825 插拔式端子（舵机版不焊）', value: 'KF2EDGV-5.08-6P', pins: { 1: '24V', 2: 'GND', 3: '3V3', 4: 'STEP_EN', 5: 'STEP_DIR', 6: 'STEP_PULSE' } });
 part({ id: 'J3', ...DEV.kf2,
@@ -87,8 +92,9 @@ part({ id: 'J6', ...DEV.kf3,
   name: '霍尔插拔式端子', value: 'KF2EDGV-5.08-3P', pins: { 1: '3V3', 2: 'HALL_SIG', 3: 'GND' } });
 part({ id: 'J7', ...DEV.kf4,
   name: 'AS5600 磁编码器插拔式端子', value: 'KF2EDGV-5.08-4P', pins: { 1: '3V3', 2: 'SDA', 3: 'SCL', 4: 'GND' } });
+// v2.3：舵机 + 改接 ADJ（电压在电源板电位器上按舵机额定调；24V 输入时 ADJ 最高约 23.8V），不再用 5V
 part({ id: 'J8', ...DEV.hdr3m,
-  name: '舵机 3Pin 排针 2.54mm（线序 SIG / + / −；可焊可不焊；信号经 R_SER 串联）', value: 'YXY-PZ2.54-1X3PIN-DIP', pins: { 1: 'SERVO_F', 2: '5V', 3: 'GND' } });
+  name: '舵机 3Pin 排针 2.54mm（线序 SIG / + / −；+ = ADJ 可调电源；可焊可不焊；信号经 R_SER 串联）', value: 'YXY-PZ2.54-1X3PIN-DIP', pins: { 1: 'SERVO_F', 2: 'ADJ', 3: 'GND' } });
 part({ id: 'J9', ...DEV.kf3,
   name: '备用 L298N 插拔式端子（可不焊）', value: 'KF2EDGV-5.08-3P', pins: { 1: '12V', 2: 'GND', 3: 'PWM_IO4' } });
 
@@ -108,7 +114,7 @@ part({ id: 'C_SER', ...DEV.c100n,
   value: '100nF 50V X7R 0805', name: '舵机信号对地滤波电容（默认不焊；滤波时焊 100nF 0805）', pins: { 1: 'SERVO_F', 2: 'GND' } });
 
 const rails = [['C1', DEV.c100n, '100nF 50V X7R 0805', '24V', false], ['C2', DEV.e100_50, '100µF/50V', '24V', true], ['C3', DEV.c100n, '100nF 50V X7R 0805', '12V', false],
-  ['C4', DEV.e220_25, '220µF/25V', '12V', true], ['C5', DEV.c100n, '100nF 50V X7R 0805', '5V', false], ['C6', DEV.e470_10, '470µF/10V', '5V', true],
+  ['C4', DEV.e220_25, '220µF/25V', '12V', true], ['C5', DEV.c100n, '100nF 50V X7R 0805', 'ADJ', false], ['C6', DEV.e220_35, '220µF/35V', 'ADJ', true],
   ['C7', DEV.c100n, '100nF 50V X7R 0805', '3V3', false], ['C8', DEV.e100_16, '100µF/16V', '3V3', true]];
 for (const [id, dev, val, rail, pol] of rails) {
   const p = { id, ...dev, value: val, name: `${rail} 去耦`, pins: { 1: rail, 2: 'GND' } };
@@ -142,10 +148,16 @@ const pcb = {
     // 正面器件 ↔ ESP32 模块包络 ≥1.0mm。v2.0 的端子按 5.08 节距紧挨着排，J1↔J2 / J2↔J3 本体重叠、
     // J4↔J5 / J5↔J6 只差 0.25mm，电解本体离端子只有 0.1mm，所以整排端子重新拉开间距。
     // 底边电源/功率端子组（KEFA KF2EDGV-5.08，本体到 y=408；x 间距按本体 bbox 留 ≥1.2mm）
-    J1: [560, 250, 0], J2: [1720, 250, 0], J3: [2580, 250, 0], J9: [3140, 250, 0],
+    // v2.3：J1 5P→6P 后底排放不下（J1+J2+J3+J9 本体 3447mil + 3 个 1.2mm 间隙 > J4 列之前的 3393mil），所以整排右移：
+    //   J1 560→660（pin1 仍在 x=160，本体 52.5..1266）、J2 1720→1930（J1↔J2 1.44mm）、J3 2580→2790（J2↔J3 1.24mm）、
+    //   J9 3140→3370（J3↔J9 1.78mm、J9↔H2 1.14mm，端子↔端子都 ≥1.2mm）；J9 本体到 3675 会与 J4 本体（x 3493..3834）在 x 上重叠，
+    //   而 J4 本体 y 315..925 与端子本体 y 66..407 只差 1.23mm，所以 J4/J5/J6 整列上移 140（见下）。
+    J1: [660, 250, 0], J2: [1930, 250, 0], J3: [2790, 250, 0], J9: [3370, 250, 0],
     // 右边信号端子组（pin1 朝下，进线口朝右板边）。3P 本体长 610mil，y 间距 660 → 本体间隙 1.27mm；
-    // 列 x=3650：本体 x 3493..3834，离 J9 本体 1.23mm、离右板边 2.6mm。J7(AS5600) 在顶边、旋转 180°（pin1 在右）
-    J4: [3650, 620, 90], J5: [3650, 1280, 90], J6: [3650, 1940, 90], J7: [3100, 2600, 180],
+    // 列 x=3650：本体 x 3493..3834，离右板边 2.6mm。v2.3：y 620/1280/1940 → 760/1420/2080（整列上移 140 = 3.56mm），
+    //   J4 本体下沿 315→455 与 J9 本体上沿 407 拉开到 1.23mm 的 y 净距；J6 本体上沿 2245→2385 离 J7 本体 1.46mm。
+    //   J7(AS5600) 在顶边、旋转 180°（pin1 在右）
+    J4: [3650, 760, 90], J5: [3650, 1420, 90], J6: [3650, 2080, 90], J7: [3100, 2600, 180],
     // 舵机 3Pin 排针：旋转 180° 让针 1(SIG) 在左、2(+) 中、3(−) 右
     J8: [2400, 2500, 180],
     // MOS + 续流（靠近 J3 电机端子）：D1 下移到 y=2070，与 Q1 本体间隙 1.54mm（v2.0 只差 0.78mm）
@@ -157,7 +169,8 @@ const pcb = {
     // 舵机 RC 滤波位（R_SER 默认 0Ω 直通，C_SER 默认不焊）
     R_SER: [1900, 2500, 0], C_SER: [1900, 2700, 0],
     // 去耦：电解一行 y=660（⌀8 的 C2 本体下沿 497.5，离 J1/J2 本体上沿 407.6 有 2.28mm；⌀6.3 的三个 3.13mm），
-    // 0805 一行 y=780，每个电解的脚 1 与同一轨 0805 的脚 1 同 x（80/40mil 竖线直通）；电解之间本体间隙 ≥1.08mm
+    // 0805 一行 y=780，每个电解的脚 1 与同一轨 0805 的脚 1 同 x（80/40mil 竖线直通）；电解之间本体间隙 ≥1.08mm。
+    // v2.3：C6 换成 ⌀6.3 的 220µF/35V（ADJ 轨），封装外径不变，电解行/0805 行坐标都不动
     C2: [889.5, 660, 0], C1: [860, 780, 0],
     C4: [1225, 660, 0], C3: [1215.2, 780, 0],
     C6: [1545, 660, 0], C5: [1535.2, 780, 0],
@@ -181,7 +194,7 @@ const schPlace = {
   H1: [2400, 1100, 0], H2: [2450, 1100, 0], H3: [2500, 1100, 0], H4: [2550, 1100, 0],
 };
 
-const FLAG_KIND = { GND: 'down', '24V': 'up', '12V': 'up', '5V': 'up', '3V3': 'up' };
+const FLAG_KIND = { GND: 'down', '24V': 'up', '12V': 'up', '5V': 'up', ADJ: 'up', '3V3': 'up' };
 const wires = [];
 const flags = [];
 let geo = null;
@@ -207,8 +220,8 @@ for (const p of geo ? parts : []) {
     else throw new Error(`no sheetAt for ${p.id}.${num}; geometry keys: ${symGeo ? Object.keys(symGeo) : 'no sym'}`);
     // 桩向远离符号体的方向引出：引脚连接点在元件原点左侧就向左，右侧就向右
     const dir = pinGeo.at[0] < 0 ? -1 : 1;
-    // 电源旗标只在 J1 上打（每个网络一个）；J1 引脚间距只有 10 单位，旗标用长短交替的桩错开
-    const len = p.id === 'J1' ? (FLAG_KIND[net] === 'down' ? 40 : ({ '24V': 40, '12V': 70, '5V': 40, '3V3': 70 }[net] || 15)) : 15;
+    // 电源旗标只在 J1 上打（每个网络一个）；J1 引脚间距只有 30 单位（v2.3 起 6 脚），旗标用长短交替的桩错开
+    const len = p.id === 'J1' ? (FLAG_KIND[net] === 'down' ? 40 : ({ '24V': 40, '12V': 70, '5V': 40, ADJ: 70, '3V3': 40 }[net] || 15)) : 15;
     wires.push({ net, points: [[ax, ay], [ax + len * dir, ay]] });
     const kind = FLAG_KIND[net];
     if (kind && p.id === 'J1') flags.push({ net, at: [ax + len * dir, ay], kind, sheet: 1 });
@@ -228,7 +241,7 @@ const design = {
   name: 'esp32-shield-30p',
   board: { width: 3937, height: 2800, layers: 2 },
   sheet: { schematic: 'Schematic1', name: 'P1' },
-  powers: { GND: 'down', '24V': 'up', '12V': 'up', '5V': 'up', '3V3': 'up' },
+  powers: { GND: 'down', '24V': 'up', '12V': 'up', '5V': 'up', ADJ: 'up', '3V3': 'up' },
   blocks,
   parts,
   sch: { place: schPlace, wires, flags },

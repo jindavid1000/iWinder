@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.2：背面端子/背面件的标注顶层也放一份、两面同位可读，
+ * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.3：J1 6P 每针 24V/12V/5V/ADJ/3V3/GND、C6 标 ADJ 220uF 35V、C5 旁标 ADJ、
+ * J8 标题改 SERVO ADJ；v2.2：背面端子/背面件的标注顶层也放一份、两面同位可读，
  * J1 POWER IN 两面加大字号；v2.1：丝印跟着重新摆放的端子/电解/D1/电阻挪位，底层文字 mirror 改为 false——实测 4.1.128
  * 的 Gerber 里 mirror=false 才是镜像字、从板底看是正的，见 post-lib.js）：
  *
@@ -41,7 +42,7 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.2';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.3';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
 const LAYER_TOP = 3;
@@ -106,7 +107,9 @@ T(center(3000, 100, BOARD_NAME, FS_BIG));
 // 给加大后的 J1 标题留出离端子轮廓 ≥7 mil 的墨迹间隙（两面同高）
 const TITLE_Y = 452;
 const TERMS_BOTTOM = [
-  ['J1', ['24V', '12V', '5V', '3V3', 'GND'], 'J1 POWER IN'],
+  // v2.3：J1 6P 的首末孔中点是 660，但 C2 的 1 脚标记在 (820.6, 477..499)，50mil 标题居中 660 会写到 840、紧贴那个标记像上标；
+  // 标题中心仍放 560（v2.2 的位置，跨在 12V/5V 针上方），右缘 740 离标记 75mil
+  ['J1', ['24V', '12V', '5V', 'ADJ', '3V3', 'GND'], 'J1 POWER IN', 560],
   ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825'],
   ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
   ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],
@@ -146,7 +149,7 @@ TB(center(3100, 2745, 'J7 AS5600'));
 TB(center(padX('J7', 1)[0], 2520, '1', 36, 'CENTER_TOP'));   // pin1 在右端 x=3400
 // J8 舵机排针：针距只有 100mil，孔位标签用舵机线序 SIG / + / -
 for (const [k, t] of ['SIG', '+', '-'].entries()) TB(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
-TB(center(2400, 2640, 'J8 SERVO 2.54'));
+TB(center(2400, 2640, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
 TB(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
 
 // ---------- 两面同位：Q1 / D1（已从正面移到背面）----------
@@ -164,16 +167,21 @@ topPoly.push(D1_BAND);
 // 库封装自带的 "+" 极性丝印仍在脚 1 旁。
 // v2.2：位号/容量顶层也放一份，但放在焊盘正上方 y=600（墨迹 ≈ 613..641，离焊盘上缘 ≥ 50mil）——顶层没有本体，
 // y=880 那一行紧贴 0805 C1/C3/C5/C7 的上沿，会看成是在标 0805。1 脚标记两面同位（脚 1 焊盘下方）。
-const ELCO_BOTTOM = [['C2', '100uF', 889.5], ['C4', '220uF', 1225], ['C6', '470uF', 1545], ['C8', '100uF', 1860]];
-for (const [ref, cap, cx] of ELCO_BOTTOM) {
-  B(center(cx, 880, `${ref} ${cap}`));
-  T(center(cx, 600, `${ref} ${cap}`));
+const ELCO_BOTTOM = [['C2', '100uF', 889.5, 880, 600], ['C4', '220uF', 1225, 880, 600], ['C6', 'ADJ', 1545, 884, 604], ['C8', '100uF', 1860, 880, 600]];   // v2.3：C6 = ADJ 轨 220µF/35V（两行，行距 34）
+for (const [ref, cap, cx, yb, yt] of ELCO_BOTTOM) {
+  B(center(cx, yb, `${ref} ${cap}`));
+  T(center(cx, yt, `${ref} ${cap}`));
   const [px1, py1] = padX(ref, 1);
   const bb = GEO.footprints.find((f) => f.ref === ref).bbox;
   const r = Math.min(-bb.x1, bb.x2);
   const yTop = Math.floor(py1 - Math.sqrt(r * r - (px1 - cx) ** 2) - 12);
   TB(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
 }
+// v2.3：C6 第二行写容量/耐压（一行写「C6 ADJ 220uF 35V」会贴到 C8 的标注）：第一行抬到 884/604，第二行 850/570（行距 34 > 0.7em 估算行高 28）
+B(center(1545, 850, '220uF 35V'));
+T(center(1545, 570, '220uF 35V'));
+// v2.3：C5（0805，顶层）改挂 ADJ 轨——在 C5.1 焊盘正上方 y=850 标「ADJ」（压在 12V 车道的阻焊走线上，与其它标注一样不算工艺问题）
+T(center(padX('C5', 1)[0], 850, 'ADJ'));
 
 // ---------- 位号 ATTR 整理 ----------
 // 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；正面贴片位号也隐藏避免压焊盘

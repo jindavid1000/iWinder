@@ -6,7 +6,7 @@
 #
 # 步骤：清残留 socket → 打开工程 → 01 工程信息 → 02 原理图→PCB 更新 + 客户端 DRC → 03 重建铺铜 + 客户端 DRC
 #      → 04 NC 标记 + ERC → 05 导出（Gerber/BOM UTF-8/网表/坐标/PCB PDF/原理图 PDF+PNG）
-#      → 06 PCB 顶层/底层 PNG → 07 焊盘读回 → verify.js 焊盘/网表/BOM 核对
+#      → 06 PCB 顶层/底层 PNG → 07 焊盘读回 → verify.js 焊盘/网表/BOM 核对 → 08 3D 模型读回（v2.3，只记录）
 #      → silkcheck.js 丝印可读性（工程 mirror 标志 + 导出 Gerber 的底层字必须是镜像字）
 #      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc.json）→ bodyclear.js 同面本体间隙复检（bodyclear.json）
 # 每步的原始 JSON 在 client-out/，导出成品也落在 client-out/（esp32-shield-*）。
@@ -93,6 +93,8 @@ if command -v sips >/dev/null 2>&1; then
 fi
 
 lc_invoke "$SID" 120000 "$STEPS/07-padcheck.js" "{\"pcb\":\"$PCB\"}" "07-padcheck" || status=1
+# 08 3D 模型读回（v2.3，只记录不进门禁）：商城件都应带官方 3D，只有安装孔 H1..H4 没有
+lc_invoke "$SID" 120000 "$STEPS/08-model3d.js" "{\"pcb\":\"$PCB\"}" "08-model3d" || echo "08-model3d: 读回失败（不影响门禁）"
 node "$DIR/client/verify.js" || status=1
 # 丝印可读性：底层丝印要在 Gerber 里是镜像字，从板底看才是正的（v2.1 更正，见 silkcheck.js 头注释）
 node "$DIR/client/silkcheck.js" || status=1
@@ -116,6 +118,7 @@ console.log("— client review summary —");
 if (info) console.log("工程: pages="+info.pages.map(p=>p.title)+" pcbs="+info.pcbs.map(p=>p.name)+" 原理图元件="+info.schematicComponents+" PCB元件="+info.pcbComponents);
 if (imp) { console.log("importChanges: "+imp.imported+" 保存:"+imp.saved+" 元件 "+imp.componentsBefore+"→"+imp.componentsAfter+" 位置变化:"+imp.changed.length); console.log("客户端 DRC（铺铜重建前）: "+imp.drcCount+" 条"); const by={}; for (const l of imp.drc) { const k=l.type+" / "+l.rule; by[k]=(by[k]||0)+1; } console.log(JSON.stringify(by)); }
 if (pour) console.log("铺铜重建: pours="+pour.pours.length+" poured="+pour.pouredCount+" fills="+JSON.stringify(pour.pourFills)+" GND焊盘="+pour.gndPads+"（通孔 "+pour.gndPadsThroughHole+" + 0805 "+pour.gndPadsSmd+"） 客户端 DRC（重建后）="+pour.drcCount+" 条（GND "+pour.drcGnd+"，其它 "+pour.drcOther.length+"）");
+const m3 = rd("08-model3d"); if (m3) console.log("3D 模型: "+m3.withModel+"/"+m3.count+" 个元件带 3D（无模型: "+(m3.withoutModel.join(",")||"无")+"）");
 if (nc) { console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.skipped.length+" 失败 "+nc.failed.length+" 保存:"+nc.saved); console.log("ERC: "+nc.ercCount+" 条"); for (const l of nc.erc) console.log("  "+(typeof l==="string"?l:JSON.stringify(l))); if (nc.failed.length) console.log("failed: "+nc.failed.join(", ")); }
 let body=null, silk=null;
 try { body=JSON.parse(fs.readFileSync("bodyclear.json","utf8")); } catch { body=null; }

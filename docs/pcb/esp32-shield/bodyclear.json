@@ -44,46 +44,46 @@
       "y2": 1344
     },
     "J1": {
-      "x1": 52.537999999999954,
+      "x1": 52.53800000000001,
       "y1": 63.400000000000006,
-      "x2": 1066.001,
+      "x2": 1266.001,
       "y2": 407.57
     },
     "J2": {
-      "x1": 1112.538,
+      "x1": 1322.538,
       "y1": 63.400000000000006,
-      "x2": 2326.001,
+      "x2": 2536.001,
       "y2": 407.57
     },
     "J3": {
-      "x1": 2374.9,
+      "x1": 2584.9,
       "y1": 65.862,
-      "x2": 2785.1,
+      "x2": 2995.1,
       "y2": 406.57
     },
     "J9": {
-      "x1": 2835,
+      "x1": 3065,
       "y1": 65.862,
-      "x2": 3445.001,
+      "x2": 3675.001,
       "y2": 406.57
     },
     "J4": {
       "x1": 3493.43,
-      "y1": 315,
+      "y1": 455,
       "x2": 3834.138,
-      "y2": 925.001
+      "y2": 1065.001
     },
     "J5": {
       "x1": 3493.43,
-      "y1": 975,
+      "y1": 1115,
       "x2": 3834.138,
-      "y2": 1585.001
+      "y2": 1725.001
     },
     "J6": {
       "x1": 3493.43,
-      "y1": 1635,
+      "y1": 1775,
       "x2": 3834.138,
-      "y2": 2245.001
+      "y2": 2385.001
     },
     "J7": {
       "x1": 2693.999,
@@ -220,7 +220,7 @@
     "top0805": 3.921,
     "elcoTerminal": 2.285,
     "moduleToTop": 2.407,
-    "holeToBottom": 3.429
+    "holeToBottom": 1.143
   },
   "electrolytics": [
     {
@@ -230,7 +230,7 @@
     },
     {
       "ref": "C4",
-      "nearestTerminal": "J2",
+      "nearestTerminal": "J1",
       "gapMM": 3.135
     },
     {
@@ -249,7 +249,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J2",
-      "gapMM": 1.182,
+      "gapMM": 1.436,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -258,7 +258,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J3",
-      "gapMM": 33.246,
+      "gapMM": 33.5,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -267,7 +267,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J9",
-      "gapMM": 44.933,
+      "gapMM": 45.695,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -276,7 +276,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J4",
-      "gapMM": 61.657,
+      "gapMM": 56.589,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -285,7 +285,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J5",
-      "gapMM": 63.319,
+      "gapMM": 59.362,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -294,7 +294,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J6",
-      "gapMM": 69.091,
+      "gapMM": 66.387,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -303,7 +303,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J7",
-      "gapMM": 66.191,
+      "gapMM": 63.143,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -312,7 +312,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "J8",
-      "gapMM": 59.791,
+      "gapMM": 57.415,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -321,7 +321,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "Q1",
-      "gapMM": 58.219,
+      "gapMM": 55.335,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -330,7 +330,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "D1",
-      "gapMM": 54.295,
+      "gapMM": 50.922,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -348,7 +348,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "C4",
-      "gapMM": 3.226,
+      "gapMM": 3.135,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -357,7 +357,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "C6",
-      "gapMM": 9.426,
+      "gapMM": 4.933,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -366,7 +366,7 @@
       "side": "bottom",
       "a": "J1",
       "b": "C8",
-      "gapMM": 17.179,
+      "gapMM": 12.219,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -384,7 +384,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "J9",
-      "gapMM": 12.929,
+      "gapMM": 13.437,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -393,7 +393,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "J4",
-      "gapMM": 29.653,
+      "gapMM": 24.349,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -402,7 +402,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "J5",
-      "gapMM": 32.97,
+      "gapMM": 30.237,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -411,7 +411,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "J6",
-      "gapMM": 43.026,
+      "gapMM": 42.4,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -420,7 +420,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "J7",
-      "gapMM": 52.524,
+      "gapMM": 51.841,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -438,7 +438,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "Q1",
-      "gapMM": 46.773,
+      "gapMM": 46.691,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -447,7 +447,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "D1",
-      "gapMM": 39.676,
+      "gapMM": 39.299,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -456,7 +456,7 @@
       "side": "bottom",
       "a": "J2",
       "b": "C2",
-      "gapMM": 2.734,
+      "gapMM": 7.206,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -492,7 +492,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "J9",
-      "gapMM": 1.267,
+      "gapMM": 1.775,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -501,7 +501,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "J4",
-      "gapMM": 17.992,
+      "gapMM": 12.717,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -510,7 +510,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "J5",
-      "gapMM": 23.069,
+      "gapMM": 22,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -519,7 +519,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "J6",
-      "gapMM": 36.018,
+      "gapMM": 36.991,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -537,7 +537,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "J8",
-      "gapMM": 51.776,
+      "gapMM": 51.782,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -564,7 +564,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "C2",
-      "gapMM": 33.644,
+      "gapMM": 38.967,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -573,7 +573,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "C4",
-      "gapMM": 26.122,
+      "gapMM": 31.424,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -582,7 +582,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "C6",
-      "gapMM": 18.081,
+      "gapMM": 23.351,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -591,7 +591,7 @@
       "side": "bottom",
       "a": "J3",
       "b": "C8",
-      "gapMM": 10.298,
+      "gapMM": 15.462,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -609,7 +609,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "J5",
-      "gapMM": 14.49,
+      "gapMM": 17.994,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -618,7 +618,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "J6",
-      "gapMM": 31.226,
+      "gapMM": 34.758,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -636,7 +636,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "J8",
-      "gapMM": 52.262,
+      "gapMM": 53.372,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -645,7 +645,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "Q1",
-      "gapMM": 46.75,
+      "gapMM": 47.334,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -663,7 +663,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "C2",
-      "gapMM": 45.31,
+      "gapMM": 51.145,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -672,7 +672,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "C4",
-      "gapMM": 37.749,
+      "gapMM": 43.574,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -681,7 +681,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "C6",
-      "gapMM": 29.658,
+      "gapMM": 35.472,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -690,7 +690,7 @@
       "side": "bottom",
       "a": "J9",
       "b": "C8",
-      "gapMM": 21.719,
+      "gapMM": 27.512,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -717,7 +717,7 @@
       "side": "bottom",
       "a": "J4",
       "b": "J7",
-      "gapMM": 38.543,
+      "gapMM": 34.987,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -726,7 +726,7 @@
       "side": "bottom",
       "a": "J4",
       "b": "J8",
-      "gapMM": 45.373,
+      "gapMM": 42.389,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -735,7 +735,7 @@
       "side": "bottom",
       "a": "J4",
       "b": "Q1",
-      "gapMM": 38.314,
+      "gapMM": 35.242,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -744,7 +744,7 @@
       "side": "bottom",
       "a": "J4",
       "b": "D1",
-      "gapMM": 26.825,
+      "gapMM": 23.371,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -798,7 +798,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "J7",
-      "gapMM": 21.779,
+      "gapMM": 18.223,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -807,7 +807,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "J8",
-      "gapMM": 32.331,
+      "gapMM": 30.043,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -816,7 +816,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "Q1",
-      "gapMM": 24.984,
+      "gapMM": 22.748,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -825,7 +825,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "D1",
-      "gapMM": 11.12,
+      "gapMM": 8.337,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -834,7 +834,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "C2",
-      "gapMM": 62.096,
+      "gapMM": 62.418,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -843,7 +843,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "C4",
-      "gapMM": 54.546,
+      "gapMM": 54.968,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -852,7 +852,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "C6",
-      "gapMM": 46.454,
+      "gapMM": 46.949,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -861,7 +861,7 @@
       "side": "bottom",
       "a": "J5",
       "b": "C8",
-      "gapMM": 38.503,
+      "gapMM": 39.099,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -870,7 +870,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "J7",
-      "gapMM": 5.015,
+      "gapMM": 1.459,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -879,7 +879,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "J8",
-      "gapMM": 24.371,
+      "gapMM": 23.885,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -906,7 +906,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "C2",
-      "gapMM": 65.321,
+      "gapMM": 66.53,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -915,7 +915,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "C4",
-      "gapMM": 58.435,
+      "gapMM": 59.834,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -924,7 +924,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "C6",
-      "gapMM": 50.964,
+      "gapMM": 52.563,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -933,7 +933,7 @@
       "side": "bottom",
       "a": "J6",
       "b": "C8",
-      "gapMM": 43.839,
+      "gapMM": 45.688,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "ok": true
@@ -2130,7 +2130,7 @@
       "side": "top/bottom",
       "a": "H1",
       "b": "J2",
-      "gapMM": 25.322,
+      "gapMM": 30.37,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2139,7 +2139,7 @@
       "side": "top/bottom",
       "a": "H1",
       "b": "J3",
-      "gapMM": 56.469,
+      "gapMM": 61.741,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2148,7 +2148,7 @@
       "side": "top/bottom",
       "a": "H1",
       "b": "J9",
-      "gapMM": 68.032,
+      "gapMM": 73.827,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2166,7 +2166,7 @@
       "side": "top/bottom",
       "a": "H1",
       "b": "J5",
-      "gapMM": 84.173,
+      "gapMM": 84.307,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2175,7 +2175,7 @@
       "side": "top/bottom",
       "a": "H1",
       "b": "J6",
-      "gapMM": 86.098,
+      "gapMM": 86.918,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2256,7 +2256,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J1",
-      "gapMM": 67.412,
+      "gapMM": 62.332,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2265,7 +2265,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J2",
-      "gapMM": 35.408,
+      "gapMM": 30.074,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2274,7 +2274,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J3",
-      "gapMM": 23.746,
+      "gapMM": 18.412,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2283,7 +2283,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J9",
-      "gapMM": 6.985,
+      "gapMM": 1.143,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2292,7 +2292,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J4",
-      "gapMM": 3.429,
+      "gapMM": 6.985,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2301,7 +2301,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J5",
-      "gapMM": 20.193,
+      "gapMM": 23.749,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2310,7 +2310,7 @@
       "side": "top/bottom",
       "a": "H2",
       "b": "J6",
-      "gapMM": 36.957,
+      "gapMM": 40.513,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2400,7 +2400,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J2",
-      "gapMM": 60.984,
+      "gapMM": 63.247,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2409,7 +2409,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J3",
-      "gapMM": 79.177,
+      "gapMM": 83.019,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2418,7 +2418,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J9",
-      "gapMM": 87.798,
+      "gapMM": 92.361,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2427,7 +2427,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J4",
-      "gapMM": 94.534,
+      "gapMM": 92.968,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2436,7 +2436,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J5",
-      "gapMM": 88.171,
+      "gapMM": 87.177,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2445,7 +2445,7 @@
       "side": "top/bottom",
       "a": "H3",
       "b": "J6",
-      "gapMM": 84.698,
+      "gapMM": 84.372,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2526,7 +2526,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J1",
-      "gapMM": 87.763,
+      "gapMM": 83.924,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2535,7 +2535,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J2",
-      "gapMM": 66.42,
+      "gapMM": 63.737,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2544,7 +2544,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J3",
-      "gapMM": 61.03,
+      "gapMM": 59.159,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2553,7 +2553,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J9",
-      "gapMM": 56.653,
+      "gapMM": 56.233,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2562,7 +2562,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J4",
-      "gapMM": 43.053,
+      "gapMM": 39.497,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2571,7 +2571,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J5",
-      "gapMM": 26.289,
+      "gapMM": 22.733,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
@@ -2580,7 +2580,7 @@
       "side": "top/bottom",
       "a": "H4",
       "b": "J6",
-      "gapMM": 9.525,
+      "gapMM": 5.969,
       "minMM": 1.016,
       "rule": "mounting-hole(bottom face) 1.0mm",
       "ok": true
