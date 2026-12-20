@@ -74,7 +74,7 @@
       "lcsc": "C54104",
       "name": "ESP32 DevKit V1 30pin 排母·左列（USB 端）",
       "value": "排母1X15P 2.54mm",
-      "pinoutSource": "公开 ESP32 DevKit V1 30pin 引脚图（USB 朝上左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h",
+      "pinoutSource": "公开 ESP32 DevKit V1 30pin 引脚图（USB 朝下/天线朝上时左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h",
       "pins": {
         "1": "NC",
         "2": "NC",

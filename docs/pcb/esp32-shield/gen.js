@@ -54,14 +54,14 @@ const parts = [];
 
 function part(def) { parts.push(def); return def.id; }
 
-// ESP32 排母（左列 USB 朝上时自上而下）
+// ESP32 排母（USB 朝下/天线朝上时左列自上而下）
 const JL = ['EN', 'VP(36)', 'VN(39)', 'GPIO34', 'GPIO35', 'GPIO32', 'GPIO33', 'GPIO25', 'GPIO26', 'GPIO27', 'GPIO14', 'GPIO12', 'GPIO13', 'GND', 'VIN'];
 const JR = ['GPIO23', 'GPIO22', 'TX0(1)', 'RX0(3)', 'GPIO21', 'GPIO19', 'GPIO18', 'GPIO5', 'TX2(17)', 'RX2(16)', 'GPIO4', 'GPIO2', 'GPIO15', 'GND', '3V3'];
 
 part({
   id: 'J10', ...DEV.hdr15,
   name: 'ESP32 DevKit V1 30pin 排母·左列（USB 端）', value: '排母1X15P 2.54mm',
-  pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝上左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
+  pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝下/天线朝上时左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
   pins: { 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND' },
   autoNC: true,
 });

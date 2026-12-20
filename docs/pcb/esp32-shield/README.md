@@ -89,8 +89,8 @@ sh client/review.sh                                                         # 9 
 ## 电路事实与来源
 
 - 引脚来自 `esp32/include/config.h`：电机 PWM IO4；舵机 PWM IO5；左限位 IO14、右限位 IO32；霍尔 IO27；AS5600 SDA IO21 / SCL IO22；步进 STEP IO26 / DIR IO25 / EN IO33。
-- ESP32 DevKit V1 30pin 列顺序按公开引脚图（<https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1>、<https://randomnerdtutorials.com/esp32-pinout-reference-gpios/>）：USB 朝上时左列自上而下 EN(1), VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN(15)；右列自上而下 23(1), 22, TX0, RX0, 21, 19, 18, 5, TX2, RX2, 4, 2, 15, GND, 3V3(15)。
-- **本板 USB 朝左插入**：把模块从「USB 朝上」顺时针旋转 90° 后，原左列变成上排 J10、原右列变成下排 J11，**靠 USB 的左端是 VIN/3V3（pin15），远离 USB 的右端是 EN/IO23（pin1）**。两排母已水平翻转 180°（angle=180，方焊盘/1 脚标记在右端），使物理脚号与实物一一对齐；严禁按 1 脚朝左直插，否则 IO 会接到 3V3 造成短路。两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3。
+- ESP32 DevKit V1 30pin 列顺序按公开引脚图（<https://schematik.io/blog/esp32-pinout/>、<https://openlabbench.gwark.dev/pinouts/esp32-devkit-v1>）：**USB 朝下（天线朝上）**时左列自上而下 EN(1), VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN(15)；右列自上而下 23(1), 22, TX0, RX0, 21, 19, 18, 5, TX2, RX2, 4, 2, 15, GND, 3V3(15)。USB 朝上时两列上下互换（左列 3V3..23、右列 VIN..EN）。
+- **本板 USB 朝左插入**：把模块从「USB 朝下（天线朝上）」顺时针旋转 90°（等价于 USB 朝上逆时针 90°）后，原左列变成上排 J10、原右列变成下排 J11，**靠 USB 的左端是 VIN/3V3（pin15），远离 USB 的右端是 EN/IO23（pin1）**。两排母已水平翻转 180°（angle=180，方焊盘/1 脚标记在右端），使物理脚号与实物一一对齐；严禁按 1 脚朝左直插，否则 IO 会接到 3V3 造成短路。两排中心距 1000mil=25.4mm。VIN 针 NC；J11.15 接 3V3。
 
 **新针序表（USB 朝左，从上排/下排左端 x=300 到右端 x=1700；方焊盘=pin1 在右端）：**
 
