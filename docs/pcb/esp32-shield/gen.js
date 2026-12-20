@@ -119,6 +119,17 @@ for (const id of ['H1', 'H2', 'H3', 'H4']) {
   part({ id, symbol: colSym('MOUNT_HOLE', 'H', ['1']), footprint: mhole(), value: 'M3', name: '⌀3.2 安装孔', pins: { 1: 'NC' } });
 }
 
+// ---------- 装配面（side）：实际使用时板背面朝上、正面朝下 ----------
+// 背面（layer 2，从背面朝上插拔）：所有接线端子 + 高个子通孔器件（MOS 座 / 续流二极管 / 四个电解电容）。
+// 正面（layer 1）：J10/J11 ESP32 排母、0805 贴片、轴向小电阻（躺倒高度小，留正面便于调试）。
+// build.js 固定把 COMPONENT 写成 layerId=1，post.js 据此侧别把下面这些位号翻到底层（ATTR 同步改层 4）。
+const BOTTOM_REFS = new Set([
+  'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9',   // 全部免焊接线端子
+  'Q1', 'D1',                                            // MOS 座（IRLB8721）+ 1N5822 续流二极管
+  'C2', 'C4', 'C6', 'C8',                                 // 四个电解电容（6.3~8mm 直径、11~12mm 高）
+]);
+for (const p of parts) p.side = BOTTOM_REFS.has(p.id) ? 'bottom' : 'top';
+
 // ---------- PCB 摆放（mil，Y-up，板 3937 x 2800 = 100 × 71.12 mm） ----------
 const pcb = {
   mode: 'placed-only', // 布线由 route.js 写入（pcb.tracks / pcb.vias）

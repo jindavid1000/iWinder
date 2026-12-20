@@ -8,8 +8,12 @@
  *
  * 坐标：mil，原点左下，Y 向上；层 1 = 顶层，2 = 底层。
  * 分层：顶层走横向车道，底层走纵向段，换层处放过孔（⌀24 / 孔 12）。
- * 器件是立创商城标准件（WIP③）：排母/端子/电阻/电解/二极管为通孔，两层都导电；0805 瓷片
- * （C1/C3/C5/C7/C_SER）只在顶层，其 GND 焊盘各用一个过孔接到底层铺铜。
+ * 装配面（gen.js design.json 的 parts[].side）：背面 layer 2 = J1..J9 全部接线端子 + Q1 + D1 +
+ *   C2/C4/C6/C8 电解（实际使用背面朝上，高器件从背面插拔）；正面 layer 1 = J10/J11 排母 +
+ *   0805 贴片 C1/C3/C5/C7/C_SER + 轴向小电阻 R_G/R_PD/R_SER。
+ * 铜层与装配面解耦：上面这些被翻到背面的件全是通孔器件（footprint PAD layerId=12，两层都导电），
+ *   所以焊盘坐标/网络不变，下面这套车道/过孔拓扑（含 24V/12V 80mil、5V/3V3 40mil、信号 12mil
+ *   与底层 GND 铺铜）保持有效，不需要为翻面额外增加换层过孔；J10/J11 与 0805 的换层仍走原有过孔。
  *
  * 车道（y，mil）
  *   140   24V  顶层，板底（x 235→1150，J1.1→J2.1）
@@ -35,6 +39,8 @@ const path = require('path');
 
 const W = { pwr: 80, mid: 40, sig: 12, gndStub: 20 };   // 24V/12V/MOTOR_NEG/GND 主干 80，5V/3V3 40，信号 12
 const VIA = { diameter: 24, drill: 12 };
+// 翻面位号集合：与 gen.js 的 BOTTOM_REFS 一致；route.js 自检防止 design.json 侧别被改坏。
+const BOTTOM_SIDE = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
 // nets 里的 width 是本地 D002 的线宽下限；GND 主干 80mil、0805 短段 20mil，所以 GND 下限取 20
 const NET_W = { '24V': W.pwr, '12V': W.pwr, MOTOR_NEG: W.pwr, GND: W.gndStub, '5V': W.mid, '3V3': W.mid };
 const SMD_REFS = ['C1', 'C3', 'C5', 'C7', 'C_SER'];       // 0805，只在顶层
@@ -192,12 +198,25 @@ function selfCheck(geo) {
   return problems;
 }
 
+function checkSides(design) {
+  const bad = [];
+  const gotBottom = new Set(design.parts.filter((p) => p.side === 'bottom').map((p) => p.id));
+  for (const ref of BOTTOM_SIDE) if (!gotBottom.has(ref)) bad.push(`${ref} 应在背面(side=bottom)`);
+  for (const p of design.parts) if (p.side === 'bottom' && !BOTTOM_SIDE.has(p.id)) bad.push(`${p.id} 不应在背面`);
+  return bad;
+}
+
 function main() {
   const file = path.join(__dirname, 'design.json');
   const design = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (process.argv.includes('--print')) {
     console.log(JSON.stringify({ tracks, vias }, null, 1));
     return;
+  }
+  const sideProblems = checkSides(design);
+  if (sideProblems.length) {
+    for (const p of sideProblems) console.error(`  ✗ ${p}`);
+    process.exit(1);
   }
   const geoFile = path.join(__dirname, 'geo.json');
   if (fs.existsSync(geoFile)) {

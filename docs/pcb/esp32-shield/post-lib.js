@@ -75,22 +75,24 @@ class PcbDoc {
   }
 }
 
-/** 顶层丝印 STRING 记录体（format-reference.md「PCB graphics, STRING」）。 */
+/** 丝印 STRING 记录体（format-reference.md「PCB graphics, STRING」）。layerId 3=顶层丝印 / 4=底层丝印。
+ *  format-reference.md:330：底层文字 mirror 必须为 true，从板底看才正向可读（客户端按底层视角渲染）。 */
 function silkString(o) {
+  const layerId = o.layer || 3;
   return {
-    partitionId: '', groupId: 0, layerId: 3,
+    partitionId: '', groupId: 0, layerId,
     x: o.x, y: o.y, text: o.text,
     fontFamily: 'default', fontSize: o.size, strokeWidth: o.stroke,
     bold: 0, italic: 0,
     origin: o.origin, angle: o.angle || 0,
-    reverse: false, expansion: 0, mirror: false, locked: false, zIndex: -1
+    reverse: false, expansion: 0, mirror: layerId === 4 || layerId === 2, locked: false, zIndex: -1
   };
 }
 
-/** 顶层丝印 POLY 记录体（折线/多边形，strokeWidth 为线宽）。 */
+/** 丝印 POLY 记录体（折线/多边形，strokeWidth 为线宽）。layerId 3=顶层 / 4=底层。 */
 function silkPoly(o) {
   return {
-    partitionId: '', groupId: 0, netName: '', layerId: 3,
+    partitionId: '', groupId: 0, netName: '', layerId: o.layer || 3,
     width: o.width, path: o.path, locked: false, zIndex: -1, polyType: 'NORMAL'
   };
 }

@@ -6,6 +6,8 @@
  *  2) 网表：客户端导出的 esp32-shield-netlist-client.enet ↔ design.json 的 parts[].pins 逐网络比对；
  *     同时核对所有立创商城件的 Supplier Part == design.json 的 lcsc 编号；
  *  3) BOM：必须是 UTF-8（不是 UTF-16LE），表头有 Supplier Part，除安装孔 H1..H4 外每行都有 LCSC 编号。
+ *  4) 装配面：07-padcheck.json 读回的每个元件 layer 与设计.json 的 side 一致——
+ *     背面 layer 2 = J1..J9 + Q1 + D1 + C2/C4/C6/C8；正面 layer 1 = J10/J11 + 0805 贴片 + 轴向小电阻 + 安装孔。
  * 任一不符退出码 1。
  */
 const fs = require('fs');
@@ -48,6 +50,17 @@ for (const e of expectedPads) {
 }
 info(`焊盘核对：${expectedPads.length} 个，坐标/网络不符 ${padMismatch} 个；PCB 元件 ${padRes.components ? padRes.components.length : '?'} 个（期望 29）`);
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`PCB 元件数不符：客户端 ${padRes.components ? padRes.components.length : '?'} ≠ design ${design.parts.length}`);
+
+// 1b) 装配面 layer：元件层 ↔ design.json 的 side（背面=2 / 正面=1），防止翻面回归
+const BACK_REFS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
+let layerMismatch = 0; let layerChecked = 0;
+for (const c of padRes.components || []) {
+  const want = BACK_REFS.has(c.ref) ? 2 : 1;
+  layerChecked += 1;
+  if (Number(c.layer) !== want) { layerMismatch += 1; fail.push(`装配面不符 ${c.ref}: 期望 layer ${want}(${want === 2 ? '背面' : '正面'})，客户端 ${c.layer}`); }
+}
+for (const ref of BACK_REFS) if (!(padRes.components || []).some((c) => c.ref === ref)) fail.push(`装配面核对缺少背面元件 ${ref}`);
+info(`装配面核对：${layerChecked} 个元件 layer，背面 ${BACK_REFS.size} 个 / 正面 ${layerChecked - BACK_REFS.size} 个，不符 ${layerMismatch} 个`);
 
 // 2) 客户端网表 ↔ design.json；LCSC 编号
 const netFile = path.join(outDir, 'esp32-shield-netlist-client.enet');
@@ -132,4 +145,4 @@ if (fail.length) {
   for (const f of fail.slice(0, 40)) console.error(`  ✗ ${f}`);
   process.exit(1);
 }
-console.log(`verify: PASS——焊盘 ${expectedPads.length}/${expectedPads.length}，网表 ${netKeys.length} 网一致，BOM ${bomRows} 行且带 LCSC 编号/UTF-8`);
+console.log(`verify: PASS——焊盘 ${expectedPads.length}/${expectedPads.length}，网表 ${netKeys.length} 网一致，BOM ${bomRows} 行且带 LCSC 编号/UTF-8，装配面 ${layerChecked} 个元件 layer 全对（背面 ${BACK_REFS.size} / 正面 ${layerChecked - BACK_REFS.size}）`);
