@@ -397,7 +397,9 @@ for (const w of plan.wires || []) {
     }
   }
 }
-await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500));
+await eda.sch_Document.save().catch(() => {});
+try { await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 }); } catch (e) { /* older builds */ }
 return out;
 `;
 
@@ -426,7 +428,9 @@ for (const f of plan.flags || []) {
     out.flags.push({ net: f.net, ok: false, error: String(e && e.message || e) });
   }
 }
-await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500));
+await eda.sch_Document.save().catch(() => {});
+try { await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 }); } catch (e) { /* older builds */ }
 return out;
 `;
 
@@ -460,7 +464,11 @@ for (const s of plan.sch || []) {
   }
 }
 // the import reads the schematic source: persist the symbols first
-await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500));
+await eda.sch_Document.save().catch(() => {});
+// 4.1.106+: source writes land on disk asynchronously; closing the session
+// before the persist queue drains silently drops them.
+try { await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 }); } catch (e) { /* older builds */ }
 return out;
 `;
 
@@ -479,6 +487,9 @@ for (const p of pages) {
 }
 if (pages.length) await eda.dmt_EditorControl.openDocument(pages[pages.length - 1].uuid);
 await new Promise((r) => setTimeout(r, 900));
+// 4.1.118+: source writes reach the netlist engine asynchronously; wait for
+// the canvas/consistency barrier so the netlist sees every placed symbol.
+try { await eda.sch_Document.waitForAllDocsConsistent(); } catch (e) { /* older builds */ }
 for (let i = 0; i < 20; i += 1) {
   try {
     const f = await eda.sch_ManufactureData.getNetlistFile('sch', 'JLCEDA');
@@ -591,6 +602,8 @@ const MARK_NC = `
 ${READY_HELPER}
 const plan = __CLI__.args.plan;
 const pages = await pagesOf();
+const schs = await schsOf();
+const projectId = schs[0] && schs[0].parentProjectUuid;
 const out = { marked: [], failed: [] };
 if (!plan.items || !plan.items.length) return out;
 if (!eda.sch_PrimitivePin || typeof eda.sch_PrimitivePin.modify !== 'function') {
@@ -646,7 +659,9 @@ for (const [pageName, items] of byPage) {
     }
   }
 }
-await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500));
+await eda.sch_Document.save().catch(() => {});
+if (projectId) { try { await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 }); } catch (e) { /* older builds */ } }
 return out;
 `;
 
@@ -686,7 +701,9 @@ for (const a of plan.attrs || []) {
   }
   out.attrs.push(rec);
 }
-await new Promise((r) => setTimeout(r, 1500)); await eda.sch_Document.save().catch(() => {});
+await new Promise((r) => setTimeout(r, 1500));
+await eda.sch_Document.save().catch(() => {});
+try { await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 }); } catch (e) { /* older builds */ }
 return out;
 `;
 

@@ -8,39 +8,41 @@
  *  3) node gen.js --geometry geometry.json > design.json   （按真实 sheetAt 生成逐脚短桩导线）
  *
  * 电路事实来源：esp32/include/config.h（本仓库）+ 任务书端子表。
- * 板：100 x 70 mm（3937 x 2756 mil），双层，本步只放器件不布线（pcb.mode placed-only）。
+ * 板：100 × 71.12 mm（3937 × 2800 mil），双层；pcb.tracks/vias 由 route.js 从车道表写入。
  *
- * 封装尺寸来源（焊盘/孔径注释）：
- *  - 2.54mm 排针/排母通孔：焊盘 60x60mil(⌀1.524mm)、孔 40mil(⌀1.016mm)——与 docs/pcb/spike 已验证值一致；
- *  - 5.08mm 插拔式螺丝端子：焊盘 110x110mil、孔 47mil(⌀1.1938mm)——spike 同款（厂家 DB125R 级通用值）；
- *  - DO-201AD 轴向（1N5822）：轴向跨距 400mil(10.16mm)、孔 40mil(引线 ⌀1.0mm)；
- *  - 轴向电阻 7.62mm：跨距 300mil、孔 36mil(⌀0.9mm，引线 ⌀0.55~0.7mm)；
- *  - 径向电解电容：针距 3.5mm(138mil 取 140mil)、孔 36mil；径向 100nF 瓷片：针距 100mil、孔 36mil；
- *  - M3 安装孔：孔 ⌀3.2mm(126mil)，焊盘 130mil。
+ * 器件来源（WIP③ 起全部换成立创商城标准件，design.json 用 "ic"+"lcsc"，符号/封装由客户端 4.1.128
+ * 从系统库解析；焊盘/孔径以 build.js --geometry 的输出为准，README 元件表记录）：
+ *  - J10/J11 排母 1x15 2.54：C54104「排母1X15P 2.54mm」 封装 HDR-TH_15P-P2.54-V-F
+ *  - Q1 MOS 座 排母 1x3 2.54：C2932670 kinghelm KH-2.54FH-1X3P-H8.5，封装 HDR-TH_3P-P2.54-V-F
+ *  - J8 舵机座 排针 1x3 2.54：C56434580 YXY-PZ2.54-1X3PIN-DIP，封装 HDR-TH_3P-P2.54-V-M-2
+ *  - J1..J9 5.08 插拔式端子 KEFA KF2EDGV-5.08：2P C441354 / 3P C441355 / 4P C441356 / 5P C441357 / 6P C441358
+ *  - 轴向电阻 1/4W 插件：150Ω C1365790 / 10kΩ C5618323（YAGEO 国巨 CFR-25JB，D2.4xL6.3 P10.3）、
+ *    0Ω C410698（Tyohm 幸亚 RN1/4W0RT/BA1，P10.5）。器件名含 Ω/± 的库件（CCO/VO 系列）客户端 add 接口按名查不到，故选 ASCII 名。
+ *  - 瓷片 100nF：C49678 YAGEO CC0805KRX7R9BB104（0805 50V X7R，基础库）
+ *  - 径向电解 Econd（米朗）：100µF/50V C46867072（D8x12 P3.5）、220µF/25V C49332845、470µF/10V C49304896、
+ *    100µF/16V C49304900（均 D6.3 P2.5）
+ *  - D1 1N5822：C2476 MDD（辰达）DO-201AD P12.5，引脚 1=A 2=K
+ *  - H1..H4 安装孔：非商城件，保留内联封装（M3 孔 ⌀3.2mm、焊盘 ⌀160mil），不进 BOM
  */
 
-// ---------- 基础封装工厂（mil） ----------
+// ---------- 内联封装（mil）：只有安装孔保留 ----------
 const pad = (num, x, y, w, h, d) => [num, x, y, w, h, d];
-
-function soc15() { // 1x15 2.54mm 排母
-  const pads = [];
-  for (let i = 1; i <= 15; i++) pads.push(pad(i, (i - 8) * 100, 0, 60, 60, 40));
-  return { name: 'SOC_1x15_2.54', designator: 'J', pads, outline: [-750, -50, 750, 50] };
-}
-function term(n) { // n 位 5.08mm 螺丝端子
-  const pads = [];
-  for (let i = 1; i <= n; i++) pads.push(pad(i, (i - (n + 1) / 2) * 200, 0, 110, 110, 47));
-  const half = (n - 1) * 100;
-  return { name: `TERM_${n}P_5.08`, designator: 'J', pads, outline: [-half - 60, -70, half + 60, 70] };
-}
-const soc3 = () => ({ name: 'SOC_3P_2.54', designator: 'Q', // IRLB8721 TO-220 插 3 位排母
-  pads: [pad(1, -100, 0, 60, 60, 40), pad(2, 0, 0, 60, 60, 40), pad(3, 100, 0, 60, 60, 40)],
-  outline: [-150, -60, 150, 60] });
-const do201ad = () => ({ name: 'DO-201AD', designator: 'D', pads: [pad(1, -200, 0, 62, 62, 40), pad(2, 200, 0, 62, 62, 40)], outline: [-130, -40, 130, 40] });
-const axr = () => ({ name: 'AXIAL_RES_7.62', designator: 'R', pads: [pad(1, -150, 0, 62, 62, 36), pad(2, 150, 0, 62, 62, 36)], outline: [-110, -35, 110, 35] });
-const elec = () => ({ name: 'ELEC_RAD_3.5MM', designator: 'C', pads: [pad(1, -70, 0, 60, 60, 36), pad(2, 70, 0, 60, 60, 36)], outline: [-100, -100, 100, 100] });
-const disc = () => ({ name: 'DISC_100NF_2.54', designator: 'C', pads: [pad(1, -50, 0, 60, 60, 36), pad(2, 50, 0, 60, 60, 36)], outline: [-80, -60, 80, 60] });
 const mhole = () => ({ name: 'MOUNT_HOLE_M3', designator: 'H', pads: [pad(1, 0, 0, 160, 160, 126)], outline: [-80, -80, 80, 80] });
+
+// ---------- 立创商城器件（ic + lcsc；符号/封装由客户端从系统库解析） ----------
+const LC = (ic, lcsc) => ({ ic, lcsc });
+const DEV = {
+  hdr15: LC('排母1X15P 2.54mm', 'C54104'),
+  hdr3f: LC('KH-2.54FH-1X3P-H8.5', 'C2932670'),
+  hdr3m: LC('YXY-PZ2.54-1X3PIN-DIP', 'C56434580'),
+  kf2: LC('KF2EDGV-5.08-2P', 'C441354'), kf3: LC('KF2EDGV-5.08-3P', 'C441355'),
+  kf4: LC('KF2EDGV-5.08-4P', 'C441356'), kf5: LC('KF2EDGV-5.08-5P', 'C441357'), kf6: LC('KF2EDGV-5.08-6P', 'C441358'),
+  r150: LC('CFR-25JB-52-150R', 'C1365790'), r10k: LC('CFR-25JB-52-10K', 'C5618323'), r0: LC('RN1/4W0RT/BA1', 'C410698'),
+  c100n: LC('CC0805KRX7R9BB104', 'C49678'),
+  e100_50: LC('100UF50VF120GF', 'C46867072'), e220_25: LC('220uF25V6.3x12KM', 'C49332845'),
+  e470_10: LC('470uF10V6.3x11GL', 'C49304896'), e100_16: LC('100uF16V6.3x11KM', 'C49304900'),
+  d5822: LC('1N5822_C2476', 'C2476'),
+};
 
 // ---------- 符号工厂（原理图坐标 1 单位 = 10mil；单左列，引脚连接点 x=-20） ----------
 function colSym(name, designator, pinNames) {
@@ -52,87 +54,98 @@ const parts = [];
 
 function part(def) { parts.push(def); return def.id; }
 
-// ESP32 排母（左列 USB 朝上时自上而下）
+// ESP32 排母（USB 朝下/天线朝上时左列自上而下）
 const JL = ['EN', 'VP(36)', 'VN(39)', 'GPIO34', 'GPIO35', 'GPIO32', 'GPIO33', 'GPIO25', 'GPIO26', 'GPIO27', 'GPIO14', 'GPIO12', 'GPIO13', 'GND', 'VIN'];
 const JR = ['GPIO23', 'GPIO22', 'TX0(1)', 'RX0(3)', 'GPIO21', 'GPIO19', 'GPIO18', 'GPIO5', 'TX2(17)', 'RX2(16)', 'GPIO4', 'GPIO2', 'GPIO15', 'GND', '3V3'];
 
 part({
-  id: 'J10', symbol: colSym('ESP32_COL_L', 'J', JL), footprint: soc15(),
-  name: 'ESP32 DevKit V1 30pin 排母·左列（USB 端）', value: 'HDR-F-15x2.54',
-  pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝上左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
+  id: 'J10', ...DEV.hdr15,
+  name: 'ESP32 DevKit V1 30pin 排母·左列（USB 端）', value: '排母1X15P 2.54mm',
+  pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝下/天线朝上时左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
   pins: { 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND' },
   autoNC: true,
 });
 part({
-  id: 'J11', symbol: colSym('ESP32_COL_R', 'J', JR), footprint: soc15(),
-  name: 'ESP32 DevKit V1 30pin 排母·右列', value: 'HDR-F-15x2.54',
+  id: 'J11', ...DEV.hdr15,
+  name: 'ESP32 DevKit V1 30pin 排母·右列', value: '排母1X15P 2.54mm',
   pinoutSource: '同上（右列自上而下 GPIO23..3V3）',
   pins: { 2: 'SCL', 5: 'SDA', 8: 'SERVO_SIG', 11: 'PWM_IO4', 14: 'GND', 15: '3V3' },
   autoNC: true,
 });
 
-part({ id: 'J1', symbol: colSym('TERM5_POWER', 'J', ['24V', '12V', '5V', '3V3', 'GND']), footprint: term(5),
-  name: '电源输入 5.08mm 端子', value: 'TERM-5P', pins: { 1: '24V', 2: '12V', 3: '5V', 4: '3V3', 5: 'GND' } });
-part({ id: 'J2', symbol: colSym('TERM6_DRV', 'J', ['24V', 'GND', '3V3', 'EN(33)', 'DIR(25)', 'STEP(26)']), footprint: term(6),
-  name: '步进驱动 DRV8825 端子', value: 'TERM-6P', pins: { 1: '24V', 2: 'GND', 3: '3V3', 4: 'STEP_EN', 5: 'STEP_DIR', 6: 'STEP_PULSE' } });
-part({ id: 'J3', symbol: colSym('TERM2_MOTOR', 'J', ['M+', 'M-']), footprint: term(2),
-  name: '收线电机端子（M+ 接 12V）', value: 'TERM-2P', pins: { 1: '12V', 2: 'MOTOR_NEG' } });
-part({ id: 'J4', symbol: colSym('TERM3_LIM_L', 'J', ['3V3', 'SIG(14)', 'GND']), footprint: term(3),
-  name: '左限位端子', value: 'TERM-3P', pins: { 1: '3V3', 2: 'LIM_L', 3: 'GND' } });
-part({ id: 'J5', symbol: colSym('TERM3_LIM_R', 'J', ['3V3', 'SIG(32)', 'GND']), footprint: term(3),
-  name: '右限位端子', value: 'TERM-3P', pins: { 1: '3V3', 2: 'LIM_R', 3: 'GND' } });
-part({ id: 'J6', symbol: colSym('TERM3_HALL', 'J', ['3V3', 'SIG(27)', 'GND']), footprint: term(3),
-  name: '霍尔端子', value: 'TERM-3P', pins: { 1: '3V3', 2: 'HALL_SIG', 3: 'GND' } });
-part({ id: 'J7', symbol: colSym('TERM4_AS5600', 'J', ['3V3', 'SDA(21)', 'SCL(22)', 'GND']), footprint: term(4),
-  name: 'AS5600 磁编码器端子', value: 'TERM-4P', pins: { 1: '3V3', 2: 'SDA', 3: 'SCL', 4: 'GND' } });
-part({ id: 'J8', symbol: colSym('TERM3_SERVO', 'J', ['SIG(5)', '5V', 'GND']), footprint: term(3),
-  name: '舵机端子', value: 'TERM-3P', pins: { 1: 'SERVO_SIG', 2: '5V', 3: 'GND' } });
-part({ id: 'J9', symbol: colSym('TERM3_L298N', 'J', ['12V', 'GND', 'PWM(4)']), footprint: term(3),
-  name: '备用 L298N 端子（可不焊）', value: 'TERM-3P', pins: { 1: '12V', 2: 'GND', 3: 'PWM_IO4' } });
+part({ id: 'J1', ...DEV.kf5,
+  name: '电源输入 5.08mm 插拔式端子', value: 'KF2EDGV-5.08-5P', pins: { 1: '24V', 2: '12V', 3: '5V', 4: '3V3', 5: 'GND' } });
+part({ id: 'J2', ...DEV.kf6,
+  name: '步进驱动 DRV8825 插拔式端子（舵机版不焊）', value: 'KF2EDGV-5.08-6P', pins: { 1: '24V', 2: 'GND', 3: '3V3', 4: 'STEP_EN', 5: 'STEP_DIR', 6: 'STEP_PULSE' } });
+part({ id: 'J3', ...DEV.kf2,
+  name: '收线电机插拔式端子（M+ 接 12V）', value: 'KF2EDGV-5.08-2P', pins: { 1: '12V', 2: 'MOTOR_NEG' } });
+part({ id: 'J4', ...DEV.kf3,
+  name: '左限位插拔式端子', value: 'KF2EDGV-5.08-3P', pins: { 1: '3V3', 2: 'LIM_L', 3: 'GND' } });
+part({ id: 'J5', ...DEV.kf3,
+  name: '右限位插拔式端子', value: 'KF2EDGV-5.08-3P', pins: { 1: '3V3', 2: 'LIM_R', 3: 'GND' } });
+part({ id: 'J6', ...DEV.kf3,
+  name: '霍尔插拔式端子', value: 'KF2EDGV-5.08-3P', pins: { 1: '3V3', 2: 'HALL_SIG', 3: 'GND' } });
+part({ id: 'J7', ...DEV.kf4,
+  name: 'AS5600 磁编码器插拔式端子', value: 'KF2EDGV-5.08-4P', pins: { 1: '3V3', 2: 'SDA', 3: 'SCL', 4: 'GND' } });
+part({ id: 'J8', ...DEV.hdr3m,
+  name: '舵机 3Pin 排针 2.54mm（线序 SIG / + / −；可焊可不焊；信号经 R_SER 串联）', value: 'YXY-PZ2.54-1X3PIN-DIP', pins: { 1: 'SERVO_F', 2: '5V', 3: 'GND' } });
+part({ id: 'J9', ...DEV.kf3,
+  name: '备用 L298N 插拔式端子（可不焊）', value: 'KF2EDGV-5.08-3P', pins: { 1: '12V', 2: 'GND', 3: 'PWM_IO4' } });
 
-part({ id: 'Q1', symbol: colSym('MOS_SOCKET', 'Q', ['G', 'D', 'S']), footprint: soc3(),
-  name: 'IRLB8721 插 3 位排母（1=G 2=D 3=S）', value: 'IRLB8721',
+part({ id: 'Q1', ...DEV.hdr3f,
+  name: 'IRLB8721 插 3 位排母（1=G 2=D 3=S）', value: 'KH-2.54FH-1X3P-H8.5',
   pins: { 1: 'MOS_GATE', 2: 'MOTOR_NEG', 3: 'GND' } });
-part({ id: 'D1', symbol: colSym('DIODE_DO201AD', 'D', ['A', 'K']), footprint: do201ad(),
+part({ id: 'D1', ...DEV.d5822,
   name: '1N5822 续流二极管（阴极朝 M+/12V）', value: '1N5822', role: 'shunt',
   polarity: { 2: '+' }, pins: { 1: 'MOTOR_NEG', 2: '12V' } });
-part({ id: 'R_G', symbol: colSym('RES_AXIAL', 'R', ['1', '2']), footprint: axr(), value: '150R', name: 'MOS 栅极串联电阻', pins: { 1: 'PWM_IO4', 2: 'MOS_GATE' } });
-part({ id: 'R_PD', symbol: colSym('RES_AXIAL', 'R', ['1', '2']), footprint: axr(), value: '10k', name: 'MOS 栅极下拉电阻', pins: { 1: 'MOS_GATE', 2: 'GND' } });
-part({ id: 'R_SER', symbol: colSym('RES_AXIAL', 'R', ['1', '2']), footprint: axr(), value: '1k', name: '舵机信号 RC 串联电阻（默认不焊）', pins: { 1: 'SERVO_SIG', 2: 'RC_NODE' } });
-part({ id: 'C_SER', symbol: colSym('CAP_RAD', 'C', ['1', '2']), footprint: disc(), value: '100nF', name: '舵机信号 RC 对地电容（默认不焊）', pins: { 1: 'RC_NODE', 2: 'GND' } });
+part({ id: 'R_G', ...DEV.r150,
+  value: '150Ω 1/4W ±5%', name: 'MOS 栅极串联电阻', pins: { 1: 'PWM_IO4', 2: 'MOS_GATE' } });
+part({ id: 'R_PD', ...DEV.r10k,
+  value: '10kΩ 1/4W ±5%', name: 'MOS 栅极下拉电阻', pins: { 1: 'MOS_GATE', 2: 'GND' } });
+part({ id: 'R_SER', ...DEV.r0,
+  value: '0Ω 1/4W', name: '舵机信号串联电阻（默认焊 0Ω 直通；要滤波时换 1kΩ 1/4W）', pins: { 1: 'SERVO_SIG', 2: 'SERVO_F' } });
+part({ id: 'C_SER', ...DEV.c100n,
+  value: '100nF 50V X7R 0805', name: '舵机信号对地滤波电容（默认不焊；滤波时焊 100nF 0805）', pins: { 1: 'SERVO_F', 2: 'GND' } });
 
-const rails = [['C1', disc(), '100nF', '24V'], ['C2', elec(), '100uF/50V', '24V'], ['C3', disc(), '100nF', '12V'],
-  ['C4', elec(), '220uF/25V', '12V'], ['C5', disc(), '100nF', '5V'], ['C6', elec(), '470uF/10V', '5V'],
-  ['C7', disc(), '100nF', '3V3'], ['C8', elec(), '100uF/16V', '3V3']];
-for (const [id, fp, val, rail] of rails) {
-  part({ id, symbol: colSym(fp.name === 'ELEC_RAD_3.5MM' ? 'CAP_ELEC' : 'CAP_RAD', 'C', ['+', '-']), footprint: fp,
-    value: val, name: `${rail} 去耦`, polarity: { 1: '+' }, pins: { 1: rail, 2: 'GND' } });
+const rails = [['C1', DEV.c100n, '100nF 50V X7R 0805', '24V', false], ['C2', DEV.e100_50, '100µF/50V', '24V', true], ['C3', DEV.c100n, '100nF 50V X7R 0805', '12V', false],
+  ['C4', DEV.e220_25, '220µF/25V', '12V', true], ['C5', DEV.c100n, '100nF 50V X7R 0805', '5V', false], ['C6', DEV.e470_10, '470µF/10V', '5V', true],
+  ['C7', DEV.c100n, '100nF 50V X7R 0805', '3V3', false], ['C8', DEV.e100_16, '100µF/16V', '3V3', true]];
+for (const [id, dev, val, rail, pol] of rails) {
+  const p = { id, ...dev, value: val, name: `${rail} 去耦`, pins: { 1: rail, 2: 'GND' } };
+  if (pol) p.polarity = { 1: '+' };   // 电解：库封装焊盘 1 为方形（正极）
+  part(p);
 }
 for (const id of ['H1', 'H2', 'H3', 'H4']) {
   part({ id, symbol: colSym('MOUNT_HOLE', 'H', ['1']), footprint: mhole(), value: 'M3', name: '⌀3.2 安装孔', pins: { 1: 'NC' } });
 }
 
-// ---------- PCB 摆放（mil，Y-up，板 3937 x 2756 = 100 x 70 mm） ----------
+// ---------- PCB 摆放（mil，Y-up，板 3937 x 2800 = 100 × 71.12 mm） ----------
 const pcb = {
-  mode: 'placed-only', // 本微任务只摆放，不布线；布线在下一微任务
+  mode: 'placed-only', // 布线由 route.js 写入（pcb.tracks / pcb.vias）
   place: {
-    // ESP32 排母两排，中心距 1000mil(25.4mm)，USB(pin1/EN) 朝左板边
-    J10: [1000, 2250, 0], J11: [1000, 1250, 0],
-    // 底边电源/功率端子组
+    // ESP32 排母两排，中心距 1000mil(25.4mm)，USB 朝左板边；WIP③ 上移 40mil 给电容/车道让位。
+    // 水平旋转 180°：标准 30pin DevKit V1 在 USB 朝左（顶层看）时 VIN/3V3 靠左端、EN/IO23 在右端，
+    // 即 pin1(EN/IO23) 在右（x=1700），pin15(VIN/3V3) 在左（x=300）；不能按 1 脚朝左直插。
+    J10: [1000, 2290, 180], J11: [1000, 1290, 180],
+    // 底边电源/功率端子组（KEFA KF2EDGV-5.08， courtyard 到 y=408）
     J1: [560, 250, 0], J2: [1650, 250, 0], J3: [2450, 250, 0], J9: [3100, 250, 0],
-    // 右边信号端子组（pin1 朝下）
-    J4: [3620, 700, 90], J5: [3620, 1240, 90], J6: [3620, 1780, 90], J7: [3620, 2400, 90],
-    J8: [2400, 2500, 0],
+    // 右边信号端子组（pin1 朝下）。KF2EDGV 封装 courtyard 3P 长 610mil，右列 70mm 高放不下 4 个：
+    // J4/J5/J6 竖排（620 / 1240 / 1860，courtyard 互不相交），J7(AS5600) 改放顶边、旋转 180°（pin1 在右）
+    J4: [3620, 620, 90], J5: [3620, 1240, 90], J6: [3620, 1860, 90], J7: [3100, 2600, 180],
+    // 舵机 3Pin 排针：旋转 180° 让针 1(SIG) 在左、2(+) 中、3(−) 右
+    J8: [2400, 2500, 180],
     // MOS + 续流 + 栅极电阻（靠近 J3 电机端子）
-    Q1: [2600, 2300, 0], D1: [3100, 2300, 0], R_G: [2300, 1900, 0], R_PD: [2300, 1600, 0],
-    // 舵机 RC（默认不焊，焊盘保留）
-    R_SER: [1900, 2500, 0], C_SER: [1800, 2700, 0],
-    // 去耦行（电源端子上方）
-    // 瓷片一排（y=600）、电解一排（y=430），两组错开避免外形相交
-    C1: [700, 600, 0], C2: [750, 430, 0], C3: [870, 600, 0], C4: [960, 430, 0],
-    C5: [1040, 600, 0], C6: [1170, 430, 0], C7: [1210, 600, 0], C8: [1380, 430, 0],
+    Q1: [2600, 2300, 0], D1: [2900, 2100, 0], R_G: [2300, 1900, 0], R_PD: [2300, 1600, 0],
+    // 舵机 RC 滤波位（R_SER 默认 0Ω 直通，C_SER 默认不焊）
+    R_SER: [1900, 2500, 0], C_SER: [1900, 2700, 0],
+    // 去耦：电解一行 y=540（C2 体积大放 y=575），0805 一行 y=780，每个 0805 的脚 1 正对电解的脚 1
+    C2: [750, 575, 0], C1: [860, 780, 0],
+    C4: [1180, 540, 0], C3: [1170, 780, 0],
+    C6: [1460, 540, 0], C5: [1450, 780, 0],
+    C8: [1740, 540, 0], C7: [1730, 780, 0],
     // M3 安装孔（四角）
-    H1: [100, 100, 0], H2: [3800, 100, 0], H3: [100, 2700, 0], H4: [3800, 2700, 0],
+    // H1 从左下角上移到左边缘中段：KF2EDGV-5P 端子本体（x 52..1066, y 63..408）会压到原左下角安装孔
+    H1: [100, 1800, 0], H2: [3800, 100, 0], H3: [100, 2700, 0], H4: [3800, 2700, 0],
   },
 };
 
@@ -160,12 +173,12 @@ if (process.argv.includes('--geometry')) {
 for (const p of geo ? parts : []) {
   const [px, py, ang] = schPlace[p.id];
   if (ang !== 0) throw new Error('rotation not handled');
-  const sym = typeof p.symbol === 'object' ? p.symbol : null;
-  if (!sym) throw new Error(`part ${p.id} needs inline symbol`);
-  // 从 geometry 输出取该元件每个引脚的绝对 sheetAt
+  // 引脚清单：内联符号用 symbol.pins；商城器件（ic）用 geometry 输出里解析到的引脚
   const symGeo = (geo ? geo.parts || [] : []).find((s) => s.ref === p.id);
-  for (const pn of sym.pins) {
-    const num = pn.split(':')[0];
+  const pinNums = typeof p.symbol === 'object' ? p.symbol.pins.map((pn) => pn.split(':')[0]) : (symGeo ? symGeo.pins.map((q) => String(q.num)) : []);
+  // autoNC 器件：把未用引脚显式写成 NC（让 design.json 本身完整，drc.js 的 D007 才能识别为 NC）
+  if (p.autoNC && symGeo) for (const num of pinNums) if (p.pins[num] === undefined) p.pins[num] = 'NC';
+  for (const num of pinNums) {
     const net = p.pins[num];
     if (!net || net === 'NC') continue; // NC 桩由 autoNC 处理
     let ax, ay;
@@ -173,12 +186,13 @@ for (const p of geo ? parts : []) {
     if (pinGeo && pinGeo.sheetAt) { [ax, ay] = pinGeo.sheetAt; }
     else if (pinGeo && pinGeo.at !== undefined) { [ax, ay] = pinGeo.at; }
     else throw new Error(`no sheetAt for ${p.id}.${num}; geometry keys: ${symGeo ? Object.keys(symGeo) : 'no sym'}`);
-    // 桩向远离符号体的方向引出（x 相对摆放点）
-    const dir = pinGeo.rotation === 180 ? 1 : -1;
-    wires.push({ net, points: [[ax, ay], [ax + 15 * dir, ay]] });
+    // 桩向远离符号体的方向引出：引脚连接点在元件原点左侧就向左，右侧就向右
+    const dir = pinGeo.at[0] < 0 ? -1 : 1;
+    // 电源旗标只在 J1 上打（每个网络一个）；J1 引脚间距只有 10 单位，旗标用长短交替的桩错开
+    const len = p.id === 'J1' ? (FLAG_KIND[net] === 'down' ? 40 : ({ '24V': 40, '12V': 70, '5V': 40, '3V3': 70 }[net] || 15)) : 15;
+    wires.push({ net, points: [[ax, ay], [ax + len * dir, ay]] });
     const kind = FLAG_KIND[net];
-    // 电源旗标只在 J1 上打（每个网络一个），避免旗标与相邻短桩碰触
-    if (kind && p.id === 'J1') flags.push({ net, at: [ax + 15 * dir, ay], kind, sheet: 1 });
+    if (kind && p.id === 'J1') flags.push({ net, at: [ax + len * dir, ay], kind, sheet: 1 });
   }
 }
 
