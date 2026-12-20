@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.3：J1 6P 每针 24V/12V/5V/ADJ/3V3/GND、C6 标 ADJ 220uF 35V、C5 旁标 ADJ、
+ * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.4：丝印补器件参数——用户原话「让 esp32 这边再完善一下丝印吧，
+ * 比如电阻多少欧的也写上去」：电阻 R_G/R_PD/R_SER 位号+阻值、0805 一行总标注「C1 C3 C5 C7 100nF 50V X7R」、C_SER 标 DNP、
+ * 电解改「位号 容量 耐压」、J8 针名 SIG/ADJ/GND；参数一律从 design.json 的 parts[].value / pins 读，两面同位各一份；
+ * v2.3：J1 6P 每针 24V/12V/5V/ADJ/3V3/GND、C6 标 ADJ 220uF 35V、C5 旁标 ADJ、
  * J8 标题改 SERVO ADJ；v2.2：背面端子/背面件的标注顶层也放一份、两面同位可读，
  * J1 POWER IN 两面加大字号；v2.1：丝印跟着重新摆放的端子/电解/D1/电阻挪位，底层文字 mirror 改为 false——实测 4.1.128
  * 的 Gerber 里 mirror=false 才是镜像字、从板底看是正的，见 post-lib.js）：
@@ -18,10 +21,14 @@
  *       唯一不同位的是电解的位号/容量：底层在 y=880（电解本体上方），顶层在 y=600（焊盘正上方）——顶层没有本体，
  *       y=880 会跑到 0805 行 C1/C3/C5/C7 的上沿、像是在标那几个 0805。
  *     - J1 POWER IN 两面都加大：每针 50 mil、标题 50 mil、线宽 8（其余端子 40 mil / 6）。
- *     - 顶层（layer 3）另有 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示（这些本来就有）。
- *  3) 位号整理：隐藏与标签重复/压焊盘的位号；正面小器件位号横排移到器件旁空位。
+ *     - 顶层（layer 3）另有 J10/J11 针名、USB 箭头、板名（这些本来就有）。
+ *     - v2.4 器件参数标注（两面同位）：R_G/R_PD/R_SER「位号 阻值」、R_SER 旁「默认 0Ω·RC 时换 1kΩ」、
+ *       「C_SER 100nF DNP」、0805 行上方一行「C1 C3 C5 C7 100nF 50V X7R」（每颗旁写不下）、电解「C2 100µF 50V」带耐压；
+ *       这些件的位号 ATTR 隐藏。v2.3 的「0R」「DNP」两条提示并入新标注。
+ *  3) 位号整理：隐藏与标签重复/压焊盘的位号；正面 0805 位号横排移到器件旁空位。
  *
- *   node post.js
+ *   node post.js          # build.js --force 之后
+ *   node post.js --redo   # 只改丝印时用：先去掉上一次 post.js 追加的丝印记录再重加（不必 build.js --force）
  * design.json 没有丝印字段，build.js --force 会重写 proj/，所以每次 build 后都要重跑本脚本。
  * 记录格式按 docs/pcb/tools/easyeda-eprj3-skill/docs/format-reference.md（STRING / POLY），
  * ticket 取文件内最大值 +1 递增，id 为未用过的 16 位十六进制串（post-lib.js）。
@@ -32,7 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { PcbDoc, silkString, silkPoly, TOOL, BOARD } = require('./post-lib');
+const { PcbDoc, silkString, silkPoly, TOOL, BOARD, E } = require('./post-lib');
 const { pcbGeometry, stringRect } = require(path.join(TOOL, 'lib', 'drc'));
 const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
 const G = require(path.join(TOOL, 'lib', 'geom'));
@@ -42,7 +49,8 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.3';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.4';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
 const LAYER_TOP = 3;
@@ -60,6 +68,14 @@ const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), '
 const pinsOf = (ref) => (design.parts.find((p) => p.id === ref) || {}).pins || {};
 const textW = (text, size) => text.length * size * EM_W;
 const textH = (size) => size * EM_H;
+
+// ---------- 器件参数（v2.4）：丝印上的阻值/容量/耐压一律从 design.json 的 parts[].value / pins 取，不另抄一份 ----------
+const partOf = (ref) => design.parts.find((p) => p.id === ref) || {};
+const valueOf = (ref) => { const v = String(partOf(ref).value || '').trim(); if (!v) throw new Error(`design.json 里 ${ref} 没有 value，丝印参数不能空`); return v; };
+const mainToken = (v) => v.split(/\s+/)[0];            // 「150Ω 1/4W ±5%」→ 150Ω；「100nF 50V X7R 0805」→ 100nF
+const capLabel = (v) => v.replace(/\s*\/\s*/g, ' ');    // 「220µF/35V」→ 220µF 35V（任务要求的写法：空格分开容量和耐压）
+const DNP = new Set(['C_SER']);                         // 默认不焊：与 bom-master.csv「装配说明/DNP」列一致（design.json 没有 dnp 字段）
+const placeX = (ref) => design.pcb.place[ref][0];
 
 // 竖排（angle 90）文字：origin LEFT_BOTTOM，锚点是文字的左下角（旋转后文字从锚点向上延伸，字高向 -x）
 const column = (xCenter, yBottom, text, size = FS) => ({ text, x: xCenter + textH(size) / 2, y: yBottom, size, stroke: STROKE, origin: 'LEFT_BOTTOM', angle: 90 });
@@ -94,10 +110,7 @@ T(center(1930, 1290, 'J11 ESP32 RIGHT'));
 T(center(215, 1750, 'USB', FS_BIG, 'LEFT_MIDDLE'));
 topPoly.push({ width: 8, path: [180, 1772, 'L', 100, 1772, 100, 1792, 30, 1750, 100, 1708, 100, 1728, 180, 1728, 180, 1772] });
 
-// ---------- 顶层：R_SER / C_SER 装配提示（这两个件留正面）----------
-T(center(1990, 2560, '0R'));
-T(center(1905, 2600, 'DNP'));
-T(center(3000, 100, BOARD_NAME, FS_BIG));
+T(center(3000, 100, BOARD_NAME, FS_BIG));   // v2.4：R_SER / C_SER 的「0R」「DNP」提示并入下面的器件参数标注
 
 // ---------- 两面同位（顶层 layer 3 + 底层 layer 4）：背面端子孔位标签 + 1 号标记 + 用途说明 ----------
 // 这些端子焊在背面（面朝上使用），但顶层同一位置再放一份同样的字（不镜像），从正面看（EDA 默认视图 / 3D / 顶层 PNG）
@@ -147,16 +160,23 @@ for (const [ref, labels, title] of TERMS_RIGHT) {
 for (const [k, t] of ['3V3', 'SDA', 'SCL', 'GND'].entries()) TB(center(padX('J7', k + 1)[0], 2680, t, FS, 'CENTER_BOTTOM'));
 TB(center(3100, 2745, 'J7 AS5600'));
 TB(center(padX('J7', 1)[0], 2520, '1', 36, 'CENTER_TOP'));   // pin1 在右端 x=3400
-// J8 舵机排针：针距只有 100mil，孔位标签用舵机线序 SIG / + / -
-for (const [k, t] of ['SIG', '+', '-'].entries()) TB(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
+// J8 舵机排针：针距只有 100mil，孔位标签用舵机线序。v2.4：从「SIG + -」改成 SIG / ADJ / GND——v2.3 起 + 极接的是 ADJ 不是 5V，
+// 「+」看不出电压；针名按 design.json 的 J8.pins 网络（SERVO_F 写作 SIG，它是经 R_SER 的舵机信号）
+const J8_LABEL = { SERVO_F: 'SIG' };
+const j8Labels = [1, 2, 3].map((i) => { const net = pinsOf('J8')[i]; return J8_LABEL[net] || shortNet(net || ''); });
+if (j8Labels.some((l) => !l) || new Set(j8Labels).size !== 3) throw new Error(`J8 针名无法从 design.json 得出：${JSON.stringify(pinsOf('J8'))}`);
+for (const [k, t] of j8Labels.entries()) TB(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
 TB(center(2400, 2640, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
 TB(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
 
 // ---------- 两面同位：Q1 / D1（已从正面移到背面）----------
 for (const [k, t] of ['G', 'D', 'S'].entries()) TB(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
-TB(center(2600, 2400, 'Q1 IRLB8721'));
+// Q1 是 3 位排母，型号取 design.json 里 name 的第一个词（「IRLB8721 插 3 位排母…」）；D1 取 value（1N5822）
+const q1Fet = (String(partOf('Q1').name || '').match(/^(\S+)/) || [])[1];
+if (!q1Fet) throw new Error('design.json 里 Q1 的 name 里找不到 MOS 型号');
+TB(center(2600, 2400, `Q1 ${q1Fet}`));
 // D1 在 y=2070（本体 y 1955..2185）：位号写在本体上方、Q1 焊盘（下沿 2269）下方；阴极带在 D1.2 焊盘上方
-TB(center(3080, 2215, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
+TB(center(3080, 2215, `D1 ${valueOf('D1')}`, FS, 'CENTER_BOTTOM'));
 const D1_BAND = { width: 8, path: [3215, 2180, 'L', 3215, 2360] };   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
 botPoly.push(D1_BAND);
 topPoly.push(D1_BAND);
@@ -167,10 +187,14 @@ topPoly.push(D1_BAND);
 // 库封装自带的 "+" 极性丝印仍在脚 1 旁。
 // v2.2：位号/容量顶层也放一份，但放在焊盘正上方 y=600（墨迹 ≈ 613..641，离焊盘上缘 ≥ 50mil）——顶层没有本体，
 // y=880 那一行紧贴 0805 C1/C3/C5/C7 的上沿，会看成是在标 0805。1 脚标记两面同位（脚 1 焊盘下方）。
-const ELCO_BOTTOM = [['C2', '100uF', 889.5, 880, 600], ['C4', '220uF', 1225, 880, 600], ['C6', 'ADJ', 1545, 884, 604], ['C8', '100uF', 1860, 880, 600]];   // v2.3：C6 = ADJ 轨 220µF/35V（两行，行距 34）
-for (const [ref, cap, cx, yb, yt] of ELCO_BOTTOM) {
-  B(center(cx, yb, `${ref} ${cap}`));
-  T(center(cx, yt, `${ref} ${cap}`));
+// v2.4：改成「位号 容量 耐压」一行（C2 100µF 50V …，容量/耐压取 design.json 的 value），四个都是一行，v2.3 给 C6 加的第二行
+// 「220uF 35V」和轨道名「ADJ」不再单列（相邻标注间隙 27~47mil；ADJ 轨仍由 C5 旁的「ADJ」和 J1.4 / J8.2 针名标明）。
+const ELCO_BOTTOM = ['C2', 'C4', 'C6', 'C8'];
+for (const ref of ELCO_BOTTOM) {
+  const cx = placeX(ref);
+  const label = `${ref} ${capLabel(valueOf(ref))}`;
+  B(center(cx, 880, label));
+  T(center(cx, 600, label));
   const [px1, py1] = padX(ref, 1);
   const bb = GEO.footprints.find((f) => f.ref === ref).bbox;
   const r = Math.min(-bb.x1, bb.x2);
@@ -178,23 +202,58 @@ for (const [ref, cap, cx, yb, yt] of ELCO_BOTTOM) {
   TB(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
 }
 // v2.3：C6 第二行写容量/耐压（一行写「C6 ADJ 220uF 35V」会贴到 C8 的标注）：第一行抬到 884/604，第二行 850/570（行距 34 > 0.7em 估算行高 28）
-B(center(1545, 850, '220uF 35V'));
-T(center(1545, 570, '220uF 35V'));
 // v2.3：C5（0805，顶层）改挂 ADJ 轨——在 C5.1 焊盘正上方 y=850 标「ADJ」（压在 12V 车道的阻焊走线上，与其它标注一样不算工艺问题）
 T(center(padX('C5', 1)[0], 850, 'ADJ'));
 
+// ---------- 两面同位（v2.4）：正面件的器件参数标注 ----------
+// 这些件焊在正面（朝下），但都是通孔 / 板上可见的件：从板底看焊盘还在，参数标在两面同位（坐标不镜像），两面都能读。
+// 轴向电阻 R_G / R_PD（中心 x=2660，y=1320/1480，本体半高 52 = geo.json bbox）：标注放本体外侧——R_G 在本体下方、R_PD 在本体上方；
+// 两者之间只有 56mil 空隙，放 40mil 字分不清是谁的。位号 ATTR 隐藏，用「位号 阻值」一条代替。模块包络 x ≤ 2209，这里在模块之外。
+const bodyHalfH = (ref) => { const bb = GEO.footprints.find((f) => f.ref === ref).bbox; return Math.max(-bb.y1, bb.y2); };
+TB(center(placeX('R_G'), design.pcb.place.R_G[1] - bodyHalfH('R_G') - 28, `R_G ${mainToken(valueOf('R_G'))}`));
+TB(center(placeX('R_PD'), design.pcb.place.R_PD[1] + bodyHalfH('R_PD') + 28, `R_PD ${mainToken(valueOf('R_PD'))}`));
+// 0805 行 C1/C3/C5/C7：本体只有 160×77mil，位号（45mil）已在焊盘下方 y=725，每颗旁边再写「C1 100nF」得缩到 0.6mm 以下、
+// 6mil 线宽下印出来是糊的——改为 0805 行上方一行总标注（任务书允许的做法）：y=930（估算框 916..944，在 12V 车道 y=858 上缘
+// 898 之上、PWM 车道 y=980 之下；底层同位时在电解标注 y=880 之上 22mil），x 取 0805 行中点；值取 design.json，去掉封装位「0805」
+const C0805 = ['C1', 'C3', 'C5', 'C7'];
+const c0805Vals = [...new Set(C0805.map((ref) => valueOf(ref).replace(/\s+/g, ' ').replace(/ 0\d{3}$/, '')))];
+if (c0805Vals.length !== 1) throw new Error(`0805 的 value 不一致，不能合并成一行：${JSON.stringify(C0805.map((r) => valueOf(r)))}`);
+TB(center((placeX('C1') + placeX('C7')) / 2, 930, `${C0805.join(' ')} ${c0805Vals[0]}`));
+// R_SER / C_SER（正面，顶边 x 1656..2144）：位号 ATTR 隐藏，v2.3 的「0R」「DNP」并入。
+// 装配说明「默认 0Ω·RC 时换 1kΩ」放 R_SER 上方 y=2588（R_SER 丝印轮廓上沿 2549，墨迹离它 21mil；离下面 C_SER 标注的墨迹 13mil），
+// 没有缩字号：汉字要 ≥ 1mm 字高才印得清。x 居中同 R_SER。汉字墨迹 ≈ 0.93em 高、以锚点为中心上下对称（Gerber 实测 40mil 字：高 37），
+// selfCheck 对含汉字的条按 1.0em × 0.95em 另算框（rectOf）——首版按 0.7em 行高算、把下沿少算了 4mil，放在 R_SER 下方时右端就贴到了
+// STEP_DIR 过孔 (2000,2390) 上。
+// 「R_SER 0Ω」放 R_SER 下方 y=2424：那里左右都挤——J10 的针名是竖排字、从 y=2350 向上伸到 ~2518（x ≤ 1714），右边是 STEP_DIR 过孔
+// (1988..2012)，放不下 424mil 宽的说明；短的「R_SER 0Ω」可以：x 中心 1870，墨迹约 1768..1972，离针名 54、离过孔 16、离 R_SER 轮廓
+// 下沿（2451）14mil，下沿压在 STEP_PULSE 走线（y 2420）上（不算问题）。
+// C_SER 的放本体下方 y=2636（丝印轮廓下沿 2664，墨迹离它 15mil；SERVO_F 的横段 y=2620 贴着字的上沿），右缘离 J8 标题 170mil 以上。
+TB(center(placeX('R_SER'), 2588, '默认 0Ω·RC 时换 1kΩ'));
+TB(center(1870, 2424, `R_SER ${mainToken(valueOf('R_SER'))}`));
+TB(center(placeX('C_SER'), 2636, `C_SER ${mainToken(valueOf('C_SER'))}${DNP.has('C_SER') ? ' DNP' : ''}`));
+
 // ---------- 位号 ATTR 整理 ----------
-// 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；正面贴片位号也隐藏避免压焊盘
+// 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；v2.4 起 R_G/R_PD/R_SER/C_SER 的位号也隐藏
+// （「位号 参数」一条丝印代替）；正面 0805 位号保留（每颗旁边认位号，参数看那一行总标注）
 const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1',
-  'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4'];
-// v2.1：R_G/R_PD 横放在 (2660,1320/1480)，位号写到左端焊盘（x=2457）左侧；0805 位号在焊盘下方 y=725，x 避开同一高度的 GND/5V 过孔
+  'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4', 'R_G', 'R_PD', 'R_SER', 'C_SER'];
+// 0805 位号在焊盘下方 y=725，x 避开同一高度的 GND 过孔（v2.1 起；v2.4：R_G/R_PD/R_SER/C_SER 已隐藏，不再移位）
 const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空位，避开焊盘/过孔）
-  R_G: [2340, 1320], R_PD: [2340, 1480], R_SER: [1900, 2560], C_SER: [1800, 2600],
   C1: [860, 725], C3: [1175, 725], C5: [1512, 725], C7: [1810, 725]
 };
 
 // ---------- 自检：两面丝印估算框 ↔ 对应层焊盘、过孔、同层丝印、板边（顶层另查 ESP32 模块包络）----------
-function rectOf(s) { return stringRect({ text: s.text, x: s.x, y: s.y, fontSize: s.size, angle: s.angle || 0, origin: s.origin }); }
+// 估算框：ASCII 同 drc.js stringRect（0.6em × 0.7em）。含汉字的另算：4.1.128 导出的 Gerber 实测汉字墨迹 ≈ 1.0em 宽、
+// 以锚点为中心上下各 ≈0.47em（40mil 字：高 37），0.7em 行高会上下各少算 4mil（v2.4 首版就把说明的下沿算少了 4mil、贴到了过孔上），
+// 这里按 1.0em × 0.95em 算（只支持本脚本用到的横排 0° 锚点）
+function rectOf(s) {
+  if (!WIDE_RE.test(s.text)) return stringRect({ text: s.text, x: s.x, y: s.y, fontSize: s.size, angle: s.angle || 0, origin: s.origin });
+  const w = [...s.text].reduce((n, ch) => n + (WIDE_RE.test(ch) ? s.size : s.size * EM_W), 0);
+  const h = s.size * 0.95; const o = s.origin || 'CENTER_MIDDLE';
+  const x0 = /^LEFT/.test(o) ? 0 : /^RIGHT/.test(o) ? -w : -w / 2;
+  const y0 = /TOP$/.test(o) ? -h : /MIDDLE/.test(o) ? -h / 2 : 0;
+  return G.rect(s.x + x0, s.y + y0, s.x + x0 + w, s.y + y0 + h);
+}
 function overlaps(a, b) { return G.rectsOverlap(a, b); }
 // ESP32 DevKit V1 模块本体包络（与 bodyclear.js 的 MODULE 同一套常数和算法）：顶层丝印放进去会被插在 J10/J11 上的模块盖住
 const MODULE = { lenMM: 51.5, widthMM: 28.5, usbPcbMarginMM: 3.0, usbOverhangMM: 5.0 };
@@ -242,6 +301,22 @@ function selfCheck(geo) {
 
 function main() {
   const doc = new PcbDoc();
+  if (process.argv.includes('--redo')) {
+    // 幂等重跑（只改丝印、不 build.js --force）：去掉上一次 post.js 追加的丝印记录——build.js 不写 STRING / 丝印 POLY，
+    // 主文档里层 3/4 的 STRING / POLY 都是本脚本加的（板框 POLY 在层 11，POUR 是 pour.js 的，都不动）；
+    // 位号 ATTR 的隐藏 / 移位是就地改写、重跑会再应用一遍，不必复原。去掉后重新读盘再从头跑。
+    // 注意只在 PCB 主文档区（最后一个 DOCHEAD 之后）里找：PCB1.epcb2 一个文件里有 50 多个 SYMBOL / FOOTPRINT / DEVICE 文档，
+    // 封装文档里也有层 3/4 的 POLY（外框丝印）和 STRING（位号）——PcbDoc.remove() 是全文件过滤，不能用它。
+    const isSilk = (r) => r.body && (r.type === 'STRING' || r.type === 'POLY') && (r.body.layerId === LAYER_TOP || r.body.layerId === LAYER_BOT);
+    const keptLines = [];
+    doc.lines.forEach((l, i) => { if (!(i > doc.mainStart && isSilk(E.parseRecord(l)))) keptLines.push(l); });
+    const stale = doc.lines.length - keptLines.length;
+    if (stale) {
+      E.writeLines(doc.file, keptLines);
+      console.log(`post.js: --redo 去掉上次追加的 ${stale} 条丝印记录（PCB 主文档区层 3/4 的 STRING / POLY；封装文档不动）`);
+      return main();
+    }
+  }
   const appendedBefore = (r) => r.type === 'STRING' && r.body && (BOARD_NAME_RE.test(r.body.text) || r.body.text === SILK_MARK);
   if (doc.records.some(appendedBefore)) {
     console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
