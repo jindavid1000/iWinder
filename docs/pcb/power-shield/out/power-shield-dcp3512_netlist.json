@@ -4,7 +4,7 @@
   "components": {
     "gge5": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H1",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -20,7 +20,7 @@
         "Channel ID": "$1I6",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -62,7 +62,7 @@
     },
     "gge6": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H2",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -78,7 +78,7 @@
         "Channel ID": "$1I7",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -120,7 +120,7 @@
     },
     "gge7": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H3",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -136,7 +136,7 @@
         "Channel ID": "$1I8",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -178,7 +178,7 @@
     },
     "gge8": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H4",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -194,7 +194,7 @@
         "Channel ID": "$1I9",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -236,7 +236,7 @@
     },
     "gge9": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H5",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -252,7 +252,7 @@
         "Channel ID": "$1I10",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -294,7 +294,7 @@
     },
     "gge10": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H6",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -310,7 +310,7 @@
         "Channel ID": "$1I11",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -352,7 +352,7 @@
     },
     "gge11": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H7",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -368,7 +368,7 @@
         "Channel ID": "$1I12",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -410,7 +410,7 @@
     },
     "gge12": {
       "props": {
-        "Footprint": "7887d48f477cc74a",
+        "Footprint": "3538fbd18131749c",
         "Designator": "H8",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -426,7 +426,7 @@
         "Channel ID": "$1I13",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "a8f75d2f8693c02c",
+        "Device": "597be153bb39d87d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -468,7 +468,7 @@
     },
     "gge15": {
       "props": {
-        "Footprint": "0b1499c47efef619",
+        "Footprint": "5e70ad544bc75250",
         "Designator": "J1",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -506,7 +506,7 @@
         "Channel ID": "$1I16",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "31cf5253d8c5f24d",
+        "Device": "b80b92f162be41a6",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -534,7 +534,7 @@
     },
     "gge16": {
       "props": {
-        "Footprint": "0b1499c47efef619",
+        "Footprint": "5e70ad544bc75250",
         "Designator": "J2",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -572,7 +572,7 @@
         "Channel ID": "$1I17",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "31cf5253d8c5f24d",
+        "Device": "b80b92f162be41a6",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -600,7 +600,7 @@
     },
     "gge14": {
       "props": {
-        "Footprint": "a676ba342001ff18",
+        "Footprint": "63d747a72f8e2240",
         "Designator": "J3",
         "LCSC Part Name": "无固定装置 1x5P 5.08mm 排数:1 每排P数:5",
         "Supplier Part": "C395763",
@@ -638,7 +638,7 @@
         "Channel ID": "$1I15",
         "DeviceName": "DB2EV-5.08-5P-GN",
         "FootprintName": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
-        "Device": "d27e2195fc86325e",
+        "Device": "d77338f5feb3ad11",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -687,7 +687,7 @@
     },
     "gge13": {
       "props": {
-        "Footprint": "0b1499c47efef619",
+        "Footprint": "5e70ad544bc75250",
         "Designator": "J4",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -725,7 +725,7 @@
         "Channel ID": "$1I14",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "31cf5253d8c5f24d",
+        "Device": "b80b92f162be41a6",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -753,7 +753,7 @@
     },
     "gge17": {
       "props": {
-        "Footprint": "0b1499c47efef619",
+        "Footprint": "5e70ad544bc75250",
         "Designator": "J5",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -791,7 +791,7 @@
         "Channel ID": "$1I18",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "31cf5253d8c5f24d",
+        "Device": "b80b92f162be41a6",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -819,7 +819,7 @@
     },
     "gge18": {
       "props": {
-        "Footprint": "0b1499c47efef619",
+        "Footprint": "5e70ad544bc75250",
         "Designator": "J6",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -857,7 +857,7 @@
         "Channel ID": "$1I19",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "31cf5253d8c5f24d",
+        "Device": "b80b92f162be41a6",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -885,7 +885,7 @@
     },
     "gge1": {
       "props": {
-        "Footprint": "63c7ed8baea76fd9",
+        "Footprint": "48f5d652b7cbcc8e",
         "Designator": "MH1",
         "Name": "安装孔1",
         "Description": "",
@@ -897,7 +897,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔1",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "c6a92ac6e2fcddf1",
+        "Device": "558596032a9abdb5",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -918,7 +918,7 @@
     },
     "gge2": {
       "props": {
-        "Footprint": "63c7ed8baea76fd9",
+        "Footprint": "48f5d652b7cbcc8e",
         "Designator": "MH2",
         "Name": "安装孔2",
         "Description": "",
@@ -930,7 +930,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔2",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "c8cac749bb2f394c",
+        "Device": "8fb0011ca89449da",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -951,7 +951,7 @@
     },
     "gge3": {
       "props": {
-        "Footprint": "63c7ed8baea76fd9",
+        "Footprint": "48f5d652b7cbcc8e",
         "Designator": "MH3",
         "Name": "安装孔3",
         "Description": "",
@@ -963,7 +963,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔3",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "870832cc691f28aa",
+        "Device": "78a1b21c987eb1b3",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -984,7 +984,7 @@
     },
     "gge4": {
       "props": {
-        "Footprint": "63c7ed8baea76fd9",
+        "Footprint": "48f5d652b7cbcc8e",
         "Designator": "MH4",
         "Name": "安装孔4",
         "Description": "",
@@ -996,7 +996,7 @@
         "Relevance": "[]",
         "DeviceName": "安装孔4",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "47bb0dd939897e18",
+        "Device": "e003e928dfa9c968",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },

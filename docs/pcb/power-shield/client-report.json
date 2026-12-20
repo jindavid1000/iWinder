@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-20T06:46:56.159Z",
+  "at": "2026-12-20T06:54:34.381Z",
   "files": {
     "gerber": {
       "file": "power-shield-dcp3512_gerber.zip",
-      "size": 164780
+      "size": 164831
     },
     "pickAndPlace": {
       "file": "power-shield-dcp3512_pickandplace.xlsx",
-      "size": 8225
+      "size": 8227
     },
     "pdf": {
       "file": "power-shield-dcp3512_pcb.pdf",
-      "size": 736184
+      "size": 736503
     },
     "schPng": {
       "file": "power-shield-dcp3512_schematic.png",
@@ -76,16 +76,26 @@
   "drc": {
     "rawType": "array",
     "categories": 1,
-    "rawSample": "[{\"name\":\"Connection Error\",\"list\":[{\"name\":\"GND\",\"list\":[{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): H4_3\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err0\",\"position\":{\"x\":271.6,\"y\":194.3},\"name\":\"Common\",\"obj1\":\"2dad5368f98589f1e14\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): H4_3\"}},\"objs\":[\"2dad5368f98589f1e14\"],\"globalIndex\":\"err0\",\"pos\":{\"x\":271.6,\"y\":194.3},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): H4_2\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err1\",\"position\":{\"x\":271.6,\"y\":204.3},\"name\":\"Common\",\"obj1\":\"2dad5368f98589f1e13\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): H4_2\"}},\"objs\":[\"2dad5368f98589f1e13\"],\"globalIndex\":\"err1\",\"pos\":{\"x\":271.6,\"y\":204.3},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"ty",
+    "rawSample": "[{\"name\":\"Connection Error\",\"list\":[{\"name\":\"GND\",\"list\":[{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): H8_4\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err0\",\"position\":{\"x\":271.6,\"y\":101},\"name\":\"Common\",\"obj1\":\"a7b92c24ca956e61e15\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): H8_4\"}},\"objs\":[\"a7b92c24ca956e61e15\"],\"globalIndex\":\"err0\",\"pos\":{\"x\":271.6,\"y\":101},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":\"TH Pad\",\"suffix\":\"(GND): H8_3\"},\"isFree\":false,\"net\":\"GND\",\"explanation\":{\"str\":\"{obj1} is disconnected from other objects of the same network\",\"param\":{\"obj1\":\"Object 1\",\"type\":\"ConnectError\"},\"errData\":{\"globalIndex\":\"err1\",\"position\":{\"x\":271.6,\"y\":111},\"name\":\"Common\",\"obj1\":\"a7b92c24ca956e61e14\",\"obj1Type\":\"TH Pad\",\"net\":\"GND\",\"isFree\":false,\"layerIds\":[12],\"errorType\":\"No Connection\",\"obj1Suffix\":\"(GND): H8_3\"}},\"objs\":[\"a7b92c24ca956e61e14\"],\"globalIndex\":\"err1\",\"pos\":{\"x\":271.6,\"y\":111},\"parentId\":\"DRCTab|_|Errors|_|Connection Error|_|GND\"},{\"visible\":true,\"errorType\":\"Connection Error\",\"errorObjType\":\"TH Pad\",\"ruleName\":\"Common\",\"obj1\":{\"typeName\":",
     "violations": [
       {
         "type": "Connection Error",
-        "obj": "(GND): H4_3",
+        "obj": "(GND): H8_4",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H8_3",
         "net": "GND"
       },
       {
         "type": "Connection Error",
         "obj": "(GND): H4_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H4_1",
         "net": "GND"
       },
       {
@@ -100,7 +110,7 @@
       },
       {
         "type": "Connection Error",
-        "obj": "(GND): H4_4",
+        "obj": "(GND): H6_4",
         "net": "GND"
       },
       {
@@ -110,12 +120,32 @@
       },
       {
         "type": "Connection Error",
-        "obj": "(GND): H6_2",
+        "obj": "(GND): H4_4",
         "net": "GND"
       },
       {
         "type": "Connection Error",
-        "obj": "(GND): H6_4",
+        "obj": "(GND): H4_3",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H2_2",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H2_1",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H2_3",
+        "net": "GND"
+      },
+      {
+        "type": "Connection Error",
+        "obj": "(GND): H6_2",
         "net": "GND"
       },
       {
@@ -126,36 +156,6 @@
       {
         "type": "Connection Error",
         "obj": "(GND): H2_4",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H2_3",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H8_3",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H4_1",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H2_2",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H8_4",
-        "net": "GND"
-      },
-      {
-        "type": "Connection Error",
-        "obj": "(GND): H2_1",
         "net": "GND"
       },
       {
@@ -195,7 +195,7 @@
     "borders": 1,
     "pouredPrimitives": 1,
     "subRegionsByBorder": {
-      "fb496837dac4d1d1": 89
+      "5d30fa710918f807": 89
     }
   },
   "components": 18,
@@ -434,12 +434,12 @@
         "1": {
           "want": [
             2616,
-            2631,
+            2780,
             "ADJ"
           ],
           "got": [
             2616,
-            2631,
+            2780,
             "ADJ"
           ],
           "ok": true
@@ -447,12 +447,12 @@
         "2": {
           "want": [
             2616,
-            2531,
+            2680,
             "ADJ"
           ],
           "got": [
             2616,
-            2531,
+            2680,
             "ADJ"
           ],
           "ok": true
@@ -460,12 +460,12 @@
         "3": {
           "want": [
             2616,
-            2431,
+            2580,
             "ADJ"
           ],
           "got": [
             2616,
-            2431,
+            2580,
             "ADJ"
           ],
           "ok": true
@@ -473,12 +473,12 @@
         "4": {
           "want": [
             2616,
-            2331,
+            2480,
             "ADJ"
           ],
           "got": [
             2616,
-            2331,
+            2480,
             "ADJ"
           ],
           "ok": true
@@ -488,12 +488,12 @@
         "1": {
           "want": [
             2716,
-            2631,
+            2780,
             "GND"
           ],
           "got": [
             2716,
-            2631,
+            2780,
             "GND"
           ],
           "ok": true
@@ -501,12 +501,12 @@
         "2": {
           "want": [
             2716,
-            2531,
+            2680,
             "GND"
           ],
           "got": [
             2716,
-            2531,
+            2680,
             "GND"
           ],
           "ok": true
@@ -514,12 +514,12 @@
         "3": {
           "want": [
             2716,
-            2431,
+            2580,
             "GND"
           ],
           "got": [
             2716,
-            2431,
+            2580,
             "GND"
           ],
           "ok": true
@@ -527,12 +527,12 @@
         "4": {
           "want": [
             2716,
-            2331,
+            2480,
             "GND"
           ],
           "got": [
             2716,
-            2331,
+            2480,
             "GND"
           ],
           "ok": true
@@ -542,12 +542,12 @@
         "1": {
           "want": [
             2616,
-            2143,
+            2286,
             "12V"
           ],
           "got": [
             2616,
-            2143,
+            2286,
             "12V"
           ],
           "ok": true
@@ -555,12 +555,12 @@
         "2": {
           "want": [
             2616,
-            2043,
+            2186,
             "12V"
           ],
           "got": [
             2616,
-            2043,
+            2186,
             "12V"
           ],
           "ok": true
@@ -568,12 +568,12 @@
         "3": {
           "want": [
             2616,
-            1943,
+            2086,
             "12V"
           ],
           "got": [
             2616,
-            1943,
+            2086,
             "12V"
           ],
           "ok": true
@@ -581,12 +581,12 @@
         "4": {
           "want": [
             2616,
-            1843,
+            1986,
             "12V"
           ],
           "got": [
             2616,
-            1843,
+            1986,
             "12V"
           ],
           "ok": true
@@ -596,12 +596,12 @@
         "1": {
           "want": [
             2716,
-            2143,
+            2286,
             "GND"
           ],
           "got": [
             2716,
-            2143,
+            2286,
             "GND"
           ],
           "ok": true
@@ -609,12 +609,12 @@
         "2": {
           "want": [
             2716,
-            2043,
+            2186,
             "GND"
           ],
           "got": [
             2716,
-            2043,
+            2186,
             "GND"
           ],
           "ok": true
@@ -622,12 +622,12 @@
         "3": {
           "want": [
             2716,
-            1943,
+            2086,
             "GND"
           ],
           "got": [
             2716,
-            1943,
+            2086,
             "GND"
           ],
           "ok": true
@@ -635,12 +635,12 @@
         "4": {
           "want": [
             2716,
-            1843,
+            1986,
             "GND"
           ],
           "got": [
             2716,
-            1843,
+            1986,
             "GND"
           ],
           "ok": true
@@ -650,12 +650,12 @@
         "1": {
           "want": [
             2616,
-            1655,
+            1794,
             "5V"
           ],
           "got": [
             2616,
-            1655,
+            1794,
             "5V"
           ],
           "ok": true
@@ -663,12 +663,12 @@
         "2": {
           "want": [
             2616,
-            1555,
+            1694,
             "5V"
           ],
           "got": [
             2616,
-            1555,
+            1694,
             "5V"
           ],
           "ok": true
@@ -676,12 +676,12 @@
         "3": {
           "want": [
             2616,
-            1455,
+            1594,
             "5V"
           ],
           "got": [
             2616,
-            1455,
+            1594,
             "5V"
           ],
           "ok": true
@@ -689,12 +689,12 @@
         "4": {
           "want": [
             2616,
-            1355,
+            1494,
             "5V"
           ],
           "got": [
             2616,
-            1355,
+            1494,
             "5V"
           ],
           "ok": true
@@ -704,12 +704,12 @@
         "1": {
           "want": [
             2716,
-            1655,
+            1794,
             "GND"
           ],
           "got": [
             2716,
-            1655,
+            1794,
             "GND"
           ],
           "ok": true
@@ -717,12 +717,12 @@
         "2": {
           "want": [
             2716,
-            1555,
+            1694,
             "GND"
           ],
           "got": [
             2716,
-            1555,
+            1694,
             "GND"
           ],
           "ok": true
@@ -730,12 +730,12 @@
         "3": {
           "want": [
             2716,
-            1455,
+            1594,
             "GND"
           ],
           "got": [
             2716,
-            1455,
+            1594,
             "GND"
           ],
           "ok": true
@@ -743,12 +743,12 @@
         "4": {
           "want": [
             2716,
-            1355,
+            1494,
             "GND"
           ],
           "got": [
             2716,
-            1355,
+            1494,
             "GND"
           ],
           "ok": true
@@ -758,12 +758,12 @@
         "1": {
           "want": [
             2616,
-            1166,
+            1310,
             "3V3"
           ],
           "got": [
             2616,
-            1166,
+            1310,
             "3V3"
           ],
           "ok": true
@@ -771,12 +771,12 @@
         "2": {
           "want": [
             2616,
-            1066,
+            1210,
             "3V3"
           ],
           "got": [
             2616,
-            1066,
+            1210,
             "3V3"
           ],
           "ok": true
@@ -784,12 +784,12 @@
         "3": {
           "want": [
             2616,
-            966,
+            1110,
             "3V3"
           ],
           "got": [
             2616,
-            966,
+            1110,
             "3V3"
           ],
           "ok": true
@@ -797,12 +797,12 @@
         "4": {
           "want": [
             2616,
-            866,
+            1010,
             "3V3"
           ],
           "got": [
             2616,
-            866,
+            1010,
             "3V3"
           ],
           "ok": true
@@ -812,12 +812,12 @@
         "1": {
           "want": [
             2716,
-            1166,
+            1310,
             "GND"
           ],
           "got": [
             2716,
-            1166,
+            1310,
             "GND"
           ],
           "ok": true
@@ -825,12 +825,12 @@
         "2": {
           "want": [
             2716,
-            1066,
+            1210,
             "GND"
           ],
           "got": [
             2716,
-            1066,
+            1210,
             "GND"
           ],
           "ok": true
@@ -838,12 +838,12 @@
         "3": {
           "want": [
             2716,
-            966,
+            1110,
             "GND"
           ],
           "got": [
             2716,
-            966,
+            1110,
             "GND"
           ],
           "ok": true
@@ -851,12 +851,12 @@
         "4": {
           "want": [
             2716,
-            866,
+            1010,
             "GND"
           ],
           "got": [
             2716,
-            866,
+            1010,
             "GND"
           ],
           "ok": true

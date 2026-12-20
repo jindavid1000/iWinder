@@ -12,7 +12,7 @@
   "measured": true,
   "source": "manufacturer-datasheet 2026-12-20",
   "sourceUrl": "https://www.xinlucity.com/?s=resourcedetail/index/id/144.html",
-  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/），已按图精算并对 2.54 网格取整；实物复核仍列为下单前人工确认项。",
+  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/）。pin1Y 于 2026-12-20 用尺寸图像素级复核（拟合排针圆环中心 + 板框 60mm 换算），修正原来整体偏低约 3.7mm 的偏差；同列 4 针按 2.54 网格取整。实物复核仍列为下单前人工确认项。",
   "module": {
     "name": "鹿小班 DCP3512 V2.1 四路电源模块",
     "size": {
@@ -23,15 +23,15 @@
       "_how": "w = 左右方向 PCB 外沿，h = 上下方向 PCB 外沿；13mm 为含元件总高，仅丝印说明不用于板框"
     },
     "headers": {
-      "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板正面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。颜色来自接口图。",
-      "H1": { "net": "ADJ", "color": "黄 yellow", "group": "ADJ", "column": "V+", "x": 39.36, "pin1Y": 48.82, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H2": { "net": "GND", "color": "黄 yellow", "group": "ADJ", "column": "GND", "x": 41.9, "pin1Y": 48.82, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H3": { "net": "12V", "color": "蓝 blue", "group": "12V", "column": "V+", "x": 39.36, "pin1Y": 36.42, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H4": { "net": "GND", "color": "蓝 blue", "group": "12V", "column": "GND", "x": 41.9, "pin1Y": 36.42, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H5": { "net": "5V", "color": "绿 green", "group": "5V", "column": "V+", "x": 39.36, "pin1Y": 24.02, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H6": { "net": "GND", "color": "绿 green", "group": "5V", "column": "GND", "x": 41.9, "pin1Y": 24.02, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H7": { "net": "3V3", "color": "红 red", "group": "3V3", "column": "V+", "x": 39.36, "pin1Y": 11.62, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" },
-      "H8": { "net": "GND", "color": "红 red", "group": "3V3", "column": "GND", "x": 41.9, "pin1Y": 11.62, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 接口图 + 尺寸图，2.54 网格取整" }
+      "_about": "模块右边缘 4 组 2×4 输出排针，拆成 8 列 1×4；本板正面用 8 个 1×4 2.54 排母一一对应。x = 该列中心到模块左边的距离；pin1Y = 1 号针（最上）中心到模块下边的距离。x 与 pin1Y 均由 reference/dcp3512-dimensions.png（尺寸图，非产品照片）像素拟合得到：板框上下边 y=75..682px 对应 60mm，V+ 列 x≈39.30 / GND 列 x≈41.87mm，逐针圆环中心换算到模块坐标；同列 4 针按 2.54 网格取整。颜色来自接口图。",
+      "H1": { "net": "ADJ", "color": "黄 yellow", "group": "ADJ", "column": "V+", "x": 39.36, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H2": { "net": "GND", "color": "黄 yellow", "group": "ADJ", "column": "GND", "x": 41.9, "pin1Y": 52.61, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H3": { "net": "12V", "color": "蓝 blue", "group": "12V", "column": "V+", "x": 39.36, "pin1Y": 40.06, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H4": { "net": "GND", "color": "蓝 blue", "group": "12V", "column": "GND", "x": 41.9, "pin1Y": 40.06, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H5": { "net": "5V", "color": "绿 green", "group": "5V", "column": "V+", "x": 39.36, "pin1Y": 27.55, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H6": { "net": "GND", "color": "绿 green", "group": "5V", "column": "GND", "x": 41.9, "pin1Y": 27.55, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H7": { "net": "3V3", "color": "红 red", "group": "3V3", "column": "V+", "x": 39.36, "pin1Y": 15.27, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" },
+      "H8": { "net": "GND", "color": "红 red", "group": "3V3", "column": "GND", "x": 41.9, "pin1Y": 15.27, "pitch": 2.54, "pins": 4, "source": "manufacturer-datasheet 尺寸图像素拟合 pin1Y（2026-12-20 复核），2.54 网格取整" }
     },
     "headers_about": "1 号针方向：V+ 列与 GND 列都是最上面那根为 1 号；V+ 列 1 号针为方形焊盘（接口图）。从上到下组序 ADJ → 12V → 5V → 3.3V。",
     "inputTerminal": {
@@ -46,12 +46,12 @@
       "diameter": 3.16,
       "radius": 1.58,
       "positions": [
-        [2.599, 2.6],
-        [42.35, 2.6],
-        [2.599, 56.575],
-        [42.35, 56.575]
+        [2.599, 2.8],
+        [42.35, 2.8],
+        [2.599, 57.2],
+        [42.35, 57.2]
       ],
-      "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)，左下孔距左 2.599 / 距下 2.600，孔距 39.751(水平) / 53.975(垂直)"
+      "source": "manufacturer-datasheet 尺寸图：Ø3.16(R1.58)；x 用标注值左下距左 2.599 / 孔距 39.751(右孔 42.35)，y 用 2026-12-20 像素拟合圆心（距下/距顶约 2.8mm），与图上 53.975 垂直标注差约 0.4mm，仅丝印圈用"
     }
   },
   "board": {
