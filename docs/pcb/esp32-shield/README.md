@@ -1,6 +1,6 @@
 # ESP32 30pin 扩展板（v2.1 · 2026-12-20）
 
-> **版本 v2.1｜日期 2026-12-20**（相对 v2.0 的改版：电解电容 C2/C4/C6/C8 本体不再贴死端子——端子整排拉开到 ≥1.0 mm、电解上移到端子与 0805 行之间并离端子 ≥2.0 mm，顺带拉开 J1↔J2 / J2↔J3 / J4↔J5 / J5↔J6 / Q1↔D1 的本体间隙、把会被 ESP32 模块盖住的 R_G/R_PD/H1 挪开；新增 `bodyclear.js` 同面本体间隙门禁和 `silkcheck.js` 丝印可读性门禁；底层丝印 mirror 标志按 Gerber 实测更正为 false）。v2.0（2026-12-20）：高器件与接线端子移到背面装配、板子背面朝上使用；BOM 分版本；双面丝印。v1：初版。**v2.1 板尺寸、器件、BOM 都不变**（四份分版本 BOM 逐字节相同），只改摆放/布线/丝印。
+> **版本 v2.1｜日期 2026-12-20**（相对 v2.0 的改版：电解电容 C2/C4/C6/C8 本体不再贴死端子——端子整排拉开到 ≥1.0 mm、电解上移到端子与 0805 行之间并离端子 ≥2.0 mm，顺带拉开 J1↔J2 / J2↔J3 / J4↔J5 / J5↔J6 / Q1↔D1 的本体间隙、把会被 ESP32 模块盖住的 R_G/R_PD/H1 挪开；新增 `bodyclear.js` 同面本体间隙门禁和 `silkcheck.js` 丝印可读性门禁；底层丝印 mirror 标志按 Gerber 实测更正为 false；板名丝印改 `v2.1`；J4~J6 底层标签改用 CENTER 锚点、不再压焊盘）。v2.0（2026-12-20）：高器件与接线端子移到背面装配、板子背面朝上使用；BOM 分版本；双面丝印。v1：初版。**v2.1 板尺寸、器件、BOM 都不变**（四份分版本 BOM 逐字节相同），只改摆放/布线/丝印。
 
 状态：**脚本生成 + 客户端 4.1.128 无头复核完成**。全部可采购器件已换成立创商城标准件（带 LCSC 编号、官方符号 / 封装 / 3D），仅 M3 安装孔保留内联封装；原理图 + 摆放 + 布线 + 底层 GND 铺铜 + 双面丝印由脚本生成。本地铺铜后 DRC 0 错 0 警、同面本体间隙（含 ESP32 模块包络）0 违例、原理图↔PCB 网表一致；客户端里完成原理图→PCB 更新、铺铜重建、客户端 DRC 0 条、保存、焊盘/网表/装配面核对、导出 Gerber 的底层丝印可读性核对，并从客户端导出 Gerber / BOM / PDF / PNG / 坐标 / 网表到 `client-out/`。
 
@@ -53,7 +53,7 @@ sh client/review.sh                                                         # 10
 | 05 | `client/steps/05-export-one.js` | 导出 Gerber / BOM（转 UTF-8）/ 网表 / 坐标 xlsx / PCB PDF / 原理图 PDF+PNG 直接写盘到 `client-out/` |
 | 06 | `client/steps/06-pcb-image.js` | 按层过滤后导出 PCB 顶层/底层 PNG（`client-out/esp32-shield-pcb-top.png` / `-bottom.png`）；有 `sips`（macOS）时再把底层图左右镜像成 `-bottom-view.png`（= 实物板底视角） |
 | 07 | `client/steps/07-padcheck.js` + `client/verify.js` | 读回客户端 95 个焊盘坐标/网络、29 个元件；与 `geo.json` / `design.json` / 客户端网表 / BOM 逐项核对 |
-| 07b | `client/silkcheck.js`（v2.1） | 工程里底层/顶层 STRING 和底层位号 ATTR 的 `mirror` 必须全为 false；解析导出 Gerber 的 GBO / GTO 字形：底层「J1 POWER IN」最左字形必须是镜像的 N（镜像字 → 板底可读），顶层「J10 ESP32 LEFT」最左必须是正向的 J |
+| 07b | `client/silkcheck.js`（v2.1） | ① 工程里底层/顶层 STRING 和底层位号 ATTR 的 `mirror` 必须全为 false；② 解析导出 Gerber 的 GBO / GTO 字形：底层「J1 POWER IN」最左字形必须是镜像的 N（镜像字 → 板底可读），顶层「J10 ESP32 LEFT」最左必须是正向的 J；③ Gerber 级 D011：GTO ↔ 顶层/多层焊盘、GBO ↔ 底层/多层焊盘，焊盘矩形内不得有任何丝印笔画（背面件焊盘区两面都必须是 0） |
 | 收尾 | 本地 `drc.js` → `drc.json`，`bodyclear.js --quiet` | 客户端保存后的 `proj/` 再跑一遍本地 DRC 和本体间隙门禁，连同 silkcheck 一起进 GATE |
 
 `client/verify.js` 的核对项：95 焊盘坐标（±0.6 mil）与网络 0 不符；**29 个元件装配面 layer 全对（背面 15 = J1..J9/Q1/D1/C2/C4/C6/C8，正面 14 = J10/J11/0805/轴向电阻/安装孔）**；18 个网络 ↔ `design.json` 逐网络一致；25 个商城件的客户端网表 `Supplier Part` 与 `design.json` 的 `lcsc` 一致；BOM 必须是合法 UTF-8、表头有 `Supplier Part`、除安装孔 H1..H4 外每行都有 LCSC 编号。GATE = 02 导入/保存成功且无「非 GND 未连线」错误 + 03 重建后 DRC 0 条、铺铜 1 个、GND 21 焊盘 + 04 NC 标记 21 个 + bodyclear 0 违例 + silkcheck 通过。
@@ -72,7 +72,7 @@ sh client/review.sh                                                         # 10
 | 客户端 04：21 个 NC 引脚全部有 no-connect 标记（J10 8 + J11 9 + H1..H4 4）；ERC 1 条警告 `ATTRMATCHCODE`（位号 R_PD，与 `build.json` 的 schDrc 一致，非电气错误） | 通过 |
 | 客户端 07 + `verify.js`：焊盘 95/95 坐标/网络 0 不符；**装配面 29/29 元件 layer 全对（背面 15 / 正面 14）**；网表 18 网 0 差异、元件 29；LCSC 核对 25 件；BOM UTF-8 18 行（17 行带 LCSC，H1..H4 安装孔无 LCSC）；分版本 BOM 4 份与 v2.0 逐字节相同 | 通过 |
 | 针序翻转核对：J10/J11 排母 angle=180，pin1 在右端 x=1700（方焊盘）、pin15 在左端 x=300（v2.1 未动）；客户端读回焊盘坐标一致，72 个走线端点落在同网焊盘（0 错配），关键脚逐脚有走线 | 通过 |
-| **`silkcheck.json`（v2.1）**：工程底层 STRING 63 条 / 顶层 36 条 / 底层位号 ATTR 15 条的 `mirror` 全为 false；导出 Gerber 底层 GBO「J1 POWER IN」最左字形 = 镜像的 N（14.9 mil / 3 段）→ 镜像字、板底可读；顶层 GTO「J10 ESP32 LEFT」最左 = 正向的 J（10.6 mil / 9 段） | 通过 |
+| **`silkcheck.json`（v2.1）**：工程底层 STRING 63 条 / 顶层 36 条 / 底层位号 ATTR 15 条的 `mirror` 全为 false；导出 Gerber 底层 GBO「J1 POWER IN」最左字形 = 镜像的 N（14.9 mil / 3 段）→ 镜像字、板底可读；顶层 GTO「J10 ESP32 LEFT」最左 = 正向的 J（10.6 mil / 9 段）；**焊盘区丝印笔画：GTO 95 个焊盘 0 段、GBO 85 个焊盘 0 段**（背面件焊盘区两面都是 0；v2.1 首版 J4~J6 标签压焊盘时这一项报 140 段 / 9 个焊盘） | 通过 |
 | 原理图 PDF：客户端 `Merged sheet` 导出为 ZIP，`review.sh` 解包为真正 PDF（%PDF-1.4 头，10872084 bytes） | 通过 |
 
 客户端导出成品（全部在 `client-out/`）：
@@ -247,23 +247,24 @@ v2.1 因端子/电解/电阻挪位而改的车道：
 
 `post.js` 在 build 之后给 `proj/pcb/PCB1.epcb2` 主文档追加两面 STRING + POLY 并整理位号。**STRING 和底层位号 ATTR 的 `mirror` 一律 false**（v2.1 更正）：用客户端实测（复制工程、把个别底层 STRING 的 mirror 改成 false 再导出 Gerber 逐字形比对），4.1.128 的 Gerber 里所有层都在同一「从正面透视」的坐标系里，`mirror=true` 的底层文字在 Gerber 里是**正向**的 → 实物从板底看是反的（v2.0 及以前就是这样，工具链 format-reference.md:330 的说法与实测相反）；`mirror=false` 才是镜像字 → 板底可读。`review.sh` 里的 `client/silkcheck.js` 对每次导出的 Gerber 复核这一点。底层 STRING 63 条、顶层 36 条。
 
-**看图注意**：`client-out/esp32-shield-pcb-bottom.png` 是「从正面透视」的坐标视图（x/y 与 design.json 相同），底层文字在图里是镜像的——这是对的；`esp32-shield-pcb-bottom-view.png`（左右镜像）才是实物板底视角，文字正向（J4~J6 在左侧、J1 在右下）。人工看板底请用 `-bottom-view.png`。
+**看图注意**：`client-out/esp32-shield-pcb-bottom.png` 是「从正面透视」的坐标视图（x/y 与 design.json 相同），底层文字在图里是镜像的——这是对的；`esp32-shield-pcb-bottom-view.png`（左右镜像）才是实物板底视角，文字正向（J4~J6 在左侧、J1 在右下）。人工看板底请用 `-bottom-view.png`。两张 PNG 里焊盘内的白色引脚号 / 网络名（"1..5"、"24V/GND"…）和走线旁的网络名都是客户端编辑器的显示层文字（随 Multi-Layer 焊盘一起画，板底视角里是反的），**不在 Gerber 里**：`silkcheck.js` 按焊盘矩形逐段扫 GTO / GBO 都是 0 笔画，本项目的封装文档也没有焊盘级 ATTR，所以不需要（也没有）去隐藏它们。
 
 顶层（layer 3，正面）：
 
 - J10/J11 每针外侧竖排文字：针名 + 网络短名（未用针 `IO34 NC` / `VIN NC` 等；J10 pin1 在右端 x=1700、上方紧贴 R_SER.1 焊盘放不下长标签，只标 `EN`），行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`；标签从右端（pin1）起排，方向随排母翻转同步；USB 端 `USB` + 指向左板边的 POLY 箭头。
-- `0R`（R_SER）、`DNP`（C_SER）装配提示；板名 `iWinder ESP32-SHIELD 30P v1` 在 y=100 居中。
+- `0R`（R_SER）、`DNP`（C_SER）装配提示；板名 `iWinder ESP32-SHIELD 30P v2.1` 在 y=100 居中（v2.1 改；`post.js` 查重用正则 `^iWinder ESP32-SHIELD 30P v\d` + 底层标题 `J1 POWER IN`，旧版 v1 板名的工程也能认出「已追加」）。
 
 底层（layer 4，背面端子/高器件，每孔网络名 + 1 号标记 + 用途；mirror=false，从板底看正向可读）：
 
 - J1/J2/J3/J9：孔位标签 y=315 + 标题 y=445（`J1 POWER IN`、`J2 STEPPER DRV8825`、`J3 MOTOR`、`J9 L298N SPARE`，现在露在端子本体上沿 407.6 与电解本体下沿 497.5 之间；v2.0 的 y=375 压在端子本体轮廓里），1 号孔标记 y=185。
-- J4/J5/J6：标签在焊盘左侧 x=3550（RIGHT_MIDDLE）+ 标题；J7 顶边标签 y=2680 + 标题 y=2745 `J7 AS5600` + 1 号标记 y=2520；J8 舵机线序 `SIG + -`（y=2565）+ `J8 SERVO 2.54` + 1 号标记 y=2440。
+- J4/J5/J6：标签 + 标题在焊盘左侧（文字右缘停在 x=3550，焊盘左缘 3595 之外；**用 CENTER_MIDDLE 锚点、中心放在 3550 − 字宽/2**）+ 1 号标记在 pin1 焊盘正下方；J7 顶边标签 y=2680 + 标题 y=2745 `J7 AS5600` + 1 号标记 y=2520；J8 舵机线序 `SIG + -`（y=2565）+ `J8 SERVO 2.54` + 1 号标记 y=2440。
+- **底层锚点规则**：mirror=false 时客户端把文字框绕锚点左右翻转，`RIGHT_MIDDLE`/`LEFT_*` 的字会跑到锚点另一侧——v2.1 首版的 J4~J6 标签（RIGHT_MIDDLE @3550）就是这样翻到焊盘上、盖住了 9 个焊盘，本地 D011（按不翻转的估算字框）和客户端 DRC 都没报，是 `silkcheck.js` 的 Gerber 级焊盘区检查查出来的。所以底层只用 `CENTER_*` 锚点，`post.js` selfCheck 拒绝底层出现 LEFT/RIGHT 锚点。
 - Q1（背面）`G D S` + `Q1 IRLB8721`；D1（背面，y=2070）`D1 1N5822`（y=2215，本体上方、Q1 焊盘下方）+ 阴极带 POLY（x=3215，y 2180..2360，靠 D1.2 = 12V 一侧）。
 - 四个电解 `C2 100uF` / `C4 220uF` / `C6 470uF` / `C8 100uF`（y=880，电解上方）+ 1 脚标记（脚 1 焊盘下方、本体圆之外，y 按圆在该 x 处的下缘算）；库封装自带的 `+` / `−` 极性丝印仍在脚 1 / 脚 2 旁。
 
 位号 ATTR：隐藏 J1..J11/Q1/D1/C2/C4/C6/C8/H1..H4 位号（用上面丝印代替）；背面件的 ATTR 同步改层 4（mirror=false）；R_G/R_PD 位号横排在左端焊盘左侧 (2340, 1320/1480)；R_SER/C_SER 不变；C1/C3/C5/C7 位号在焊盘下方 y=725（x=860/1175/1512/1810，避开同一高度的 GND/5V 过孔；按客户端归一化的 `LEFT_BOTTOM` 锚点写坐标）。
 
-丝印自检：`post.js` 按 `drc.js` 同一套 0.6em × 0.7em 字宽估算检查**两面** STRING + 正面位号 ↔ 对应层焊盘（顶层→1/12，底层→2/12）/ 过孔 / 同层丝印 / 板边（≥20mil），本地 DRC `D011` 0 条；客户端 DRC 重建后 0 条；`silkcheck.js` 再核对导出 Gerber 里底层字是镜像字、顶层字是正向字。`-bottom-view.png` 已目检文字正向可读。真实字形宽度以客户端渲染/实物为准。
+丝印自检：`post.js` 按 `drc.js` 同一套 0.6em × 0.7em 字宽估算检查**两面** STRING + 正面位号 ↔ 对应层焊盘（顶层→1/12，底层→2/12）/ 过孔 / 同层丝印 / 板边（≥20mil），本地 DRC `D011` 0 条；客户端 DRC 重建后 0 条；`silkcheck.js` 再核对导出 Gerber 里底层字是镜像字、顶层字是正向字，并且两面丝印都没有笔画进到焊盘矩形内（Gerber 级 D011）。`-bottom-view.png` 已目检文字正向可读、J4~J6 标签在焊盘一侧不压焊盘。真实字形宽度以客户端渲染/实物为准。
 
 ## 遗留 / 只能手动确认的项
 
@@ -280,5 +281,5 @@ v2.1 因端子/电解/电阻挪位而改的车道：
 11. **ESP32 模块包络是保守假设**（见「板与摆放」）：长 51.5 / 宽 28.5 mm、USB 端 PCB 边距首针 3.0 mm、USB 头再外凸 5 mm、其余算到天线端。现在的正面器件离包络最近 2.41 mm（R_SER），R_G/R_PD/H1 都 ≥ 5.6 mm，实物尺寸偏差 1~2 mm 也不会压到；量到实物后可改 `bodyclear.js` 的 `MODULE` 常量收紧。
 12. **安装孔螺钉头/垫片没纳入门禁**：`bodyclear.js` 只按焊盘 ⌀160 mil 算安装孔本体。M3 盘头/垫片 ⌀6~7 mm 时，H2 与 J4 本体 bbox 3.43 mm、H1 与 J1 本体 8.95 mm、H4 与 J7 5.40 mm，螺钉头不会顶到端子塑料，但垫片外缘可能贴近 J4 / J7 本体一角，装配时留意；四孔位置为 (100,840) / (3800,100) / (100,2700) / (3800,2700)，不再左右对称，装外壳前核对。
 13. **底层丝印看图**：`esp32-shield-pcb-bottom.png` 是正面透视坐标视图，底层文字镜像是对的；看板底用 `esp32-shield-pcb-bottom-view.png`。在 GUI 里把板子翻到板底视角时文字也是正的；如果在某个 Gerber 查看器里按「底层镜像显示」打开 GBO，看到的是镜像字——那是查看器又镜像了一次，属于正常。
-14. **板名丝印仍是 `iWinder ESP32-SHIELD 30P v1`**：v2.1 只改摆放不改型号，没有改板名；要标成 v2.1 的话改 `post.js` 的 `BOARD_NAME` 重跑 `build.sh`（`post.js` 用板名 STRING 做防重复追加的标记，改了名也能正常重跑）。
+14. **板名丝印已改 `iWinder ESP32-SHIELD 30P v2.1`**（`post.js` 的 `BOARD_NAME`）：`post.js` 的防重复追加检查用正则 `^iWinder ESP32-SHIELD 30P v\d` + 底层标题 `J1 POWER IN` 一起判断，带着旧板名（v1）的工程也会被认成「已追加」而拒绝重跑；要换板名就改 `BOARD_NAME` 重跑 `build.sh`。
 15. **电解离端子远了**：bulk 电解 C2/C4/C6/C8 现在离对应端子本体 2.29 mm（C2→J1）/ 3.13 mm（其余→J2），电学上没问题；高频去耦仍靠端子旁的 100nF 0805（C1/C3/C5/C7 没动，每个电解脚 1 与同轨 0805 脚 1 同 x、80/40 mil 竖线直连）。

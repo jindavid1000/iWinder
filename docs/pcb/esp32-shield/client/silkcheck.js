@@ -14,12 +14,17 @@
  *  1) 工程文件 proj/pcb/PCB1.epcb2 主文档：layerId=4（底层丝印）和 layerId=3（顶层丝印）的 STRING、底层 ATTR 一律 mirror=false；
  *  2) 导出的 Gerber（client-out/esp32-shield-gerber.zip）：
  *     - 底层 GBO 里「J1 POWER IN」最左边的字形必须是镜像的 N（宽 ≥9mil），而不是 J（宽 ≤7mil）→ 底层字从板底可读；
- *     - 顶层 GTO 里「J10 ESP32 LEFT」最左边的字形必须是 J（宽 ≤7mil）→ 顶层字仍正向（同时验证本检查方法本身没搞反）。
+ *     - 顶层 GTO 里「J10 ESP32 LEFT」最左边的字形必须是 J（宽 ≤7mil）→ 顶层字仍正向（同时验证本检查方法本身没搞反）；
+ *  3) 焊盘区不得有丝印笔画（Gerber 级的 D011，本地 drc.js 的 D011 只按估算字框查）：顶层 GTO ↔ 顶层/多层焊盘、
+ *     底层 GBO ↔ 底层/多层焊盘，任何丝印笔画进到焊盘矩形内都算违例。客户端 PNG 里焊盘内的白色引脚号/网络名是编辑器
+ *     随 Multi-Layer 焊盘画的显示层文字，不在 Gerber 里（本项目封装文档也没有焊盘级 ATTR），这一项同时把它核实掉：
+ *     背面件（J1~J9/Q1/D1/C2/C4/C6/C8）焊盘区在 GTO 和 GBO 里都必须是 0 笔画。
+ *     v2.1 首版的 J4~J6 标签（RIGHT_MIDDLE 锚点 + mirror=false）被客户端翻到锚点右侧压在焊盘上，就是这一项查出来的。
  */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { E } = require('../post-lib');
+const { E, TOOL } = require('../post-lib');
 
 const dir = path.join(__dirname, '..');
 const PCB_FILE = process.env.SILKCHECK_PCB || path.join(dir, 'proj', 'pcb', 'PCB1.epcb2');          // 环境变量只用于自测
@@ -102,6 +107,7 @@ function expectedRect(rec) {
   return { x1: x - w / 2, x2: x + w / 2, y1: y - h / 2, y2: y + h / 2 };
 }
 const gerber = {};
+let padInk = null;
 if (!fs.existsSync(GERBER)) fail.push(`缺少 ${path.relative(dir, GERBER)}`);
 else {
   for (const [key, c] of Object.entries(CHECK)) {
@@ -124,11 +130,50 @@ else {
   }
 }
 
-const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, gerber, ok: fail.length === 0, fail };
+// ---------- 3) 焊盘区的丝印笔画（Gerber 级 D011） ----------
+if (fs.existsSync(GERBER)) {
+  const { pcbGeometry } = require(path.join(TOOL, 'lib', 'drc'));
+  const pg = pcbGeometry(PCB_FILE);                       // 焊盘真实尺寸/层：layer 1 顶层、2 底层、12 多层
+  const designParts = (JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8')).parts || []);
+  const bottomRefs = new Set(designParts.filter((p) => p.side === 'bottom').map((p) => p.id));
+  const examples = [];
+  for (const [key, c] of Object.entries({ top: { entry: 'Gerber_TopSilkscreenLayer.GTO', layers: [1, 12] }, bottom: { entry: 'Gerber_BottomSilkscreenLayer.GBO', layers: [2, 12] } })) {
+    const pads = pg.pads.filter((p) => c.layers.includes(p.layer));
+    const hitPads = new Map();                            // "REF.num" → 压到的笔画段数
+    let strokesInPads = 0;
+    for (const [a, b] of gerberStrokes(c.entry, true)) {  // 含封装轮廓线：轮廓进焊盘同样算
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const steps = Math.max(1, Math.ceil(len / 2));
+      const touched = new Set();
+      for (let i2 = 0; i2 <= steps; i2 += 1) {            // 沿笔画每 2mil 取样
+        const x = a[0] + (b[0] - a[0]) * i2 / steps; const y = a[1] + (b[1] - a[1]) * i2 / steps;
+        const h2 = pads.find((p) => Math.abs(x - p.x) <= p.w / 2 && Math.abs(y - p.y) <= p.h / 2);
+        if (h2) touched.add(h2);
+      }
+      if (!touched.size) continue;
+      strokesInPads += 1;
+      for (const h2 of touched) {
+        const k = `${h2.ref}.${h2.num}`;
+        hitPads.set(k, (hitPads.get(k) || 0) + 1);
+        if (examples.length < 40) examples.push(`${key} ${c.entry}: 丝印笔画进 ${k}(${h2.net}) 焊盘 @${a.map((v) => v.toFixed(0))}→${b.map((v) => v.toFixed(0))}`);
+      }
+    }
+    const hitBottom = [...hitPads.keys()].filter((k) => bottomRefs.has(k.split('.')[0]));
+    padInk = padInk || {};
+    padInk[key] = { entry: c.entry, padsChecked: pads.length, strokesInPads, padsWithInk: hitPads.size, pads: [...hitPads.keys()],
+      bottomPartPadsWithInk: hitBottom.length, bottomPartPads: hitBottom, examples: examples.filter((h) => h.startsWith(key)) };
+    info(`Gerber ${key === 'bottom' ? '底层 GBO' : '顶层 GTO'} 焊盘区：${pads.length} 个焊盘，压在焊盘矩形内的丝印笔画 ${strokesInPads} 段，涉及焊盘 ${hitPads.size} 个（其中背面件焊盘 ${hitBottom.length} 个${hitBottom.length ? '：' + hitBottom.slice(0, 12).join(' ') : ''}）`);
+    if (strokesInPads) fail.push(`${c.entry} 有 ${strokesInPads} 段丝印笔画压在焊盘上（涉及 ${[...hitPads.keys()].slice(0, 12).join(' ')}）`);
+  }
+  if (padInk.top && padInk.bottom && padInk.top.bottomPartPadsWithInk === 0 && padInk.bottom.bottomPartPadsWithInk === 0) {
+    info('背面件（J1~J9/Q1/D1/C2/C4/C6/C8）焊盘区在 GTO / GBO 里都没有丝印字形：PNG 里焊盘内的引脚号/网络名只是客户端显示层，不进 Gerber');
+  }
+}
+
+const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, gerber, padInk, ok: fail.length === 0, fail };
 fs.writeFileSync(OUT, `${JSON.stringify(result, null, 2)}\n`);
 if (fail.length) {
   console.error(`silkcheck: FAIL（${fail.length} 项）`);
   for (const f of fail) console.error(`  ✗ ${f}`);
   process.exit(1);
 }
-console.log(`silkcheck: PASS——工程 mirror 标志全部 false；Gerber 底层字「${CHECK.bottom.text}」为镜像字（板底可读），顶层字「${CHECK.top.text}」为正向字`);
+console.log(`silkcheck: PASS——工程 mirror 标志全部 false；Gerber 底层字「${CHECK.bottom.text}」为镜像字（板底可读），顶层字「${CHECK.top.text}」为正向字；两面丝印都没有笔画压在焊盘上（背面件焊盘区 GTO/GBO 均无字形）`);

@@ -231,8 +231,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 58494,
-  "generatedAt": "2026-12-20T09:51:54.681Z",
+  "elapsed_ms": 56738,
+  "generatedAt": "2026-12-20T10:09:54.753Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -251,8 +251,8 @@
           {
             "name": "R_PD($1I20)",
             "designator": null,
-            "sheet": "36fd91c085bab63c",
-            "id": "ab13d0c1a950957b"
+            "sheet": "17b9d6834d4acf2c",
+            "id": "9b66d6b03bdb8888"
           }
         ]
       }

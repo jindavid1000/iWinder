@@ -8,7 +8,8 @@
  *     其 ATTR 改底层丝印层 4（借鉴同仓库 power-shield/post.js 的机制，几何参数全用本板自己的；mirror=false）。
  *     背面朝上插装的件：J1..J9 全部接线端子、Q1(MOS 座)、D1(续流二极管)、C2/C4/C6/C8(电解)。
  *     J10/J11 ESP32 排母、0805 贴片、轴向小电阻留正面 layer 1。
- *  2) 双面丝印：底层（layer 4）放背面端子每孔网络名 / 1 号标记 / 用途说明，Q1 G/D/S、D1 阴极带、
+ *  2) 双面丝印：底层（layer 4）放背面端子每孔网络名 / 1 号标记 / 用途说明（J4~J6 标签用 CENTER_MIDDLE 锚点把右缘
+ *     停在 x=3550，避开焊盘），Q1 G/D/S、D1 阴极带、
  *     四个电解的位号/容量（y=880）+ 1 脚标记；顶层（layer 3）保留 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示。
  *  3) 位号整理：隐藏与标签重复/压焊盘的位号；正面小器件位号横排移到器件旁空位。
  *
@@ -30,11 +31,13 @@ const FS = 40;            // 针位 / 端子标签字号（mil）
 const STROKE = 6;
 const FS_BIG = 60;        // 板名
 const STROKE_BIG = 8;
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v1';
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.1';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
 const LAYER_TOP = 3;
 const LAYER_BOT = 4;
+const BOARD_NAME_RE = /^iWinder ESP32-SHIELD 30P v\d/;   // v1 / v2.x 板名都算「已追加」
+const SILK_MARK = 'J1 POWER IN';            // post.js 自己追加的底层标题，和板名一起作为「已经追加过」的标记
 
 // ESP32 DevKit V1 30pin 针名（与 gen.js 的 JL / JR 同序；GPIO 简写为 IO）
 const JL = ['EN', 'VP36', 'VN39', 'IO34', 'IO35', 'IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO12', 'IO13', 'GND', 'VIN'];
@@ -109,12 +112,16 @@ const TERMS_RIGHT = [
   ['J5', ['3V3', 'LIM_R', 'GND'], 'J5 LIMIT-R'],
   ['J6', ['3V3', 'HALL_SIG', 'GND'], 'J6 HALL'],
 ];
+// 注意：底层文字 mirror=false 时，客户端把文字框绕「锚点」左右翻转——RIGHT_MIDDLE 的字会翻到锚点右边、压在焊盘上
+// （v2.1 首版就是这样，J4~J6 的标签盖住了焊盘）。所以底层一律用 CENTER_* 锚点：这里把中心放在 x = 3550 − 字宽/2，
+// 文字右缘仍停在 3550（J 列焊盘左缘 3595 之外）；selfCheck 拒绝底层用 LEFT_*/RIGHT_* 锚点。
 for (const [ref, labels, title] of TERMS_RIGHT) {
   const ys = labels.map((_, k) => padX(ref, k + 1)[1]);
-  labels.forEach((t, k) => B(center(3550, ys[k], t, FS, 'RIGHT_MIDDLE')));
-  B(center(3550, (ys[0] + ys[1]) / 2, title, FS, 'RIGHT_MIDDLE'));
-  // 1 号孔标记：pin1 在最低 y，标在焊盘下方
-  B(center(3620, ys[0] - 95, '1', 36, 'CENTER_TOP'));
+  const leftOfPads = (y, t) => B(center(3550 - textW(t, FS) / 2, y, t));
+  labels.forEach((t, k) => leftOfPads(ys[k], t));
+  leftOfPads((ys[0] + ys[1]) / 2, title);
+  // 1 号孔标记：pin1 在最低 y，标在焊盘正下方
+  B(center(padX(ref, 1)[0], ys[0] - 95, '1', 36, 'CENTER_TOP'));
 }
 // J7 在顶边、旋转 180°（pin1 在右）：孔位标签在焊盘上方，标题再上一行
 for (const [k, t] of ['3V3', 'SDA', 'SCL', 'GND'].entries()) B(center(padX('J7', k + 1)[0], 2680, t, FS, 'CENTER_BOTTOM'));
@@ -178,6 +185,8 @@ function selfCheck(geo) {
       if (overlaps(it.rect, vr)) problems.push(`silk "${it.label}" overlaps via (${v.net}) at ${v.x},${v.y}`);
     }
   }
+  // 底层文字只能是 CENTER_* 锚点（见 TERMS_RIGHT 处的说明）；估算框 stringRect 不考虑 mirror 翻转
+  for (const s2 of bot) if (!/^CENTER/.test(s2.origin || 'CENTER_MIDDLE')) problems.push(`底层丝印 "${s2.text}" 用了 ${s2.origin} 锚点（mirror=false 时文字框会翻到锚点另一侧），请改用 CENTER_*`);
   for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) {
     if (items[i].layer !== items[j].layer) continue;
     if (overlaps(items[i].rect, items[j].rect)) problems.push(`silk "${items[i].label}" overlaps silk "${items[j].label}" (L${items[i].layer})`);
@@ -191,7 +200,8 @@ function selfCheck(geo) {
 
 function main() {
   const doc = new PcbDoc();
-  if (doc.records.some((r) => r.type === 'STRING' && r.body && r.body.text === BOARD_NAME)) {
+  const appendedBefore = (r) => r.type === 'STRING' && r.body && (BOARD_NAME_RE.test(r.body.text) || r.body.text === SILK_MARK);
+  if (doc.records.some(appendedBefore)) {
     console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
     process.exit(1);
   }

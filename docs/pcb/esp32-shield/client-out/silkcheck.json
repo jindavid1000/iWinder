@@ -54,6 +54,91 @@
       "ok": true
     }
   },
-  "ok": true,
-  "fail": []
+  "padInk": {
+    "top": {
+      "entry": "Gerber_TopSilkscreenLayer.GTO",
+      "padsChecked": 95,
+      "strokesInPads": 0,
+      "padsWithInk": 0,
+      "pads": [],
+      "bottomPartPadsWithInk": 0,
+      "bottomPartPads": [],
+      "examples": []
+    },
+    "bottom": {
+      "entry": "Gerber_BottomSilkscreenLayer.GBO",
+      "padsChecked": 85,
+      "strokesInPads": 140,
+      "padsWithInk": 9,
+      "pads": [
+        "J4.1",
+        "J4.2",
+        "J4.3",
+        "J5.1",
+        "J5.2",
+        "J5.3",
+        "J6.1",
+        "J6.2",
+        "J6.3"
+      ],
+      "bottomPartPadsWithInk": 9,
+      "bottomPartPads": [
+        "J4.1",
+        "J4.2",
+        "J4.3",
+        "J5.1",
+        "J5.2",
+        "J5.3",
+        "J6.1",
+        "J6.2",
+        "J6.3"
+      ],
+      "examples": [
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3620,433→3608,433",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3608,433→3615,424",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3615,424→3611,424",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3611,424→3609,423",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3609,423→3608,422",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3608,422→3607,419",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3607,419→3607,417",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3607,417→3608,414",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3608,414→3610,412",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3610,412→3614,410",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3614,410→3617,410",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3617,410→3620,412",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3620,412→3621,413",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3621,413→3622,415",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.1(3V3) 焊盘 @3596,433→3588,410",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3659,633→3659,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3659,610→3646,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3635,633→3635,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3624,633→3624,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3624,633→3616,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3607,633→3616,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3607,633→3607,610",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.2(LIM_L) 焊盘 @3596,603→3577,603",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3605,827→3606,830",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3606,830→3608,832",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3608,832→3610,833",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3610,833→3615,833",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3615,833→3617,832",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3617,832→3619,830",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3619,830→3620,827",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3620,827→3621,824",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3621,824→3621,819",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3621,819→3620,816",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3620,816→3619,814",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3619,814→3617,812",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3617,812→3615,810",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3615,810→3610,810",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3610,810→3608,812",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3608,812→3606,814",
+        "bottom Gerber_BottomSilkscreenLayer.GBO: 丝印笔画进 J4.3(GND) 焊盘 @3606,814→3605,816"
+      ]
+    }
+  },
+  "ok": false,
+  "fail": [
+    "Gerber_BottomSilkscreenLayer.GBO 有 140 段丝印笔画压在焊盘上（涉及 J4.1 J4.2 J4.3 J5.1 J5.2 J5.3 J6.1 J6.2 J6.3）"
+  ]
 }
