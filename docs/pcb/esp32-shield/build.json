@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/design.json",
   "name": "esp32-shield-30p",
   "schematic": {
     "parts": 29,
@@ -231,8 +231,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 56738,
-  "generatedAt": "2026-12-20T10:09:54.753Z",
+  "elapsed_ms": 60353,
+  "generatedAt": "2026-12-20T13:07:23.038Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -251,8 +251,8 @@
           {
             "name": "R_PD($1I20)",
             "designator": null,
-            "sheet": "17b9d6834d4acf2c",
-            "id": "9b66d6b03bdb8888"
+            "sheet": "d4401021338eae9d",
+            "id": "0173f9fe5afc625d"
           }
         ]
       }
@@ -353,7 +353,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
