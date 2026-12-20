@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * post.js — build.js（及 pour.js）之后，给 PCB **顶层丝印（layerId 3）** 追加文字/图形并整理位号。
+ *
+ *   node post.js            # 追加 STRING / POLY 记录到 proj/pcb/PCB1.epcb2 主文档末尾
+ *
+ * design.json 没有丝印字段，build.js --force 会重写 proj/，所以每次 build 后都要重跑本脚本。
+ * 记录格式按 docs/pcb/tools/easyeda-eprj3-skill/docs/format-reference.md（STRING / POLY），
+ * ticket 取文件内最大值 +1 递增，id 为未用过的 16 位十六进制串（post-lib.js）。
+ *
+ * 内容：
+ *  - J10/J11 每个针位旁（两排外侧、竖排文字）：ESP32 针名 + 本板网络名，如 "IO26 STEP" "3V3" "EN NC"
+ *  - USB 端："USB" + 指向左板边的 POLY 箭头
+ *  - 每个端子：位号 + 模块名（如 "J2 STEPPER DRV8825"）和每个孔位的标签（如 "24V GND 3V3 EN DIR STEP"）
+ *  - Q1 "G D S"；D1 "D1 1N5822" + 阴极带（POLY 竖条，靠近 D1.2 = 阴极 = 12V）；板名
+ *  - 位号（Designator ATTR）：J1..J11/Q1/D1/H1..H4 的位号与上面的标签重复或压在焊盘/安装孔上 → 隐藏；
+ *    R_G/R_PD/R_SER/C_SER/C1..C8 的位号默认竖排放在器件中心、压焊盘 → 改为横排放到器件旁空位
+ * 写盘前按本地 DRC 同一套估算（drc.js stringRect：0.6em × 0.7em）自检丝印↔焊盘/过孔/丝印重叠，
+ * 写盘后再跑一遍 runDrc / runValidate。
+ */
+const fs = require('fs');
+const path = require('path');
+const { PcbDoc, silkString, silkPoly, TOOL, BOARD } = require('./post-lib');
+const { pcbGeometry, stringRect } = require(path.join(TOOL, 'lib', 'drc'));
+const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
+const G = require(path.join(TOOL, 'lib', 'geom'));
+
+const FS = 40;            // 针位 / 端子标签字号（mil）
+const STROKE = 6;
+const FS_BIG = 60;        // 板名
+const STROKE_BIG = 8;
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v1';
+const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
+const EM_H = 0.7;
+
+// ESP32 DevKit V1 30pin 针名（与 gen.js 的 JL / JR 同序；GPIO 简写为 IO）
+const JL = ['EN', 'VP36', 'VN39', 'IO34', 'IO35', 'IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO12', 'IO13', 'GND', 'VIN'];
+const JR = ['IO23', 'IO22', 'TX0', 'RX0', 'IO21', 'IO19', 'IO18', 'IO5', 'TX2', 'RX2', 'IO4', 'IO2', 'IO15', 'GND', '3V3'];
+const NET_SHORT = { STEP_PULSE: 'STEP', STEP_DIR: 'DIR', STEP_EN: 'EN', HALL_SIG: 'HALL', SERVO_SIG: 'SERVO', PWM_IO4: 'PWM' };
+const shortNet = (net) => NET_SHORT[net] || net;
+
+const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), 'utf8'));
+const pinsOf = (ref) => (design.parts.find((p) => p.id === ref) || {}).pins || {};
+const textW = (text, size) => text.length * size * EM_W;
+const textH = (size) => size * EM_H;
+
+// 竖排（angle 90）文字：origin LEFT_BOTTOM，锚点是文字的左下角（旋转后文字从锚点向上延伸，字高向 -x）
+const column = (xCenter, yBottom, text, size = FS) => ({ text, x: xCenter + textH(size) / 2, y: yBottom, size, stroke: STROKE, origin: 'LEFT_BOTTOM', angle: 90 });
+const center = (x, y, text, size = FS, origin = 'CENTER_MIDDLE') => ({ text, x, y, size, stroke: size === FS_BIG ? STROKE_BIG : STROKE, origin, angle: 0 });
+
+const strings = [];
+const polys = [];
+
+// ---------- J10 / J11 针位标签 ----------
+const J10 = pinsOf('J10'); const J11 = pinsOf('J11');
+for (let i = 1; i <= 15; i += 1) {
+  const x = 300 + (i - 1) * 100;
+  for (const [names, pins, row, yAnchor] of [[JL, J10, 2250, 2310], [JR, J11, 1250, 1190]]) {
+    const net = pins[i] || 'NC';
+    const name = names[i - 1];
+    const label = net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`);
+    // J10（y=2250）标签在排上方，从 y=2310 向上；J11（y=1250）标签在排下方，顶端贴 y=1190 向下
+    strings.push(row === 2250 ? column(x, yAnchor, label) : column(x, yAnchor - textW(label, FS), label));
+  }
+}
+strings.push(center(1930, 2250, 'J10 ESP32 LEFT'));
+strings.push(center(1930, 1250, 'J11 ESP32 RIGHT'));
+
+// ---------- USB 端：文字 + 指向左板边的箭头 ----------
+strings.push(center(215, 1750, 'USB', FS_BIG, 'LEFT_MIDDLE'));
+polys.push({ width: 8, path: [180, 1772, 'L', 100, 1772, 100, 1792, 30, 1750, 100, 1708, 100, 1728, 180, 1728, 180, 1772] });
+
+// ---------- 端子：孔位标签（y=315，焊盘上方）+ 位号/模块名（y=375）----------
+// [位号, 孔位标签, 位号+模块名, 标题中心 x（默认取首末孔中点）, 标题 y（默认 375）]
+const TERMS_BOTTOM = [
+  ['J1', ['24V', '12V', '5V', '3V3', 'GND'], 'J1 POWER IN'],
+  // J2 标题右移并抬高，避开 J11.15 的 3V3 过孔 (1700,352) 和 C8.2 焊盘
+  ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825', 1720, 384],
+  ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
+  ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],
+];
+const GEO = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
+const padX = (ref, i) => GEO.footprints.find((f) => f.ref === ref).pads.find((p) => String(p.num) === String(i)).boardAt;
+for (const [ref, labels, title, tx, ty] of TERMS_BOTTOM) {
+  labels.forEach((t, k) => { const [x] = padX(ref, k + 1); strings.push(center(x, 315, t, FS, 'CENTER_BOTTOM')); });
+  const xs = labels.map((_, k) => padX(ref, k + 1)[0]);
+  strings.push(center(tx !== undefined ? tx : (xs[0] + xs[xs.length - 1]) / 2, ty !== undefined ? ty : 375, title));
+}
+// 右列端子：标签在焊盘左侧（RIGHT_MIDDLE），位号/模块名放在相邻两孔之间的高度
+const TERMS_RIGHT = [
+  ['J4', ['3V3', 'LIM_L', 'GND'], 'J4 LIMIT-L'],
+  ['J5', ['3V3', 'LIM_R', 'GND'], 'J5 LIMIT-R'],
+  ['J6', ['3V3', 'HALL_SIG', 'GND'], 'J6 HALL'],
+  ['J7', ['3V3', 'SDA', 'SCL', 'GND'], 'J7 AS5600'],
+];
+for (const [ref, labels, title] of TERMS_RIGHT) {
+  const ys = labels.map((_, k) => padX(ref, k + 1)[1]);
+  labels.forEach((t, k) => strings.push(center(3550, ys[k], t, FS, 'RIGHT_MIDDLE')));
+  strings.push(center(3550, (ys[0] + ys[1]) / 2, title, FS, 'RIGHT_MIDDLE'));
+}
+// J8 舵机端子：孔位标签在焊盘上方，位号/模块名再上一行
+for (const [k, t] of ['SERVO_SIG', '5V', 'GND'].entries()) strings.push(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
+strings.push(center(2400, 2640, 'J8 SERVO'));
+
+// ---------- Q1 / D1 / 板名 ----------
+for (const [k, t] of ['G', 'D', 'S'].entries()) strings.push(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
+strings.push(center(2600, 2120, 'Q1 IRLB8721'));
+strings.push(center(3080, 2346, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
+polys.push({ width: 8, path: [3215, 2210, 'L', 3215, 2390] });   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
+strings.push(center(3000, 448, BOARD_NAME, FS_BIG));
+
+// ---------- 位号 ATTR 整理 ----------
+const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1', 'H1', 'H2', 'H3', 'H4'];
+const MOVE_REFS = {   // 位号 → 横排中心（器件旁空位，避开焊盘）
+  R_G: [2300, 1960], R_PD: [2300, 1660], R_SER: [1900, 2560], C_SER: [1800, 2600],
+  C1: [700, 670], C3: [870, 670], C5: [1040, 670], C7: [1210, 670],
+  C2: [750, 365], C4: [960, 365], C6: [1170, 365], C8: [1380, 365]
+};
+
+// ---------- 自检：丝印估算框 ↔ 顶层/通孔焊盘、过孔、其他丝印 ----------
+function rectOf(s) { return stringRect({ text: s.text, x: s.x, y: s.y, fontSize: s.size, angle: s.angle || 0, origin: s.origin }); }
+function overlaps(a, b) { return G.rectsOverlap(a, b); }
+function selfCheck(geo) {
+  const problems = [];
+  const items = strings.map((s) => ({ label: s.text, rect: rectOf(s) }));
+  for (const [ref, [x, y]] of Object.entries(MOVE_REFS)) items.push({ label: `desig ${ref}`, rect: rectOf(center(x, y, ref)) });
+  for (const it of items) {
+    for (const p of geo.pads) {
+      if (p.layer !== 1 && p.layer !== 12) continue;
+      const pr = G.rect(p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2);
+      if (overlaps(it.rect, pr)) problems.push(`silk "${it.label}" overlaps pad ${p.ref}.${p.num}`);
+    }
+    for (const v of geo.vias) {
+      const vr = G.rect(v.x - v.width / 2, v.y - v.width / 2, v.x + v.width / 2, v.y + v.width / 2);
+      if (overlaps(it.rect, vr)) problems.push(`silk "${it.label}" overlaps via (${v.net}) at ${v.x},${v.y}`);
+    }
+  }
+  for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) {
+    if (overlaps(items[i].rect, items[j].rect)) problems.push(`silk "${items[i].label}" overlaps silk "${items[j].label}"`);
+  }
+  for (const it of items) {
+    const r = it.rect;
+    if (r.x1 < 20 || r.y1 < 20 || r.x2 > BOARD.width - 20 || r.y2 > BOARD.height - 20) problems.push(`silk "${it.label}" within 20 mil of the board edge`);
+  }
+  return problems;
+}
+
+function main() {
+  const doc = new PcbDoc();
+  if (doc.records.some((r) => r.type === 'STRING' && r.body && r.body.text === BOARD_NAME)) {
+    console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
+    process.exit(1);
+  }
+  const geo = pcbGeometry(doc.file);
+  const problems = selfCheck(geo);
+  if (problems.length) {
+    for (const p of problems) console.error(`  ✗ ${p}`);
+    process.exit(1);
+  }
+  const hidden = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designator' && r.body.parentId && HIDE_REFS.includes(r.body.value),
+    (b) => Object.assign(b, { valueVisible: false }));
+  const moved = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designator' && r.body.parentId && MOVE_REFS[r.body.value],
+    (b) => Object.assign(b, { x: MOVE_REFS[b.value][0], y: MOVE_REFS[b.value][1], angle: 0, origin: 'CENTER_MIDDLE', valueVisible: true }));
+  for (const s of strings) doc.add('STRING', silkString(s));
+  for (const p of polys) doc.add('POLY', silkPoly(p));
+  const n = doc.flush();
+  // 与 build.js 相同的判定口径：design.json 的 nets 线宽下限、NC 引脚、pcb.rules
+  const D = require(path.join(TOOL, 'lib', 'design'));
+  const spec = D.readDesign(path.join(__dirname, 'design.json'));
+  const dr = spec.pcbSpec.rules || {};
+  const { runDrc } = require(path.join(TOOL, 'lib', 'drc'));
+  const drc = runDrc(doc.file, {
+    netWidths: spec.netWidths || {}, noConnect: D.noConnectPins(spec),
+    rules: { clearance: dr.clearance, minTrack: dr.trackWidth, edge: dr.edgeClearance, minDrill: dr.minDrill, minRing: dr.minRing, minAngle: dr.minAngle }
+  });
+  const val = runValidate(path.join(__dirname, 'proj'));
+  console.log(`post.js: +${strings.length} STRING, +${polys.length} POLY (layer 3); designators hidden ${hidden}, moved ${moved}; `
+    + `drc ${drc.errors}E/${drc.warnings}W (D011 ${drc.findings.filter((f) => f.code === 'D011').length}); validate ${val.errors.length}E/${val.warnings.length}W → ${doc.file}`);
+  if (drc.errors || val.errors.length) process.exit(1);
+}
+
+main();

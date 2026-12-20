@@ -54,6 +54,20 @@ class PcbDoc {
     return drop.length;
   }
 
+  /** 就地修改满足 pred 的记录（用在位号 ATTR 的位置/可见性上），立即写盘。 */
+  replace(pred, mutate) {
+    let n = 0;
+    this.lines = this.lines.map((l) => {
+      const r = E.parseRecord(l);
+      if (!r || !pred(r)) return l;
+      const body = mutate(Object.assign({}, r.body));
+      n += 1;
+      return body === null ? l : E.formatRecord(r.head, body);
+    });
+    if (n) E.writeLines(this.file, this.lines);
+    return n;
+  }
+
   flush() {
     if (!this.added.length) return 0;
     E.appendLines(this.file, this.added);

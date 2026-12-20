@@ -1,6 +1,6 @@
-# ESP32 30pin 扩展板（WIP②：布线 + 底层 GND 铺铜，待客户端复核）
+# ESP32 30pin 扩展板（WIP②：布线 + 底层 GND 铺铜 + 丝印文字，待客户端复核）
 
-状态：**routed（脚本生成，未在客户端打开过）**。原理图 + 摆放（WIP①）+ 全部布线 + 底层 GND 铺铜已由脚本生成，本地 DRC（routed 模式）0 错误 0 警告，原理图↔PCB 网表一致。丝印文字在下一微任务（post.js）。
+状态：**routed（脚本生成，未在客户端打开过）**。原理图 + 摆放（WIP①）+ 全部布线 + 底层 GND 铺铜 + 顶层丝印文字已由脚本生成，本地 DRC（routed 模式）0 错误 0 警告，原理图↔PCB 网表一致。
 
 ## 复现
 
@@ -11,17 +11,18 @@ node gen.js --geometry geo.json > design.json                               # 3 
 node route.js                                                               # 4 车道表 → pcb.mode/tracks/vias（写回 design.json）
 node ../tools/easyeda-eprj3-skill/scripts/build.js --design design.json --dir proj --force --report build.json   # 5
 node pour.js                                                                # 6 底层 GND 铺铜（POUR 记录）
-node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json           # 7 铺铜后的 DRC
+node post.js                                                                # 7 顶层丝印文字 + 位号整理
+node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json           # 8 铺铜后的 DRC
 ```
 
-第 5 步的 `build.js` 在铺铜之前跑自己的 DRC，所以 `build.json` 的 `drc` 段固定是「D004 GND 未连满 + D006 无铺铜」并以退出码 1 结束（其余门禁正常）；这是工具链限制（`build.js` 不写 POUR，`design.json` 也没有铺铜字段），不是布线缺陷。铺铜后的权威结果看第 7 步的 `drc.json`。`build.js --force` 会重写 `proj/`，之后必须重跑第 6 步（及之后的 post.js）。
+第 5 步的 `build.js` 在铺铜之前跑自己的 DRC，所以 `build.json` 的 `drc` 段固定是「D004 GND 未连满 + D006 无铺铜」并以退出码 1 结束（其余门禁正常）；这是工具链限制（`build.js` 不写 POUR，`design.json` 也没有铺铜字段），不是布线缺陷。铺铜后的权威结果看第 8 步的 `drc.json`。`build.js --force` 会重写 `proj/`，之后必须重跑第 6、7 步（post.js 发现板名 STRING 已存在会拒绝重复追加）。
 
 最近一次结果：
 
 | 检查 | 结果 |
 | --- | --- |
 | `build.json`（铺铜前）：validate 0/0 · ERC 0/0 · lint 0 错 / 69 警告（L010 原理图短桩提示，WIP① 已有）· netcheck OK 74 脚 · audit ok · DRC 1 错（D004 GND）+ 1 警告（D006） | 符合预期 |
-| `drc.json`（pour.js 之后）：routed 模式 **100/100，0 错误 0 警告**；95 焊盘 / 116 段线 / 23 过孔 / 1 铺铜 | 通过 |
+| `drc.json`（pour.js + post.js 之后）：routed 模式 **100/100，0 错误 0 警告**；95 焊盘 / 116 段线 / 23 过孔 / 1 铺铜 | 通过 |
 | `padcheck.js`（真实多边形门禁：焊盘/孔/过孔/走线间距、同网焊盘重叠）：0 错 0 警告 | 通过 |
 | `netlist.js --audit`：spec 29 件 ↔ 原理图 ↔ PCB 一致，netcheck OK，mechanical OK | 通过 |
 
@@ -90,11 +91,22 @@ GND：底层铺铜覆盖全板（`pour.js`，留板边 20mil，POUR 记录 `POUR
 
 MOS_GATE：R_PD.1 → y=1790 车道 → R_G.2 → 45° → Q1.1。MOTOR_NEG：Q1.2 绕开 Q1.3（y=2200 顶层）到 D1.1，同时底层立柱到 J3.2。RC_NODE：R_SER.2 → y=2620 → 绕开 C_SER.2 → C_SER.1。
 
+## 丝印（post.js，顶层 layerId 3）
+
+`design.json` 没有丝印字段，`build.js` 也不写字符串，所以 `post.js` 在 build 之后直接给 `proj/pcb/PCB1.epcb2` 主文档末尾追加 80 条 STRING + 2 条 POLY（格式按 format-reference.md；ticket 取文件内最大值 +1，id 为未用过的 16 位十六进制串，写盘后再跑一遍 validate / DRC）。字号 40 / 线宽 6（板名 60 / 8），ASCII：
+
+- J10 / J11 每个针位旁、两排外侧竖排（angle 90）：ESP32 针名 + 本板网络名，如 `IO26 STEP` `IO32 LIM_R` `IO27 HALL` `IO21 SDA` `3V3` `GND`，未用针 `EN NC` `IO34 NC`（GPIO 简写为 IO；网络短名 STEP/DIR/EN/HALL/SERVO/PWM）。行尾 `J10 ESP32 LEFT` / `J11 ESP32 RIGHT`。USB 端 `USB` + 指向左板边的 POLY 箭头。
+- 端子：底边 J1/J2/J3/J9 的孔位标签在焊盘上方 y=315，位号 + 模块名在 y=375（`J1 POWER IN`、`J2 STEPPER DRV8825`、`J3 MOTOR`、`J9 L298N SPARE`）；右列 J4..J7 的标签在焊盘左侧（`3V3 LIM_L GND` 等），位号 + 模块名（`J4 LIMIT-L` `J5 LIMIT-R` `J6 HALL` `J7 AS5600`）放在前两孔之间的高度；J8 在焊盘上方（`SERVO_SIG 5V GND`，`J8 SERVO`）。
+- Q1：焊盘上方 `G D S`，下方 `Q1 IRLB8721`；D1：`D1 1N5822` + 阴极带（POLY 竖条，靠 D1.2 = 阴极 = 12V 一侧）；板名 `iWinder ESP32-SHIELD 30P v1` 在右下。
+- 位号（Designator ATTR）：build.js 把每个位号竖排放在器件中心，端子/排母/Q1/安装孔的位号因此压在焊盘上，且与上面的标签重复 → 隐藏 J1..J11、Q1、D1、H1..H4 的位号；R_G / R_PD / R_SER / C_SER / C1..C8 的位号改为横排放到器件旁的空位（R_G 上方、C1 行上方 y=670、C2 行下方 y=365 等）。
+- 本地只按 drc.js 的字宽估算（0.6em × 0.7em）自检丝印↔焊盘 / 过孔 / 丝印两两不重叠、距板边 ≥ 20mil；真实字体宽度、竖排文字的锚点/旋转在客户端的渲染需复核。
+
 ## 本步已知未决 / 只能客户端复核
 
 1. **客户端打开复核**：`.eprj3` 仍未在客户端打开过（WIP① 时屏幕锁定、LCEDA-Pro CLI 起服务失败）。需确认 29 元件 / 116 段线 / 23 过孔 / 1 铺铜，并跑客户端 DRC（阻抗、差分、生产公差等本地不查的规则）。
 2. **铺铜**：POUR 只是区域记录，填充由客户端打开时重建（`keepIsland:false` 删孤岛）。本地 DRC 只按「POUR 多边形盖住 GND 焊盘」判定连通，不证明实际填充连续；需在客户端重建后逐个确认 21 个 GND 焊盘都连上（尤其 R_PD.2 所在的 5V/MOTOR_NEG 立柱之间、J4.3/J5.3/J6.3 所在的 3V3 总线与端子列之间的口袋），以及与走线的间距。
 3. 两排排母之间（y 1250~2250）并非完全无铜：有 4 段底层短纵段（LIM_R / SERVO / HALL / LIM_L 穿过排母间隙）和 x=1600 的 GND 顶层主干；没有横向车道。
-4. `pcb.tracks` 只有正交/45° 折线，无圆弧、无泪滴；丝印文字、NC 标记（no-connect）在客户端补打。
-5. 排母/端子为通孔顶面摆放（`pcb.place` 只放顶层）；端子为插拔式、本体朝板外焊接面，装配朝向需客户端复核。
-6. Gerber / BOM / 坐标文件导出留给下一步。
+4. **丝印在客户端的渲染**：竖排针位标签假设文字绕锚点（LEFT_BOTTOM）旋转 90°，实际字宽/字高与估算有偏差时可能压到相邻焊盘或过孔；客户端 DRC 的「丝印压焊盘 / 压过孔」以实际字形为准。位号 ATTR 被隐藏/移动的清单见上。
+5. `pcb.tracks` 只有正交/45° 折线，无圆弧、无泪滴；NC 标记（no-connect）在客户端补打。
+6. 排母/端子为通孔顶面摆放（`pcb.place` 只放顶层）；端子为插拔式、本体朝板外焊接面，装配朝向需客户端复核。
+7. Gerber / BOM / 坐标文件导出留给下一步。
