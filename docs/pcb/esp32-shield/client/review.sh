@@ -7,7 +7,8 @@
 # 步骤：清残留 socket → 打开工程 → 01 工程信息 → 02 原理图→PCB 更新 + 客户端 DRC → 03 重建铺铜 + 客户端 DRC
 #      → 04 NC 标记 + ERC → 05 导出（Gerber/BOM UTF-8/网表/坐标/PCB PDF/原理图 PDF+PNG）
 #      → 06 PCB 顶层/底层 PNG → 07 焊盘读回 → verify.js 焊盘/网表/BOM 核对
-#      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc.json）
+#      → silkcheck.js 丝印可读性（工程 mirror 标志 + 导出 Gerber 的底层字必须是镜像字）
+#      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc.json）→ bodyclear.js 同面本体间隙复检（bodyclear.json）
 # 每步的原始 JSON 在 client-out/，导出成品也落在 client-out/（esp32-shield-*）。
 # 客户端在 02/03/04 之后会把工程写回 proj/（.eprj3 双向同步）。
 set -u
@@ -83,10 +84,20 @@ if (!v.saved || !fs.existsSync(dest) || !fs.statSync(dest).size) { console.log("
 console.log("image "+process.argv[3]+": wrote "+process.argv[4]+" ("+fs.statSync(dest).size+" bytes, visible layers "+JSON.stringify(v.visibleAfter)+")");' "$LC_OUT/image-$side.json" "$dest" "$side" "client-out/esp32-shield-pcb-$side.png" || status=1
 done
 
+# 板底视角图：06 导出的底层 PNG 是「从正面透视」的坐标视图（底层文字在其中是镜像的，实物从板底看才是正的）；
+# 把它左右镜像就是实物板底视角（文字正向），方便人工看图。sips 只有 macOS 自带，没有就跳过（不影响门禁）。
+if command -v sips >/dev/null 2>&1; then
+  if sips -f horizontal "$OUT/esp32-shield-pcb-bottom.png" --out "$OUT/esp32-shield-pcb-bottom-view.png" >/dev/null 2>&1; then
+    echo "image bottom-view: wrote client-out/esp32-shield-pcb-bottom-view.png（底层图左右镜像 = 板底视角，底层文字正向）"
+  else echo "image bottom-view: sips 失败（忽略，不影响门禁）"; fi
+fi
+
 lc_invoke "$SID" 120000 "$STEPS/07-padcheck.js" "{\"pcb\":\"$PCB\"}" "07-padcheck" || status=1
 node "$DIR/client/verify.js" || status=1
+# 丝印可读性：底层丝印要在 Gerber 里是镜像字，从板底看才是正的（v2.1 更正，见 silkcheck.js 头注释）
+node "$DIR/client/silkcheck.js" || status=1
 
-# 关闭客户端会话后，对客户端保存过的 proj/ 重新跑本地 DRC
+# 关闭客户端会话后，对客户端保存过的 proj/ 重新跑本地 DRC + 同面本体间隙门禁（design.json/geo.json 没变，结果应与 build.sh 一致）
 lc_close "$SID"; SID=""
 if node ../tools/easyeda-eprj3-skill/scripts/drc.js --dir proj --design design.json --json > drc.json; then
   node -e '
@@ -95,8 +106,9 @@ console.log("本地 DRC（客户端保存后）: "+r.mode+"，"+r.errors+" 错 "
 else
   echo "本地 DRC（客户端保存后）: FAILED（详见 drc.json）"; status=1
 fi
+node bodyclear.js --quiet || status=1
 
-# 摘要与门禁
+# 摘要与门禁（含 bodyclear.json / client-out/silkcheck.json）
 node -e '
 const fs=require("fs"); const out=process.argv[1]; const rd=(n)=>{ try { return JSON.parse(fs.readFileSync(out+"/"+n+".json","utf8")).value; } catch { return null; } };
 const info=rd("01-info"), imp=rd("02-import-drc"), pour=rd("03-pour"), nc=rd("04-nc-erc");
@@ -105,13 +117,20 @@ if (info) console.log("工程: pages="+info.pages.map(p=>p.title)+" pcbs="+info.
 if (imp) { console.log("importChanges: "+imp.imported+" 保存:"+imp.saved+" 元件 "+imp.componentsBefore+"→"+imp.componentsAfter+" 位置变化:"+imp.changed.length); console.log("客户端 DRC（铺铜重建前）: "+imp.drcCount+" 条"); const by={}; for (const l of imp.drc) { const k=l.type+" / "+l.rule; by[k]=(by[k]||0)+1; } console.log(JSON.stringify(by)); }
 if (pour) console.log("铺铜重建: pours="+pour.pours.length+" poured="+pour.pouredCount+" fills="+JSON.stringify(pour.pourFills)+" GND焊盘="+pour.gndPads+"（通孔 "+pour.gndPadsThroughHole+" + 0805 "+pour.gndPadsSmd+"） 客户端 DRC（重建后）="+pour.drcCount+" 条（GND "+pour.drcGnd+"，其它 "+pour.drcOther.length+"）");
 if (nc) { console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.skipped.length+" 失败 "+nc.failed.length+" 保存:"+nc.saved); console.log("ERC: "+nc.ercCount+" 条"); for (const l of nc.erc) console.log("  "+(typeof l==="string"?l:JSON.stringify(l))); if (nc.failed.length) console.log("failed: "+nc.failed.join(", ")); }
+let body=null, silk=null;
+try { body=JSON.parse(fs.readFileSync("bodyclear.json","utf8")); } catch { body=null; }
+try { silk=JSON.parse(fs.readFileSync(out+"/silkcheck.json","utf8")); } catch { silk=null; }
+if (body && body.minGapMM) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 背面同面 "+body.minGapMM.bottomSameSide+"mm / 正面同面 "+body.minGapMM.topSameSide+"mm / 0805 "+body.minGapMM.top0805+"mm / 电解↔端子 "+body.minGapMM.elcoTerminal+"mm / 模块↔正面器件 "+body.minGapMM.moduleToTop+"mm / 安装孔↔背面 "+body.minGapMM.holeToBottom+"mm");
+if (silk && silk.gerber) console.log("丝印可读性（silkcheck）: 工程 mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"不是镜像字 ✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"不是正向字 ✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");
 if (!imp || imp.imported!==true || imp.saved!==true || imp.componentsAfter!==29) bad.push("02-import-drc 失败或元件数≠29");
 if (!imp || imp.drc.some((l)=>!(l.type==="Connection Error" && /GND/.test(String(l.msg)+String(l.obj1))))) bad.push("02 客户端 DRC 有非 GND 未连线的错误");
 if (!pour || pour.pouredCount!==1 || pour.gndPads!==21 || pour.drcCount!==0) bad.push("03 铺铜重建后 DRC 未归零 / 铺铜或 GND 焊盘数不符");
 if (!nc || nc.failed.length || nc.marked.length+nc.skipped.length!==21) bad.push("04 NC 标记数量不符或有失败");
+if (!body || body.violations.length || (body.offBoard||[]).length) bad.push("bodyclear 本体间隙违例 "+(body?body.violations.length+" 对":"结果缺失"));
+if (!silk || !silk.ok) bad.push("silkcheck 丝印可读性未通过（底层字必须是从板底可读的镜像字）");
 if (bad.length) { console.log("GATE FAIL: "+bad.join("; ")); process.exit(1); }
-console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 21 焊盘全部连通");
+console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 21 焊盘全部连通；本体间隙 0 违例；底层丝印从板底可读");
 ' "$LC_OUT" || status=1
 exit $status

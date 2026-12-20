@@ -76,7 +76,11 @@ class PcbDoc {
 }
 
 /** 丝印 STRING 记录体（format-reference.md「PCB graphics, STRING」）。layerId 3=顶层丝印 / 4=底层丝印。
- *  format-reference.md:330：底层文字 mirror 必须为 true，从板底看才正向可读（客户端按底层视角渲染）。 */
+ *  mirror 一律 false（v2.1 实测更正，4.1.128）：Gerber 里所有层都在同一"从正面透视"的坐标系里，底层文字要在
+ *  Gerber 里是镜像的，实物从板底看才是正的。用客户端导出 Gerber 逐字形比对过：STRING mirror=true → Gerber 里
+ *  文字是正的 → 板底看是反的（v2.0 及以前就是这样，format-reference.md:330 的说法与实测相反）；
+ *  mirror=false → Gerber 里是镜像的 → 板底可读。client/silkcheck.js 对每次导出的 Gerber 复核这一点。
+ *  注意 client-out/*-pcb-bottom.png 也是"从正面透视"的坐标视图（不是真实板底视角），底层文字在图里是镜像的才对。 */
 function silkString(o) {
   const layerId = o.layer || 3;
   return {
@@ -85,7 +89,7 @@ function silkString(o) {
     fontFamily: 'default', fontSize: o.size, strokeWidth: o.stroke,
     bold: 0, italic: 0,
     origin: o.origin, angle: o.angle || 0,
-    reverse: false, expansion: 0, mirror: layerId === 4 || layerId === 2, locked: false, zIndex: -1
+    reverse: false, expansion: 0, mirror: false, locked: false, zIndex: -1
   };
 }
 

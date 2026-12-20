@@ -1,0 +1,59 @@
+{
+  "mode": "silk-readability",
+  "clientVersion": "4.1.128",
+  "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
+  "file": {
+    "bottomStrings": 63,
+    "topStrings": 36,
+    "bottomAttrs": 15,
+    "badMirror": 0
+  },
+  "gerber": {
+    "bottom": {
+      "text": "J1 POWER IN",
+      "anchor": [
+        560,
+        445
+      ],
+      "origin": "CENTER_MIDDLE",
+      "entry": "Gerber_BottomSilkscreenLayer.GBO",
+      "expectedBox": {
+        "x1": 428,
+        "x2": 692,
+        "y1": 431,
+        "y2": 459
+      },
+      "glyphsInBox": 14,
+      "leftGlyphWidth": 14.9,
+      "leftGlyphSegments": 3,
+      "mirrored": true,
+      "normal": false,
+      "expectMirrored": true,
+      "ok": true
+    },
+    "top": {
+      "text": "J10 ESP32 LEFT",
+      "anchor": [
+        1930,
+        2290
+      ],
+      "origin": "CENTER_MIDDLE",
+      "entry": "Gerber_TopSilkscreenLayer.GTO",
+      "expectedBox": {
+        "x1": 1762,
+        "x2": 2098,
+        "y1": 2276,
+        "y2": 2304
+      },
+      "glyphsInBox": 23,
+      "leftGlyphWidth": 10.6,
+      "leftGlyphSegments": 9,
+      "mirrored": false,
+      "normal": true,
+      "expectMirrored": false,
+      "ok": true
+    }
+  },
+  "ok": true,
+  "fail": []
+}

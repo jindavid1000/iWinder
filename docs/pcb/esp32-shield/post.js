@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（及 pour.js）之后，给 PCB 做三件事：
+ * post.js — build.js（及 pour.js）之后，给 PCB 做三件事（v2.1：丝印跟着重新摆放的端子/电解/D1/电阻挪位，
+ * 底层文字 mirror 改为 false——实测 4.1.128 的 Gerber 里 mirror=false 才是镜像字、从板底看是正的，见 post-lib.js）：
  *
  *  1) 翻面：按 design.json 里 parts[].side='bottom' 的位号，把 COMPONENT.layerId 改 2，
- *     其 ATTR 改底层丝印层 4（借鉴同仓库 power-shield/post.js 的机制，几何参数全用本板自己的）。
+ *     其 ATTR 改底层丝印层 4（借鉴同仓库 power-shield/post.js 的机制，几何参数全用本板自己的；mirror=false）。
  *     背面朝上插装的件：J1..J9 全部接线端子、Q1(MOS 座)、D1(续流二极管)、C2/C4/C6/C8(电解)。
  *     J10/J11 ESP32 排母、0805 贴片、轴向小电阻留正面 layer 1。
  *  2) 双面丝印：底层（layer 4）放背面端子每孔网络名 / 1 号标记 / 用途说明，Q1 G/D/S、D1 阴极带、
- *     四个电解的位号/极性；顶层（layer 3）保留 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示。
+ *     四个电解的位号/容量（y=880）+ 1 脚标记；顶层（layer 3）保留 J10/J11 针名、USB 箭头、板名、R_SER/C_SER 装配提示。
  *  3) 位号整理：隐藏与标签重复/压焊盘的位号；正面小器件位号横排移到器件旁空位。
  *
  *   node post.js
@@ -82,12 +83,14 @@ T(center(1990, 2560, '0R'));
 T(center(1905, 2600, 'DNP'));
 T(center(3000, 100, BOARD_NAME, FS_BIG));
 
-// ---------- 底层：背面端子孔位标签 + 1 号标记 + 用途说明（layer 4，从板底看由客户端按底层视角渲染） ----------
+// ---------- 底层：背面端子孔位标签 + 1 号标记 + 用途说明（layer 4；文字 mirror=false，从板底看正向可读） ----------
 // [位号, 孔位标签, 位号+模块名, 标题中心 x（默认取首末孔中点）, 标题 y（默认 375）]
+// 标题默认在首末孔中点、y=445：端子本体上沿 407.6 与电解本体下沿 497.5 之间（v2.1 电解上移后才露出来；
+// v2.0 的标题 y=375 压在端子本体轮廓里）
+const TITLE_Y = 445;
 const TERMS_BOTTOM = [
   ['J1', ['24V', '12V', '5V', '3V3', 'GND'], 'J1 POWER IN'],
-  // J2 标题右移并抬高，避开 J11.15 的 3V3 过孔 (1700,352) 和 C8.2 焊盘
-  ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825', 1720, 420],
+  ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825'],
   ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
   ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],
 ];
@@ -96,7 +99,7 @@ const padX = (ref, i) => GEO.footprints.find((f) => f.ref === ref).pads.find((p)
 for (const [ref, labels, title, tx, ty] of TERMS_BOTTOM) {
   labels.forEach((t, k) => { const [x] = padX(ref, k + 1); B(center(x, 315, t, FS, 'CENTER_BOTTOM')); });
   const xs = labels.map((_, k) => padX(ref, k + 1)[0]);
-  B(center(tx !== undefined ? tx : (xs[0] + xs[xs.length - 1]) / 2, ty !== undefined ? ty : 375, title));
+  B(center(tx !== undefined ? tx : (xs[0] + xs[xs.length - 1]) / 2, ty !== undefined ? ty : TITLE_Y, title));
   // 1 号孔标记，放在孔位标签下方（焊盘下方）
   B(center(padX(ref, 1)[0], 185, '1', 36, 'CENTER_TOP'));
 }
@@ -125,22 +128,32 @@ B(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
 // ---------- 底层：Q1 / D1（已从正面移到背面）----------
 for (const [k, t] of ['G', 'D', 'S'].entries()) B(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
 B(center(2600, 2400, 'Q1 IRLB8721'));
-B(center(3080, 2346, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
-botPoly.push({ width: 8, path: [3215, 2210, 'L', 3215, 2390] });   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
+// D1 在 y=2070（本体 y 1955..2185）：位号写在本体上方、Q1 焊盘（下沿 2269）下方；阴极带在 D1.2 焊盘上方
+B(center(3080, 2215, 'D1 1N5822', FS, 'CENTER_BOTTOM'));
+botPoly.push({ width: 8, path: [3215, 2180, 'L', 3215, 2360] });   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
 
-// ---------- 底层：四个电解电容（从正面移到背面）位号 / 极性 / 容量 ----------
-for (const [ref, cap, cx] of [['C2', '100uF', 750], ['C4', '220uF', 1180], ['C6', '470uF', 1460], ['C8', '100uF', 1740]]) {
-  B(center(cx, 660, `${ref} ${cap}`));
-  B(center(padX(ref, 1)[0], 615, '1', 32, 'CENTER_BOTTOM'));       // 1 脚 = 正极，标记在焊盘正上方
+// ---------- 底层：四个电解电容（背面）位号 / 容量 / 1 脚（正极）标记 ----------
+// v2.1：电解一行在 y=660（本体 y 497..823），位号/容量写在电解上方 y=880（0805 行焊盘在顶层、过孔 ≤780），
+// 1 脚标记写在脚 1 焊盘下方、本体圆之外（圆在该 x 处的下缘 = cy − √(r²−dx²)，再留 12mil），不被本体盖住；
+// 库封装自带的 "+" 极性丝印仍在脚 1 旁。
+const ELCO_BOTTOM = [['C2', '100uF', 889.5], ['C4', '220uF', 1225], ['C6', '470uF', 1545], ['C8', '100uF', 1860]];
+for (const [ref, cap, cx] of ELCO_BOTTOM) {
+  B(center(cx, 880, `${ref} ${cap}`));
+  const [px1, py1] = padX(ref, 1);
+  const bb = GEO.footprints.find((f) => f.ref === ref).bbox;
+  const r = Math.min(-bb.x1, bb.x2);
+  const yTop = Math.floor(py1 - Math.sqrt(r * r - (px1 - cx) ** 2) - 12);
+  B(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
 }
 
 // ---------- 位号 ATTR 整理 ----------
 // 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面的底层丝印代替）；正面贴片位号也隐藏避免压焊盘
 const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1',
   'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4'];
-const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空位，避开焊盘）
-  R_G: [2300, 1960], R_PD: [2300, 1660], R_SER: [1900, 2560], C_SER: [1800, 2600],
-  C1: [700, 670], C3: [870, 670], C5: [1040, 670], C7: [1210, 670]
+// v2.1：R_G/R_PD 横放在 (2660,1320/1480)，位号写到左端焊盘（x=2457）左侧；0805 位号在焊盘下方 y=725，x 避开同一高度的 GND/5V 过孔
+const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空位，避开焊盘/过孔）
+  R_G: [2340, 1320], R_PD: [2340, 1480], R_SER: [1900, 2560], C_SER: [1800, 2600],
+  C1: [860, 725], C3: [1175, 725], C5: [1512, 725], C7: [1810, 725]
 };
 
 // ---------- 自检：两面丝印估算框 ↔ 对应层焊盘、过孔、同层丝印、板边 ----------
@@ -197,7 +210,7 @@ function main() {
   if (bottomIds.size !== bottomRefs.length) { console.error('post.js: PCB 里找不到全部背面元件位号：' + bottomRefs.join(',')); process.exit(1); }
   const flipped = doc.replace((r) => r.type === 'COMPONENT' && bottomIds.has(r.id), (b) => Object.assign(b, { layerId: 2 }));
   const relayered = doc.replace((r) => r.type === 'ATTR' && r.body.parentId && bottomIds.has(r.body.parentId) && r.body.layerId === LAYER_TOP,
-    (b) => Object.assign(b, { layerId: LAYER_BOT, mirror: true }));
+    (b) => Object.assign(b, { layerId: LAYER_BOT, mirror: false }));   // mirror 语义见 post-lib.silkString（false = Gerber 镜像字 = 板底可读）
 
   // ---------- 位号整理 ----------
   const hidden = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designator' && r.body.parentId && HIDE_REFS.includes(r.body.value),
