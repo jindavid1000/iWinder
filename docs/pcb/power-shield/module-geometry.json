@@ -1,6 +1,6 @@
 {
   "_about": [
-    "鹿小班 DCP3512 四路电源模块「帽板」（POWER-SHIELD v3 / v3.1 / v3.2 / v3.3）的全部机械参数。v3 起本板不再整板托住模块，而是扣在模块右边缘的 4 组 2×4 输出排针上：",
+    "鹿小班 DCP3512 四路电源模块「帽板」（POWER-SHIELD v3 / v3.1 / v3.2 / v3.3 / v3.4）的全部机械参数。v3 起本板不再整板托住模块，而是扣在模块右边缘的 4 组 2×4 输出排针上：",
     "  底面 8 个 1×4 排母（H1~H8）插在排针上；顶面 5.08 插拔式端子分两列竖排，出线口朝板外（v3.2：内列 4 个 2P + 外列 J3 5P；v3.3：内列 5 个 2P + 外列 J3 6P）。",
     "  v3.1（2026-12-20，用户原话「24v 输入用 dc5.5*2.5 的母座」）：24V 输入 J1 由外列下方的 2P 端子改成 DC 5.5×2.5 弯插母座（XKB DC-005I-5A-2.5，C2689704），开口朝板右边外；",
     "  母座本体 15.2×9.0mm 比 2P 端子长，放在外列下方后右端伸到 x≈69.9mm，板右边随之右移到 70.72mm（板宽 27.03 → 33.22mm，仍 ≤35mm），板高不变。",
@@ -12,6 +12,8 @@
     "  布线：v3.2 的「全部顶层 0 过孔」在 v3.3 的针序下拓扑上做不到（ADJ 的源在排针最上一组、在 J3 上却排在 12V/5V 下面，单层必交叉），v3.3 保持 0 过孔：ADJ（J4.1 → J3.4）和 3V3（J3.5 → J7.1）各用一段底层 80mil 直连两个通孔焊盘，其余全部顶层；详见 layout.js / README「布线」。",
     "  本体：v3.3 起 bodyclear 的端子「本体」按厂商图纸的塑料本体算（terminals.families），不再用库封装 fullBBox——DB2EV 库封装丝印外框 11.56×8.5mm 比图纸本体（N×5.08 × 7.80）大，v3.2 的间隙因此偏保守 1.65mm；KF2EDGV 库封装丝印与图纸一致。post.js 把工程里 DB2EV 封装的丝印外框改成图纸本体（fitFootprintOutline），否则 471 mil 间距下相邻外框只剩 6 mil。",
     "  同时顶面补 8 个排母的标注（每组一行「Hk 组 V+  Hk 组 GND」+ 每根排母 1 号针上方的「1^」，见 post.js）。",
+    "  v3.4（2026-12-21，打样前复核的小修正批；不改布局、不改排母坐标）：① 顶面 DC 母座旁补一行「内+外-」（之前只有底层有，顶面只有 C 形 +/− 符号）；② 板名丝印 v3.3 → v3.4；③ 新增 bom-plugs.csv（接线插件采购清单）；",
+    "  ④ README 补「下单前必须做」：排母坐标来自官方位图像素拟合（图内比例尺差约 5%），下单前必须用卡尺量实物排针 4 个数（容差 ±0.3 mm）再比对，不吻合就改本文件 module.headers.H1~H8 的 x / pin1Y → sh build.sh → sh client/review.sh。",
     "来源：官方客户资料页 https://www.xinlucity.com/?s=resourcedetail/index/id/144.html（2026-12-20 采集），官方图见 reference/。厂商明确不提供原理图/PCB。",
     "单位 mm。模块坐标（用户视角）：原点 = 模块 PCB 左下角，x 向右、y 向上（模块顶边）。",
     "  排针在模块右边缘：从下到上依次 3.3V(红) · 5V(绿) · 12V(蓝) · +ADJ(黄)；每组 2 列 × 4 行，内侧列（靠模块中心）= V+、外侧列（靠板边）= GND，2.54mm 间距。",
@@ -21,7 +23,7 @@
   "measured": true,
   "source": "manufacturer-datasheet 2026-12-20",
   "sourceUrl": "https://www.xinlucity.com/?s=resourcedetail/index/id/144.html",
-  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/）。pin1Y 于 2026-12-20 用尺寸图像素级复核（拟合排针圆环中心 + 板框 60mm 换算）；同列 4 针按 2.54 网格取整。v3 复核：reference/dcp3512-product.png 按排针塑壳（38.1~43.2mm）定标后，右侧 4 个小电解位于 x≈30.5~36.5mm，排针塑壳 x≈38.1~43.2mm，与下表一致。实物复核仍列为下单前人工确认项。",
+  "_measured_note": "数据来自官方尺寸图 / 接口图 / 参数表（reference/）。pin1Y 于 2026-12-20 用尺寸图像素级复核（拟合排针圆环中心 + 板框 60mm 换算）；同列 4 针按 2.54 网格取整。v3 复核：reference/dcp3512-product.png 按排针塑壳（38.1~43.2mm）定标后，右侧 4 个小电解位于 x≈30.5~36.5mm，排针塑壳 x≈38.1~43.2mm，与下表一致。实物复核仍列为下单前人工确认项。v3.4（2026-12-21 复核 B1）：measured=true 只表示「已按官方图复核」，headers 的 x / pin1Y 仍是位图像素拟合值（图内比例尺差约 5%：排针针距量出 2.67mm；组距 12.55/12.52/12.27mm 不等距，与 2.54 栅格 12.70mm 分不出来），不是卡尺实测；32 针对齐容差只有 ±0.2~0.3mm，所以下单前必须用卡尺量实物 4 个数（ADJ 1 号针→3.3V 1 号针 37.34 / 模块上边→ADJ 1 号针 7.39 / 模块右边→GND 列 3.11 / →V+ 列 5.65mm，±0.3mm），不吻合就改 headers.H1~H8 的 pin1Y / x 重跑 sh build.sh → sh client/review.sh（README 文首「下单前必须做」）。",
   "module": {
     "name": "鹿小班 DCP3512 四路电源模块",
     "size": {
@@ -298,11 +300,11 @@
     "edgeClearance": 12
   },
   "design": {
-    "boardName": "iWinder POWER-SHIELD DCP3512 v3.3",
+    "boardName": "iWinder POWER-SHIELD DCP3512 v3.4",
     "boardNameLines": [
       "iWinder",
       "POWER-SHIELD",
-      "DCP3512 v3.3"
+      "DCP3512 v3.4"
     ],
     "topNote": "此板扣在模块右侧排针上 · 底面朝下",
     "topNoteLines": [
@@ -315,6 +317,6 @@
       "此面朝下扣在 DCP3512 右侧排针",
       "1号针(方)在每组最上"
     ],
-    "_design": "丝印文字（post.js 使用；boardNameLines/topNoteLines/bottomNoteLines 是窄板上分行后的实际写法，句意与 boardName/topNote/bottomNote 相同）。v3.3：J3 顶到板顶（本体上沿离板顶 42 mil），板名 / 「J3 ->ESP32 J1」/ 使用说明改写在 J3 本体下方、母座上沿之上的空白区（post.js）。"
+    "_design": "丝印文字（post.js 使用；boardNameLines/topNoteLines/bottomNoteLines 是窄板上分行后的实际写法，句意与 boardName/topNote/bottomNote 相同）。v3.3：J3 顶到板顶（本体上沿离板顶 42 mil），板名 / 「J3 ->ESP32 J1」/ 使用说明改写在 J3 本体下方、母座上沿之上的空白区（post.js）。v3.4：板名 v3.4；顶面母座条上方多一行「内+外-」（文字写在 post.js，不在本段），板名块随之上移约 22 mil。"
   }
 }

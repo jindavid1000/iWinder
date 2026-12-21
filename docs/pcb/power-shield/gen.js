@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * POWER-SHIELD v3.3（鹿小班 DCP3512 四路电源模块帽板；v3 / v3.1 / v3.2 同一文件）— design.json 生成器（Node 无依赖）。
+ * POWER-SHIELD v3.3 / v3.4（鹿小班 DCP3512 四路电源模块帽板；v3 / v3.1 / v3.2 同一文件）— design.json 生成器（Node 无依赖）。v3.4 不改电路 / 布局（只改丝印与文档），design.json 与 v3.3 相同。
  * v3.3：J3 总线 5P → 6P（KF2EDGV-5.08-6P C441358，加 ADJ，针序 = ESP32 扩展板 J1）、新增 J7 3.3V SPARE（KF2EDGV-5.08-2P C441354）、板高 2362；每个端子位号按 layout.js TERM_LIB 选料。
  * 电路来自官方接口图 + module-geometry.json；器件用立创系统库标准件（parts-lib.json，parts 写 "ic"+"lcsc"，
  * 客户端 4.1.128 解析实例化官方符号/封装）；PCB 摆放、走线由 layout.js 的模型算出；丝印在 post.js 里按模型生成。

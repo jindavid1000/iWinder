@@ -4,7 +4,7 @@
   "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
   "file": {
     "bottomStrings": 13,
-    "topStrings": 50,
+    "topStrings": 51,
     "bottomAttrs": 8,
     "badMirror": 0
   },

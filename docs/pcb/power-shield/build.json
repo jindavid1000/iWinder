@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/design.json",
   "name": "power-shield-dcp3512",
   "schematic": {
     "parts": 15,
@@ -136,8 +136,8 @@
       "lcsc": "C441354"
     }
   ],
-  "elapsed_ms": 45546,
-  "generatedAt": "2026-12-20T15:16:09.312Z",
+  "elapsed_ms": 46179,
+  "generatedAt": "2026-12-21T12:34:06.041Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -156,50 +156,50 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "c7d51311bc3e45a7"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "85455f9e367105cf"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "d756df5a61ff8510"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "d5adc436ff0e2849"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "bc1a8cdcb5ca8ef6"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "0f52c3c2065bfcc1"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "001a9d94c4da1ca6"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "4ada9b7c965df3c2"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "b05a5793c06afb20"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "51600ee1f0bbaf90"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "4eb2802b9d334b57"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "53eb58f737df7749"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "1193c8a79530f323"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "05330fdd299bed31"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "f7748e729e014f18",
-            "id": "6202d671e0ffcd8e"
+            "sheet": "14a8baa0bb23c2e3",
+            "id": "3c04c3506a9814ab"
           }
         ]
       }
@@ -383,7 +383,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [],
         "score": 100,
         "counts": {
@@ -451,7 +451,7 @@
     }
   },
   "post": {
-    "appliedAt": "2026-12-21T11:25:47.437Z",
+    "appliedAt": "2026-12-21T12:34:06.229Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -464,9 +464,9 @@
     ],
     "designatorsHidden": 15,
     "attrRelayered": 24,
-    "recordsAdded": 70,
+    "recordsAdded": 71,
     "silk": {
-      "topStrings": 50,
+      "topStrings": 51,
       "bottomStrings": 13,
       "topPolys": 2,
       "bottomPolys": 4,
@@ -525,8 +525,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 1962,
-            "id": "f4209164fca165e7",
+            "ticket": 1963,
+            "id": "1856c663dcede86d",
             "path": [
               -440.945,
               197.807,
@@ -853,6 +853,13 @@
         "angle": 0
       },
       {
+        "text": "内+外-",
+        "x": 1206,
+        "y": 565,
+        "size": 36,
+        "angle": 0
+      },
+      {
         "text": "J3 ->ESP32 J1",
         "x": 959,
         "y": 1098,
@@ -862,42 +869,42 @@
       {
         "text": "iWinder",
         "x": 959,
-        "y": 927,
+        "y": 949,
         "size": 40,
         "angle": 0
       },
       {
         "text": "POWER-SHIELD",
         "x": 959,
-        "y": 883,
+        "y": 905,
         "size": 40,
         "angle": 0
       },
       {
-        "text": "DCP3512 v3.3",
+        "text": "DCP3512 v3.4",
         "x": 959,
-        "y": 839,
+        "y": 861,
         "size": 40,
         "angle": 0
       },
       {
         "text": "此板扣在",
         "x": 959,
-        "y": 793,
+        "y": 815,
         "size": 36,
         "angle": 0
       },
       {
         "text": "模块右侧排针上",
         "x": 959,
-        "y": 745,
+        "y": 767,
         "size": 36,
         "angle": 0
       },
       {
         "text": "底面朝下",
         "x": 959,
-        "y": 697,
+        "y": 719,
         "size": 36,
         "angle": 0
       },
