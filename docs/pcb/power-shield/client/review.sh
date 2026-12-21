@@ -1,5 +1,5 @@
 #!/bin/sh
-# review.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3 / v3.4（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
+# review.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3 / v3.4 / v3.5（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
 #   client/review.sh            # headless 会话（隐藏渲染）；嘉立创 EDA 无头进程由 lceda.sh 自己起（先清残留 socket，再 open --headless）
 #   VISIBLE=1 client/review.sh  # 可见窗口（屏幕上会出现嘉立创 EDA 窗口）
 #

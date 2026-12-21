@@ -13,7 +13,7 @@
       "text": "H1 +ADJ V+ 1^",
       "anchor": [
         638,
-        1894
+        1902
       ],
       "origin": "CENTER_MIDDLE",
       "fontSize": 36,
@@ -21,10 +21,10 @@
       "expectedBox": {
         "x1": 498,
         "x2": 778,
-        "y1": 1881,
-        "y2": 1907,
+        "y1": 1889,
+        "y2": 1915,
         "cx": 638,
-        "cy": 1894
+        "cy": 1902
       },
       "glyphsInBox": 14,
       "leftGlyph": {

@@ -1,10 +1,10 @@
 {
   "version": "2.0.0",
-  "projectId": "9530840bbcab0b59aaed1ff9a985b86929faba48f996c367a3b45496ae8b9b61",
+  "projectId": "f92f706d281779191958acf726875115a3a580658132117f7367053f56045239",
   "components": {
     "gge1": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H1",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -20,7 +20,7 @@
         "Channel ID": "$1I2",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -62,7 +62,7 @@
     },
     "gge2": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H2",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -78,7 +78,7 @@
         "Channel ID": "$1I3",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -120,7 +120,7 @@
     },
     "gge3": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H3",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -136,7 +136,7 @@
         "Channel ID": "$1I4",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -178,7 +178,7 @@
     },
     "gge4": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H4",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -194,7 +194,7 @@
         "Channel ID": "$1I5",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -236,7 +236,7 @@
     },
     "gge5": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H5",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -252,7 +252,7 @@
         "Channel ID": "$1I6",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -294,7 +294,7 @@
     },
     "gge6": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H6",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -310,7 +310,7 @@
         "Channel ID": "$1I7",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -352,7 +352,7 @@
     },
     "gge7": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H7",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -368,7 +368,7 @@
         "Channel ID": "$1I8",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -410,7 +410,7 @@
     },
     "gge8": {
       "props": {
-        "Footprint": "526fb0407ce1047f",
+        "Footprint": "c14b5e88610cf491",
         "Designator": "H8",
         "Add into BOM": "yes",
         "Supplier Part": "C2718488",
@@ -426,7 +426,7 @@
         "Channel ID": "$1I9",
         "DeviceName": "HDR-F_2.54_1x4P",
         "FootprintName": "HDR-TH_4P-P2.54-V-F",
-        "Device": "70f7dc8aed6ce9d1",
+        "Device": "2ba9b54ca8e90816",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -468,7 +468,7 @@
     },
     "gge9": {
       "props": {
-        "Footprint": "8f731901ba0e3475",
+        "Footprint": "81be6fb26cf4875a",
         "Designator": "J1",
         "LCSC Part Name": "DC电源插座 内径:2.5mm 外径:5.85mm",
         "Supplier Part": "C2689704",
@@ -500,7 +500,7 @@
         "Channel ID": "$1I10",
         "DeviceName": "DC-005I-5A-2.5",
         "FootprintName": "DC-IN-TH_DC-005I-5A-2.5",
-        "Device": "f85b04dbb20579b4",
+        "Device": "36bc42a020bbdb34",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -535,7 +535,7 @@
     },
     "gge10": {
       "props": {
-        "Footprint": "4251477633f4217d",
+        "Footprint": "fb36b7ec6dcab774",
         "Designator": "J2",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -573,7 +573,7 @@
         "Channel ID": "$1I11",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "daaa1442bc61b2ee",
+        "Device": "7ad08495cfe35c5d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -601,7 +601,7 @@
     },
     "gge11": {
       "props": {
-        "Footprint": "158770a33184aa54",
+        "Footprint": "58552ae31dae9c51",
         "Designator": "J3",
         "LCSC Part Name": "无固定装置 1x6P 5.08mm 排数:1 每排P数:6",
         "Supplier Part": "C441358",
@@ -635,7 +635,7 @@
         "Channel ID": "$1I12",
         "DeviceName": "KF2EDGV-5.08-6P",
         "FootprintName": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
-        "Device": "e4f2faa3daa1eca7",
+        "Device": "717bda7658b7e38b",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -691,7 +691,7 @@
     },
     "gge12": {
       "props": {
-        "Footprint": "4251477633f4217d",
+        "Footprint": "fb36b7ec6dcab774",
         "Designator": "J4",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -729,7 +729,7 @@
         "Channel ID": "$1I13",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "daaa1442bc61b2ee",
+        "Device": "7ad08495cfe35c5d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -757,7 +757,7 @@
     },
     "gge13": {
       "props": {
-        "Footprint": "4251477633f4217d",
+        "Footprint": "fb36b7ec6dcab774",
         "Designator": "J5",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -795,7 +795,7 @@
         "Channel ID": "$1I14",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "daaa1442bc61b2ee",
+        "Device": "7ad08495cfe35c5d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -823,7 +823,7 @@
     },
     "gge14": {
       "props": {
-        "Footprint": "4251477633f4217d",
+        "Footprint": "fb36b7ec6dcab774",
         "Designator": "J6",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C395733",
@@ -861,7 +861,7 @@
         "Channel ID": "$1I15",
         "DeviceName": "DB2EV-5.08-2P-GN",
         "FootprintName": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
-        "Device": "daaa1442bc61b2ee",
+        "Device": "7ad08495cfe35c5d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -889,7 +889,7 @@
     },
     "gge15": {
       "props": {
-        "Footprint": "28847f62f50aeda2",
+        "Footprint": "fb213be8e3f3d176",
         "Designator": "J7",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C441354",
@@ -923,7 +923,7 @@
         "Channel ID": "$1I16",
         "DeviceName": "KF2EDGV-5.08-2P",
         "FootprintName": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
-        "Device": "86a513f39e1b68b4",
+        "Device": "70cca76da5e9b8bf",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },

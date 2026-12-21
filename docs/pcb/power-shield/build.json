@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/salmon/docs/pcb/power-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/salmon/docs/pcb/power-shield/design.json",
   "name": "power-shield-dcp3512",
   "schematic": {
     "parts": 15,
@@ -136,8 +136,8 @@
       "lcsc": "C441354"
     }
   ],
-  "elapsed_ms": 46179,
-  "generatedAt": "2026-12-21T12:34:06.041Z",
+  "elapsed_ms": 45424,
+  "generatedAt": "2026-12-21T14:00:17.819Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -156,50 +156,50 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "85455f9e367105cf"
+            "sheet": "54848ca2e68c2f15",
+            "id": "a376a8d255b76350"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "d5adc436ff0e2849"
+            "sheet": "54848ca2e68c2f15",
+            "id": "73fac2c022a00068"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "0f52c3c2065bfcc1"
+            "sheet": "54848ca2e68c2f15",
+            "id": "ce533f5ea9355584"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "4ada9b7c965df3c2"
+            "sheet": "54848ca2e68c2f15",
+            "id": "1b247b3544f268c5"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "51600ee1f0bbaf90"
+            "sheet": "54848ca2e68c2f15",
+            "id": "b143195de61d7c7b"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "53eb58f737df7749"
+            "sheet": "54848ca2e68c2f15",
+            "id": "91fd3f79a88e1c95"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "05330fdd299bed31"
+            "sheet": "54848ca2e68c2f15",
+            "id": "6b282e61bf633ee8"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "14a8baa0bb23c2e3",
-            "id": "3c04c3506a9814ab"
+            "sheet": "54848ca2e68c2f15",
+            "id": "e395c1ada3ebe9c0"
           }
         ]
       }
@@ -383,7 +383,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/dulse/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/salmon/docs/pcb/power-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [],
         "score": 100,
         "counts": {
@@ -451,7 +451,7 @@
     }
   },
   "post": {
-    "appliedAt": "2026-12-21T12:34:06.229Z",
+    "appliedAt": "2026-12-21T14:00:18.031Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -526,7 +526,7 @@
         "added": [
           {
             "ticket": 1963,
-            "id": "1856c663dcede86d",
+            "id": "e5b24d23b9abda1a",
             "path": [
               -440.945,
               197.807,
@@ -881,7 +881,7 @@
         "angle": 0
       },
       {
-        "text": "DCP3512 v3.4",
+        "text": "DCP3512 v3.5",
         "x": 959,
         "y": 861,
         "size": 40,
@@ -918,14 +918,14 @@
       {
         "text": "1^",
         "x": 73,
-        "y": 2023,
+        "y": 2031,
         "size": 32,
         "angle": 0
       },
       {
         "text": "1^",
         "x": 173,
-        "y": 2023,
+        "y": 2031,
         "size": 32,
         "angle": 0
       },
@@ -939,14 +939,14 @@
       {
         "text": "1^",
         "x": 73,
-        "y": 1529,
+        "y": 1539,
         "size": 32,
         "angle": 0
       },
       {
         "text": "1^",
         "x": 173,
-        "y": 1529,
+        "y": 1539,
         "size": 32,
         "angle": 0
       },
@@ -960,14 +960,14 @@
       {
         "text": "1^",
         "x": 73,
-        "y": 1036,
+        "y": 1056,
         "size": 32,
         "angle": 0
       },
       {
         "text": "1^",
         "x": 173,
-        "y": 1036,
+        "y": 1056,
         "size": 32,
         "angle": 0
       },
@@ -981,14 +981,14 @@
       {
         "text": "1^",
         "x": 73,
-        "y": 553,
+        "y": 574,
         "size": 32,
         "angle": 0
       },
       {
         "text": "1^",
         "x": 173,
-        "y": 553,
+        "y": 574,
         "size": 32,
         "angle": 0
       }
@@ -997,77 +997,77 @@
       {
         "text": "H1 +ADJ V+ 1^",
         "x": 638,
-        "y": 1894,
+        "y": 1902,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H2 +ADJ GND 1^",
         "x": 638,
-        "y": 1757,
+        "y": 1765,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H3 12V V+ 1^",
         "x": 638,
-        "y": 1400,
+        "y": 1410,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H4 12V GND 1^",
         "x": 638,
-        "y": 1263,
+        "y": 1273,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H5 5V V+ 1^",
         "x": 638,
-        "y": 907,
+        "y": 927,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H6 5V GND 1^",
         "x": 638,
-        "y": 770,
+        "y": 790,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H7 3.3V V+ 1^",
         "x": 616,
-        "y": 510,
+        "y": 488,
         "size": 36,
         "angle": 0
       },
       {
         "text": "H8 3.3V GND 1^",
         "x": 627,
-        "y": 330,
+        "y": 351,
         "size": 36,
         "angle": 0
       },
       {
         "text": "此面朝下扣在 DCP3512 右侧排针",
         "x": 252,
-        "y": 1088,
+        "y": 1103,
         "size": 36,
         "angle": 90
       },
       {
         "text": "1号针(方)在每组最上",
         "x": 298,
-        "y": 1088,
+        "y": 1103,
         "size": 36,
         "angle": 90
       },
       {
         "text": "24V IN DC 5.5×2.5 内+ 外-",
         "x": 964,
-        "y": 544,
+        "y": 526,
         "size": 36,
         "angle": 0
       },

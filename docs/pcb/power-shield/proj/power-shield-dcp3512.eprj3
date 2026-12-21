@@ -1,10 +1,10 @@
 {
   "name": "power-shield-dcp3512",
-  "owner_uuid": "da78a3fe0d49063d3fd184f5fb207f8e",
-  "creator_uuid": "da78a3fe0d49063d3fd184f5fb207f8e",
-  "created_at": "2026-12-21 20:33:29",
-  "updated_at": "2026-12-21 20:33:29",
-  "modifier_uuid": "da78a3fe0d49063d3fd184f5fb207f8e",
+  "owner_uuid": "620d14a6579cfc6e8d88d6fd19558488",
+  "creator_uuid": "620d14a6579cfc6e8d88d6fd19558488",
+  "created_at": "2026-12-21 21:59:41",
+  "updated_at": "2026-12-21 21:59:41",
+  "modifier_uuid": "620d14a6579cfc6e8d88d6fd19558488",
   "content": "",
   "archive": false,
   "cbb_project": 0,
@@ -19,48 +19,48 @@
   "format": "folder",
   "profile": {
     "boards": {
-      "444fcdbbeb75a795": {
-        "uuid": "444fcdbbeb75a795",
+      "39030c8a4213ce37": {
+        "uuid": "39030c8a4213ce37",
         "title": "Board1",
         "zIndex": 1
       }
     },
     "schematics": {
-      "aca0f03f5bbca842": {
-        "uuid": "aca0f03f5bbca842",
+      "94877dc83536c745": {
+        "uuid": "94877dc83536c745",
         "name": "Schematic1",
-        "board": "444fcdbbeb75a795",
+        "board": "39030c8a4213ce37",
         "source": "",
-        "version": "1797856420960",
-        "updateTime": 1797856420960
+        "version": "1797861592536",
+        "updateTime": 1797861592536
       }
     },
     "sheets": {
-      "14a8baa0bb23c2e3": {
-        "uuid": "14a8baa0bb23c2e3",
+      "54848ca2e68c2f15": {
+        "uuid": "54848ca2e68c2f15",
         "title": "P1",
-        "schematic_uuid": "aca0f03f5bbca842",
+        "schematic_uuid": "94877dc83536c745",
         "zIndex": 1,
         "source": "",
-        "version": "1797856420960",
-        "updateTime": 1797856420960
+        "version": "1797861592536",
+        "updateTime": 1797861592536
       }
     },
     "pcbs": {
-      "2853f500d863dadd": {
-        "uuid": "2853f500d863dadd",
+      "21a62dcdb839057a": {
+        "uuid": "21a62dcdb839057a",
         "title": "PCB1",
-        "board": "444fcdbbeb75a795",
+        "board": "39030c8a4213ce37",
         "parent_uuid": "",
         "source": "",
-        "version": "1797856485338",
-        "updateTime": 1797856485338
+        "version": "1797861645356",
+        "updateTime": 1797861645356
       }
     },
     "panels": {},
     "blockSymbols": {},
     "owner": {
-      "uuid": "da78a3fe0d49063d3fd184f5fb207f8e"
+      "uuid": "620d14a6579cfc6e8d88d6fd19558488"
     },
     "simSchematics": {},
     "simulations": {}
