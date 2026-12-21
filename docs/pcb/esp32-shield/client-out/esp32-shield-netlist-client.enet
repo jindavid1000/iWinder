@@ -1,10 +1,10 @@
 {
   "version": "2.0.0",
-  "projectId": "23b1016fa3d88aa4ab7a0345b6c444f7306e3e0129d63b414f8d70248fe9eed8",
+  "projectId": "2ace11b1470224b396f9eb61adbc9720f96d1c0b8b847d054b5d1aaa83d606ad",
   "components": {
     "gge22": {
       "props": {
-        "Footprint": "10cb50a5264a1841",
+        "Footprint": "9a14ed273c8b12c1",
         "Designator": "C1",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -30,7 +30,7 @@
         "Channel ID": "$1I23",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "325959c256b52823",
+        "Device": "e1216c4f71951194",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -60,7 +60,7 @@
       "props": {
         "Name": "100uF",
         "Designator": "C2",
-        "Footprint": "7ee64ac95b15cde4",
+        "Footprint": "653d54c6fee8bab9",
         "LCSC Part Name": "100uF ±20% 50V",
         "Supplier Part": "C46867072",
         "Manufacturer": "Econd(米朗电子)",
@@ -91,7 +91,7 @@
         "Channel ID": "$1I24",
         "DeviceName": "100UF50VF120GF",
         "FootprintName": "CAP-TH_BD8.0-P3.50-D0.5-FD",
-        "Device": "eed075f8ab5a4f31",
+        "Device": "b735c875e4ab5d66",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -119,7 +119,7 @@
     },
     "gge24": {
       "props": {
-        "Footprint": "10cb50a5264a1841",
+        "Footprint": "9a14ed273c8b12c1",
         "Designator": "C3",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -145,7 +145,7 @@
         "Channel ID": "$1I25",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "325959c256b52823",
+        "Device": "e1216c4f71951194",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -173,7 +173,7 @@
     },
     "gge25": {
       "props": {
-        "Footprint": "9b86d4dacb17edeb",
+        "Footprint": "7c022a356694e41f",
         "Designator": "C4",
         "LCSC Part Name": "220uF ±20% 25V",
         "Supplier Part": "C49332845",
@@ -205,7 +205,7 @@
         "Channel ID": "$1I26",
         "DeviceName": "220uF25V6.3x12KM",
         "FootprintName": "CAP-TH_BD6.3-P2.50-D0.6-FD",
-        "Device": "44d0eae2fd435a5d",
+        "Device": "9bc5e7bc39507c31",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -233,7 +233,7 @@
     },
     "gge26": {
       "props": {
-        "Footprint": "10cb50a5264a1841",
+        "Footprint": "9a14ed273c8b12c1",
         "Designator": "C5",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -259,7 +259,7 @@
         "Channel ID": "$1I27",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "325959c256b52823",
+        "Device": "e1216c4f71951194",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -287,7 +287,7 @@
     },
     "gge27": {
       "props": {
-        "Footprint": "e2a166606cc32c89",
+        "Footprint": "a9b790a4f8a582b9",
         "Designator": "C6",
         "LCSC Part Name": "220uF ±20% 35V",
         "Supplier Part": "C2944314",
@@ -321,7 +321,7 @@
         "Channel ID": "$1I28",
         "DeviceName": "KNH2220UF35V149EC0020",
         "FootprintName": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
-        "Device": "79be009b7fc169a9",
+        "Device": "c43cf4c82b88de0d",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -349,7 +349,7 @@
     },
     "gge28": {
       "props": {
-        "Footprint": "10cb50a5264a1841",
+        "Footprint": "9a14ed273c8b12c1",
         "Designator": "C7",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -375,7 +375,7 @@
         "Channel ID": "$1I29",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "325959c256b52823",
+        "Device": "e1216c4f71951194",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -403,7 +403,7 @@
     },
     "gge29": {
       "props": {
-        "Footprint": "f5cdbd230cb96ded",
+        "Footprint": "943513fc8769b2a9",
         "Designator": "C8",
         "LCSC Part Name": "100uF ±20% 16V",
         "Supplier Part": "C49304900",
@@ -435,7 +435,7 @@
         "Channel ID": "$1I30",
         "DeviceName": "100uF16V6.3x11KM",
         "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
-        "Device": "867ba0f7e39dd887",
+        "Device": "faf7ad8db3b574ab",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -463,7 +463,7 @@
     },
     "gge21": {
       "props": {
-        "Footprint": "10cb50a5264a1841",
+        "Footprint": "9a14ed273c8b12c1",
         "Designator": "C_SER",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -489,7 +489,7 @@
         "Channel ID": "$1I22",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "325959c256b52823",
+        "Device": "e1216c4f71951194",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -517,7 +517,7 @@
     },
     "gge17": {
       "props": {
-        "Footprint": "7d2d546d9deda8b3",
+        "Footprint": "100bbb4d31abdb86",
         "Designator": "D1",
         "LCSC Part Name": "电压:40V 电流:3A",
         "Supplier Part": "C2476",
@@ -547,7 +547,7 @@
         "Channel ID": "$1I18",
         "DeviceName": "1N5822_C2476",
         "FootprintName": "DO-201AD_BD5.3-L8.4-P12.50-D1.4-FD",
-        "Device": "4d9f2eabe5b51f99",
+        "Device": "ea51d6681e1ff40b",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -575,7 +575,7 @@
     },
     "gge1": {
       "props": {
-        "Footprint": "1e8669d93bf67680",
+        "Footprint": "623df8dcb063d5f0",
         "Designator": "H1",
         "Name": "⌀3.2 安装孔",
         "Description": "",
@@ -587,7 +587,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀3.2 安装孔",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "00095174132ea0ab",
+        "Device": "ae285f6e0a4ecacd",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -608,7 +608,7 @@
     },
     "gge2": {
       "props": {
-        "Footprint": "1e8669d93bf67680",
+        "Footprint": "623df8dcb063d5f0",
         "Designator": "H2",
         "Name": "⌀3.2 安装孔",
         "Description": "",
@@ -620,7 +620,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀3.2 安装孔",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "a7f8463e3afec7e3",
+        "Device": "89166c8267245594",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -641,7 +641,7 @@
     },
     "gge3": {
       "props": {
-        "Footprint": "1e8669d93bf67680",
+        "Footprint": "623df8dcb063d5f0",
         "Designator": "H3",
         "Name": "⌀3.2 安装孔",
         "Description": "",
@@ -653,7 +653,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀3.2 安装孔",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "90379697a3754f29",
+        "Device": "61f8266e51db551d",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -674,7 +674,7 @@
     },
     "gge4": {
       "props": {
-        "Footprint": "1e8669d93bf67680",
+        "Footprint": "623df8dcb063d5f0",
         "Designator": "H4",
         "Name": "⌀3.2 安装孔",
         "Description": "",
@@ -686,7 +686,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀3.2 安装孔",
         "FootprintName": "MOUNT_HOLE_M3",
-        "Device": "ffaddc13e1e33a92",
+        "Device": "82b8676b545d6ca8",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -707,7 +707,7 @@
     },
     "gge7": {
       "props": {
-        "Footprint": "b5f6af27ca720e2b",
+        "Footprint": "719f7ff72ba25a55",
         "Designator": "J1",
         "LCSC Part Name": "无固定装置 1x6P 5.08mm 排数:1 每排P数:6",
         "Supplier Part": "C441358",
@@ -741,7 +741,7 @@
         "Channel ID": "$1I8",
         "DeviceName": "KF2EDGV-5.08-6P",
         "FootprintName": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
-        "Device": "4e9614ba7bcc5141",
+        "Device": "e3b9bb01b46056c9",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -797,7 +797,7 @@
     },
     "gge8": {
       "props": {
-        "Footprint": "b5f6af27ca720e2b",
+        "Footprint": "719f7ff72ba25a55",
         "Designator": "J2",
         "LCSC Part Name": "无固定装置 1x6P 5.08mm 排数:1 每排P数:6",
         "Supplier Part": "C441358",
@@ -831,7 +831,7 @@
         "Channel ID": "$1I9",
         "DeviceName": "KF2EDGV-5.08-6P",
         "FootprintName": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
-        "Device": "4e9614ba7bcc5141",
+        "Device": "e3b9bb01b46056c9",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -887,7 +887,7 @@
     },
     "gge9": {
       "props": {
-        "Footprint": "86a318d3be4bc7d8",
+        "Footprint": "ace8f8973b1c2bef",
         "Designator": "J3",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C441354",
@@ -921,7 +921,7 @@
         "Channel ID": "$1I10",
         "DeviceName": "KF2EDGV-5.08-2P",
         "FootprintName": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
-        "Device": "c8af7b09b25eeccf",
+        "Device": "8e0ebcb131994788",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -949,7 +949,7 @@
     },
     "gge10": {
       "props": {
-        "Footprint": "b30f20bbf6d5a311",
+        "Footprint": "afef2fa5f386ada1",
         "Designator": "J4",
         "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
         "Supplier Part": "C441355",
@@ -983,7 +983,7 @@
         "Channel ID": "$1I11",
         "DeviceName": "KF2EDGV-5.08-3P",
         "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
-        "Device": "ce37be36b9bf5e0e",
+        "Device": "7773b81070a5ec0a",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1018,7 +1018,7 @@
     },
     "gge11": {
       "props": {
-        "Footprint": "b30f20bbf6d5a311",
+        "Footprint": "afef2fa5f386ada1",
         "Designator": "J5",
         "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
         "Supplier Part": "C441355",
@@ -1052,7 +1052,7 @@
         "Channel ID": "$1I12",
         "DeviceName": "KF2EDGV-5.08-3P",
         "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
-        "Device": "ce37be36b9bf5e0e",
+        "Device": "7773b81070a5ec0a",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1087,7 +1087,7 @@
     },
     "gge12": {
       "props": {
-        "Footprint": "b30f20bbf6d5a311",
+        "Footprint": "afef2fa5f386ada1",
         "Designator": "J6",
         "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
         "Supplier Part": "C441355",
@@ -1121,7 +1121,7 @@
         "Channel ID": "$1I13",
         "DeviceName": "KF2EDGV-5.08-3P",
         "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
-        "Device": "ce37be36b9bf5e0e",
+        "Device": "7773b81070a5ec0a",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1156,7 +1156,7 @@
     },
     "gge13": {
       "props": {
-        "Footprint": "50a018bdc18a9f0f",
+        "Footprint": "f0164637cad1f009",
         "Designator": "J7",
         "LCSC Part Name": "无固定装置 1x4P 5.08mm 排数:1 每排P数:4",
         "Supplier Part": "C441356",
@@ -1190,7 +1190,7 @@
         "Channel ID": "$1I14",
         "DeviceName": "KF2EDGV-5.08-4P",
         "FootprintName": "CONN-TH_4P-P5.08_KF2EDGV-5.08-4P",
-        "Device": "8e5f0f7f752c9c65",
+        "Device": "414812df4a15520e",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1232,7 +1232,7 @@
     },
     "gge14": {
       "props": {
-        "Footprint": "0560f30d4f7a1a9c",
+        "Footprint": "97447a39a12cc85e",
         "Designator": "J8",
         "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
         "Supplier Part": "C56434580",
@@ -1269,7 +1269,7 @@
         "Channel ID": "$1I15",
         "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
         "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
-        "Device": "426a2b51fcc28734",
+        "Device": "0c4747a104de341e",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1304,7 +1304,7 @@
     },
     "gge15": {
       "props": {
-        "Footprint": "b30f20bbf6d5a311",
+        "Footprint": "afef2fa5f386ada1",
         "Designator": "J9",
         "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
         "Supplier Part": "C441355",
@@ -1338,7 +1338,7 @@
         "Channel ID": "$1I16",
         "DeviceName": "KF2EDGV-5.08-3P",
         "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
-        "Device": "ce37be36b9bf5e0e",
+        "Device": "7773b81070a5ec0a",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1373,7 +1373,7 @@
     },
     "gge5": {
       "props": {
-        "Footprint": "4add81685e7f10ca",
+        "Footprint": "06df51dfc6301e21",
         "Designator": "J10",
         "LCSC Part Name": "排母 1X15P  2.54mm",
         "Supplier Part": "C54104",
@@ -1401,7 +1401,7 @@
         "Channel ID": "$1I6",
         "DeviceName": "排母1X15P 2.54mm",
         "FootprintName": "HDR-TH_15P-P2.54-V-F",
-        "Device": "0de2ef1c173040ca",
+        "Device": "c395911d7407fe6f",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1520,7 +1520,7 @@
     },
     "gge6": {
       "props": {
-        "Footprint": "4add81685e7f10ca",
+        "Footprint": "06df51dfc6301e21",
         "Designator": "J11",
         "LCSC Part Name": "排母 1X15P  2.54mm",
         "Supplier Part": "C54104",
@@ -1548,7 +1548,7 @@
         "Channel ID": "$1I7",
         "DeviceName": "排母1X15P 2.54mm",
         "FootprintName": "HDR-TH_15P-P2.54-V-F",
-        "Device": "0de2ef1c173040ca",
+        "Device": "c395911d7407fe6f",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1667,44 +1667,43 @@
     },
     "gge16": {
       "props": {
-        "Footprint": "8843ed39b47a0193",
+        "Footprint": "c45d2e934d49733a",
         "Designator": "Q1",
-        "LCSC Part Name": "1x3P 间距:2.54mm 直插",
-        "Supplier Part": "C2932670",
-        "Manufacturer": "kinghelm(金航标)",
-        "Manufacturer Part": "KH-2.54FH-1X3P-H8.5",
-        "Supplier Footprint": "插件,P=2.54mm",
+        "LCSC Part Name": "1个N沟道 耐压:30V 电流:62A 停产",
+        "Supplier Part": "C153222",
+        "Manufacturer": "Infineon(英飞凌)",
+        "Manufacturer Part": "IRLB8721PBF",
+        "Supplier Footprint": "TO-220AB",
         "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/KH-2.54FH-1X3P-H8.5/3278191.html",
+        "Datasheet": "https://item.szlcsc.com/datasheet/IRLB8721PBF/164564.html",
         "Supplier": "LCSC",
         "Add into BOM": "yes",
-        "3D Model": "f3b3cc5aae9641bf9e56fc160cef875b",
-        "3D Model Title": "HDR2.54-F-LI-1X3P",
-        "3D Model Transform": "299.9994,100,0,0,0,0,0,0,-118.11",
-        "Holes Structure": "1x3P",
-        "Pitch": "2.54mm",
-        "Row Spacing": "-",
-        "Circular Hole / Square Hole": "方孔",
-        "Mounting Type": "直插",
-        "Number of Rows": "单排",
-        "Number of Positions": "3P",
-        "Current Rating": "3A",
-        "Voltage Rating (Max)": "-",
-        "Holes Direction": "顶部",
-        "Insulation Height": "8.5mm",
-        "Contact Material": "黄铜",
-        "Contact Plating": "金",
-        "Operating Temperature": "-40℃~+105℃",
-        "PIN Length": "3mm",
-        "Name": "KH-2.54FH-1X3P-H8.5",
-        "Description": "插孔结构:1x3P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:3P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;",
+        "3D Model": "b3c9e38e4428458f8b925050989b538f",
+        "3D Model Title": "TO-220-3_L10.0-W4.5-P2.54-L",
+        "3D Model Transform": "401.574,178.58232,0,0,0,0,0,25.59,-196.85",
+        "Number": "1个N沟道",
+        "Drain to Source Voltage": "30V",
+        "Current - Continuous Drain(Id)": "62A",
+        "RDS(on)": "16mΩ@4.5V",
+        "Pd - Power Dissipation": "65W",
+        "Gate Threshold Voltage (Vgs(th))": "2.35V",
+        "Gate Charge(Qg)": "13nC@4.5V",
+        "Input Capacitance(Ciss)": "1.077nF",
+        "Reverse Transfer Capacitance (Crss@Vds)": "110pF",
+        "Operating Temperature": "-55℃~+175℃",
+        "Configuration": "-",
+        "Type": "N沟道",
+        "Output Capacitance(Coss)": "360pF",
+        "Vgs": "±20V",
+        "Name": "IRLB8721PBF",
+        "Description": "数量:1个N沟道;漏源电压(Vdss):30V;连续漏极电流(Id):62A;导通电阻(RDS(on)):16mΩ@4.5V;耗散功率(Pd):65W;阈值电压(Vgs(th)):2.35V;",
         "Unique ID": "gge16",
         "Reuse Block": "",
         "Group ID": "",
         "Channel ID": "$1I17",
-        "DeviceName": "KH-2.54FH-1X3P-H8.5",
-        "FootprintName": "HDR-TH_3P-P2.54-V-F",
-        "Device": "14579b7d665e299d",
+        "DeviceName": "IRLB8721PBF",
+        "FootprintName": "TO-220-3_L10.0-W4.5-P2.54-L",
+        "Device": "209a1a14a690b5cb",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -1739,7 +1738,7 @@
     },
     "gge18": {
       "props": {
-        "Footprint": "4cd35e0c4ea77234",
+        "Footprint": "41fe98629051174b",
         "Designator": "R_G",
         "LCSC Part Name": "碳膜电阻 150Ω ±5% 250mW",
         "Supplier Part": "C1365790",
@@ -1767,7 +1766,7 @@
         "Channel ID": "$1I19",
         "DeviceName": "CFR-25JB-52-150R",
         "FootprintName": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
-        "Device": "659db4a296916983",
+        "Device": "0fd320612263725e",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1795,7 +1794,7 @@
     },
     "gge19": {
       "props": {
-        "Footprint": "4cd35e0c4ea77234",
+        "Footprint": "41fe98629051174b",
         "Designator": "R_PD",
         "LCSC Part Name": "碳膜电阻 10kΩ ±5% 250mW",
         "Supplier Part": "C5618323",
@@ -1823,7 +1822,7 @@
         "Channel ID": "$1I20",
         "DeviceName": "CFR-25JB-52-10K",
         "FootprintName": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
-        "Device": "b8c59421aee61cb3",
+        "Device": "9268d165bde6a643",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1851,7 +1850,7 @@
     },
     "gge20": {
       "props": {
-        "Footprint": "e8084b5ac546513f",
+        "Footprint": "f7139db3dd5086a1",
         "Designator": "R_SER",
         "LCSC Part Name": "金属膜电阻 0Ω ±1% 250mW",
         "Supplier Part": "C410698",
@@ -1878,7 +1877,7 @@
         "Channel ID": "$1I21",
         "DeviceName": "RN1/4W0RT/BA1",
         "FootprintName": "RES-TH_BD2.5-L6.5-P10.50-D0.6",
-        "Device": "deba943380d7327f",
+        "Device": "6d20ad60549f8092",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },

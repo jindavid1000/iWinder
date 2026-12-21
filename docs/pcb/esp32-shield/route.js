@@ -35,6 +35,13 @@
  *     （3V3 总线 3500 与 J4.1 支路在底层，不再需要过孔）。
  *   - 其余（SERVO_SIG / SERVO_F / SCL / SDA / MOS_GATE / 0805 GND 短段 / C_SER）不变。
  *
+ * v2.5（Q1 改 IRLB8721 TO-220 直焊、D1 / J8 / H2 挪位后的改动；焊盘坐标仍从 geo.json 取）：
+ *   - Q1 angle=180：Q1.1 (G) 在 x=2700、Q1.2 (D) 2600、Q1.3 (S) 2500，y=2280。MOS_GATE：R_PD.1 竖线上到 y=2200（Q1 焊盘下沿 2225，留 19mil）
+ *     → 右到 x=2700 → 落进 Q1.1；MOTOR_NEG 从 Q1.2 (2600,2280) 沿 x=2600 直下 D1.1 (2600,1850) → y=1000（不变），
+ *     80mil 立柱从 Q1.3 / Q1.1 焊盘之间穿过（各留 17mil）。
+ *   - D1 y 2070→1850：D1.2 的 12V 立柱 3220 延到 1830 再 45° 进焊盘。
+ *   - J8 y 2500→2560：ADJ 60mil 末段延到 2560；SERVO_F 从 J8.1 (2300,2560) 直下到 y=2500 再左去 R_SER.2。
+ *
  * 车道（y，mil）
  *   140   24V  顶层，板底（x 235→1430，J1.1→J2.1）
  *   140   GND  底层，板底（x 1160→460，J1.6→J11.14 主干）
@@ -93,6 +100,9 @@ const P = {
   rser_1: px('R_SER', 1), rser_2: px('R_SER', 2),
   rg_1x: px('R_G', 1), rg_1y: py('R_G', 1), rg_2x: px('R_G', 2), rg_2y: py('R_G', 2), rpd_1x: px('R_PD', 1), rpd_1y: py('R_PD', 1),
   d1_1y: py('D1', 1), d1_2x: px('D1', 2), d1_2y: py('D1', 2),
+  // v2.5：Q1 是 TO-220 直焊（angle=180：1=G 在 x=2700、2=D 2600、3=S 2500）
+  q1_1x: px('Q1', 1), q1_1y: py('Q1', 1), q1_2x: px('Q1', 2), q1_2y: py('Q1', 2),
+  j8_1x: px('J8', 1), j8_1y: py('J8', 1), j8_2y: py('J8', 2), j8_3x: px('J8', 3), j8_3y: py('J8', 3),
   // 端子焊盘（v2.3 位置随 gen.js：J1 660 / J2 1930 / J3 2790 / J9 3370，J4~J6 列 x=3650 y 760/1420/2080）
   yTerm: py('J1', 1),
   j1_1: px('J1', 1), j1_2: px('J1', 2), j1_4: px('J1', 4), j1_5: px('J1', 5), j1_6: px('J1', 6),
@@ -133,15 +143,16 @@ V('12V', 3220, LANE.v12);  T('12V', BOT, W.pwr, [[3220, LANE.v12], [3220, P.d1_2
 // ---------- ADJ（v2.3：舵机电源。堵转 ~2A → 主干 80mil，见 README 核算）----------
 // J1.4 立柱 x=760 上到 440，45° 让到 x=720（C2.1 焊盘左缘 789，留 29mil），上到 y=900 底层横道；
 // 横道在 x=1495.8（C6.1）分叉直落电解；到 x=1800 立柱上到 y=1410（J11.1 焊盘右缘 1733.5 / EN 落柱 1854 之间），
-// 过孔换顶层，横道到 x=2378 再竖上 J8.2 (2400,2500)：80mil 竖线右缘 2418 离 R_PD.2 焊盘左缘 2431.6 有 13.6mil，
+// 过孔换顶层，横道到 x=2378 再竖上 J8.2 (2400,2560)：80mil 竖线右缘 2418 离 R_PD.2 焊盘左缘 2431.6 有 13.6mil，
 // 到 y=2400 收成 60mil（左缘 2348 离 J8.1 焊盘右缘 2332 有 16mil，右缘 2408 离 J8.3 焊盘左缘 2468 有 60mil）；
+// v2.5：J8 上移到 y=2560，60mil 末段相应延到 py('J8',2)。
 // R_G.1 / R_PD.2 焊盘上沿 1345.6 / 下沿 ... 都在横道 y=1410 的圆帽之外（R_G.1 43.8mil、R_PD.2 29.6mil）。
 const X_ADJ_POST = 720; const X_ADJ_UP = 1800; const X_ADJ_J8 = 2378;
 T('ADJ', BOT, W.adj, [[P.j1_4, yT], [P.j1_4, 440], [X_ADJ_POST, 480], [X_ADJ_POST, LANE.adj], [P.c6_1, LANE.adj], [X_ADJ_UP, LANE.adj], [X_ADJ_UP, LANE.adjTop]]);
 V('ADJ', X_ADJ_UP, LANE.adjTop);
 T('ADJ', BOT, W.adj, [[P.c6_1, LANE.adj], [P.c6_1, P.yElco]]);                                             // → C6.1（电解，通孔）
-T('ADJ', TOP, W.adj, [[X_ADJ_UP, LANE.adjTop], [X_ADJ_J8, LANE.adjTop], [X_ADJ_J8, 2400]]);             // → J8.2 (2400,2500)
-T('ADJ', TOP, W.adjStub, [[X_ADJ_J8, 2400], [X_ADJ_J8, 2500]]);
+T('ADJ', TOP, W.adj, [[X_ADJ_UP, LANE.adjTop], [X_ADJ_J8, LANE.adjTop], [X_ADJ_J8, 2400]]);             // → J8.2 (2400,2560)
+T('ADJ', TOP, W.adjStub, [[X_ADJ_J8, 2400], [X_ADJ_J8, P.j8_2y]]);
 // C5.1（0805 顶层）与 C6.1 同 x：顶层 60mil 竖线直下到 C6.1 通孔焊盘。起点收在焊盘内 y=772（焊盘 753..807），
 // 圆帽到 802，离上方 12V 车道下缘 818 还有 16mil（起点放焊盘中心 780 时圆帽 810 只剩 8mil，D001）
 T('ADJ', TOP, W.adjStub, [[P.c5_1, 772], [P.c6_1, P.yElco]]);
@@ -177,7 +188,8 @@ for (const [c2, e2] of [[P.c3_2, P.c4_2], [P.c5_2, P.c6_2], [P.c7_2, P.c8_2]]) {
   T('GND', BOT, W.gndStub, [[c2, 725], [c2, 725 - d], [e2, 725 - d], [e2, P.yElco]]);
 }
 T('GND', TOP, W.gndStub, [[P.cser_2, P.yCser], [P.cser_2, 2760]]);      V('GND', P.cser_2, 2760);
-T('GND', BOT, W.gndStub, [[P.cser_2, 2760], [2500, 2760], [2500, 2500]]);            // C_SER.2 过孔 → J8.3
+// v2.5：J8 上移到 y=2560，C_SER.2 的 GND 过孔经底层 y=2760 横道到 J8.3 正上方再竖下进焊盘（端点从 geo.json 取）
+T('GND', BOT, W.gndStub, [[P.cser_2, 2760], [P.j8_3x, 2760], [P.j8_3x, P.j8_3y]]);            // C_SER.2 过孔 → J8.3
 
 // ---------- 步进 EN / DIR / STEP：翻转后 J10.7=EN(1100)、J10.8=DIR(1000)、J10.9=STEP(900) ----------
 // 三条顶层横车道按 from-right-to-left 高度错开（1100 最矮 2360、1000 中 2390、900 最高 2420），避免交叉
@@ -199,8 +211,8 @@ T('SERVO_SIG', BOT, W.sig, [[1000, 1290], [1000, 1340], [1050, 1390], [1050, LAN
 V('SERVO_SIG', 1050, LANE.SERVO);
 T('SERVO_SIG', TOP, W.sig, [[1050, LANE.SERVO], [P.rser_1, LANE.SERVO], [P.rser_1, 2500]]);
 
-// ---------- SERVO_F：R_SER.2 → J8.1（直线）+ C_SER.1（绕开 C_SER.2）----------
-T('SERVO_F', TOP, W.sig, [[2300, 2500], [P.rser_2, 2500], [P.rser_2, 2620], [P.cser_1, 2620], [P.cser_1, P.yCser]]);
+// ---------- SERVO_F：R_SER.2 → J8.1（v2.5：J8.1 在 (2300,2560)，先直下到 y=2500 再左去 R_SER.2）+ C_SER.1（绕开 C_SER.2）----------
+T('SERVO_F', TOP, W.sig, [[P.j8_1x, P.j8_1y], [P.j8_1x, 2500], [P.rser_2, 2500], [P.rser_2, 2620], [P.cser_1, 2620], [P.cser_1, P.yCser]]);
 
 // ---------- I2C：翻转后 J11.2=SCL(1600)、J11.5=SDA(1300)；过孔落在丝印列间空档 x=1650/1350 ----------
 T('SCL', BOT, W.sig, [[1600, 1290], [1600, 1230], [1650, LANE.SCL]]);
@@ -234,13 +246,14 @@ T('PWM_IO4', TOP, W.sig, [[700, LANE.PWM], [P.rg_1x, LANE.PWM], [P.j9_3, LANE.PW
 V('PWM_IO4', P.rg_1x, LANE.PWM);  T('PWM_IO4', BOT, W.sig, [[P.rg_1x, LANE.PWM], [P.rg_1x, P.rg_1y]]);
 
 // ---------- MOS 栅极 / 漏极 ----------
-// R_G.2 → R_PD.1（同 x=2862.76，竖线端点显式落在 R_PD.1 焊盘上）→ 上到 y=2240 → 左到 Q1.1 正下方 → 落进焊盘；
-// y=2240 横线离 Q1.2/Q1.3 焊盘下沿 2269 留 23mil，避开 D1.1 焊盘（上沿 2129）和 J8（y≥2445）
-T('MOS_GATE', TOP, W.sig, [[P.rg_2x, P.rg_2y], [P.rg_2x, P.rpd_1y], [P.rg_2x, 2240], [2500, 2240], [2500, 2300]]);
-// Q1.2 → D1.1 → J3.2 全走底层（顶层那段会挡住 MOS_GATE 的 45° 段）。
+// R_G.2 → R_PD.1（同 x=2862.76，竖线端点显式落在 R_PD.1 焊盘上）→ 上到 y=2200 → 右到 Q1.1 (G, x=2700) 正下方 → 落进焊盘；
+// v2.5：Q1 angle=180 后栅极在 x=2700；y=2200 横线离 Q1 焊盘（2.2×2.8mm，下沿 2225）19mil，D1 本体上沿 1965 在下面
+T('MOS_GATE', TOP, W.sig, [[P.rg_2x, P.rg_2y], [P.rg_2x, P.rpd_1y], [P.rg_2x, 2200], [P.q1_1x, 2200], [P.q1_1x, P.q1_1y]]);
+// Q1.2 → D1.1 → J3.2 全走底层（顶层那段会挡住 MOS_GATE）。
 // v2.3：J3 右移后 J3.1(12V) 的底层立柱在 x=2690，挡在 2600 与 J3.2 (2890) 之间，所以 MOTOR_NEG 从 D1.1 沿 x=2600
 // 下到 y=1000（12V 过孔 2690,858 上方 90mil），沿底层横道向东到 x=2950，再下到 310 45° 进 J3.2
-T('MOTOR_NEG', BOT, W.pwr, [[2600, 2300], [2600, P.d1_1y], [2600, 1000], [2950, 1000], [2950, 310], [P.j3_2, yT]]);
+// v2.5：起点 Q1.2 (2600,2280)，80mil 立柱从 Q1.3 / Q1.1 焊盘之间穿过（各留 17mil）
+T('MOTOR_NEG', BOT, W.pwr, [[P.q1_2x, P.q1_2y], [P.q1_2x, P.d1_1y], [P.q1_2x, 1000], [2950, 1000], [2950, 310], [P.j3_2, yT]]);
 
 // ---------- 自检：过孔两层都要有线段顶点；0805 不能落在底层线段上 ----------
 function selfCheck(geo) {

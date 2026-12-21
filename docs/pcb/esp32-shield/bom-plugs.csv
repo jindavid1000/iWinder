@@ -1,0 +1,7 @@
+位号（端子）	配对插头规格	数量	离线系统库候选料号	LCSC	备注
+J1, J2	KF2EDGVK-5.08-6P（KF2EDGV-5.08-6P 端子的配对插头；KEFA 科发，绿色，公插头，15A/320V，AWG 12~24）	2	离线库未查到 6P 准确料号	—	下单时搜 KF2EDGVK-5.08-6P 或 KF2EDGK-5.08-6P（KEFA 同系列 -AA：2P=C440880、4P=C440882，3P/6P 相邻编号以商城搜索为准）；J2 舵机版不焊则 6P 只要 1 个
+J7	KF2EDGVK-5.08-4P（AS5600 端子）	1	KF2EDGK-5.08-4P-AA（KEFA 科发，公插头，15A/320V，AWG 12~24）	C440882	Extended Part，库存以下单时商城页面为准
+J4, J5, J6, J9	KF2EDGVK-5.08-3P（左限位 / 右限位 / 霍尔 / 备用 L298N）	4	Terminal block KF2EDGK-5.08mm 3Pin（库内未标厂商）	C9900263183	Extended Part；也可搜 KEFA KF2EDGK-5.08-3P-AA（与 C440880 / C440882 同系列）；J9 不焊时 3P 只要 3 个
+J3	KF2EDGVK-5.08-2P（收线电机端子）	1	KF2EDGK-5.08-2P-AA（KEFA 科发，公插头，15A/320V，AWG 12~24）	C440880	另有 KF2EDGK-5.08-2P（C9900089420）
+J8	—	0	—	—	舵机 3Pin 排针（2.54）：不需要插头，舵机自带的母插直接插上（或按丝印直接焊线）
+合计	6P×2 · 4P×1 · 3P×4 · 2P×1	8		本清单不在 PCB BOM（bom-master/common/stepper/servo.csv）里，单独采购；离线系统库查不到实时库存，料号/规格以下单时立创商城页面为准		

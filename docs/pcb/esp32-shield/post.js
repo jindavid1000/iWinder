@@ -11,7 +11,7 @@
  *
  *  1) 翻面：按 design.json 里 parts[].side='bottom' 的位号，把 COMPONENT.layerId 改 2，
  *     其 ATTR 改底层丝印层 4（借鉴同仓库 power-shield/post.js 的机制，几何参数全用本板自己的；mirror=false）。
- *     背面朝上插装的件：J1..J9 全部接线端子、Q1(MOS 座)、D1(续流二极管)、C2/C4/C6/C8(电解)。
+ *     背面朝上插装的件：J1..J9 全部接线端子、Q1(IRLB8721 TO-220 直焊，v2.5 前是 MOS 座)、D1(续流二极管)、C2/C4/C6/C8(电解)。
  *     J10/J11 ESP32 排母、0805 贴片、轴向小电阻留正面 layer 1。
  *  2) 双面丝印：
  *     - 背面件的标注（v2.2 起**两面同位各放一份**）：J1~J9 全部端子每孔网络名 / 1 号标记 / 用途说明（J4~J6 标签用
@@ -29,6 +29,17 @@
  *
  *   node post.js          # build.js --force 之后
  *   node post.js --redo   # 只改丝印时用：先去掉上一次 post.js 追加的丝印记录再重加（不必 build.js --force）
+ *
+ * v2.5（2026-12-21，打样前复核修正批）：
+ *   - Q1 改 IRLB8721 TO-220 直焊：两面 `Q1 IRLB8721 TO-220` + 每孔 G/D/S（板底视角左→右 G-D-S，方焊盘 1 号孔在最左）
+ *     + 装配说明「标签朝自己插 G-D-S · 散热片朝板」+ 本体轮廓 POLY + 散热片方向线（加粗，画在本体靠板底视角下方的那条长边）；
+ *     G/D/S 与说明放在本体轮廓下方（本体挂在板下，轮廓内的丝印从板底看不见）。
+ *   - Q1 封装焊盘加大：库封装 TO-220-3_L10.0-W4.5-P2.54-L 的孔只有 ⌀1.2mm（47.244mil），TO-220 扁脚插不进；
+ *     post.js 把工程里 Q1 封装文档的 3 个 PAD 改成孔 ⌀1.6mm（63mil）、焊盘 2.2×2.8mm（86.6×110.2mil，环宽 0.3/0.6mm，
+ *     2.54 间距下相邻焊盘间隙 0.34mm ≥ DRC 10mil）。幂等：已是 63 就跳过；补丁后本地 DRC / selfCheck 都按新焊盘算，
+ *     client/verify.js 再从导出的 DRL 核对 ⌀1.6 孔落在 Q1 三个焊盘上。
+ *   - 摆放跟随 gen.js v2.5：J8 y 2560（标签/标题上移到排针上方）、D1 y 1850（位号写在下方、阴极带随焊盘）、H2/H4 x 3835。
+ *   - 丝印小改：J1.3 `5V` → `5V 备用`（两面）；C2 脚 2 旁补 `−`（两面，与库封装画线的 `+` 对称）；板名 v2.5。
  * design.json 没有丝印字段，build.js --force 会重写 proj/，所以每次 build 后都要重跑本脚本。
  * 记录格式按 docs/pcb/tools/easyeda-eprj3-skill/docs/format-reference.md（STRING / POLY），
  * ticket 取文件内最大值 +1 递增，id 为未用过的 16 位十六进制串（post-lib.js）。
@@ -49,10 +60,11 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.4';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.5';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
+const MIL_PER_MM = 39.3701;
 const LAYER_TOP = 3;
 const LAYER_BOT = 4;
 const BOARD_NAME_RE = /^iWinder ESP32-SHIELD 30P v\d/;   // v1 / v2.x 板名都算「已追加」
@@ -122,13 +134,15 @@ const TITLE_Y = 452;
 const TERMS_BOTTOM = [
   // v2.3：J1 6P 的首末孔中点是 660，但 C2 的 1 脚标记在 (820.6, 477..499)，50mil 标题居中 660 会写到 840、紧贴那个标记像上标；
   // 标题中心仍放 560（v2.2 的位置，跨在 12V/5V 针上方），右缘 740 离标记 75mil
-  ['J1', ['24V', '12V', '5V', 'ADJ', '3V3', 'GND'], 'J1 POWER IN', 560],
+// v2.5：J1.3 的 5V 是备用针（本板无 5V 负载，电源板 J3.3 仍带电），丝印写明「5V 备用」（复核 W6）
+  ['J1', ['24V', '12V', '5V 备用', 'ADJ', '3V3', 'GND'], 'J1 POWER IN', 560],
   ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825'],
   ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
   ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],
 ];
 const GEO = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
 const padX = (ref, i) => GEO.footprints.find((f) => f.ref === ref).pads.find((p) => String(p.num) === String(i)).boardAt;
+const py1 = (ref) => padX(ref, 1)[1];
 for (const [ref, labels, title, tx, ty] of TERMS_BOTTOM) {
   // J1 POWER IN 两面加大一档（50 mil / 线宽 8）：锚点 306 → 墨迹 319..347，与其它端子（锚点 315 → 墨迹 325..348）同一帽线，
   // 离焊盘上缘 305 仍有 14 mil；估算框 306..341 不碰焊盘
@@ -162,22 +176,60 @@ TB(center(3100, 2745, 'J7 AS5600'));
 TB(center(padX('J7', 1)[0], 2520, '1', 36, 'CENTER_TOP'));   // pin1 在右端 x=3400
 // J8 舵机排针：针距只有 100mil，孔位标签用舵机线序。v2.4：从「SIG + -」改成 SIG / ADJ / GND——v2.3 起 + 极接的是 ADJ 不是 5V，
 // 「+」看不出电压；针名按 design.json 的 J8.pins 网络（SERVO_F 写作 SIG，它是经 R_SER 的舵机信号）
+// v2.5：J8 上移到 y=2560，标签仍在焊盘上方（CENTER_BOTTOM，焊盘上沿 py+31.5 → 标签锚点 py+65），标题再上一行
+// （CENTER_BOTTOM py+120，墨迹到板边 ≥ 90mil），1 号标记在焊盘正下方（CENTER_TOP py-60）
 const J8_LABEL = { SERVO_F: 'SIG' };
 const j8Labels = [1, 2, 3].map((i) => { const net = pinsOf('J8')[i]; return J8_LABEL[net] || shortNet(net || ''); });
 if (j8Labels.some((l) => !l) || new Set(j8Labels).size !== 3) throw new Error(`J8 针名无法从 design.json 得出：${JSON.stringify(pinsOf('J8'))}`);
-for (const [k, t] of j8Labels.entries()) TB(center(padX('J8', k + 1)[0], 2565, t, FS, 'CENTER_BOTTOM'));
-TB(center(2400, 2640, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
-TB(center(padX('J8', 1)[0], 2440, '1', 36, 'CENTER_TOP'));
+const j8y = padX('J8', 2)[1];
+for (const [k, t] of j8Labels.entries()) TB(center(padX('J8', k + 1)[0], j8y + 65, t, FS, 'CENTER_BOTTOM'));
+TB(center(2400, j8y + 120, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
+TB(center(padX('J8', 1)[0], j8y - 60, '1', 36, 'CENTER_TOP'));
 
-// ---------- 两面同位：Q1 / D1（已从正面移到背面）----------
-for (const [k, t] of ['G', 'D', 'S'].entries()) TB(center(padX('Q1', k + 1)[0], 2340, t, FS, 'CENTER_BOTTOM'));
-// Q1 是 3 位排母，型号取 design.json 里 name 的第一个词（「IRLB8721 插 3 位排母…」）；D1 取 value（1N5822）
-const q1Fet = (String(partOf('Q1').name || '').match(/^(\S+)/) || [])[1];
-if (!q1Fet) throw new Error('design.json 里 Q1 的 name 里找不到 MOS 型号');
-TB(center(2600, 2400, `Q1 ${q1Fet}`));
-// D1 在 y=2070（本体 y 1955..2185）：位号写在本体上方、Q1 焊盘（下沿 2269）下方；阴极带在 D1.2 焊盘上方
-TB(center(3080, 2215, `D1 ${valueOf('D1')}`, FS, 'CENTER_BOTTOM'));
-const D1_BAND = { width: 8, path: [3215, 2180, 'L', 3215, 2360] };   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
+// ---------- 两面同位：Q1（IRLB8721 TO-220 直焊，v2.5）/ D1（已从正面移到背面）----------
+// Q1 angle=180：板底视角（-bottom-view.png，x 镜像、y 不变）引脚左→右 G-D-S，方焊盘（1 号孔 = G）在最左。
+// 型号取 design.json 的 value（IRLB8721PBF → 去掉 PBF 后缀），封装写 TO-220。
+const q1Value = valueOf('Q1');
+const q1Fet = q1Value.replace(/PBF.*/i, '').trim();
+if (!/^IRLB8721/.test(q1Fet)) throw new Error(`design.json 里 Q1 的 value 不是 IRLB8721 系列：${q1Value}`);
+const q1Place = design.pcb.place.Q1;   // [x, y, angle]
+const q1y = padX('Q1', 2)[1]; const q1x = padX('Q1', 2)[0];
+// 本体轮廓 + 散热片方向线：用库封装 TO-220-3_L10.0-W4.5-P2.54-L 自己的丝印坐标（本地 mil，读自工程里的封装文档）：
+//   丝印矩形 x ±208.7、y −67.09..+121.81（线宽 10）；矩形内 y=98.22 的一条横线 = 散热片（金属 tab）侧；
+//   1 脚标记圆在 (−196.9, 118.1)（COMPONENT_MARKING 层，不进 Gerber）。即：本地 +y 是散热片/背面，本地 −y 是标签面，
+//   与 TO-220 标准「标签朝自己、引脚朝下时 G-D-S 左→右」一致（库封装 1 脚 G 在本地 −x）。
+//   angle=180 后：散热片侧落在板坐标 −y（板底视角里本体轮廓的下方、离读标签的人远的那条长边），标签面朝 +y。
+//   post.js 把这条散热片线加粗重画一遍（线宽 20，两面），轮廊矩形也按同坐标重画一遍（线宽 8，与库线重合）——
+//   这样两面 Gerber 里 Q1 的本体轮廓和散热片方向不依赖库封装的丝印层设置。
+const q1bb = GEO.footprints.find((f) => f.ref === 'Q1').bbox;
+const q1Ang = (Number(q1Place[2]) || 0) * Math.PI / 180;
+const q1Rot = (lx, ly) => [q1x + lx * Math.cos(q1Ang) - ly * Math.sin(q1Ang), q1y + lx * Math.sin(q1Ang) + ly * Math.cos(q1Ang)];
+const q1Corners = [[q1bb.x1, q1bb.y1], [q1bb.x2, q1bb.y1], [q1bb.x2, q1bb.y2], [q1bb.x1, q1bb.y2]].map(([lx, ly]) => q1Rot(lx, ly));
+const q1Box = { x1: Math.min(...q1Corners.map((c) => c[0])), y1: Math.min(...q1Corners.map((c) => c[1])), x2: Math.max(...q1Corners.map((c) => c[0])), y2: Math.max(...q1Corners.map((c) => c[1])) };
+const LIB = { x: 208.706, yFront: -67.089, yBack: 121.812, tabY: 98.223 };   // 库封装丝印坐标（mil）；几何自检：必须在 geo bbox 内
+for (const [lx, ly] of [[LIB.x, LIB.yBack], [-LIB.x, LIB.yFront]]) {
+  if (lx > q1bb.x2 + 0.01 || lx < q1bb.x1 - 0.01 || ly > q1bb.y2 + 0.01 || ly < q1bb.y1 - 0.01) throw new Error(`Q1 库封装丝印坐标 (${lx},${ly}) 超出 geo bbox ${JSON.stringify(q1bb)}——封装变了，改 LIB 常量`);
+}
+const bodyC = [[-LIB.x, LIB.yFront], [LIB.x, LIB.yFront], [LIB.x, LIB.yBack], [-LIB.x, LIB.yBack]].map(([lx, ly]) => q1Rot(lx, ly));
+const bodyPath = [bodyC[0][0], bodyC[0][1], 'L', bodyC[1][0], bodyC[1][1], bodyC[2][0], bodyC[2][1], bodyC[3][0], bodyC[3][1], 'L', bodyC[0][0], bodyC[0][1]];
+const tabPts = [[-LIB.x, LIB.tabY], [LIB.x, LIB.tabY]].map(([lx, ly]) => q1Rot(lx, ly));
+const tabPath = [tabPts[0][0], tabPts[0][1], 'L', tabPts[1][0], tabPts[1][1]];
+const r1 = (v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v);
+const Q1_OUTLINE = { width: 8, path: bodyPath.map(r1) };
+const Q1_TAB = { width: 20, path: tabPath.map(r1) };
+for (const p of [Q1_OUTLINE, Q1_TAB]) { topPoly.push(Object.assign({}, p)); botPoly.push(Object.assign({}, p)); }
+// G/D/S：每孔一个，放在本体轮廓（库矩形下沿 yFront，旋转后在板坐标最低处）下方外面；本体挂在板下，轮廓里的丝印从板底看不见
+const q1FrontY = Math.min(...bodyC.map((c) => c[1]));                 // 轮廓下沿（含库线宽 10 → 墨迹到 yFront−5）
+const q1LabelsY = q1FrontY - 5 - 10;                                 // CENTER_TOP：估算框 (y−28, y)
+const q1InstrY = q1LabelsY - textH(FS) - 8 - textH(FS) * 0.95 / 2;   // 装配说明 CENTER_MIDDLE：框顶离 G/D/S 框底 8mil
+const q1TitleY = q1InstrY - textH(FS) * 0.95 / 2 - 8 - textH(FS) / 2;   // 型号行 CENTER_MIDDLE：框顶离说明框底 8mil
+for (const [k, t] of ['G', 'D', 'S'].entries()) TB(center(padX('Q1', k + 1)[0], q1LabelsY, t, FS, 'CENTER_TOP'));
+// 装配说明（含汉字：selfCheck 按 1.0em 宽 × 0.95em 行高另算框）与型号行依次往下，D1 本体上沿（y≈1965）在下面
+TB(center(q1x, q1InstrY, '标签朝自己插 G-D-S · 散热片朝板'));
+TB(center(q1x, q1TitleY, `Q1 ${q1Fet} TO-220`));
+// D1 在 y=1850（本体 y 1735..1965）：位号写在本体下方（v2.5：上方要留给 Q1 的 G/D/S + 装配说明）；阴极带在 D1.2 焊盘上方、本体上沿之外
+TB(center(placeX('D1'), py1('D1') - 115 - 10, `D1 ${valueOf('D1')}`, FS, 'CENTER_TOP'));
+const D1_BAND = { width: 8, path: [3215, py1('D1') + 117, 'L', 3215, py1('D1') + 177] };   // 阴极带（靠 D1.2 = 阴极 = 12V 一侧）
 botPoly.push(D1_BAND);
 topPoly.push(D1_BAND);
 
@@ -200,6 +252,14 @@ for (const ref of ELCO_BOTTOM) {
   const r = Math.min(-bb.x1, bb.x2);
   const yTop = Math.floor(py1 - Math.sqrt(r * r - (px1 - cx) ** 2) - 12);
   TB(center(px1, yTop, '1', 32, 'CENTER_TOP'));       // 1 脚 = 正极
+}
+// v2.5：C2（⌀8 Econd 100UF50VF120GF）库封装的 "+" 是两条 POLY 画线、没有 "−"（复核 W3，C4/C6/C8 的库封装有 "+"/"−" 文字）：
+// 脚 2 旁补 "−"（两面）。库封装的 "+" 是 POLY 画线（只在底层）、不在 selfCheck 里；本脚本的 "−" 要避开顶层 C2 标注「C2 100µF 50V」
+// （y=600，估算框 x 733..1045、y 586..614，正好占住脚 2 外侧与 "+" 对称的位置）和脚 2 焊盘（⌀63，y 628..692）：
+// 放在脚 2 焊盘正上方 (脚2, +60)，框 946..970 × 706..734，离焊盘 14mil、离 C1 位号 (833..887) 19mil，两面都清楚。
+{
+  const [px2, py2] = padX('C2', 2);
+  TB(center(px2, py2 + 60, '−'));
 }
 // v2.3：C6 第二行写容量/耐压（一行写「C6 ADJ 220uF 35V」会贴到 C8 的标注）：第一行抬到 884/604，第二行 850/570（行距 34 > 0.7em 估算行高 28）
 // v2.3：C5（0805，顶层）改挂 ADJ 轨——在 C5.1 焊盘正上方 y=850 标「ADJ」（压在 12V 车道的阻焊走线上，与其它标注一样不算工艺问题）
@@ -257,7 +317,6 @@ function rectOf(s) {
 function overlaps(a, b) { return G.rectsOverlap(a, b); }
 // ESP32 DevKit V1 模块本体包络（与 bodyclear.js 的 MODULE 同一套常数和算法）：顶层丝印放进去会被插在 J10/J11 上的模块盖住
 const MODULE = { lenMM: 51.5, widthMM: 28.5, usbPcbMarginMM: 3.0, usbOverhangMM: 5.0 };
-const MIL_PER_MM = 39.3701;
 function moduleBox() {
   const pinXs = ['J10', 'J11'].flatMap((ref) => GEO.footprints.find((f) => f.ref === ref).pads.map((p) => p.boardAt[0]));
   const pinMin = Math.min(...pinXs);
@@ -322,6 +381,7 @@ function main() {
     console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
     process.exit(1);
   }
+  const patched = patchQ1Pads(doc);
   const geo = pcbGeometry(doc.file);
   const problems = selfCheck(geo);
   if (problems.length) {
@@ -366,8 +426,36 @@ function main() {
   });
   const val = runValidate(path.join(__dirname, 'proj'));
   console.log(`post.js: 翻到背面 ${flipped} 个（ATTR 改层 ${relayered}）；+${top.length} 顶层 / +${bot.length} 底层 STRING，+${topPoly.length} 顶层 / +${botPoly.length} 底层 POLY；`
-    + `位号隐藏 ${hidden}，移动 ${moved}；drc ${drc.errors}E/${drc.warnings}W (D011 ${drc.findings.filter((f) => f.code === 'D011').length}); validate ${val.errors.length}E/${val.warnings.length}W → ${doc.file}`);
-  if (drc.errors || val.errors.length) process.exit(1);
+    + `位号隐藏 ${hidden}，移动 ${moved}；Q1 TO-220 焊盘补丁 改 ${patched.changed} 个（已是目标值 ${patched.already} 个）；drc ${drc.errors}E/${drc.warnings}W (D011 ${drc.findings.filter((f) => f.code === 'D011').length}); validate ${val.errors.length}E/${val.warnings.length}W → ${doc.file}`);
+  if (drc.errors || val.errors.length || patched.changed + patched.already !== 3) process.exit(1);
+}
+
+// ---------- v2.5：Q1 TO-220 封装焊盘加大（孔 ⌀1.6mm = 63mil；焊盘 2.2×2.8mm = 86.6×110.2mil）----------
+// 库封装 TO-220-3_L10.0-W4.5-P2.54-L 的 PAD：hole ROUND 47.244（⌀1.2mm）、defaultPad 70.866×102.362（1.8×2.6mm）OVAL/RECT，
+// 引脚 x = -100.005 / -0.005 / 100.005。TO-220 扁脚约 1.0~1.3 × 0.5mm，⌀1.2 孔插不进；改 ⌀1.6 孔后环宽 0.3/0.6mm，
+// 2.54 间距下相邻焊盘间隙 0.34mm（13.4mil ≥ DRC 10mil）。只改工程里这一份封装文档（DEVICE 引用不变），幂等。
+// 识别：FOOTPRINT 文档里 num 1/2/3、hole 47.244 或 63、defaultPad.width 70.866 或 86.6 的 PAD（J8 排针的是 40.158/62.992，不会误中）。
+const Q1_PAD = { hole: 63, w: 86.6, h: 110.2 };
+function patchQ1Pads(doc) {
+  let docType = null; let changed = 0; let already = 0;
+  const lines = doc.lines.map((l) => {
+    const r = E.parseRecord(l);
+    if (!r) return l;
+    if (r.type === 'DOCHEAD') { docType = r.body && r.body.docType; return l; }
+    if (r.type !== 'PAD' || docType !== 'FOOTPRINT') return l;
+    const b = r.body;
+    if (!['1', '2', '3'].includes(String(b.num)) || !b.hole || !b.defaultPad) return l;
+    const hole = Number(b.hole.width); const w = Number(b.defaultPad.width);
+    const isOrig = Math.abs(hole - 47.244) < 1e-3 && Math.abs(w - 70.866) < 1e-3;
+    const isDone = Math.abs(hole - Q1_PAD.hole) < 1e-3 && Math.abs(w - Q1_PAD.w) < 1e-3;
+    if (!isOrig && !isDone) return l;
+    if (isDone) { already += 1; return l; }
+    changed += 1;
+    const nb = Object.assign({}, b, { hole: { holeType: 'ROUND', width: Q1_PAD.hole, height: Q1_PAD.hole }, defaultPad: Object.assign({}, b.defaultPad, { width: Q1_PAD.w, height: Q1_PAD.h }) });
+    return E.formatRecord(r.head, nb);
+  });
+  if (changed) { E.writeLines(doc.file, lines); doc.lines = lines; }
+  return { changed, already };
 }
 
 main();

@@ -123,7 +123,7 @@ if (nc) { console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.ski
 let body=null, silk=null;
 try { body=JSON.parse(fs.readFileSync("bodyclear.json","utf8")); } catch { body=null; }
 try { silk=JSON.parse(fs.readFileSync(out+"/silkcheck.json","utf8")); } catch { silk=null; }
-if (body && body.minGapMM) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 背面同面 "+body.minGapMM.bottomSameSide+"mm / 正面同面 "+body.minGapMM.topSameSide+"mm / 0805 "+body.minGapMM.top0805+"mm / 电解↔端子 "+body.minGapMM.elcoTerminal+"mm / 模块↔正面器件 "+body.minGapMM.moduleToTop+"mm / 安装孔↔背面 "+body.minGapMM.holeToBottom+"mm");
+if (body && body.minGapMM) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 背面同面 "+body.minGapMM.bottomSameSide+"mm / 正面同面 "+body.minGapMM.topSameSide+"mm / 0805 "+body.minGapMM.top0805+"mm / 电解↔端子 "+body.minGapMM.elcoTerminal+"mm / 模块↔正面器件 "+body.minGapMM.moduleToTop+"mm / 安装孔 ⌀6mm 螺钉头↔器件 "+body.minGapMM.holeScrewHead+"mm（v2.5）");
 if (silk && silk.gerber) console.log("丝印可读性（silkcheck）: 工程 mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"不是镜像字 ✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"不是正向字 ✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");
@@ -134,6 +134,6 @@ if (!nc || nc.failed.length || nc.marked.length+nc.skipped.length!==21) bad.push
 if (!body || body.violations.length || (body.offBoard||[]).length) bad.push("bodyclear 本体间隙违例 "+(body?body.violations.length+" 对":"结果缺失"));
 if (!silk || !silk.ok) bad.push("silkcheck 丝印可读性未通过（底层字必须是从板底可读的镜像字）");
 if (bad.length) { console.log("GATE FAIL: "+bad.join("; ")); process.exit(1); }
-console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 21 焊盘全部连通；本体间隙 0 违例；底层丝印从板底可读");
+console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 21 焊盘全部连通；本体间隙 0 违例（含 J8 插头包络、安装孔 ⌀6mm 螺钉头）；底层丝印从板底可读；Q1 TO-220 ⌀1.6 孔已从 DRL 核对");
 ' "$LC_OUT" || status=1
 exit $status

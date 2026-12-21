@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/design.json",
   "name": "esp32-shield-30p",
   "schematic": {
     "parts": 29,
@@ -18,7 +18,7 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 133,
+    "tracks": 134,
     "vias": 23,
     "board": {
       "width": 3937,
@@ -106,10 +106,10 @@
     },
     {
       "ref": "Q1",
-      "device": "KH-2.54FH-1X3P-H8.5",
-      "value": "KH-2.54FH-1X3P-H8.5",
-      "footprint": "HDR-TH_3P-P2.54-V-F",
-      "lcsc": "C2932670"
+      "device": "IRLB8721PBF",
+      "value": "IRLB8721PBF",
+      "footprint": "TO-220-3_L10.0-W4.5-P2.54-L",
+      "lcsc": "C153222"
     },
     {
       "ref": "D1",
@@ -231,8 +231,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 60617,
-  "generatedAt": "2026-12-20T14:00:17.956Z",
+  "elapsed_ms": 57070,
+  "generatedAt": "2026-12-21T13:02:22.587Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -251,8 +251,8 @@
           {
             "name": "$1N16",
             "designator": null,
-            "sheet": "216783db8d1acd0a",
-            "id": "6362befb0e72f138"
+            "sheet": "f3d648ef5d151596",
+            "id": "34166c8a607a5303"
           }
         ]
       },
@@ -264,8 +264,8 @@
           {
             "name": "R_PD($1I20)",
             "designator": null,
-            "sheet": "216783db8d1acd0a",
-            "id": "bd26db0ab74b6e15"
+            "sheet": "f3d648ef5d151596",
+            "id": "b0b83ceb74edfc9c"
           }
         ]
       }
@@ -366,7 +366,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/opaleye/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
@@ -611,20 +611,20 @@
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 1915,410 touches nothing",
-            "at": "1915,410"
+            "msg": "wire endpoint 1895,400 touches nothing",
+            "at": "1895,400"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 1915,400 touches nothing",
-            "at": "1915,400"
+            "msg": "wire endpoint 1965,440 touches nothing",
+            "at": "1965,440"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 1915,390 touches nothing",
-            "at": "1915,390"
+            "msg": "wire endpoint 1965,360 touches nothing",
+            "at": "1965,360"
           },
           {
             "code": "L010",
@@ -1034,20 +1034,20 @@
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 1915,410 touches nothing",
-        "at": "1915,410"
+        "msg": "wire endpoint 1895,400 touches nothing",
+        "at": "1895,400"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 1915,400 touches nothing",
-        "at": "1915,400"
+        "msg": "wire endpoint 1965,440 touches nothing",
+        "at": "1965,440"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 1915,390 touches nothing",
-        "at": "1915,390"
+        "msg": "wire endpoint 1965,360 touches nothing",
+        "at": "1965,360"
       },
       {
         "code": "L010",
@@ -1234,7 +1234,7 @@
     "score": 84,
     "counts": {
       "pads": 96,
-      "tracks": 133,
+      "tracks": 134,
       "vias": 23,
       "pours": 0
     }

@@ -3,8 +3,8 @@
   "clientVersion": "4.1.128",
   "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
   "file": {
-    "bottomStrings": 70,
-    "topStrings": 105,
+    "bottomStrings": 72,
+    "topStrings": 107,
     "bottomAttrs": 15,
     "badMirror": 0
   },
