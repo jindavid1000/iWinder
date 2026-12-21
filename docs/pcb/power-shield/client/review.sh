@@ -1,11 +1,11 @@
 #!/bin/sh
-# review.sh — POWER-SHIELD v3 / v3.1 / v3.2（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
+# review.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3（DCP3512 帽板）的客户端复核 + 导出流程（全部走 LCEDA-Pro 4.1.128 CLI，不点 GUI）。
 #   client/review.sh            # headless 会话（隐藏渲染）；嘉立创 EDA 无头进程由 lceda.sh 自己起（先清残留 socket，再 open --headless）
 #   VISIBLE=1 client/review.sh  # 可见窗口（屏幕上会出现嘉立创 EDA 窗口）
 #
 # 步骤：清残留 socket → 打开工程 → 01 工程信息 → 02 原理图→PCB 更新(importChanges) + 客户端 DRC → 03 重建铺铜 + 客户端 DRC
 #      → 04 NC 标记 + ERC → 05 导出（Gerber/BOM UTF-8/网表/坐标/PCB PDF/原理图 PDF+PNG）
-#      → 06 PCB 顶层/底层 PNG（+ 板底视角图）→ 07 焊盘读回 → verify.js 焊盘（48 个：排母 32 + 端子 13 + 母座 3）/网表/BOM/装配面核对
+#      → 06 PCB 顶层/底层 PNG（+ 板底视角图）→ 07 焊盘读回 → verify.js 焊盘（v3.3：51 个 = 排母 32 + 端子 16 + 母座 3）/网表/BOM/装配面核对
 #      → silkcheck.js 丝印可读性（工程 mirror 标志 + Gerber 底层字必须是镜像字 + 两面丝印笔画 vs 焊盘）
 #      → 关闭会话 → 客户端保存后的本地 DRC 复检（drc-local.js → drc.json；长孔焊盘 D010 按两轴重算）→ bodyclear.js 帽板本体门禁复检（bodyclear.json）→ GATE
 # 每步的原始 JSON 在 client-out/，导出成品也落在 client-out/（power-shield-*）。客户端在 02/03/04 之后会把工程写回 proj/。

@@ -19,7 +19,7 @@
  *     post.js 已把它们裁短（post-lib.js trimFootprintSilk，不动焊盘 / 孔），本检查按外接矩形判，所以裁短后必须 0 段：
  *     顶层 GTO ↔ 顶层/多层焊盘、底层 GBO ↔ 底层/多层焊盘，任何丝印笔画进到焊盘矩形内都算违例。本板焊盘全是通孔（多层），
  *     两面都要让开。客户端 PNG 里焊盘内的白色引脚号/网络名是编辑器的显示层文字，不在 Gerber 里。
- *     v3.2：顶层另加 4 行排母组标注 + 8 个「1^」，母座封装丝印按插口方向改过（post-lib.js orientFootprintSilk），同样按本项复核。
+ *     v3.2：顶层另加 4 行排母组标注 + 8 个「1^」，母座封装丝印按插口方向改过（post-lib.js orientFootprintSilk），同样按本项复核；v3.3：排母标注改写进内列端子之间的缝（post.js 字宽估算按实测改成 0.64em/字后左端不再压到 GND 列焊盘边），DB2EV 封装丝印外框改成图纸本体（post-lib.js fitFootprintOutline）。
  */
 const fs = require('fs');
 const path = require('path');

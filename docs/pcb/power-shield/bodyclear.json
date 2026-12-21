@@ -19,11 +19,11 @@
       "x1": 0,
       "y1": 0,
       "x2": 1322,
-      "y2": 2162
+      "y2": 2362
     },
     "mm": {
       "w": 33.58,
-      "h": 54.91
+      "h": 59.99
     },
     "moduleX": [
       37.5,
@@ -31,7 +31,7 @@
     ],
     "moduleY": [
       2.5,
-      57.41
+      62.49
     ]
   },
   "boardSizeMM": {
@@ -46,7 +46,15 @@
     "v31": [
       33.58,
       54.91
+    ],
+    "v33": [
+      33.58,
+      59.99
     ]
+  },
+  "bodySource": {
+    "terminals": "厂商图纸塑料本体（module-geometry.json terminals.families，经 layout.js）",
+    "headersJack": "库封装 fullBBox（lib-geo.json）"
   },
   "jack": {
     "ref": "J1",
@@ -81,8 +89,8 @@
       "y2": 13.71,
       "centerlineMM": 8.21
     },
-    "gapToInnerMM": 1.511,
-    "gapToJ3MM": 2.403
+    "gapToInnerMM": 2.55,
+    "gapToJ3MM": 16.744
   },
   "moduleKeepout": {
     "xMaxBoardMil": -20,
@@ -105,7 +113,7 @@
         57.21
       ],
       "rMM": 1.58,
-      "underCap": "partial",
+      "underCap": "full",
       "note": "孔的一部分在帽板板框投影内；帽板底面在模块 PCB 上方约 11mm（排母 8.5 + 排针塑垫 2.5），普通 M3 螺钉头（≤3mm）不会顶到帽板，但不要在这里加垫片/弹垫"
     }
   ],
@@ -159,34 +167,40 @@
       "y2": 566.268
     },
     "J2": {
-      "x1": 246.36099999999996,
-      "y1": 45.97900000000001,
-      "x2": 594.469,
-      "y2": 514.559
+      "x1": 246.45661,
+      "y1": 40,
+      "x2": 553.54339,
+      "y2": 440
     },
     "J3": {
-      "x1": 681.531,
-      "y1": 555.4,
-      "x2": 1029.6390000000001,
-      "y2": 1624.021
+      "x1": 696.8660449999999,
+      "y1": 1120,
+      "x2": 1027.574885,
+      "y2": 2320
     },
     "J4": {
-      "x1": 246.36099999999996,
-      "y1": 1592.979,
-      "x2": 594.469,
-      "y2": 2061.559
+      "x1": 246.45661,
+      "y1": 1925,
+      "x2": 553.54339,
+      "y2": 2325
     },
     "J5": {
-      "x1": 246.36099999999996,
-      "y1": 574.979,
-      "x2": 594.469,
-      "y2": 1043.559
+      "x1": 246.45661,
+      "y1": 511,
+      "x2": 553.54339,
+      "y2": 911
     },
     "J6": {
-      "x1": 246.36099999999996,
-      "y1": 1083.979,
-      "x2": 594.469,
-      "y2": 1552.559
+      "x1": 246.45661,
+      "y1": 983,
+      "x2": 553.54339,
+      "y2": 1383
+    },
+    "J7": {
+      "x1": 248.425115,
+      "y1": 1454,
+      "x2": 579.133955,
+      "y2": 1854
     },
     "J1": {
       "x1": 653.9449999999999,
@@ -195,18 +209,154 @@
       "y2": 460.7950000000001
     }
   },
+  "fullBoxes": {
+    "H1": {
+      "x1": 17.999999999999957,
+      "y1": 1609.732,
+      "x2": 128.00000000000006,
+      "y2": 2036.268
+    },
+    "H2": {
+      "x1": 117.99999999999996,
+      "y1": 1609.732,
+      "x2": 228.00000000000006,
+      "y2": 2036.268
+    },
+    "H3": {
+      "x1": 17.999999999999957,
+      "y1": 1115.732,
+      "x2": 128.00000000000006,
+      "y2": 1542.268
+    },
+    "H4": {
+      "x1": 117.99999999999996,
+      "y1": 1115.732,
+      "x2": 228.00000000000006,
+      "y2": 1542.268
+    },
+    "H5": {
+      "x1": 17.999999999999957,
+      "y1": 622.732,
+      "x2": 128.00000000000006,
+      "y2": 1049.268
+    },
+    "H6": {
+      "x1": 117.99999999999996,
+      "y1": 622.732,
+      "x2": 228.00000000000006,
+      "y2": 1049.268
+    },
+    "H7": {
+      "x1": 17.999999999999957,
+      "y1": 139.732,
+      "x2": 128.00000000000006,
+      "y2": 566.268
+    },
+    "H8": {
+      "x1": 117.99999999999996,
+      "y1": 139.732,
+      "x2": 228.00000000000006,
+      "y2": 566.268
+    },
+    "J2": {
+      "x1": 246.36099999999996,
+      "y1": 4.979000000000013,
+      "x2": 594.469,
+      "y2": 473.55899999999997
+    },
+    "J3": {
+      "x1": 689.3999999999999,
+      "y1": 1113.999,
+      "x2": 1033.5700000000002,
+      "y2": 2327.462
+    },
+    "J4": {
+      "x1": 246.36099999999996,
+      "y1": 1889.979,
+      "x2": 594.469,
+      "y2": 2358.559
+    },
+    "J5": {
+      "x1": 246.36099999999996,
+      "y1": 475.97900000000004,
+      "x2": 594.469,
+      "y2": 944.559
+    },
+    "J6": {
+      "x1": 246.36099999999996,
+      "y1": 947.979,
+      "x2": 594.469,
+      "y2": 1416.559
+    },
+    "J7": {
+      "x1": 243.43,
+      "y1": 1448.9,
+      "x2": 584.138,
+      "y2": 1859.1
+    },
+    "J1": {
+      "x1": 653.9449999999999,
+      "y1": 39.57499999999993,
+      "x2": 1273.945,
+      "y2": 460.7950000000001
+    }
+  },
+  "bodyMM": {
+    "J2": {
+      "x1": 43.76,
+      "x2": 51.56,
+      "y1": 3.52,
+      "y2": 13.68,
+      "family": "DB2EV"
+    },
+    "J3": {
+      "x1": 55.2,
+      "x2": 63.6,
+      "y1": 30.95,
+      "y2": 61.43,
+      "family": "KF2EDGV"
+    },
+    "J4": {
+      "x1": 43.76,
+      "x2": 51.56,
+      "y1": 51.39,
+      "y2": 61.55,
+      "family": "DB2EV"
+    },
+    "J5": {
+      "x1": 43.76,
+      "x2": 51.56,
+      "y1": 15.48,
+      "y2": 25.64,
+      "family": "DB2EV"
+    },
+    "J6": {
+      "x1": 43.76,
+      "x2": 51.56,
+      "y1": 27.47,
+      "y2": 37.63,
+      "family": "DB2EV"
+    },
+    "J7": {
+      "x1": 43.81,
+      "x2": 52.21,
+      "y1": 39.43,
+      "y2": 49.59,
+      "family": "KF2EDGV"
+    }
+  },
   "counts": {
-    "parts": 14,
-    "top": 6,
+    "parts": 15,
+    "top": 7,
     "bottom": 8,
-    "pairs": 87
+    "pairs": 118
   },
   "minGapMM": {
-    "terminal-body": 1.027,
-    "inner-face-to-header-pad": 1.013,
+    "terminal-body": 1.803,
+    "inner-face-to-header-pad": 1.016,
     "board-to-module-keepout": 0.508,
-    "plug-to-body": 1.027,
-    "plug-to-plug": 1.027,
+    "plug-to-body": 1.803,
+    "plug-to-plug": 1.803,
     "jack-pad-to-edge": 3.615,
     "jack-face-to-edge": 1.221
   },
@@ -417,8 +567,8 @@
         "envelopeMM": {
           "x1": 28.76,
           "x2": 43.76,
-          "y1": 3.67,
-          "y2": 15.57
+          "y1": 3.52,
+          "y2": 13.68
         },
         "exit": "left（线从帽板上方越过模块）"
       },
@@ -427,8 +577,8 @@
         "envelopeMM": {
           "x1": 28.76,
           "x2": 43.76,
-          "y1": 42.96,
-          "y2": 54.86
+          "y1": 51.39,
+          "y2": 61.55
         },
         "exit": "left（线从帽板上方越过模块）"
       },
@@ -437,8 +587,8 @@
         "envelopeMM": {
           "x1": 28.76,
           "x2": 43.76,
-          "y1": 17.1,
-          "y2": 29.01
+          "y1": 15.48,
+          "y2": 25.64
         },
         "exit": "left（线从帽板上方越过模块）"
       },
@@ -447,8 +597,18 @@
         "envelopeMM": {
           "x1": 28.76,
           "x2": 43.76,
-          "y1": 30.03,
-          "y2": 41.93
+          "y1": 27.47,
+          "y2": 37.63
+        },
+        "exit": "left（线从帽板上方越过模块）"
+      },
+      {
+        "ref": "J7",
+        "envelopeMM": {
+          "x1": 28.81,
+          "x2": 43.81,
+          "y1": 39.43,
+          "y2": 49.59
         },
         "exit": "left（线从帽板上方越过模块）"
       }
@@ -457,10 +617,10 @@
       {
         "ref": "J3",
         "envelopeMM": {
-          "x1": 63.65,
-          "x2": 78.65,
-          "y1": 16.61,
-          "y2": 43.75
+          "x1": 63.6,
+          "x2": 78.6,
+          "y1": 30.95,
+          "y2": 61.43
         },
         "exit": "right（板外）"
       }
@@ -482,7 +642,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J2",
-      "gapMM": 1.511,
+      "gapMM": 2.55,
       "minMM": 1.016,
       "ok": true
     },
@@ -490,7 +650,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J3",
-      "gapMM": 2.403,
+      "gapMM": 16.744,
       "minMM": 1.016,
       "ok": true
     },
@@ -498,7 +658,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J4",
-      "gapMM": 28.797,
+      "gapMM": 37.278,
       "minMM": 1.016,
       "ok": true
     },
@@ -506,7 +666,7 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J5",
-      "gapMM": 3.27,
+      "gapMM": 2.851,
       "minMM": 1.016,
       "ok": true
     },
@@ -514,7 +674,15 @@
       "kind": "terminal-body",
       "a": "J1",
       "b": "J6",
-      "gapMM": 15.901,
+      "gapMM": 13.507,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J1",
+      "b": "J7",
+      "gapMM": 25.299,
       "minMM": 1.016,
       "ok": true
     },
@@ -522,7 +690,7 @@
       "kind": "terminal-body",
       "a": "J2",
       "b": "J3",
-      "gapMM": 2.443,
+      "gapMM": 17.651,
       "minMM": 1.016,
       "ok": true
     },
@@ -530,7 +698,7 @@
       "kind": "terminal-body",
       "a": "J2",
       "b": "J4",
-      "gapMM": 27.392,
+      "gapMM": 37.719,
       "minMM": 1.016,
       "ok": true
     },
@@ -538,7 +706,7 @@
       "kind": "terminal-body",
       "a": "J2",
       "b": "J5",
-      "gapMM": 1.535,
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -546,7 +714,15 @@
       "kind": "terminal-body",
       "a": "J2",
       "b": "J6",
-      "gapMM": 14.463,
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J2",
+      "b": "J7",
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -554,7 +730,7 @@
       "kind": "terminal-body",
       "a": "J3",
       "b": "J4",
-      "gapMM": 2.211,
+      "gapMM": 3.64,
       "minMM": 1.016,
       "ok": true
     },
@@ -562,7 +738,7 @@
       "kind": "terminal-body",
       "a": "J3",
       "b": "J5",
-      "gapMM": 2.211,
+      "gapMM": 6.437,
       "minMM": 1.016,
       "ok": true
     },
@@ -570,7 +746,15 @@
       "kind": "terminal-body",
       "a": "J3",
       "b": "J6",
-      "gapMM": 2.211,
+      "gapMM": 3.64,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J3",
+      "b": "J7",
+      "gapMM": 2.99,
       "minMM": 1.016,
       "ok": true
     },
@@ -578,7 +762,7 @@
       "kind": "terminal-body",
       "a": "J4",
       "b": "J5",
-      "gapMM": 13.955,
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -586,7 +770,15 @@
       "kind": "terminal-body",
       "a": "J4",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 13.767,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J4",
+      "b": "J7",
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -594,7 +786,23 @@
       "kind": "terminal-body",
       "a": "J5",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 1.829,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J5",
+      "b": "J7",
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "terminal-body",
+      "a": "J6",
+      "b": "J7",
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -602,7 +810,7 @@
       "kind": "inner-face-to-header-pad",
       "a": "J2",
       "b": "H2..GND pads",
-      "gapMM": 1.013,
+      "gapMM": 1.016,
       "minMM": 1,
       "ok": true
     },
@@ -610,7 +818,7 @@
       "kind": "inner-face-to-header-pad",
       "a": "J4",
       "b": "H2..GND pads",
-      "gapMM": 1.013,
+      "gapMM": 1.016,
       "minMM": 1,
       "ok": true
     },
@@ -618,7 +826,7 @@
       "kind": "inner-face-to-header-pad",
       "a": "J5",
       "b": "H2..GND pads",
-      "gapMM": 1.013,
+      "gapMM": 1.016,
       "minMM": 1,
       "ok": true
     },
@@ -626,7 +834,15 @@
       "kind": "inner-face-to-header-pad",
       "a": "J6",
       "b": "H2..GND pads",
-      "gapMM": 1.013,
+      "gapMM": 1.016,
+      "minMM": 1,
+      "ok": true
+    },
+    {
+      "kind": "inner-face-to-header-pad",
+      "a": "J7",
+      "b": "H2..GND pads",
+      "gapMM": 1.066,
       "minMM": 1,
       "ok": true
     },
@@ -642,7 +858,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J2",
-      "gapMM": 17.259,
+      "gapMM": 18.298,
       "minMM": 1.016,
       "ok": true
     },
@@ -650,7 +866,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J2",
-      "gapMM": 26.101,
+      "gapMM": 26.098,
       "minMM": 1.016,
       "ok": true
     },
@@ -658,7 +874,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J3",
-      "gapMM": 6.846,
+      "gapMM": 18.334,
       "minMM": 1.016,
       "ok": true
     },
@@ -666,7 +882,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J3",
-      "gapMM": 2.892,
+      "gapMM": 17.233,
       "minMM": 1.016,
       "ok": true
     },
@@ -674,7 +890,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J4",
-      "gapMM": 33.959,
+      "gapMM": 41.888,
       "minMM": 1.016,
       "ok": true
     },
@@ -682,7 +898,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J4",
-      "gapMM": 39.2,
+      "gapMM": 45.836,
       "minMM": 1.016,
       "ok": true
     },
@@ -690,7 +906,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J5",
-      "gapMM": 17.588,
+      "gapMM": 18.383,
       "minMM": 1.016,
       "ok": true
     },
@@ -698,7 +914,7 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J5",
-      "gapMM": 26.32,
+      "gapMM": 26.158,
       "minMM": 1.016,
       "ok": true
     },
@@ -706,7 +922,7 @@
       "kind": "plug-to-body",
       "a": "J1",
       "b": "J6",
-      "gapMM": 23.752,
+      "gapMM": 22.89,
       "minMM": 1.016,
       "ok": true
     },
@@ -714,7 +930,23 @@
       "kind": "plug-to-plug",
       "a": "J1",
       "b": "J6",
-      "gapMM": 30.782,
+      "gapMM": 29.5,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J1",
+      "b": "J7",
+      "gapMM": 31.19,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J1",
+      "b": "J7",
+      "gapMM": 36.604,
       "minMM": 1.016,
       "ok": true
     },
@@ -722,7 +954,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J1",
-      "gapMM": 10.353,
+      "gapMM": 10.35,
       "minMM": 1.016,
       "ok": true
     },
@@ -730,7 +962,7 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J1",
-      "gapMM": 26.101,
+      "gapMM": 26.098,
       "minMM": 1.016,
       "ok": true
     },
@@ -738,7 +970,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J3",
-      "gapMM": 11.102,
+      "gapMM": 20.717,
       "minMM": 1.016,
       "ok": true
     },
@@ -746,7 +978,7 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J3",
-      "gapMM": 19.922,
+      "gapMM": 26.305,
       "minMM": 1.016,
       "ok": true
     },
@@ -754,7 +986,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J4",
-      "gapMM": 27.392,
+      "gapMM": 37.719,
       "minMM": 1.016,
       "ok": true
     },
@@ -762,7 +994,7 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J4",
-      "gapMM": 27.392,
+      "gapMM": 37.719,
       "minMM": 1.016,
       "ok": true
     },
@@ -770,7 +1002,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J5",
-      "gapMM": 1.535,
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -778,7 +1010,7 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J5",
-      "gapMM": 1.535,
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -786,7 +1018,7 @@
       "kind": "plug-to-body",
       "a": "J2",
       "b": "J6",
-      "gapMM": 14.463,
+      "gapMM": 13.792,
       "minMM": 1.016,
       "ok": true
     },
@@ -794,7 +1026,23 @@
       "kind": "plug-to-plug",
       "a": "J2",
       "b": "J6",
-      "gapMM": 14.463,
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J2",
+      "b": "J7",
+      "gapMM": 25.756,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J2",
+      "b": "J7",
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -802,7 +1050,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J1",
-      "gapMM": 2.403,
+      "gapMM": 16.744,
       "minMM": 1.016,
       "ok": true
     },
@@ -810,7 +1058,7 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J1",
-      "gapMM": 2.892,
+      "gapMM": 17.233,
       "minMM": 1.016,
       "ok": true
     },
@@ -818,7 +1066,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J2",
-      "gapMM": 11.102,
+      "gapMM": 21.055,
       "minMM": 1.016,
       "ok": true
     },
@@ -826,7 +1074,7 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J2",
-      "gapMM": 19.922,
+      "gapMM": 26.305,
       "minMM": 1.016,
       "ok": true
     },
@@ -834,7 +1082,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J4",
-      "gapMM": 11.053,
+      "gapMM": 12.04,
       "minMM": 1.016,
       "ok": true
     },
@@ -842,7 +1090,7 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J4",
-      "gapMM": 19.895,
+      "gapMM": 19.84,
       "minMM": 1.016,
       "ok": true
     },
@@ -850,7 +1098,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J5",
-      "gapMM": 11.053,
+      "gapMM": 13.159,
       "minMM": 1.016,
       "ok": true
     },
@@ -858,7 +1106,7 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J5",
-      "gapMM": 19.895,
+      "gapMM": 20.538,
       "minMM": 1.016,
       "ok": true
     },
@@ -866,7 +1114,7 @@
       "kind": "plug-to-body",
       "a": "J3",
       "b": "J6",
-      "gapMM": 11.053,
+      "gapMM": 12.04,
       "minMM": 1.016,
       "ok": true
     },
@@ -874,7 +1122,23 @@
       "kind": "plug-to-plug",
       "a": "J3",
       "b": "J6",
-      "gapMM": 19.895,
+      "gapMM": 19.84,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J3",
+      "b": "J7",
+      "gapMM": 11.39,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J3",
+      "b": "J7",
+      "gapMM": 19.79,
       "minMM": 1.016,
       "ok": true
     },
@@ -882,7 +1146,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J1",
-      "gapMM": 30.564,
+      "gapMM": 38.604,
       "minMM": 1.016,
       "ok": true
     },
@@ -890,7 +1154,7 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J1",
-      "gapMM": 39.2,
+      "gapMM": 45.836,
       "minMM": 1.016,
       "ok": true
     },
@@ -898,7 +1162,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J2",
-      "gapMM": 27.392,
+      "gapMM": 37.719,
       "minMM": 1.016,
       "ok": true
     },
@@ -906,7 +1170,7 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J2",
-      "gapMM": 27.392,
+      "gapMM": 37.719,
       "minMM": 1.016,
       "ok": true
     },
@@ -914,7 +1178,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J3",
-      "gapMM": 11.053,
+      "gapMM": 11.44,
       "minMM": 1.016,
       "ok": true
     },
@@ -922,7 +1186,7 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J3",
-      "gapMM": 19.895,
+      "gapMM": 19.84,
       "minMM": 1.016,
       "ok": true
     },
@@ -930,7 +1194,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J5",
-      "gapMM": 13.955,
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -938,7 +1202,7 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J5",
-      "gapMM": 13.955,
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -946,7 +1210,7 @@
       "kind": "plug-to-body",
       "a": "J4",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 13.767,
       "minMM": 1.016,
       "ok": true
     },
@@ -954,7 +1218,23 @@
       "kind": "plug-to-plug",
       "a": "J4",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 13.767,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J4",
+      "b": "J7",
+      "gapMM": 1.804,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J4",
+      "b": "J7",
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -962,7 +1242,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J1",
-      "gapMM": 10.751,
+      "gapMM": 10.428,
       "minMM": 1.016,
       "ok": true
     },
@@ -970,7 +1250,7 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J1",
-      "gapMM": 26.32,
+      "gapMM": 26.158,
       "minMM": 1.016,
       "ok": true
     },
@@ -978,7 +1258,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J2",
-      "gapMM": 1.535,
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -986,7 +1266,7 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J2",
-      "gapMM": 1.535,
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },
@@ -994,7 +1274,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J3",
-      "gapMM": 11.053,
+      "gapMM": 12.612,
       "minMM": 1.016,
       "ok": true
     },
@@ -1002,7 +1282,7 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J3",
-      "gapMM": 19.895,
+      "gapMM": 20.538,
       "minMM": 1.016,
       "ok": true
     },
@@ -1010,7 +1290,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J4",
-      "gapMM": 13.955,
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -1018,7 +1298,7 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J4",
-      "gapMM": 13.955,
+      "gapMM": 25.756,
       "minMM": 1.016,
       "ok": true
     },
@@ -1026,7 +1306,7 @@
       "kind": "plug-to-body",
       "a": "J5",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 1.829,
       "minMM": 1.016,
       "ok": true
     },
@@ -1034,7 +1314,23 @@
       "kind": "plug-to-plug",
       "a": "J5",
       "b": "J6",
-      "gapMM": 1.027,
+      "gapMM": 1.829,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J5",
+      "b": "J7",
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J5",
+      "b": "J7",
+      "gapMM": 13.792,
       "minMM": 1.016,
       "ok": true
     },
@@ -1042,7 +1338,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J1",
-      "gapMM": 18.914,
+      "gapMM": 16.824,
       "minMM": 1.016,
       "ok": true
     },
@@ -1050,7 +1346,7 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J1",
-      "gapMM": 30.782,
+      "gapMM": 29.5,
       "minMM": 1.016,
       "ok": true
     },
@@ -1058,7 +1354,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J2",
-      "gapMM": 14.463,
+      "gapMM": 13.792,
       "minMM": 1.016,
       "ok": true
     },
@@ -1066,7 +1362,7 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J2",
-      "gapMM": 14.463,
+      "gapMM": 13.792,
       "minMM": 1.016,
       "ok": true
     },
@@ -1074,7 +1370,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J3",
-      "gapMM": 11.053,
+      "gapMM": 11.44,
       "minMM": 1.016,
       "ok": true
     },
@@ -1082,7 +1378,7 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J3",
-      "gapMM": 19.895,
+      "gapMM": 19.84,
       "minMM": 1.016,
       "ok": true
     },
@@ -1090,7 +1386,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J4",
-      "gapMM": 1.027,
+      "gapMM": 13.767,
       "minMM": 1.016,
       "ok": true
     },
@@ -1098,7 +1394,7 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J4",
-      "gapMM": 1.027,
+      "gapMM": 13.767,
       "minMM": 1.016,
       "ok": true
     },
@@ -1106,7 +1402,7 @@
       "kind": "plug-to-body",
       "a": "J6",
       "b": "J5",
-      "gapMM": 1.027,
+      "gapMM": 1.829,
       "minMM": 1.016,
       "ok": true
     },
@@ -1114,7 +1410,119 @@
       "kind": "plug-to-plug",
       "a": "J6",
       "b": "J5",
-      "gapMM": 1.027,
+      "gapMM": 1.829,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J6",
+      "b": "J7",
+      "gapMM": 1.804,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J6",
+      "b": "J7",
+      "gapMM": 1.803,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J1",
+      "gapMM": 27.249,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J1",
+      "gapMM": 36.604,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J2",
+      "gapMM": 25.756,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J2",
+      "gapMM": 25.756,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J3",
+      "gapMM": 11.39,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J3",
+      "gapMM": 19.79,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J4",
+      "gapMM": 1.803,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J4",
+      "gapMM": 1.803,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J5",
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J5",
+      "gapMM": 13.792,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-body",
+      "a": "J7",
+      "b": "J6",
+      "gapMM": 1.803,
+      "minMM": 1.016,
+      "ok": true
+    },
+    {
+      "kind": "plug-to-plug",
+      "a": "J7",
+      "b": "J6",
+      "gapMM": 1.803,
       "minMM": 1.016,
       "ok": true
     },

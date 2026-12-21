@@ -1,31 +1,33 @@
 'use strict';
 /*
- * layout.js — POWER-SHIELD v3 / v3.1 / v3.2 参数化几何模型（帽板版）。
- * 读 module-geometry.json（模块官方接口/尺寸 + cap 段帽板参数）+ lib-geo.json（立创系统库封装焊盘几何，由 build.js --geometry 取回），
- * 算出板框、8 个 1×4 排母（底面）/ 5 个 5.08 端子（顶面，两列竖排）/ 1 个 DC 5.5×2.5 母座 J1（顶面，外列下方，开口朝右板外）的位置角度、走线。
+ * layout.js — POWER-SHIELD v3.3 参数化几何模型（帽板版；v3 / v3.1 / v3.2 的摆放推算在 v3.3 改成「给定布局 + 校验」）。
+ * 读 module-geometry.json（模块官方接口/尺寸 + cap 段帽板参数 + terminals.families 端子图纸本体）+ lib-geo.json（立创系统库封装焊盘几何，
+ * 由 build.js --geometry 取回），算出板框、8 个 1×4 排母（底面）/ 6 个 5.08 端子（顶面，两列竖排）/ 1 个 DC 5.5×2.5 母座 J1（顶面）的位置角度、走线。
  * gen.js / route.js / post.js / client/verify.js / bodyclear.js 都从这一份数字出发。
  *
  * 坐标：本板原点 = 板框左下角（= 模块坐标 (cap.left, cap.bottom) mm），x 向右，y 向上，单位 mil（mm 输入按 39.3701 换算后取整）。
  * 装配：帽板扣在模块右边缘的排针上——
  *   底面（layer 2）8 个 1×4 排母 H1~H8：模块坐标不变；底层器件显示规则 = 封装先按 y 镜像再旋转 angle（placeFor('bottom') 按此反解），
  *     angle=270 → 每组 1 号针在最上。
- *   顶面（layer 1）6 个 5.08 端子分两列竖排（针距沿 y）：
- *     内列（靠排针）angle=90：1 号孔在下、出线口朝左（线从帽板上方越过模块）；
- *     外列 angle=270：1 号孔在上、出线口朝右板外（v3.1 起外列只有 J3）。
- *     出线口在封装本地 +y 一侧（库封装丝印的两个进线半圆在这一侧）。
- *   顶面（layer 1）DC 母座 J1（v3.1，XKB DC-005I-5A-2.5；v3.2 转 180°）：放在外列下方、插口朝右板外。库封装本地 -x 侧才是插口（jack.openSide=-1：
- *     按 3D 实体朝向核定，见 module-geometry.json jack._openSide），所以 angle=180（v3.1 的 angle=0 让插口朝板左、朝端子列，是错的）。
- *     本体背面（插口的另一端）离内列端子本体 ≥ cap.jack.columnGap，封装外框最低点离板下边 ≥ cap.jack.bottomMargin，最高点离 J3 本体 ≥ gapToNext，
- *     板右边 = 插口平面 + rightMargin（比外列端子出线口平面更靠右，板宽因此从 27.03 增到 33.58mm，仍 ≤35mm）。
- *     插头包络 ⌀plugDiameter × plugLength 从插口平面向右伸出板外（bodyclear.js 核对不与 J3 本体 / 端子插头包络相挡）。
+ *   顶面（layer 1）内列 5 个 2P 端子 J2/J5/J6/J7/J4（x=400，angle=90：1 号孔在下、出线口朝左，线从帽板上方越过模块）；
+ *     外列 J3 6P 总线（x=876，angle=270：1 号孔在上、出线口朝右板外）。出线口在封装本地 +y 一侧（库封装丝印的两个进线半圆在这一侧，
+ *     厂商图纸里针列到进线侧的距离也在这一侧：DB2EV 3.90 / KF2EDGV 3.85）。v3.3 的 y 坐标是给定值（cap.place），本文件只校验不反解。
+ *   顶面 DC 母座 J1（v3.1 引入，v3.2 转 180°）：[828,323,180]，插口朝右板外（库封装本地 -x 是插口，jack.openSide=-1）。
+ *   端子「本体」= 厂商图纸的塑料本体（terminals.families：长 = 针数 × 5.08、进线侧 entryMM、背面 backMM），不是库封装 fullBBox
+ *     （DB2EV 库封装丝印外框比图纸大 1.65mm；v3.2 的 bodyclear 用 fullBBox 算，间隙因此偏保守）。fullBBox 只记在 fpBox 里参考。
  *
- * 布线拓扑（全部顶层 80mil、0 过孔，底层整片 GND 铺铜）：
- *   排针焊盘是通孔，顶层直接从 V+ 列取电。GND 列挡在 V+ 列右边，同一组内焊盘间隙 0.84mm 过不了 80mil 线，
- *   只有组间空隙（3.2mm）能各穿 1 条：三条横线分别从 3.3V / 5V / 12V 组 1 号针上方穿出（自下而上 3V3→5V→12V），ADJ 从最上面绕。
- *   内列相邻端子之间留缝让横线穿过去；横线穿过内列后进入车道 L1/L2，再接到外列 J3 的对应孔（J3 针序自上而下 24V/12V/5V/3V3，正好与横线高度同序，无交叉）。
- *   内列 J6.1(12V) / J5.1(5V) 由 L1 车道分支供电，J4.1(ADJ) 由 L1 从最上方下来；24V（v3.2）：J2.1 横线直进母座 1 号脚（中心针，旋转后在母座背面一侧），
- *   再从 1 号脚向下到板下边车道、从 1/2 号脚焊盘下方绕过（3 号脚 GND 焊盘在 1 号脚正上方、x 只差 37mil，80mil 线从母座上方过不去），
- *   向右到 L4（母座 2 号脚焊盘右侧）后上到 J3.1。
+ * 布线（80mil、0 过孔；v3.3 的针序下单层无交叉拓扑上做不到，所以两小段走底层直连通孔焊盘，其余顶层）：
+ *   排针焊盘是通孔，顶层直接从 V+ 列取电；每组 V+ 列 4 针逐针分段串起。GND 列挡在 V+ 列右边，同一组内焊盘间隙 0.84mm 过不了 80mil 线，
+ *   只有组间空隙能各穿 1 条横线（cap.exitLines：3V3 591 / 5V 1079 / 12V 1573 / ADJ 2060）。
+ *   为什么不能全顶层：ADJ 的源（+ADJ 组）在排针最上面，J3 针序却把 ADJ 排在 12V / 5V 下面（1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND）。
+ *   ADJ 从左上到 J3.4 的任何一条顶层路径都把 J3.2 / J3.3 与下方隔开（上方到板顶只有 87mil、左边到板边只有 39.5mil，都过不了 80mil 线），
+ *   12V / 5V 只能从 J3 右侧（板下边绕过母座、J3.6 下方穿到右边再上去）进 J3.2 / J3.3；它们要横穿两列端子之间的整条车道区，
+ *   3V3 就没法再用车道从 G1 上升到 J7.1 / J3.5，只能占用 x=272 那条只容 1 根线的窄道（591→1420），又与 5V / 12V 出线后下到缝里的
+ *   竖段冲突；各网出线口上下顺序被焊盘锁死（3V3 顶出 → 5V 顶出 → 12V 顶出 → ADJ 顶出），没有别的组合。所以：
+ *     顶层：3V3  G1 → L3 → J3.5；5V  G2 → L2 → J3.3（分支 L2 ↓ J5.1）；12V G3 → L1 → J3.2（分支 L1 ↓ J6.1）；
+ *           ADJ  出线 → J4.1（止）；24V J2.1 → J1.1，板下边车道 → L4 → J3.1（同 v3.2）。
+ *     底层：ADJ  J4.1 (400,2025) → (620,2025) → (620,1620) → J3.4 (876,1620)；3V3 J3.5 (876,1420) → (400,1420) → J7.1 (400,1554)。
+ *           两段都是通孔焊盘到通孔焊盘，不需要过孔；底层 GND 铺铜被切成几块但保持连通（post.js / README）。
  */
 const fs = require('fs');
 const path = require('path');
@@ -50,28 +52,31 @@ const VPLUS_OF_GROUP = { ADJ: 'H1', '12V': 'H3', '5V': 'H5', '3V3': 'H7' };
 const GND_OF_GROUP = { ADJ: 'H2', '12V': 'H4', '5V': 'H6', '3V3': 'H8' };
 const GROUPS = ['ADJ', '12V', '5V', '3V3'];            // 模块上自上而下的组序
 const GROUP_LABEL = { ADJ: '+ADJ', '12V': '12V', '5V': '5V', '3V3': '3.3V' };
-const NET_LABEL = { '3V3': '3.3V', '5V': '5V', '12V': '12V', ADJ: 'ADJ', '24V': '24V', GND: 'GND' };
+const NET_LABEL = { '3V3': '3V3', '5V': '5V', '12V': '12V', ADJ: 'ADJ', '24V': '24V', GND: 'GND' };   // v3.3：端子每针标注与总线名一致，写 3V3
 const PIN_COUNT = 4;
-const JACK = 'J1';                                   // v3.1：DC 5.5×2.5 母座（不是端子）
+const JACK = 'J1';                                   // DC 5.5×2.5 母座（不是端子）
 const JACK_PINS = { 1: '24V', 2: 'GND', 3: 'GND' };      // XKB DC-005I-5A-2.5：1 中心针，2 套筒，3 开关脚（未插时与 2 闭合）
 const JACK_USE = ['24V IN', 'DC 5.5×2.5 母座'];
-const TERM_ORDER = ['J2', 'J3', 'J4', 'J5', 'J6'];        // 5.08 插拔式端子
-const TOP_ORDER = [JACK, ...TERM_ORDER];                  // 顶面全部器件
+const TERM_ORDER = ['J2', 'J3', 'J4', 'J5', 'J6', 'J7'];        // 5.08 插拔式端子（v3.3 加 J7）
+const TOP_ORDER = [JACK, ...TERM_ORDER];                        // 顶面全部器件
 const TERM_PINS = {
   J2: { 1: '24V', 2: 'GND' },
-  J3: { 1: '24V', 2: '12V', 3: '5V', 4: '3V3', 5: 'GND' },
+  J3: { 1: '24V', 2: '12V', 3: '5V', 4: 'ADJ', 5: '3V3', 6: 'GND' },   // 总线针序 = ESP32 扩展板 J1
   J4: { 1: 'ADJ', 2: 'GND' },
   J5: { 1: '5V', 2: 'GND' },
-  J6: { 1: '12V', 2: 'GND' }
+  J6: { 1: '12V', 2: 'GND' },
+  J7: { 1: '3V3', 2: 'GND' }
 };
 const TERM_USE = {
   J2: ['24V OUT', '→模块输入端子'],
   J3: ['->ESP32 J1', '→ESP32扩展板J1'],
   J4: ['ADJ OUT', '→ADJ 输出'],
   J5: ['5V SPARE', '备用'],
-  J6: ['12V SPARE', '备用']
+  J6: ['12V SPARE', '备用'],
+  J7: ['3.3V SPARE', '备用']
 };
-const NP = { J3: 5, J2: 2, J4: 2, J5: 2, J6: 2 };
+const TERM_LIB = { J2: 'TERM_2P', J4: 'TERM_2P', J5: 'TERM_2P', J6: 'TERM_2P', J7: 'TERM_2P_K', J3: 'TERM_6P' };   // parts-lib.json 的键
+const NP = { J3: 6, J2: 2, J4: 2, J5: 2, J6: 2, J7: 2 };
 const POWER_NETS = ['24V', '12V', '5V', '3V3', 'ADJ', 'GND'];
 const HEADER_SIDE = 'bottom';
 const TERM_SIDE = 'top';
@@ -131,10 +136,12 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   }
   need(Number.isFinite(Md.keepoutX), 'module.keepoutX 必填');
   need(cap.left >= Md.keepoutX, `cap.left (${cap.left}) 不得小于 module.keepoutX (${Md.keepoutX})：板框伸进模块元件禁区`);
+  need(Number.isFinite(cap.boardHeight), 'module-geometry.json 需要 cap.boardHeight（v3.3 给定板高，mil）');
   const cols = [...cap.innerColumn, ...cap.outerColumn];
   need(cols.length === TERM_ORDER.length && TERM_ORDER.every((r) => cols.includes(r)), `cap.innerColumn + cap.outerColumn 必须恰好是 ${TERM_ORDER.join('/')}`);
-  need(cap.outerColumn.includes('J3'), 'J3（24V/12V/5V/3V3 总线）必须在外列：针序要与排针各组出线高度同序才能单层无交叉');
-  need(cap.innerGapNets.length === cap.innerColumn.length - 1, `cap.innerGapNets 要有 ${cap.innerColumn.length - 1} 个（内列相邻端子之间的每条缝一条横线）`);
+  need(cap.outerColumn.includes('J3'), 'J3（24V/12V/5V/ADJ/3V3/GND 总线）必须在外列（出线口朝板右边外）');
+  const PL = cap.place;
+  need(PL && Number.isFinite(PL.innerX) && Number.isFinite(PL.outerX) && PL.y && TERM_ORDER.every((r) => Number.isFinite(PL.y[r])), 'cap.place.innerX / outerX / y.{位号} 必填（v3.3 给定布局）');
   const lanePitch = 100;
 
   // ---- 库封装几何
@@ -142,8 +149,23 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   for (const f of libGeo.footprints || []) fpOf[f.ref] = f;
   for (const s of libGeo.parts || []) symOf[s.ref] = s;
   const padsOf = (ref) => { const f = fpOf[ref]; need(f && f.pads && f.pads.length, `lib-geo.json 缺少 ${ref} 的封装几何（先跑 gen.js --stage circuit 再 build.js --geometry）`); const o = {}; for (const q of f.pads) o[String(q.num)] = q.at; return o; };
-  const TERM_PADS = { J3: padsOf('J3') };
-  for (const ref of TERM_ORDER) { if (ref === 'J3') continue; TERM_PADS[ref] = padsOf(ref); need(JSON.stringify(TERM_PADS[ref]) === JSON.stringify(TERM_PADS.J2), `${ref} 与 J2 的封装焊盘不一致（必须同系列 2P）`); }
+  const pitch = mm2mil(T.pitch); need(pitch === 200, `terminals.pitch ${T.pitch}mm 应为 200mil`);
+  const termFp = {};
+  for (const ref of TERM_ORDER) {
+    const n = NP[ref]; const pads = padsOf(ref);
+    need(Object.keys(pads).length === n, `${ref} 封装应为 ${n} 个焊盘，实得 ${Object.keys(pads).join(',')}`);
+    for (let i = 1; i <= n; i += 1) need(pads[i] && pads[i][0] === (i - (n + 1) / 2) * pitch && pads[i][1] === 0, `${ref} 封装 ${i} 号孔应在本地 (${(i - (n + 1) / 2) * pitch},0)（针距沿 x、1 号孔在 −x），实得 ${JSON.stringify(pads[i])}`);
+    const fp = fpOf[ref];
+    need(fp.pads.every((q) => q.width === fp.pads[0].width && q.height === fp.pads[0].height), `${ref} 封装焊盘尺寸不一致`);
+    const fam = T.families && T.families[cap.terminalFamily && cap.terminalFamily[ref]];
+    need(fam && Number.isFinite(fam.entryMM) && Number.isFinite(fam.backMM) && Number.isFinite(fam.lengthPerPoleMM), `module-geometry.json 的 cap.terminalFamily.${ref} / terminals.families 缺失`);
+    need(Math.abs(fam.lengthPerPoleMM - T.pitch) < 1e-9, `${ref} 所属系列的 lengthPerPoleMM 必须 = 针距 ${T.pitch}`);
+    need(fam.entryMM <= fam.backMM + 1e-9 && fp.bbox.y2 < -fp.bbox.y1, `${ref}：出线口应在封装本地 +y（进线侧比背面短：图纸 ${fam.entryMM}/${fam.backMM}，库封装 bbox y ${fp.bbox.y1}..${fp.bbox.y2}）`);
+    termFp[ref] = {
+      pads, padW: fp.pads[0].width, padH: fp.pads[0].height, fpBox: fp.bbox, fam,
+      bodyLocal: { x1: -n * pitch / 2, x2: n * pitch / 2, y1: -mmf(fam.backMM), y2: mmf(fam.entryMM) }   // 封装本地：针距沿 x、出线口 +y
+    };
+  }
   // DC 母座（v3.1）：3 脚通孔；lib-geo 的 width/height 是封装本地尺寸，旋转 90°/270° 的焊盘要换成轴对齐尺寸
   const jfp = fpOf[JACK];
   need(jfp && jfp.pads && jfp.pads.length === 3, `lib-geo.json 缺少 ${JACK} 母座的封装几何（先跑 gen.js --stage circuit 再 build.js --geometry）`);
@@ -153,14 +175,13 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   const HDR_PADS = padsOf('H1');
   for (const k of HEADERS) need(JSON.stringify(padsOf(k)) === JSON.stringify(HDR_PADS), `${k} 与 H1 的封装焊盘不一致（必须都是 1×4）`);
   need(Object.keys(HDR_PADS).length === PIN_COUNT, `排母封装应为 ${PIN_COUNT} 个焊盘，实得 ${Object.keys(HDR_PADS).length}`);
-  const termPad = fpOf.J2.pads[0]; const termPad5 = fpOf.J3.pads[0]; const hdrPad = fpOf.H1.pads[0];
-  const pitch = Math.abs(TERM_PADS.J2['2'][0] - TERM_PADS.J2['1'][0]); need(pitch === mm2mil(T.pitch), `端子封装针距 ${pitch}mil ≠ terminals.pitch`);
-  need(Math.abs(TERM_PADS.J3['2'][0] - TERM_PADS.J3['1'][0]) === pitch, 'J3 封装针距与 2P 不一致');
+  const hdrPad = fpOf.H1.pads[0];
   const CLR = Math.max(20, R.clearance || 10);
   const W24 = R.trackWidth['24V']; const W40 = R.trackWidth['other'];
   for (const n of ['12V', '5V', '3V3', 'ADJ']) need(R.trackWidth[n] === W24, `rules.trackWidth.${n} 必须与 24V 同宽（输出通道 3.5A）`);
   need(W24 >= 80, `rules.trackWidth.24V 至少 80mil，实得 ${W24}`);
   const half = W24 / 2; const clr = Math.max(10, R.clearance);
+  const edge = R.edgeClearance || 12;
   const notes = [];
 
   // ---- 板框左边 / 下边（模块坐标 mm → 本板 mil 原点）
@@ -192,164 +213,176 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   need(leftest >= mm2mil(1.0) - 1, `V+ 列焊盘离板左边只有 ${(leftest / MIL_PER_MM).toFixed(2)}mm（要 ≥1mm）：把 cap.left 调小`);
   need(lowest >= mm2mil(1.0) - 1, `最下排针焊盘离板下边只有 ${(lowest / MIL_PER_MM).toFixed(2)}mm（要 ≥1mm）：把 cap.bottom 调小`);
 
-  // ---- 横线（port）：每组 1 号针上方的组间空隙，只能过 1 条 80mil
+  // ---- 出线横线（每组 1 号针上方的组间空隙，只能过 1 条 80mil）
   const topPad = (g) => hdr[VPLUS_OF_GROUP[g]].pins[1][1]; const botPad = (g) => hdr[VPLUS_OF_GROUP[g]].pins[4][1];
   const bands = {}; const portY = {};
   GROUPS.forEach((g, i) => {
     // 下限：横线下缘离本组 GND 列 1 号针焊盘边缘 ≥ clr；上限：上一组 V+ 列逐针串线在 4 号针焊盘中心收尾，80mil 线端帽比焊盘边缘还低 (half − padHalf)，
-    // 所以横线上缘要离上一组 4 号针中心 ≥ half + clr
+    // 所以横线上缘要离上一组 4 号针中心 ≥ half + clr + half
     const lo = topPad(g) + padHalf + clr + half;
     const hi = i === 0 ? null : botPad(GROUPS[i - 1]) - half - clr - half;
     bands[g] = { lo, hi };
     if (hi !== null) need(hi >= lo, `${g} 组上方的组间空隙放不下一条 ${W24}mil 线（band ${lo.toFixed(1)}..${hi.toFixed(1)}）`);
   });
-  const portChoice = Object.assign({ '3V3': 'center', '5V': 'center', '12V': 'center' }, cap.ports || {});
+  const EX = cap.exitLines;
   for (const g of ['3V3', '5V', '12V']) {
-    const b = bands[g]; const c = portChoice[g] || 'center';
-    portY[g] = c === 'top' ? Math.floor(b.hi) : c === 'bottom' ? Math.ceil(b.lo) : Math.round((b.lo + b.hi) / 2);
-    need(portY[g] >= b.lo && portY[g] <= b.hi, `${g} 横线高度 ${portY[g]} 不在可带 ${b.lo.toFixed(1)}..${b.hi.toFixed(1)}`);
+    const b = bands[g]; const y = EX && EX[g];
+    need(Number.isFinite(y) && y >= b.lo && y <= b.hi, `cap.exitLines.${g}=${y} 不在可带 ${b.lo.toFixed(1)}..${b.hi.toFixed(1)}`);
+    portY[g] = y;
   }
-  const gapNets = cap.innerGapNets;
-  for (let i = 1; i < gapNets.length; i += 1) need(portY[gapNets[i]] > portY[gapNets[i - 1]], `cap.innerGapNets 必须自下而上按横线高度递增：${gapNets.join(',')} `);
-  // 内列每个端子下方那条缝里穿过的横线（最下面那个端子下方没有缝）：该端子的 1 号孔要离这条横线 ≥ padClr
-  const gapBelow = {}; gapNets.forEach((net, i) => { gapBelow[cap.innerColumn[i + 1]] = net; });
+  for (let i = 1; i < ['3V3', '5V', '12V'].length; i += 1) need(portY[['3V3', '5V', '12V'][i]] > portY[['3V3', '5V', '12V'][i - 1]], 'cap.exitLines 必须自下而上递增');
 
-  // ---- 端子本体参数（按列方向）
-  const is5 = (ref) => NP[ref] === 5;
-  const bboxOfTerm = (ref) => (is5(ref) ? fpOf.J3.bbox : fpOf.J2.bbox);
-  const pinLocalX = (ref, i) => (i - (NP[ref] + 1) / 2) * pitch;           // 封装本地 x（1 号孔在 −x）
-  const termPadHalf = (ref) => (is5(ref) ? termPad5.width : termPad.width) / 2;
+  // ---- 端子摆放（给定值）+ 本体（图纸）
+  const H = Math.round(cap.boardHeight);
+  const term = {}; const inner = {}; const outer = {};
   const gapMin = Math.max(mmf(cap.bodyGap), 40);                            // 1.0mm → 40mil（向上取整，保证 ≥1mm）
   const padClr = mmf(cap.padCenterClearance);                               // 横线中心 ↔ 穿过缝隙旁的端子孔中心
-  const bottomMargin = mmf(cap.bottomMargin);
   const plugLen = mmf(cap.plugLength);
-  const entryHalf = fpOf.J2.bbox.y2;                                   // 出线口平面到针列（封装 +y 侧：丝印两个进线半圆在这边）
-  const backHalf = -fpOf.J2.bbox.y1;                                    // 背面到针列
-
-  // ---- 内列（顶面 angle=90：1 号孔在下，出线口朝左）
-  const innerFaceMin = gndPadR + mmf(cap.innerFaceFromGndPad);
-  const oxIn = Math.ceil(innerFaceMin + entryHalf);                          // 针列 x：出线口平面 = ox − entryHalf
-  const inner = {}; const term = {};
-  let prev = null;
-  cap.innerColumn.forEach((ref, k) => {
-    const n = NP[ref]; const bb = bboxOfTerm(ref);
-    let oy;
-    if (k === 0) oy = Math.ceil(bottomMargin - bb.x1);
-    else {
-      const yg = portY[gapNets[k - 1]];
-      const needPad = Math.ceil(yg + padClr - pinLocalX(ref, 1));
-      const needBody = Math.ceil(prev.body.y2 + gapMin - bb.x1);
-      oy = Math.max(needPad, needBody);
+  function placeTerm(ref, place, column) {
+    const tf = termFp[ref]; const n = NP[ref];
+    const targets = {};
+    for (let i = 1; i <= n; i += 1) {
+      const d = rot([(i - (n + 1) / 2) * pitch, 0], place[2]);
+      targets[i] = [place[0] + Math.round(d[0]), place[1] + Math.round(d[1])];
     }
-    const t = placeTerm(ref, [oxIn, oy, 90], 'inner', bb);
-    inner[ref] = t; term[ref] = t; prev = t;
-  });
-  const innerTop = prev.body.y2;
-  const innerBack = prev.body.x2;                                            // 内列本体背面 x（全部同 x）
-  // 内列焊盘右缘
-  const innerPadR = oxIn + termPad.width / 2;
+    const pl = placeFor(tf.pads, targets, TERM_SIDE);
+    need(pl.angle === place[2] && pl.x === place[0] && pl.y === place[1], `${ref} 摆放反解不一致：${JSON.stringify(pl)} vs ${JSON.stringify(place)}`);
+    const body = bodyBox(place, tf.bodyLocal, TERM_SIDE);
+    const fpBox = bodyBox(place, tf.fpBox, TERM_SIDE);
+    const face = column === 'inner' ? body.x1 : body.x2;                  // 出线口平面
+    const plug = column === 'inner' ? { x1: face - plugLen, y1: body.y1, x2: face, y2: body.y2 } : { x1: face, y1: body.y1, x2: face + plugLen, y2: body.y2 };
+    const pins = {}; for (let i = 1; i <= n; i += 1) pins[i] = targets[i];
+    return {
+      ref, n, column, side: TERM_SIDE, exit: column === 'inner' ? 'left' : 'right', family: tf.fam,
+      at: [pl.x, pl.y, pl.angle], pins, pinList: Object.keys(pins).map(Number).map((i) => ({ num: i, net: TERM_PINS[ref][i], x: pins[i][0], y: pins[i][1] })),
+      body, fpBox, face, back: column === 'inner' ? body.x2 : body.x1, plug, cx: (body.x1 + body.x2) / 2, cy: (body.y1 + body.y2) / 2,
+      padHalf: tf.padW / 2
+    };
+  }
+  for (const ref of cap.innerColumn) { need(ref !== 'J3' && NP[ref] === 2, `内列只能是 2P 端子：${ref}`); term[ref] = placeTerm(ref, [PL.innerX, PL.y[ref], 90], 'inner'); }
+  for (const ref of cap.outerColumn) { term[ref] = placeTerm(ref, [PL.outerX, PL.y[ref], 270], 'outer'); }
+  cap.innerColumn.forEach((ref) => { inner[ref] = term[ref]; });
+  cap.outerColumn.forEach((ref) => { outer[ref] = term[ref]; });
+  const innerSorted = cap.innerColumn.slice().sort((a, b) => term[a].at[1] - term[b].at[1]);   // 自下而上
+  need(innerSorted.every((ref, i) => i === 0 || term[innerSorted[i - 1]].at[1] < term[ref].at[1]), 'cap.innerColumn 的顺序（自下而上）必须与 cap.place.y 一致');
+  need(cap.outerColumn.every((ref, i) => i === 0 || term[cap.outerColumn[i - 1]].at[1] < term[ref].at[1]), 'cap.outerColumn 的顺序（自下而上）必须与 cap.place.y 一致');
+  let innerPadL = PL.innerX - termFp.J2.padW / 2; let innerPadR = PL.innerX + termFp.J2.padW / 2;   // 内列焊盘左 / 右缘（按最宽的焊盘）
+  for (const ref of cap.innerColumn) { innerPadL = Math.min(innerPadL, PL.innerX - termFp[ref].padW / 2); innerPadR = Math.max(innerPadR, PL.innerX + termFp[ref].padW / 2); }
+  const outerPadL = PL.outerX - termFp.J3.padW / 2; const outerPadR = PL.outerX + termFp.J3.padW / 2;
 
-  // ---- 外列（顶面 angle=270：1 号孔在上，出线口朝右）
-  const oxOut = Math.ceil(innerBack + mmf(cap.columnGap) + backHalf);        // 针列 x：背面 = ox − backHalf
-  const outer = {};
-  const outerOrder = cap.outerColumn;
-  // 先放有对齐要求的（J3 的某一孔与某条横线同高）
-  const aligned = cap.alignOuter || {};
-  outerOrder.forEach((ref) => {
-    if (!aligned[ref]) return;
-    const pin = aligned[ref];
-    const pinNet = TERM_PINS[ref][pin];
-    need(portY[pinNet] !== undefined, `cap.alignOuter.${ref} 的第 ${pin} 孔是 ${pinNet}，没有对应的横线可对齐`);
-    outer[ref] = placeTerm(ref, [oxOut, portY[pinNet] + pinLocalX(ref, pin), 270], 'outer', bboxOfTerm(ref));   // angle=270：孔 i 的板 y = oy − 本地 x
-    term[ref] = outer[ref];
-  });
-  // 再放其余的：夹在下边距 / 下一个端子本体 和 上一个端子本体（已对齐）之间
-  outerOrder.forEach((ref, k) => {
-    if (outer[ref]) return;
-    const bb = bboxOfTerm(ref);
-    const below = k > 0 && outer[outerOrder[k - 1]] ? outer[outerOrder[k - 1]].body.y2 + gapMin : bottomMargin;
-    let oy = Math.ceil(below + bb.x2);                                       // 本体下缘 = oy − bb.x2
-    const above = outerOrder.slice(k + 1).map((r) => outer[r]).find(Boolean);
-    if (above) need(oy - bb.x1 <= above.body.y1 - gapMin, `${ref} 放不下：上方 ${above.ref} 本体（对齐横线后）与下方端子之间不够 ${cap.bodyGap}mm+本体`);
-    const t = placeTerm(ref, [oxOut, oy, 270], 'outer', bb);
-    outer[ref] = t; term[ref] = t;
-  });
-  const outerFace = oxOut + entryHalf;
-  const outerPadL = oxOut - termPad.width / 2; const outerPadR = oxOut + termPad.width / 2;
+  // ---- 缝隙横线（内列相邻端子之间，每条缝只过 1 根）
+  const gapY = {}; const gaps = [];
+  for (let i = 1; i < innerSorted.length; i += 1) {
+    const lo = term[innerSorted[i - 1]]; const hi = term[innerSorted[i]];          // 下面的端子 / 上面的端子
+    const y1 = lo.pinList[lo.n - 1].y + lo.padHalf + clr + half;                   // 下端子最上孔的上缘 + 间距 + 半线宽
+    const y2 = hi.pinList[0].y - hi.padHalf - clr - half;                          // 上端子 1 号孔的下缘 − 间距 − 半线宽
+    gaps.push({ below: lo.ref, above: hi.ref, lo: y1, hi: y2 });
+    need(y2 >= y1, `内列 ${lo.ref} 与 ${hi.ref} 之间放不下一条 ${W24}mil 横线（可带 ${y1.toFixed(1)}..${y2.toFixed(1)}）`);
+  }
+  const GL = cap.gapLines || {};
+  need(Object.keys(GL).length <= gaps.length, `cap.gapLines 最多 ${gaps.length} 条（内列 ${innerSorted.length} 个端子只有 ${gaps.length} 条缝）`);
+  const gapOf = {}; const usedGap = new Set();
+  for (const [net, y] of Object.entries(GL)) {
+    const g = gaps.find((q) => y >= q.lo && y <= q.hi);
+    need(g && Number.isFinite(y), `cap.gapLines.${net}=${y} 不在内列任何一条缝的可带范围内`);
+    need(!usedGap.has(g), `缝 ${g.below}/${g.above} 已有别的横线`);
+    usedGap.add(g); gapOf[net] = Object.assign({ net, y }, g); gapY[net] = y;
+    for (const ref of [g.below, g.above]) for (const q of term[ref].pinList) need(Math.abs(q.y - y) >= padClr, `${net} 缝里横线 y=${y} 离 ${ref}.${q.num} 孔中心 ${(Math.abs(q.y - y) / MIL_PER_MM).toFixed(2)}mm < ${cap.padCenterClearance}mm`);
+  }
+  for (const net of ['3V3', '5V', '12V']) need(gapY[net] !== undefined, `cap.gapLines 缺 ${net}（v3.3 布线：3V3 / 5V / 12V 各穿一条缝）`);
+  need(gapY['3V3'] < gapY['5V'] && gapY['5V'] < gapY['12V'], 'cap.gapLines 必须自下而上 3V3 < 5V < 12V');
+  // ADJ 出线上限：内列最上端子（J4）1 号孔（ADJ）正上方的 2 号孔 GND 焊盘下沿
+  const topInner = innerSorted[innerSorted.length - 1]; const ti = term[topInner];
+  need(TERM_PINS[topInner][1] === 'ADJ' && ti.pinList[0].y < ti.pinList[1].y, `内列最上端子应为 ADJ OUT（1 号孔在下）：${topInner}`);
+  const adjHi = ti.pinList[1].y - ti.padHalf - clr - half; const adjLo = bands.ADJ.lo;
+  const adjY = EX && EX.ADJ;
+  need(Number.isFinite(adjY) && adjY >= adjLo && adjY <= adjHi, `cap.exitLines.ADJ=${adjY} 不在可带 ${adjLo.toFixed(1)}..${adjHi.toFixed(1)}（+ADJ 组 1 号针焊盘上沿 ↔ 内列最上端子 GND 孔下沿）`);
+  portY.ADJ = adjY; bands.ADJ.hi = adjHi;
+  need(ti.pinList[0].y - ti.padHalf < adjY && ti.pinList[0].y + ti.padHalf > adjY, `ADJ 出线 y=${adjY} 应落进 ${topInner}.1（ADJ）焊盘的 y 范围，才能直接进孔`);
 
   // ---- 板框
-  const ADJ_TOP = { lo: bands.ADJ.lo };
-  const adjY = Math.max(Math.ceil(innerTop + half), Math.ceil(ADJ_TOP.lo));   // ADJ 横线：贴内列最上端子本体上沿，且高于 ADJ 组 1 号针
-  portY.ADJ = adjY;
-  // ---- DC 母座 J1（顶面；v3.2 angle=180，库封装本地 openSide=-1 是插口 → 板 +x）：外列下方，背面离内列本体 columnGap，外框最低点离板下边 bottomMargin
   const jackGap = Math.max(Math.round(JK.columnGap * MIL_PER_MM), 40);
-  const jack = placeJack(JK, jbb, jfp.pads, innerBack, jackGap);
+  const jack = placeJack(JK, jbb, jfp.pads, jackGap);
   const jackFace = jack.face;                                             // 插口平面（placeJack 已断言朝 +x）
+  const outerFace = Math.max(...cap.outerColumn.map((r) => term[r].face));
   const W = Math.max(Math.ceil(jackFace + mmf(JK.rightMargin)), Math.ceil(outerFace + mmf(cap.rightMargin)), mm2mil(Md.size.w - cap.left));
   need(W > outerFace && W > jackFace, '板宽小于外列出线口平面 / 母座开口平面');
-  need(jack.body.y2 + Math.max(Math.round(JK.gapToNext * MIL_PER_MM), 40) <= term.J3.body.y1, `${JACK} 母座本体上沿 ${jack.body.y2} 离 J3 本体下沿 ${term.J3.body.y1} 不足 ${JK.gapToNext}mm：把 J3 上移或板加高`);
   jack.plug = { x1: jackFace, x2: jackFace + mmf(JK.plugLength), y1: jack.cy - mmf(JK.plugDiameter) / 2, y2: jack.cy + mmf(JK.plugDiameter) / 2 };
-  const H = adjY + half + (R.edgeClearance || 12) + (cap.topMargin || 0);
-  need(H <= mm2mil(60) && W <= mm2mil(35), `板框 ${(W / MIL_PER_MM).toFixed(1)}×${(H / MIL_PER_MM).toFixed(1)}mm 超过目标 35×60mm`);
+  need(jack.body.y2 + jackGap <= term.J3.body.y1, `${JACK} 母座本体上沿 ${jack.body.y2} 离 J3 本体下沿 ${term.J3.body.y1} 不足 ${jackGap}mil`);
   need(jack.body.x1 >= 0 && jack.body.y1 >= mmf(JK.bottomMargin) - 1 && jack.body.x2 <= W && jack.body.y2 <= H, `${JACK} 母座本体 ${JSON.stringify(jack.body)} 超出板框或离板下边不足`);
-  notes.push(`板框 ${(W / MIL_PER_MM).toFixed(2)}×${(H / MIL_PER_MM).toFixed(2)}mm（${W}×${H} mil）：模块 x ${cap.left}→${(cap.left + W / MIL_PER_MM).toFixed(2)}，y ${cap.bottom}→${(cap.bottom + H / MIL_PER_MM).toFixed(2)}；`
-    + `排母 V+ 列 x=${vplusX} GND 列 x=${gndX}；内列针列 x=${oxIn}（出线口朝左，平面 x=${(oxIn - entryHalf).toFixed(1)}），外列针列 x=${oxOut}（出线口朝右，平面 x=${outerFace.toFixed(1)}）；`
-    + `母座 ${JACK} angle=${jack.angle} 摆放 [${jack.at.join(', ')}]，本体 x ${jack.body.x1}→${jack.body.x2}（背面 x=${jack.back.toFixed(1)}，插口平面 x=${jackFace.toFixed(1)}，离板右边 ${(W - jackFace).toFixed(1)}），y ${jack.body.y1}→${jack.body.y2}；离内列本体 ${(jack.body.x1 - innerBack).toFixed(1)}，离 J3 本体 ${(term.J3.body.y1 - jack.body.y2).toFixed(1)} mil；`
-    + `焊盘 ${jack.pinList.map((q) => `${q.num}(${q.net}) (${q.x},${q.y})`).join(' / ')}`);
+  need(mmf(JK.bottomMargin) <= H && H <= mm2mil(60) + 1 && W <= mm2mil(35), `板框 ${(W / MIL_PER_MM).toFixed(1)}×${(H / MIL_PER_MM).toFixed(1)}mm 超过目标 35×60mm`);
 
-  // ---- 车道（顶层竖线）
+  // ---- 车道（竖线）
+  const LN = cap.lanes || {};
+  // 车道中心 x 的可取范围：[左侧焊盘右缘 + 间距 + 半线宽 + laneGap, 右侧焊盘左缘 − 间距 − 半线宽 − laneGap]；相邻车道中心距 ≥ 线宽 + 间距
+  const needLane = (name, x, lo, hi) => need(Number.isFinite(x) && x >= lo && x <= hi, `车道 ${name} x=${x} 放不下（中心 x 要在 ${lo.toFixed(1)}..${hi.toFixed(1)} 之间）`);
   const laneGap = cap.laneGap || 0;
-  const L1 = Math.ceil(innerPadR + clr + half + laneGap);
-  const L2 = L1 + pitch / 2;
-  need(L2 + half + clr <= outerPadL - half, '车道 L2 放不下');
-  // L4 在外列焊盘右侧，还要在母座最靠插口的焊盘（v3.2：2 号脚 GND）右侧——24V 沿板下边从母座焊盘下方绕到 L4 再上到 J3.1
-  const L4 = Math.max(Math.ceil(outerPadR + clr + half + laneGap), Math.ceil(Math.max(...jack.padRects.map((r) => r.x2)) + clr + half + laneGap));
+  const L0 = LN.L0; needLane('L0', L0, gndPadR + clr + half + laneGap, innerPadL - clr - half - laneGap);
+  const L1 = LN.L1; needLane('L1', L1, innerPadR + clr + half + laneGap, outerPadL - clr - half - laneGap);
+  const L2 = LN.L2; needLane('L2', L2, L1 + W24 + clr, outerPadL - clr - half - laneGap);
+  const L3 = LN.L3; needLane('L3', L3, L2 + W24 + clr, outerPadL - clr - half - laneGap);
+  // L4 在外列焊盘右侧，还要在母座最靠插口的焊盘（2 号脚 GND）右侧——24V 沿板下边从母座焊盘下方绕到 L4 再上到 J3.1
+  const L4 = Math.max(LN.L4 || 0, Math.ceil(outerPadR + clr + half + laneGap), Math.ceil(Math.max(...jack.padRects.map((r) => r.x2)) + clr + half + laneGap));
+  need(LN.L4 === L4, `cap.lanes.L4 应为 ${L4}（外列焊盘右缘 / 母座 2 号脚焊盘右缘 + 间距 + 半线宽 + laneGap）`);
   need(L4 + half + (R.edgeClearance || 12) <= W, `L4 车道离板右边不够：加大 cap.rightMargin`);
-  const lanes = { L1, L2, L4 };
+  const lanes = { L0, L1, L2, L3, L4 };
+  // 车道 ↔ 焊盘（所有端子孔、排母焊盘、母座焊盘）
+  for (const [ref, t] of Object.entries(term)) for (const q of t.pinList) for (const [ln, lx] of Object.entries(lanes)) need(Math.abs(q.x - lx) >= t.padHalf + clr + half, `${ref}.${q.num} 焊盘离车道 ${ln} 太近`);
+  for (const k of HEADERS) for (const q of hdr[k].pinList) for (const [ln, lx] of Object.entries(lanes)) need(Math.abs(q.x - lx) >= padHalf + clr + half, `${k}.${q.num} 焊盘离车道 ${ln} 太近`);
+  // 母座焊盘 ↔ 车道：车道只在有线段的高度上才真实存在，由下面的「线段 ↔ 异网焊盘」逐段查
 
-  // ---- 走线（mil，顶层 layer 1），全部 80mil、0 过孔
-  const TOP = 1; const tracks = []; const vias = [];
-  const Tt = (net, points) => tracks.push({ net, layer: TOP, width: W24, points });
+  // ---- 走线（mil；顶层 layer 1，两小段底层 layer 2），全部 80mil、0 过孔
+  const TOP = 1; const BOT = 2; const tracks = []; const vias = [];
+  const Tt = (net, points, layer = TOP) => tracks.push({ net, layer, width: W24, points });
   const P = (ref, i) => { const [x, y] = term[ref].pins[i]; return [x, y]; };
   const V = (g, i) => { const [x, y] = hdr[VPLUS_OF_GROUP[g]].pins[i]; return [x, y]; };
   // 每组 V+ 列 4 针逐针分段串起（DRC 连通性按端点判定）
   for (const g of GROUPS) for (let i = PIN_COUNT; i > 1; i -= 1) Tt(g, [V(g, i), V(g, i - 1)]);
-  // 3V3：1 号针上方穿出 → 穿过内列最下面的缝 → L2 → J3.4
-  Tt('3V3', [V('3V3', 1), [vplusX, portY['3V3']], [L2, portY['3V3']], [L2, P('J3', 4)[1]], P('J3', 4)]);
-  // 5V：1 号针上方穿出 → 穿过内列第二条缝 → 在 L1 分支下去给内列 J6.1 下方的 J5.1，同时直线到 J3.3
-  Tt('5V', [V('5V', 1), [vplusX, portY['5V']], [L1, portY['5V']], [L1, P('J5', 1)[1]], P('J5', 1)]);
-  Tt('5V', [[L1, portY['5V']], P('J3', 3)]);
-  // 12V：1 号针上方穿出 → 穿过内列第三条缝 → L1 → 分支到 J3.2，再往下给内列 J6.1
-  Tt('12V', [V('12V', 1), [vplusX, portY['12V']], [L1, portY['12V']], [L1, P('J3', 2)[1]], P('J3', 2)]);
-  Tt('12V', [[L1, P('J3', 2)[1]], [L1, P('J6', 1)[1]], P('J6', 1)]);
-  // ADJ：从 ADJ 组 1 号针上方绕过 GND 列顶针和内列最上端子本体上沿 → L1 → 下来到 J4.1（内列最上端子的 1 号孔）
-  Tt('ADJ', [V('ADJ', 1), [vplusX, adjY], [L1, adjY], [L1, P('J4', 1)[1]], P('J4', 1)]);
-  // 24V（v3.2，母座 angle=180：1 号脚 24V 中心针在母座背面一侧，3 号脚 GND 在 1/2 号脚连线上方 5mm，2 号脚 GND 靠近插口）：
-  //   J2.1 → 沿 J2.1 的高度横线直进 1 号脚；给 J3.1 的支路从 (1 号脚 x, J2.1 高度) 向下到板下边车道 yB（从 1/2 号脚焊盘下方绕过 3 号脚），
-  //   向右到 L4（母座 2 号脚焊盘右侧）→ 上到 J3.1。母座上沿 ↔ J3 本体之间只有 2.4mm，3 号脚 GND 焊盘又正对 1 号脚，80mil 线过不去，所以走板下边。
-  const JP = (i) => { const q = jack.pinList.find((p) => p.num === String(i)); return [q.x, q.y]; };
+  // 出线 → 窄道 L0（分段共用：各网在不同高度）→ 缝 → 车道
+  const busRef = { '3V3': 'J7', '5V': 'J5', '12V': 'J6' };                   // 各网在内列的 2P 端子（1 号孔 = 本网）
+  const outerPin = { '3V3': 5, '5V': 3, '12V': 2 };                           // 各网在 J3 上的针号
+  for (const net of ['3V3', '5V', '12V']) need(TERM_PINS[busRef[net]][1] === net && TERM_PINS.J3[outerPin[net]] === net, `${net} 的内列端子 / J3 针号表不对`);
+  const laneOf = { '3V3': L3, '5V': L2, '12V': L1 };
+  // 3V3：1 号针上方穿出 → L0 下到 G1 → 穿过内列最下面的缝 → 在 L1 上抬到 yJump → 横过去进 L3 → 上到 J3.5；J7.1 由底层从 J3.5 直连（见下）。
+  // G1 的高度（475）比母座 3 号脚 GND 焊盘上沿（460）只高一点，80mil 线到不了 x=735 以右，所以出缝后在 L1（12V 车道下方空着的一段）抬到 yJump，
+  // 再横穿到最右的 L3：yJump 下缘 ≥ 母座最上焊盘上沿 + 间距、上缘 ≤ 5V 车道下端帽（J5.1 高度 611 − 半线宽）− 间距
+  const jackPadTop = Math.max(...jack.padRects.map((r) => r.y2));
+  const yJump = Math.ceil(jackPadTop + clr + half);
+  const l2Bottom = P('J5', 1)[1] - half;
+  need(yJump + half + clr <= l2Bottom, `3V3 出缝后抬到 y=${yJump} 会顶到 5V 车道下端（${l2Bottom}）`);
+  Tt('3V3', [V('3V3', 1), [vplusX, portY['3V3']], [L0, portY['3V3']], [L0, gapY['3V3']], [L1, gapY['3V3']], [L1, yJump], [L3, yJump], [L3, P('J3', 5)[1]], P('J3', 5)]);
+  // 5V：1 号针上方穿出 → L0 下到 G2 → 穿过第二条缝 → L2；L2 向下分支给 J5.1，向上到 J3.3
+  Tt('5V', [V('5V', 1), [vplusX, portY['5V']], [L0, portY['5V']], [L0, gapY['5V']], [L2, gapY['5V']], [L2, P('J3', 3)[1]], P('J3', 3)]);
+  Tt('5V', [[L2, gapY['5V']], [L2, P('J5', 1)[1]], P('J5', 1)]);
+  // 12V：1 号针上方穿出 → L0 下到 G3 → 穿过第三条缝 → L1；L1 向下分支给 J6.1，向上到 J3.2
+  Tt('12V', [V('12V', 1), [vplusX, portY['12V']], [L0, portY['12V']], [L0, gapY['12V']], [L1, gapY['12V']], [L1, P('J3', 2)[1]], P('J3', 2)]);
+  Tt('12V', [[L1, gapY['12V']], [L1, P('J6', 1)[1]], P('J6', 1)]);
+  // ADJ：从 +ADJ 组 1 号针上方穿出，沿 J4.1 的高度直接进 J4.1（止；J3.4 由底层从 J4.1 直连）
+  Tt('ADJ', [V('ADJ', 1), [vplusX, adjY], [P(topInner, 1)[0], adjY], P(topInner, 1)]);
+  // 24V（v3.2 同）：J2.1 → 沿 J2.1 的高度横线直进母座 1 号脚；给 J3.1 的支路从 1 号脚向下到板下边车道 yB（从 1/2 号脚焊盘下方绕过 3 号脚）
+  //   → 向右到 L4（母座 2 号脚焊盘右侧）→ 上到 J3.1。母座上沿 ↔ J3 本体之间虽然 v3.3 有 16.7mm，但 3 号脚 GND 焊盘仍正对 1 号脚，沿用板下边车道
+  const JP = (i) => { const q = jack.pinList.find((q2) => q2.num === String(i)); return [q.x, q.y]; };
   const xJ = JP(1)[0]; const yJ2 = P('J2', 1)[1];
   const yB = Math.floor(Math.min(...jack.padRects.map((r) => r.y1)) - clr - half - laneGap);
   need(yB - half >= (R.edgeClearance || 12), `板下边车道 y=${yB} 离板下边不够（线缘 ${yB - half} < 板边间距 ${R.edgeClearance || 12}）：减小 cap.bottomMargin / jack.bottomMargin`);
+  need(TERM_PINS.J2[1] === '24V' && JACK_PINS[1] === '24V' && TERM_PINS.J3[1] === '24V', '24V 针序表不对');
   Tt('24V', [P('J2', 1), [xJ, yJ2], JP(1)]);
   Tt('24V', [[xJ, yJ2], [xJ, yB], [L4, yB], [L4, P('J3', 1)[1]], P('J3', 1)]);
   jack.yJ = null; jack.yB = yB;
-  // GND 全靠底层铺铜（8 个排母的 GND 列 16 针 + 6 个端子的 GND 孔）。
+  // 底层两小段（通孔焊盘 → 通孔焊盘，0 过孔）：
+  //   ADJ  J4.1 → J3.4：从 J4.1 向右、在两列端子之间下到 J3.4 的高度再向右进孔（底层只有焊盘和铺铜，没有别的线）
+  //   3V3  J3.5 → J7.1：从 J3.5 沿 G3 的高度向左到内列针列，再向上进 J7.1
+  const adjX = LN.ADJ_X; need(Number.isFinite(adjX) && adjX - half >= innerPadR + clr && adjX + half <= outerPadL - clr, `cap.lanes.ADJ_X=${adjX} 应在两列焊盘之间`);
+  Tt('ADJ', [P(topInner, 1), [adjX, P(topInner, 1)[1]], [adjX, P('J3', 4)[1]], P('J3', 4)], BOT);
+  Tt('3V3', [P('J3', 5), [P(busRef['3V3'], 1)[0], P('J3', 5)[1]], P(busRef['3V3'], 1)], BOT);
+  // GND 全靠底层铺铜（8 个排母的 GND 列 16 针 + 端子的 GND 孔 + 母座 2/3 号脚）。
 
-  // ---- 自检：横线 ↔ 穿过缝隙旁的孔、车道 ↔ 焊盘、端子本体 ↔ 排母焊点
-  for (const ref of cap.innerColumn) {
-    if (!gapBelow[ref]) continue;
-    const d = Math.abs(P(ref, 1)[1] - portY[gapBelow[ref]]);
-    need(d >= padClr, `${ref}.1 离下方缝里穿过的 ${gapBelow[ref]} 横线中心 ${(d / MIL_PER_MM).toFixed(2)}mm < ${cap.padCenterClearance}mm`);
-  }
+  // ---- 自检
   for (const [ref, t] of Object.entries(term)) {
-    for (const q of t.pinList) for (const [ln, lx] of Object.entries(lanes)) {
-      if (ln === 'L4' && t.column === 'outer') continue;
-      need(Math.abs(q.x - lx) >= termPadHalf(ref) + clr + half, `${ref}.${q.num} 焊盘离车道 ${ln} 太近`);
-    }
     need(t.body.x1 >= 0 && t.body.y1 >= 0 && t.body.x2 <= W && t.body.y2 <= H, `${ref} 本体 ${JSON.stringify(t.body)} 超出板框`);
+    need(t.body.y1 >= mmf(cap.bottomMargin) - 1, `${ref} 本体离板下边 ${(t.body.y1 / MIL_PER_MM).toFixed(2)}mm < bottomMargin ${cap.bottomMargin}mm`);
   }
-  for (const t of Object.values(term)) if (t.column === 'inner') need(t.body.x1 - gndPadR >= mmf(cap.innerFaceFromGndPad) - 1, `${t.ref} 本体压到排母焊点区`);
+  for (const ref of cap.innerColumn) need(term[ref].face - gndPadR >= mmf(cap.innerFaceFromGndPad) - 1, `${ref} 本体压到排母焊点区（出线口平面 ↔ GND 列焊盘边缘 ${((term[ref].face - gndPadR) / MIL_PER_MM).toFixed(2)}mm）`);
   // 同列端子本体两两 ≥ gapMin
   for (const col of [cap.innerColumn, cap.outerColumn]) {
     for (let i = 0; i < col.length; i += 1) for (let j = i + 1; j < col.length; j += 1) {
@@ -357,51 +390,45 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
       need(gp >= gapMin - 1e-6, `${col[i]} ↔ ${col[j]} 本体间隙 ${(gp / MIL_PER_MM).toFixed(2)}mm < ${cap.bodyGap}mm`);
     }
   }
-  need(rectGap(term[cap.innerColumn[0]].body, term[cap.outerColumn[0]].body) >= mmf(cap.columnGap) - 1, '内外列本体间隙不足');
-  // 母座本体 ↔ 全部顶面端子本体（母座比外列端子长，背面伸进两列之间的缝，所以内列也要查）
+  for (const a of cap.innerColumn) for (const b of cap.outerColumn) need(rectGap(term[a].body, term[b].body) >= mmf(cap.columnGap) - 1, `${a} ↔ ${b} 本体间隙不足 ${cap.columnGap}mm`);
+  // 母座本体 ↔ 全部顶面端子本体
   for (const ref of TERM_ORDER) need(rectGap(jack.body, term[ref].body) >= jackGap - 1, `${JACK} 母座本体 ↔ ${ref} 本体间隙不足`);
-  // 线段 ↔ 异网焊盘（轴对齐矩形净距 ≥ 规则间距）：母座 2/3 号脚 GND 焊盘紧邻 24V 线，必须按真实矩形算而不是只看 x 距离
+  // 线段 ↔ 异网焊盘（轴对齐矩形净距 ≥ 规则间距；焊盘全是通孔，两面都要查）、线段 ↔ 异网线段（同层）
   {
     const allPads = [];
     for (const k of HEADERS) for (const q of hdr[k].pinList) allPads.push({ ref: k, num: q.num, net: q.net, x1: q.x - padHalf, x2: q.x + padHalf, y1: q.y - padHalf, y2: q.y + padHalf });
-    for (const ref of TERM_ORDER) for (const q of term[ref].pinList) { const hw = termPadHalf(ref); allPads.push({ ref, num: q.num, net: q.net, x1: q.x - hw, x2: q.x + hw, y1: q.y - hw, y2: q.y + hw }); }
+    for (const ref of TERM_ORDER) for (const q of term[ref].pinList) { const hw = term[ref].padHalf; allPads.push({ ref, num: q.num, net: q.net, x1: q.x - hw, x2: q.x + hw, y1: q.y - hw, y2: q.y + hw }); }
     for (const r of jack.padRects) allPads.push(Object.assign({ ref: JACK }, r));
     const segBox = (a, b) => ({ x1: Math.min(a[0], b[0]) - half, y1: Math.min(a[1], b[1]) - half, x2: Math.max(a[0], b[0]) + half, y2: Math.max(a[1], b[1]) + half });
-    for (const t of tracks) for (let i = 1; i < t.points.length; i += 1) {
-      const sb = segBox(t.points[i - 1], t.points[i]);
-      for (const pd of allPads) if (pd.net !== t.net) need(rectGap(sb, pd) >= clr - 1e-6, `${t.net} 线段 ${JSON.stringify([t.points[i - 1], t.points[i]])} 离 ${pd.ref}.${pd.num}(${pd.net}) 焊盘 ${rectGap(sb, pd).toFixed(1)}mil < ${clr}`);
+    const segs = [];
+    for (const t of tracks) for (let i = 1; i < t.points.length; i += 1) segs.push({ net: t.net, layer: t.layer, a: t.points[i - 1], b: t.points[i], box: segBox(t.points[i - 1], t.points[i]) });
+    for (const s of segs) {
+      for (const pd of allPads) if (pd.net !== s.net) need(rectGap(s.box, pd) >= clr - 1e-6, `${s.net}(L${s.layer}) 线段 ${JSON.stringify([s.a, s.b])} 离 ${pd.ref}.${pd.num}(${pd.net}) 焊盘 ${rectGap(s.box, pd).toFixed(1)}mil < ${clr}`);
+      for (const o of segs) if (o !== s && o.net !== s.net && o.layer === s.layer) need(rectGap(s.box, o.box) >= clr - 1e-6, `${s.net} 线段 ${JSON.stringify([s.a, s.b])} 与 ${o.net} 线段 ${JSON.stringify([o.a, o.b])} 间隙 ${rectGap(s.box, o.box).toFixed(1)}mil < ${clr}`);
+      need(s.box.x1 >= edge && s.box.y1 >= edge && s.box.x2 <= W - edge && s.box.y2 <= H - edge, `${s.net} 线段 ${JSON.stringify([s.a, s.b])} 离板边不足 ${edge}mil`);
     }
-    const edge = R.edgeClearance || 12;
-    for (const r of jack.padRects) need(r.x1 >= edge && r.y1 >= edge && r.x2 <= W - edge && r.y2 <= H - edge, `${JACK} 焊盘 ${r.num} 离板边不足`);
+    // 全部焊盘（端子 / 排母 / 母座）离板边
+    for (const pd of allPads) need(pd.x1 >= edge && pd.y1 >= edge && pd.x2 <= W - edge && pd.y2 <= H - edge, `${pd.ref}.${pd.num} 焊盘离板边不足 ${edge}mil（${JSON.stringify([pd.x1, pd.y1, pd.x2, pd.y2])}）`);
   }
-
-  function placeTerm(ref, place, column, bb) {
-    const n = NP[ref];
-    const targets = {};
-    for (let i = 1; i <= n; i += 1) {
-      const d = rot([pinLocalX(ref, i), 0], place[2]);
-      targets[i] = [place[0] + Math.round(d[0]), place[1] + Math.round(d[1])];
-    }
-    const pl = placeFor(TERM_PADS[ref], targets, TERM_SIDE);
-    need(pl.angle === place[2] && pl.x === place[0] && pl.y === place[1], `${ref} 摆放反解不一致：${JSON.stringify(pl)} vs ${JSON.stringify(place)}`);
-    const body = bodyBox(place, bb, TERM_SIDE);
-    const face = column === 'inner' ? body.x1 : body.x2;                  // 出线口平面
-    const plug = column === 'inner' ? { x1: face - plugLen, y1: body.y1, x2: face, y2: body.y2 } : { x1: face, y1: body.y1, x2: face + plugLen, y2: body.y2 };
-    const pins = {}; for (let i = 1; i <= n; i += 1) pins[i] = targets[i];
-    return {
-      ref, n, column, side: TERM_SIDE, exit: column === 'inner' ? 'left' : 'right',
-      at: [pl.x, pl.y, pl.angle], pins, pinList: Object.keys(pins).map(Number).map((i) => ({ num: i, net: TERM_PINS[ref][i], x: pins[i][0], y: pins[i][1] })),
-      body, face, plug, cx: (body.x1 + body.x2) / 2, cy: (body.y1 + body.y2) / 2
-    };
+  // 窄道 L0 分段共用的各网竖段互不重叠（≥ clr）
+  {
+    const l0 = tracks.flatMap((t) => t.points.slice(1).map((q, i) => ({ net: t.net, a: t.points[i], b: q }))).filter((s) => s.a[0] === L0 && s.b[0] === L0);
+    for (let i = 0; i < l0.length; i += 1) for (let j = i + 1; j < l0.length; j += 1) if (l0[i].net !== l0[j].net) need(rectGap(segBoxOf(l0[i]), segBoxOf(l0[j])) >= clr, `窄道 L0 上 ${l0[i].net} 与 ${l0[j].net} 竖段间隙不足`);
+    function segBoxOf(s) { return { x1: L0 - half, x2: L0 + half, y1: Math.min(s.a[1], s.b[1]) - half, y2: Math.max(s.a[1], s.b[1]) + half }; }
   }
+  notes.push(`板框 ${(W / MIL_PER_MM).toFixed(2)}×${(H / MIL_PER_MM).toFixed(2)}mm（${W}×${H} mil）：模块 x ${cap.left}→${(cap.left + W / MIL_PER_MM).toFixed(2)}，y ${cap.bottom}→${(cap.bottom + H / MIL_PER_MM).toFixed(2)}；`
+    + `排母 V+ 列 x=${vplusX} GND 列 x=${gndX}；内列针列 x=${PL.innerX}（出线口朝左），外列针列 x=${PL.outerX}（出线口朝右，平面 x=${outerFace.toFixed(1)}）；`
+    + `车道 L0 ${L0} / L1 ${L1} / L2 ${L2} / L3 ${L3} / L4 ${L4}，出线 3V3 ${portY['3V3']} / 5V ${portY['5V']} / 12V ${portY['12V']} / ADJ ${adjY}，缝 3V3 ${gapY['3V3']} / 5V ${gapY['5V']} / 12V ${gapY['12V']}；`
+    + `母座 ${JACK} angle=${jack.angle} 摆放 [${jack.at.join(', ')}]，本体 x ${jack.body.x1}→${jack.body.x2}（背面 x=${jack.back.toFixed(1)}，插口平面 x=${jackFace.toFixed(1)}，离板右边 ${(W - jackFace).toFixed(1)}），y ${jack.body.y1}→${jack.body.y2}；离内列本体 ${(jack.body.x1 - Math.max(...cap.innerColumn.map((r) => term[r].body.x2))).toFixed(1)}，离 J3 本体 ${(term.J3.body.y1 - jack.body.y2).toFixed(1)} mil`);
 
   /** DC 母座摆放：angle = module-geometry.json 的 jack.angle（0 / 180），插口在封装本地 jack.openSide（-1 / +1）一侧；摆放后插口必须朝板 +x（板右边外）。
-   *  背面（插口的另一端）= 内列本体背面 + gap；封装外框最低点（旋转后）离板下边 bottomMargin。 */
-  function placeJack(jk, bb, fpPads, innerBackX, gap) {
+   *  v3.3 摆放取 jack.at（给定，不随内列本体背面反解）。 */
+  function placeJack(jk, bb, fpPads, gap) {
     const angle = jk.angle || 0;
     need(angle === 0 || angle === 180, `${JACK} 母座只支持 angle=0 / 180，实得 ${angle}`);
     const openSide = jk.openSide === undefined ? 1 : jk.openSide;
     need(openSide === -1 || openSide === 1, `${JACK} jack.openSide 必须是 -1（封装本地 -x 是插口）或 +1，实得 ${openSide}`);
+    need(Array.isArray(jk.at) && jk.at.length === 3 && jk.at[2] === angle, `jack.at 必须是 [x, y, ${angle}]（v3.3 给定 [828,323,180]）`);
     // lib-geo.json 的焊盘 width/height 是封装本地尺寸且不带旋转（build.js 只记 padAngle，库解析结果里是 rotation），
     // 这里按「焊盘外接矩形必须落在封装 fullBBox 内」推断每个焊盘的轴对齐尺寸；两个方向都放得下时沿用第一个已定向的同高焊盘（1/2 号脚对称）。
     // 推断在封装本地坐标里做（不旋转），之后再按 angle 把焊盘中心 / 外接矩形转过去
@@ -422,8 +449,7 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
     });
     need(JSON.stringify(pads.map((q) => q.num).sort()) === JSON.stringify(['1', '2', '3']), `${JACK} 母座封装应为 1/2/3 三个焊盘，实得 ${pads.map((q) => q.num).join(',')}`);
     const bbx = showBbox(bb, angle, TERM_SIDE);
-    const ox = Math.ceil(innerBackX + gap - bbx.x1);
-    const oy = Math.ceil(mmf(jk.bottomMargin) - bbx.y1);
+    const ox = Math.round(jk.at[0]); const oy = Math.round(jk.at[1]);
     const pins = {}; const pinList = []; const padRects = [];
     for (const q of pads) {
       const net = JACK_PINS[q.num]; need(net, `${JACK} 母座 ${q.num} 号脚没有网络`);
@@ -440,21 +466,21 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
       at: [ox, oy, angle], x: ox, y: oy,
       pins, pinList, padRects, body, face: body.x2, back: body.x1, cx: (body.x1 + body.x2) / 2, cy, plug: null, yJ: null, yB: null };
   }
-
   return {
     params: p, W, H, cap, jack, jackGap,
     moduleKeepout: { xMax: X(Md.keepoutX), yMin: Y(0), yMax: Y(Md.size.h), xMin: X(0) },   // 模块元件禁区（板坐标）：x < xMax
     moduleOutline: { x1: X(0), y1: Y(0), x2: X(Md.size.w), y2: Y(Md.size.h) },
     moduleHoles: (Md.moduleHoles && Md.moduleHoles.positions ? Md.moduleHoles.positions : []).map(([px, py]) => ({ x: X(px), y: Y(py), r: mmf((Md.moduleHoles.diameter || 3.16) / 2) })),
-    hdr, term, jack, innerColumn: cap.innerColumn, outerColumn: cap.outerColumn,
-    tracks, vias, lanes, portY, bands, vplusX, gndX, gndPadR, W24, W40, CLR, pitch, notes,
+    hdr, term, jack, innerColumn: cap.innerColumn, outerColumn: cap.outerColumn, innerSorted, topInner,
+    tracks, vias, lanes, portY, bands, gapY, gapOf, adjY, yJump, vplusX, gndX, gndPadR, W24, W40, CLR, pitch, notes,
     fpBBox: Object.fromEntries(Object.entries(fpOf).map(([k, f]) => [k, f.bbox])),
-    padSize: { term: { w: termPad.width, h: termPad.height }, term5: { w: termPad5.width, h: termPad5.height }, hdr: { w: hdrPad.width, h: hdrPad.height } }
+    padSize: { term: { w: termFp.J2.padW, h: termFp.J2.padH }, termK: { w: termFp.J7.padW, h: termFp.J7.padH }, term6: { w: termFp.J3.padW, h: termFp.J3.padH }, hdr: { w: hdrPad.width, h: hdrPad.height } },
+    padOf: (ref) => ({ w: termFp[ref].padW, h: termFp[ref].padH })
   };
 }
 
 module.exports = {
   MIL_PER_MM, mm2mil, loadParams, loadLibGeo, buildModel, placeFor, showBbox, bodyBox, rectGap,
   HEADERS, VPLUS_HEADERS, HEADER_NET, GROUP_OF, COLUMN_OF, VPLUS_OF_GROUP, GND_OF_GROUP, GROUPS, GROUP_LABEL, NET_LABEL, PIN_COUNT,
-  TERM_ORDER, TOP_ORDER, TERM_PINS, TERM_USE, NP, JACK, JACK_PINS, JACK_USE, POWER_NETS, HEADER_SIDE, TERM_SIDE, PARAM_FILE
+  TERM_ORDER, TOP_ORDER, TERM_PINS, TERM_USE, TERM_LIB, NP, JACK, JACK_PINS, JACK_USE, POWER_NETS, HEADER_SIDE, TERM_SIDE, PARAM_FILE
 };

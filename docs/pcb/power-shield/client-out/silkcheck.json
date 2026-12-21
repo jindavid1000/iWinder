@@ -4,7 +4,7 @@
   "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
   "file": {
     "bottomStrings": 13,
-    "topStrings": 45,
+    "topStrings": 50,
     "bottomAttrs": 8,
     "badMirror": 0
   },
@@ -51,18 +51,18 @@
     "top": {
       "text": "J1 24V IN",
       "anchor": [
-        827,
+        805,
         508
       ],
       "origin": "CENTER_MIDDLE",
       "fontSize": 36,
       "entry": "Gerber_TopSilkscreenLayer.GTO",
       "expectedBox": {
-        "x1": 730,
-        "x2": 924,
+        "x1": 708,
+        "x2": 902,
         "y1": 495,
         "y2": 521,
-        "cx": 827,
+        "cx": 805,
         "cy": 508
       },
       "glyphsInBox": 10,
@@ -91,7 +91,7 @@
   "padInk": {
     "top": {
       "entry": "Gerber_TopSilkscreenLayer.GTO",
-      "padsChecked": 48,
+      "padsChecked": 51,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "pads": [],
@@ -101,7 +101,7 @@
     },
     "bottom": {
       "entry": "Gerber_BottomSilkscreenLayer.GBO",
-      "padsChecked": 48,
+      "padsChecked": 51,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "pads": [],

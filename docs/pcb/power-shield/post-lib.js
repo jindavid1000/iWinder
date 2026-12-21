@@ -337,3 +337,30 @@ function trimFootprintSilk(pcbFile, ref, margin = 12) {
   return trimmed;
 }
 module.exports.trimFootprintSilk = trimFootprintSilk;
+
+/** 把某个器件所用 FOOTPRINT 文档里的顶层丝印外框改成厂商图纸本体（v3.3，用于 DB2EV-5.08-2P：库外框 455×335mil 比图纸本体 10.16×7.80mm 大一圈，
+ *  内列 471mil 间距下相邻外框只剩 6mil）。只动顶层丝印里的轴对齐两点半线段：端点落在外框四边（丝印线段的最小 / 最大 x、y）上的坐标改成目标值
+ *  （|x| → target.halfLen，y → target.back / target.entry），位移 < 1mil 的不动；焊盘 / 孔 / 圆弧 / 其它层 / 外框内部的线一律不动。
+ *  target = { halfLen, back, entry }（封装本地 mil：本体 x 范围 ±halfLen、y 范围 back..entry）。
+ *  返回 { outline: { minX, maxX, minY, maxY }, target, changes: [{ before, after }] }。 */
+function fitFootprintOutline(pcbFile, ref, target) {
+  const { lines, fpStart, fpEnd } = footprintDoc(pcbFile, ref);
+  const segs = [];
+  for (let i = fpStart; i < fpEnd; i += 1) { const r = E.parseRecord(lines[i]); const s = silkLineOf(r, i); if (s) segs.push(s); }
+  if (!segs.length) throw new Error(`fitFootprintOutline: ${ref} 的封装文档里没有顶层丝印直线段`);
+  const near = (a, b) => Math.abs(a - b) <= 0.5;
+  const xs = segs.flatMap((s) => [s.x1, s.x2]); const ys = segs.flatMap((s) => [s.y1, s.y2]);
+  const outline = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  const map = (x, y) => [near(x, outline.minX) ? -target.halfLen : near(x, outline.maxX) ? target.halfLen : x, near(y, outline.minY) ? target.back : near(y, outline.maxY) ? target.entry : y];
+  const changes = [];
+  for (const s of segs) {
+    const [nx1, ny1] = map(s.x1, s.y1); const [nx2, ny2] = map(s.x2, s.y2);
+    if (Math.max(Math.abs(nx1 - s.x1), Math.abs(ny1 - s.y1), Math.abs(nx2 - s.x2), Math.abs(ny2 - s.y2)) < 1) continue;
+    const np = [nx1, ny1, 'L', nx2, ny2];
+    changes.push({ before: [s.x1, s.y1, 'L', s.x2, s.y2], after: np });
+    lines[s.i] = E.formatRecord(s.r.head, Object.assign({}, s.r.body, { path: np }));
+  }
+  if (changes.length) E.writeLines(pcbFile, lines);
+  return { outline, target, changes };
+}
+module.exports.fitFootprintOutline = fitFootprintOutline;

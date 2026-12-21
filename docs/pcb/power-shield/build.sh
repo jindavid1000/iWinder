@@ -1,5 +1,5 @@
 #!/bin/sh
-# build.sh — POWER-SHIELD v3 / v3.1 / v3.2（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座，v3.2 = 母座转 180° + 顶面排母标注）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
+# build.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座，v3.2 = 母座转 180° + 顶面排母标注，v3.3 = J3 6P + J7 3.3V SPARE + 板高 60mm）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
 #   sh build.sh                      # 参数已实测（measured=true）
 #   sh build.sh --allow-unmeasured   # 只想预览占位参数版
 # 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印（含顶面排母标注）+ 母座封装丝印按插口方向改 / 裁短 + 底层 GND 铺铜 + 本地 DRC（长孔 D010 两轴重算）
@@ -32,6 +32,6 @@ const fail = gates.filter(([, n]) => n);
 console.log("   门禁：" + gates.map(([k, n]) => `${k} ${n}`).join(" · ") + " · netcheck " + (r.netcheck.match ? "OK" : "FAIL") + " · audit " + (r.audit.ok ? "ok" : "FAIL"));
 if (fail.length || !r.netcheck.match || !r.audit.ok) { for (const f of bad) console.log("   drc " + f.code + ": " + f.msg); process.exit(1); }
 '
-echo "== 6/7 排母翻到底层 / 双面丝印 / 铺铜 / 本地 DRC（post.js → drc.json）"; node post.js "$@"
+echo "== 6/7 排母翻到底层 / 双面丝印 / 端子封装外框改图纸本体 / 铺铜 / 本地 DRC（post.js → drc.json）"; node post.js "$@"
 echo "== 7/7 帽板本体门禁（bodyclear.js → bodyclear.json）"; node bodyclear.js
 echo "完成：proj/（工程）、design.json / lib-geo.json / build.json / drc.json / bodyclear.json。下一步：sh client/review.sh（客户端 importChanges / 铺铜重建 / DRC / 导出 / verify / silkcheck / GATE）"

@@ -6,7 +6,8 @@
  *   node route.js [--allow-unmeasured]        # 读 design.json + module-geometry.json + lib-geo.json，写回 pcb.tracks / pcb.vias
  *   node route.js --print                     # 只打印走线表（不动文件）
  *
- * 走线全部在顶层（layer 1）、无过孔；底层整片 GND 铺铜由 post.js 追加 POUR 记录。v3.1/v3.2：顶面器件 = DC 母座 J1（v3.2 angle=180）+ 端子 J2~J6（都按 parts[].side 翻面规则）。
+ * v3.3：走线 80mil、0 过孔；电源主干在顶层（layer 1），ADJ（J4.1 → J3.4）和 3V3（J3.5 → J7.1）各有一小段底层（layer 2）直连两个通孔焊盘（layout.js 头注释说明为什么单层做不到）；
+ * 底层整片 GND 铺铜由 post.js 追加 POUR 记录。顶面器件 = DC 母座 J1（angle=180）+ 端子 J2~J7（都按 parts[].side 翻面规则）。
  * 写回前自检：design.json 的板框/摆放必须与当前参数一致；焊盘板坐标按 lib-geo.json 的封装焊盘 + design.json 的摆放
  * （底层器件先按 y 镜像再旋转，与客户端 4.1.128 一致）反算，每段线的端点落在同网焊盘/线段上，且每个非 GND 焊盘被同网线段覆盖。
  */
@@ -98,7 +99,7 @@ if (fs.existsSync(geoFile)) {
   // 线段两两：不同网络不得相碰（含间隙 < 规则 10mil）
   for (let i = 0; i < segs.length; i += 1) for (let j = i + 1; j < segs.length; j += 1) {
     const a = segs[i]; const b = segs[j];
-    if (a.net === b.net) continue;
+    if (a.net === b.net || a.layer !== b.layer) continue;      // 异网且同层才比（v3.3：顶层 / 底层各有一段 3V3、ADJ）
     const gap = L.rectGap(segBox(a), segBox(b));
     if (gap < 10) problems.push(`${a.net} 与 ${b.net} 线段间隙 ${gap.toFixed(1)} mil < 10（${JSON.stringify([a.a, a.b])} / ${JSON.stringify([b.a, b.b])}）`);
   }
@@ -119,4 +120,5 @@ design.nets = { '24V': { width: W24 }, '12V': { width: W24 }, '5V': { width: W24
 fs.writeFileSync(file, `${JSON.stringify(design, null, 2)}\n`, 'utf8');
 const nSeg = tracks.reduce((n, t) => n + t.points.length - 1, 0);
 const len = tracks.reduce((n, t) => n + t.points.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - t.points[i][0], p[1] - t.points[i][1]), 0), 0);
-console.log(`route.js: ${tracks.length} 折线（${nSeg} 段，${Math.round(len)} mil ≈ ${(len / 39.37).toFixed(0)} mm），${vias.length} 过孔，全部顶层 → ${file}`);
+const nSegB = tracks.filter((t) => t.layer !== 1).reduce((n, t) => n + t.points.length - 1, 0); const lenB = tracks.filter((t) => t.layer !== 1).reduce((n, t) => n + t.points.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - t.points[i][0], p[1] - t.points[i][1]), 0), 0);
+console.log(`route.js: ${tracks.length} 折线（${nSeg} 段，${Math.round(len)} mil ≈ ${(len / 39.37).toFixed(0)} mm；其中底层 ${nSegB} 段 ${Math.round(lenB)} mil ≈ ${(lenB / 39.37).toFixed(0)} mm，直连通孔焊盘），${vias.length} 过孔 → ${file}`);

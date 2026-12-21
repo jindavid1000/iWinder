@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * bodyclear.js — 帽板本体门禁（v3 / v3.1 / v3.2）。本地 DRC / 客户端 DRC 只查铜层，端子塑料本体互相贴死、插头被旁边端子挡住、
- * 板框伸进模块元件区这类机械干涉它看不见，所以这里用 design.json 的 pcb.place + parts[].side、lib-geo.json 的
- * footprints[].bbox（客户端库封装 fullBBox ≈ 本体外形 + 5mil 余量）和 module-geometry.json 的 cap 段逐项算：
+ * bodyclear.js — 帽板本体门禁（v3 / v3.1 / v3.2 / v3.3）。本地 DRC / 客户端 DRC 只查铜层，端子塑料本体互相贴死、插头被旁边端子挡住、
+ * 板框伸进模块元件区这类机械干涉它看不见，所以这里用 layout.js 模型（= design.json 的 pcb.place + parts[].side + lib-geo.json 封装几何 + module-geometry.json 的 cap 段）逐项算：
+ *   本体：排母 / 母座 = 库封装 fullBBox（≈ 本体外形 + 5mil 余量）；5.08 端子 = 厂商图纸的塑料本体（v3.3 起，terminals.families：长 = 针数 × 5.08、进线侧 entryMM、
+ *   背面 backMM）——DB2EV 库封装丝印外框 11.56×8.5mm 比图纸本体 10.16×7.80mm 大一圈，v3.2 用 fullBBox 算出的间隙因此偏保守 1.65mm；库 fullBBox 只记在结果里参考。
  *
  *   node bodyclear.js            # 打印报告，写 bodyclear.json；有违例退出码 1
  *   node bodyclear.js --json     # 只把 JSON 结果打到 stdout
@@ -45,18 +46,18 @@ for (const ref of Object.keys(place)) {
   const want = partOf(ref) ? partOf(ref).at : null;
   if (!want || want.some((v, i) => v !== place[ref][i])) throw new Error(`design.json 的 ${ref} 摆放 ${JSON.stringify(place[ref])} 与 layout.js 模型 ${JSON.stringify(want)} 不一致（先重跑 gen.js / route.js / build.js）`);
 }
+const fullBoxOf = (ref) => (bboxOf[ref] ? L.bodyBox(place[ref], bboxOf[ref], sideOf[ref]) : null);   // 库封装 fullBBox（板坐标）
 const bodyOf = (ref) => {
-  const b = bboxOf[ref];
-  if (!b) throw new Error(`lib-geo.json 没有封装 ${ref}`);
-  return L.bodyBox(place[ref], b, sideOf[ref]);
+  const m = partOf(ref);
+  if (!m) throw new Error(`layout.js 模型里没有 ${ref}`);
+  // v3.3：端子本体 = 图纸本体（模型的 term[].body）；排母 / 母座 = 库封装 fullBBox（模型 hdr[] / jack 的 body）。图纸本体必须落在库 fullBBox 里
+  const fb = fullBoxOf(ref);
+  if (fb && (m.body.x1 < fb.x1 - 0.5 || m.body.y1 < fb.y1 - 0.5 || m.body.x2 > fb.x2 + 0.5 || m.body.y2 > fb.y2 + 0.5)) throw new Error(`${ref} 图纸本体 ${JSON.stringify(m.body)} 超出库封装 fullBBox ${JSON.stringify(fb)}：检查 module-geometry.json 的 terminals.families`);
+  return m.body;
 };
 const boxes = Object.fromEntries(Object.keys(place).map((ref) => [ref, bodyOf(ref)]));
-// 与模型的本体逐件对照（模型是摆放/走线/丝印的唯一源头）
-for (const ref of Object.keys(boxes)) {
-  const m = partOf(ref).body;
-  if (L.rectGap(boxes[ref], m) > 0.01) throw new Error(`${ref} 本体按 design.json 算 ${JSON.stringify(boxes[ref])} ≠ 模型 ${JSON.stringify(m)}`);
-}
-const terms = L.TOP_ORDER;                                   // v3.1：J1 母座 + J2~J6 端子
+const fullBoxes = Object.fromEntries(Object.keys(place).map((ref) => [ref, fullBoxOf(ref)]));   // 库封装 fullBBox（参考）
+const terms = L.TOP_ORDER;                                   // v3.3：J1 母座 + J2~J7 端子
 const hdrs = L.HEADERS;
 const top = terms.filter((r) => sideOf[r] !== 'bottom');
 const jackRef = L.JACK; const jack = model.jack; const JK = params.jack;
@@ -124,14 +125,17 @@ const result = {
   mode: 'cap-body-clearance', units: 'mil', thresholds: RULE, thresholdsMM: { SAME: mm(RULE.SAME), FACE: RULE.FACE / MM, BOARD: 0, PLUG: mm(RULE.PLUG) },
   plugLengthMM: cap.plugLength,
   board: { mil: board, mm: { w: Number(mm(model.W).toFixed(2)), h: Number(mm(model.H).toFixed(2)) }, moduleX: [cap.left, Number((cap.left + mm(model.W)).toFixed(2))], moduleY: [cap.bottom, Number((cap.bottom + mm(model.H)).toFixed(2))] },
-  boardSizeMM: { v2: [99.2, 86.0], v3: [27.03, 54.91], v31: [Number(mm(model.W).toFixed(2)), Number(mm(model.H).toFixed(2))] },
+  boardSizeMM: { v2: [99.2, 86.0], v3: [27.03, 54.91], v31: [33.58, 54.91], v33: [Number(mm(model.W).toFixed(2)), Number(mm(model.H).toFixed(2))] },
+  bodySource: { terminals: '厂商图纸塑料本体（module-geometry.json terminals.families，经 layout.js）', headersJack: '库封装 fullBBox（lib-geo.json）' },
   jack: { ref: jackRef, part: { ic: (design.parts.find((p) => p.id === jackRef) || {}).ic, lcsc: (design.parts.find((p) => p.id === jackRef) || {}).lcsc }, at: jack.at, bodyMM: { x1: Number((cap.left + jack.body.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.body.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.body.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.body.y2 / MM).toFixed(2)), w: Number(((jack.body.x2 - jack.body.x1) / MM).toFixed(2)), h: Number(((jack.body.y2 - jack.body.y1) / MM).toFixed(2)) },
     angle: jack.at[2], openSide: jack.openSide, backMM: Number((cap.left + jack.back / MM).toFixed(2)), exit: 'right（插口朝板右边外）', faceMM: Number((cap.left + jack.face / MM).toFixed(2)), faceToEdgeMM: Number(mm(model.W - jack.face).toFixed(2)),
     plugEnvelopeMM: { shape: `⌀${JK.plugDiameter} × ${JK.plugLength}`, x1: Number((cap.left + jack.plug.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.plug.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.plug.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.plug.y2 / MM).toFixed(2)), centerlineMM: Number((cap.bottom + jack.cy / MM).toFixed(2)) },
-    gapToInnerMM: Number(mm(jack.body.x1 - model.term[cap.innerColumn[0]].body.x2).toFixed(3)), gapToJ3MM: Number(mm(model.term.J3.body.y1 - jack.body.y2).toFixed(3)) },
+    gapToInnerMM: Number(mm(Math.min(...cap.innerColumn.map((r) => L.rectGap(jack.body, model.term[r].body)))).toFixed(3)), gapToJ3MM: Number(mm(model.term.J3.body.y1 - jack.body.y2).toFixed(3)) },
   moduleKeepout: { xMaxBoardMil: ko.xMax, xMaxMM: params.module.keepoutX, gapMM: Number(mm(boardToKeepout).toFixed(3)) },
   moduleHolesRight: holeInfo,
   boxes,
+  fullBoxes,
+  bodyMM: Object.fromEntries(L.TERM_ORDER.map((ref) => [ref, { x1: Number((cap.left + boxes[ref].x1 / MM).toFixed(2)), x2: Number((cap.left + boxes[ref].x2 / MM).toFixed(2)), y1: Number((cap.bottom + boxes[ref].y1 / MM).toFixed(2)), y2: Number((cap.bottom + boxes[ref].y2 / MM).toFixed(2)), family: cap.terminalFamily[ref] }])),   // 端子图纸本体（模块坐标 mm）
   counts: { parts: Object.keys(boxes).length, top: top.length, bottom: bottom.length, pairs: all.length },
   minGapMM,
   violations: violations.map((p) => ({ kind: p.kind, a: p.a, b: p.b, gapMM: Number(mm(p.gap).toFixed(3)), minMM: Number(mm(Math.max(p.min, 0)).toFixed(3)) })),

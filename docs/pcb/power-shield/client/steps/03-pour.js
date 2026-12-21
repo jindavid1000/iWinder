@@ -26,7 +26,7 @@ const walk = (n) => {
   if (n && (n.errorType || n.type)) leaves.push({ type: n.errorType || n.type, rule: n.ruleName, obj1: n.obj1 && n.obj1.suffix, msg: n.explanation && n.explanation.str, net: n.net });
 };
 walk(drc);
-// getAll(layer, net) 只查某一层；GND 共 21 个焊盘（16 个通孔 + 5 个 0805 顶层焊盘）
+// getAll(layer, net) 只查某一层；GND 焊盘全是通孔（v3.3：24 个 = 排母 16 + 端子 6 + 母座 2）
 const allGnd = (await eda.pcb_PrimitivePad.getAll()).filter((p) => (p.getState_Net() || '') === 'GND');
 const gndPads = allGnd.length;
 const gndPadsThroughHole = allGnd.filter((p) => p.getState_Layer() === 12).length;

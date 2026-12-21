@@ -3,29 +3,29 @@
   "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield/design.json",
   "name": "power-shield-dcp3512",
   "schematic": {
-    "parts": 14,
+    "parts": 15,
     "blocks": [
       "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
-      "24V IN (DC 5.5x2.5 JACK) / OUT, POWER BUS -> ESP32-SHIELD J1 + SPARES (TOP SIDE)"
+      "24V IN (DC 5.5x2.5 JACK) / OUT, POWER BUS J3 -> ESP32-SHIELD J1 (24V 12V 5V ADJ 3V3 GND) + SPARES (TOP SIDE)"
     ],
     "wiring": "ai-authored",
-    "segments": 48,
-    "flags": 48,
+    "segments": 51,
+    "flags": 51,
     "ports": 0,
     "layout": {
       "strategy": "ai-authored"
     }
   },
   "pcb": {
-    "parts": 14,
+    "parts": 15,
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 37,
+    "tracks": 50,
     "vias": 0,
     "board": {
       "width": 1322,
-      "height": 2162
+      "height": 2362
     },
     "rats": 1
   },
@@ -102,10 +102,10 @@
     },
     {
       "ref": "J3",
-      "device": "DB2EV-5.08-5P-GN",
-      "value": "DB2EV-5.08-5P-GN",
-      "footprint": "CONN-TH_5P-P5.08_DB2EV-5.08-5P",
-      "lcsc": "C395763"
+      "device": "KF2EDGV-5.08-6P",
+      "value": "KF2EDGV-5.08-6P",
+      "footprint": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+      "lcsc": "C441358"
     },
     {
       "ref": "J4",
@@ -127,10 +127,17 @@
       "value": "DB2EV-5.08-2P-GN",
       "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
       "lcsc": "C395733"
+    },
+    {
+      "ref": "J7",
+      "device": "KF2EDGV-5.08-2P",
+      "value": "KF2EDGV-5.08-2P",
+      "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+      "lcsc": "C441354"
     }
   ],
-  "elapsed_ms": 48104,
-  "generatedAt": "2026-12-20T14:01:32.855Z",
+  "elapsed_ms": 45546,
+  "generatedAt": "2026-12-20T15:16:09.312Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -149,50 +156,50 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "05dab0e50e023a3d"
+            "sheet": "f7748e729e014f18",
+            "id": "c7d51311bc3e45a7"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "fae9ea2506dbb7f5"
+            "sheet": "f7748e729e014f18",
+            "id": "d756df5a61ff8510"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "41fb1f5b23a9c99e"
+            "sheet": "f7748e729e014f18",
+            "id": "bc1a8cdcb5ca8ef6"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "cc8058ee08df1edf"
+            "sheet": "f7748e729e014f18",
+            "id": "001a9d94c4da1ca6"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "22f01af7a3ac360a"
+            "sheet": "f7748e729e014f18",
+            "id": "b05a5793c06afb20"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "0a055cf60ad8e398"
+            "sheet": "f7748e729e014f18",
+            "id": "4eb2802b9d334b57"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "8868ae0d3f8085c2"
+            "sheet": "f7748e729e014f18",
+            "id": "1193c8a79530f323"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "21e7206f506ee6f8",
-            "id": "6549776689c01150"
+            "sheet": "f7748e729e014f18",
+            "id": "6202d671e0ffcd8e"
           }
         ]
       }
@@ -209,8 +216,8 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 63,
-          "pins": 96,
+          "components": 67,
+          "pins": 102,
           "nets": 6,
           "unconnected": 0
         }
@@ -218,7 +225,7 @@
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 48,
+          "pads": 51,
           "nets": 6
         }
       ]
@@ -228,14 +235,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 48,
+        "pins": 51,
         "nets": 6,
-        "parts": 14
+        "parts": 15
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 48
+          "pads": 51
         }
       ],
       "unconnected": 0
@@ -249,14 +256,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 48,
+          "pins": 51,
           "nets": 6,
-          "parts": 14
+          "parts": 15
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 48
+            "pads": 51
           }
         ],
         "unconnected": 0
@@ -380,8 +387,8 @@
         "findings": [],
         "score": 100,
         "counts": {
-          "parts": 14,
-          "wires": 48
+          "parts": 15,
+          "wires": 51
         }
       }
     ],
@@ -397,9 +404,9 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"GND\" is not fully routed (23 pads in 23 disconnected groups)",
+        "msg": "net \"GND\" is not fully routed (24 pads in 24 disconnected groups)",
         "net": "GND",
-        "pads": 23,
+        "pads": 24,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -437,14 +444,14 @@
     "warnings": 4,
     "score": 75,
     "counts": {
-      "pads": 48,
-      "tracks": 37,
+      "pads": 51,
+      "tracks": 50,
       "vias": 0,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-20T14:01:33.050Z",
+    "appliedAt": "2026-12-21T11:25:47.437Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -455,11 +462,11 @@
       "H7",
       "H8"
     ],
-    "designatorsHidden": 14,
+    "designatorsHidden": 15,
     "attrRelayered": 24,
-    "recordsAdded": 65,
+    "recordsAdded": 70,
     "silk": {
-      "topStrings": 45,
+      "topStrings": 50,
       "bottomStrings": 13,
       "topPolys": 2,
       "bottomPolys": 4,
@@ -518,8 +525,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 1924,
-            "id": "005dad047eaeca9a",
+            "ticket": 1962,
+            "id": "f4209164fca165e7",
             "path": [
               -440.945,
               197.807,
@@ -529,8 +536,549 @@
             ]
           }
         ]
-      }
+      },
+      "terminalOutlinesFitted": [
+        {
+          "ref": "J2",
+          "changes": 6,
+          "outline": {
+            "minX": -227.559,
+            "maxX": 227.559,
+            "minY": -187.007,
+            "maxY": 147.639
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J3",
+          "changes": 0,
+          "outline": {
+            "minX": -599.999,
+            "maxX": 600,
+            "minY": -179.138,
+            "maxY": 151.57
+          },
+          "target": {
+            "halfLen": 600,
+            "back": -179.133955,
+            "entry": 151.574885
+          }
+        },
+        {
+          "ref": "J4",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J5",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J6",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J7",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -179.138,
+            "maxY": 151.57
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -179.133955,
+            "entry": 151.574885
+          }
+        }
+      ]
     },
+    "boardMM": {
+      "w": 33.58,
+      "h": 59.99
+    },
+    "silkTop": [
+      {
+        "text": "24V",
+        "x": 226,
+        "y": 140,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 226,
+        "y": 340,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 226,
+        "y": 83,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "5V",
+        "x": 226,
+        "y": 611,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 226,
+        "y": 811,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 226,
+        "y": 566,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "12V",
+        "x": 226,
+        "y": 1083,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 226,
+        "y": 1283,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 226,
+        "y": 1026,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "3V3",
+        "x": 226,
+        "y": 1554,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 226,
+        "y": 1754,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 226,
+        "y": 1497,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "ADJ",
+        "x": 226,
+        "y": 2025,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 226,
+        "y": 2225,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 226,
+        "y": 1968,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "J2 24V OUT",
+        "x": 574,
+        "y": 240,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J5 5V SPARE",
+        "x": 574,
+        "y": 711,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J6 12V SPARE",
+        "x": 574,
+        "y": 1183,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J7 3.3V SPARE",
+        "x": 600,
+        "y": 1654,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J4 ADJ OUT",
+        "x": 574,
+        "y": 2125,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "24V",
+        "x": 676,
+        "y": 2220,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "12V",
+        "x": 676,
+        "y": 2020,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "5V",
+        "x": 676,
+        "y": 1820,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "ADJ",
+        "x": 676,
+        "y": 1620,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "3V3",
+        "x": 676,
+        "y": 1420,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 676,
+        "y": 1220,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 676,
+        "y": 2277,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "+",
+        "x": 1255,
+        "y": 527,
+        "size": 30,
+        "angle": 0
+      },
+      {
+        "text": "-",
+        "x": 1255,
+        "y": 489,
+        "size": 30,
+        "angle": 0
+      },
+      {
+        "text": "J1 24V IN",
+        "x": 805,
+        "y": 508,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "DC 5.5×2.5",
+        "x": 1036,
+        "y": 508,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "J3 ->ESP32 J1",
+        "x": 959,
+        "y": 1098,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "iWinder",
+        "x": 959,
+        "y": 927,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "POWER-SHIELD",
+        "x": 959,
+        "y": 883,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "DCP3512 v3.3",
+        "x": 959,
+        "y": 839,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "此板扣在",
+        "x": 959,
+        "y": 793,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "模块右侧排针上",
+        "x": 959,
+        "y": 745,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "底面朝下",
+        "x": 959,
+        "y": 697,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H1 +ADJ V+  H2 +ADJ GND",
+        "x": 448,
+        "y": 1890,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 73,
+        "y": 2023,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 173,
+        "y": 2023,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H3 12V V+  H4 12V GND",
+        "x": 427,
+        "y": 1419,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 73,
+        "y": 1529,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 173,
+        "y": 1529,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H5 5V V+  H6 5V GND",
+        "x": 407,
+        "y": 947,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 73,
+        "y": 1036,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 173,
+        "y": 1036,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H7 3.3V V+  H8 3.3V GND",
+        "x": 448,
+        "y": 476,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 73,
+        "y": 553,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 173,
+        "y": 553,
+        "size": 32,
+        "angle": 0
+      }
+    ],
+    "silkBottom": [
+      {
+        "text": "H1 +ADJ V+ 1^",
+        "x": 638,
+        "y": 1894,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H2 +ADJ GND 1^",
+        "x": 638,
+        "y": 1757,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H3 12V V+ 1^",
+        "x": 638,
+        "y": 1400,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H4 12V GND 1^",
+        "x": 638,
+        "y": 1263,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H5 5V V+ 1^",
+        "x": 638,
+        "y": 907,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H6 5V GND 1^",
+        "x": 638,
+        "y": 770,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H7 3.3V V+ 1^",
+        "x": 616,
+        "y": 510,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H8 3.3V GND 1^",
+        "x": 627,
+        "y": 330,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "此面朝下扣在 DCP3512 右侧排针",
+        "x": 252,
+        "y": 1088,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1号针(方)在每组最上",
+        "x": 298,
+        "y": 1088,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "24V IN DC 5.5×2.5 内+ 外-",
+        "x": 964,
+        "y": 544,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "+",
+        "x": 637,
+        "y": 225,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "-",
+        "x": 1019,
+        "y": 225,
+        "size": 36,
+        "angle": 0
+      }
+    ],
     "jack": {
       "ref": "J1",
       "at": [
@@ -582,8 +1130,8 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 48,
-        "tracks": 37,
+        "pads": 51,
+        "tracks": 50,
         "vias": 0,
         "pours": 1
       },
@@ -653,14 +1201,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 48,
+          "pins": 51,
           "nets": 6,
-          "parts": 14
+          "parts": 15
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 48
+            "pads": 51
           }
         ],
         "unconnected": 0

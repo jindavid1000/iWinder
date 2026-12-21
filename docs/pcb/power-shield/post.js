@@ -1,23 +1,28 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * post.js — build.js（客户端构建）之后，对 proj/pcb/PCB1.epcb2 做 design.json 表达不了的几件事（v3.1 增加母座丝印 / 极性符号 / 库封装丝印裁短；v3.2 母座转 180°、顶面补排母标注）：
+ * post.js — build.js（客户端构建）之后，对 proj/pcb/PCB1.epcb2 做 design.json 表达不了的几件事（v3.1 增加母座丝印 / 极性符号 / 库封装丝印裁短；v3.2 母座转 180°、顶面补排母标注；
+ * v3.3 板高 2362 / 内列 5 个端子 / J3 6P：丝印位置全部按 layout.js 模型重算，板名块挪到 J3 下方，排母标注行写进内列端子之间的 1.8mm 缝里，DB2EV 封装丝印外框改成图纸本体）：
  *   1) 翻面：H1~H8 排母按 design.json 的 parts[].side='bottom' 翻到底层（COMPONENT.layerId=2，位号等 ATTR 改底层丝印层 4、mirror=false）；
- *      J1 DC 母座 + J2~J6 端子留顶层（layer 1）。几何按 layout.js 的底面规则（先按 y 镜像再旋转 angle）反解过，翻面后焊盘落点不变。
+ *      J1 DC 母座 + J2~J7 端子留顶层（layer 1）。几何按 layout.js 的底面规则（先按 y 镜像再旋转 angle）反解过，翻面后焊盘落点不变。
  *   2) 丝印（全部按 layout.js 模型的几何算，两面 STRING 一律 mirror=false：4.1.128 的 Gerber 里 mirror=false 才是镜像字、板底可读）：
  *      顶面（layer 3，端子面 = 工作面）：内列每个端子每孔网络名（竖排，在排母焊点与内列本体之间的窄条）+ 1 号孔 "1"；
- *        内列位号+用途（竖排，在两列端子之间的缝里）；外列每孔网络名（竖排，同一条缝）+ 1 号孔 "1"；
- *        外列位号+用途（横排，J3 上方空白区）；板名（分行）；「此板扣在模块右侧排针上 · 底面朝下」。
+ *        内列位号+用途（竖排，贴内列本体背面）；外列 J3 每孔网络名 24V/12V/5V/ADJ/3V3/GND（竖排，贴 J3 本体背面）+ 1 号孔 "1"（写在 24V 标签上方：
+ *        v3.3 J3 顶到板顶，本体上沿外只有 42mil）；「J3 ->ESP32 J1」+ 板名（分行）+「此板扣在模块右侧排针上 · 底面朝下」横排在 J3 本体下方、
+ *        母座上沿之上的空白区（v3.2 是在 J3 上方）。
  *      v3.1/v3.2 母座 J1（外列下方，v3.2 起 angle=180 插口朝右）：本体上沿 ↔ J3 本体下沿之间的条里横排「J1 24V IN」（silkcheck 对照字，不要改）+「DC 5.5×2.5」
  *        + 极性符号（POLY：C 形环 + 中心点 + 「+」引线、环下端「-」引线；STRING：+ 和 -），v3.2 起符号排在最靠插口的一端；
  *        底层在母座焊盘上方写「24V IN DC 5.5×2.5 内+ 外-」并在 1/2 号脚旁标 + / -。
- *      顶面排母标注（v3.2 新增；底面的 Hk 标注扣上模块后看不见）：每组上方空隙里一行「Hk 组 V+  Hk 组 GND」（32mil 字，从排母焊盘列右边起，
- *        高度落在空隙里不压端子本体的那段），每根排母 1 号针焊盘正上方一个「1^」。
+ *      顶面排母标注（v3.2 新增；底面的 Hk 标注扣上模块后看不见）：每组一行「Hk 组 V+  Hk 组 GND」（32mil 字，从排母焊盘列右边起）。v3.3 内列 5 个端子把
+ *        高度占满（J4 一直伸到 +ADJ 组 1 号针上方），这行字只能写进离本组 1 号针最近的那条内列相邻端子本体之间的缝里（1.80mm：3V3 → J2/J5、5V → J5/J6、
+ *        12V → J6/J7、+ADJ → J7/J4），每根排母 1 号针焊盘正上方一个「1^」（x<246 不在端子本体下）。
+ *      母座条（v3.3）：母座本体上沿 ↔ J3 本体之间有 16.7mm，「J1 24V IN · DC 5.5×2.5 · 极性符号」不再居中，改紧贴母座上沿，上面的空白给板名块。
  *      底层（layer 4，排母面）：每个排母 `Hk +ADJ/12V/5V/3.3V V+/GND 1^`（横排，在两列端子焊盘环之间）+ 1 号针三角；
  *        「此面朝下扣在 DCP3512 右侧排针 · 1号针(方)在每组最上」（竖排）。自动位号全部隐藏。
  *   3) 底层整板 GND 铺铜 POUR 记录（留板边 20mil）。
  *   再把母座所用库封装的丝印按真实插口方向改清楚（post-lib.orientFootprintSilk：插口端按插孔矩形留缺口、背面缺口补齐），
- *   然后把压到自身焊盘外接矩形上的几段丝印裁短（post-lib.trimFootprintSilk，不动焊盘 / 孔），
+ *   然后把压到自身焊盘外接矩形上的几段丝印裁短（post-lib.trimFootprintSilk，不动焊盘 / 孔）；v3.3 另把 DB2EV-5.08-2P 封装的外框丝印改成厂商图纸本体
+ *   （post-lib.fitFootprintOutline：±200 × −153.5..+153.5 mil；库外框 11.56mm 比图纸 10.16mm 长，471mil 间距下相邻外框只剩 6mil），
  *   再自检丝印↔焊盘 / 丝印两两 / 距板边 ≥20mil / 底层锚点，再跑本地 DRC（长孔焊盘 D010 按两轴重算）/ validate / netcheck → drc.json。
  *
  *   node post.js [--allow-unmeasured] [--no-pour]
@@ -25,7 +30,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk } = require('./post-lib');
+const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk, fitFootprintOutline } = require('./post-lib');
 const L = require('./layout.js');
 
 const argv = process.argv.slice(2);
@@ -40,7 +45,7 @@ const FS = 36; const STROKE = 6;          // 标签
 const FS_T = 40; const STROKE_T = 7;      // 板名
 const D = params.design;
 const BOARD_NAME = D.boardName;
-const EM_W_LATIN = 0.6; const EM_W_CJK = 1.0; const EM_H = 0.8;
+const EM_W_LATIN = 0.64; const EM_W_CJK = 1.0; const EM_H = 0.8;   // v3.3 实测 4.1.128 描边字体：拉丁字 advance ≈0.63em/字（v3.2 按 0.6 估，「H1 +ADJ V+  H2 +ADJ GND」实际比估算每边宽 10mil，写进端子缝里时左端压到 H2.2 焊盘边）、CJK ≈0.98em、字高 0.53em(CJK 0.92em)
 const need = (cond, msg) => { if (!cond) { console.error(`post.js: ${msg}`); process.exit(1); } };
 const isCJK = (ch) => /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef\u2190-\u21ff]/.test(ch);
 const textW = (text, size) => [...text].reduce((n, ch) => n + (isCJK(ch) ? EM_W_CJK : EM_W_LATIN), 0) * size;
@@ -54,8 +59,8 @@ const vertical = (list, x, y, text, size) => list.push({ text, x, y, size, strok
 // ---------------------------------------------------------------- 顶面：端子
 const inner = model.innerColumn.map((r) => model.term[r]);
 const outer = model.outerColumn.map((r) => model.term[r]);
-const innerFace = inner[0].body.x1; const innerBack = inner[0].body.x2;
-const outerBack = outer[0].body.x1; const outerFace = outer[0].body.x2;
+const innerFace = Math.min(...inner.map((t) => t.body.x1));                    // v3.3：内列本体（图纸）出线口平面（DB2EV 246.5 / J7 248.4）
+const outerBack = Math.max(...outer.map((t) => t.body.x1)); const outerFace = Math.max(...outer.map((t) => t.body.x2));
 // 内列每孔网络名：排母 GND 列焊盘右缘 ↔ 内列出线口平面之间的窄条（竖排）
 const stripL = { x1: model.gndPadR, x2: innerFace };
 const xInnerLabel = Math.round((stripL.x1 + stripL.x2) / 2);
@@ -67,60 +72,49 @@ for (const t of inner) {
   T({ text: '1', x: xInnerLabel, y: Math.round(p1.y - textW(L.NET_LABEL[p1.net], FS) / 2 - 8 - textH(FS) / 2), size: FS });
 }
 // 两列之间的缝放两列竖排丝印，各自贴着自己的端子：靠内列一侧 = 内列位号+用途（写在该端子两孔的正中高度），靠外列一侧 = 外列每孔网络名（与孔同高）
-const gapX1 = innerBack; const gapX2 = outerBack;
-need(gapX2 - gapX1 >= 2 * textH(FS) + 3 * 6, `两列端子之间 ${((gapX2 - gapX1) / L.MIL_PER_MM).toFixed(2)}mm 放不下两列竖排丝印（要 ≥ ${((2 * textH(FS) + 18) / L.MIL_PER_MM).toFixed(2)}mm）：加大 cap.columnGap`);
-const xInnerTitle = Math.round(gapX1 + 6 + textH(FS) / 2);
-const xOuterLabel = Math.round(gapX2 - 6 - textH(FS) / 2);
-for (const t of inner) vertical(top, xInnerTitle, Math.round((t.pins[1][1] + t.pins[2][1]) / 2), `${t.ref} ${L.TERM_USE[t.ref][0]}`, FS);
+const xOuterLabel = Math.round(outerBack - 6 - textH(FS) / 2);
+for (const t of inner) {
+  // v3.3：内列位号+用途贴各自的本体背面（J7 是 KF2EDGV，本体比 DB2EV 深 0.6mm）
+  const gapX1 = t.body.x2; const gapX2 = Math.min(...outer.map((o) => o.body.x1));
+  need(gapX2 - gapX1 >= 2 * textH(FS) + 3 * 6, `${t.ref} 与 J3 本体之间 ${((gapX2 - gapX1) / L.MIL_PER_MM).toFixed(2)}mm 放不下两列竖排丝印（要 ≥ ${((2 * textH(FS) + 18) / L.MIL_PER_MM).toFixed(2)}mm）：加大 cap.columnGap`);
+  vertical(top, Math.round(gapX1 + 6 + textH(FS) / 2), Math.round((t.pins[1][1] + t.pins[2][1]) / 2), `${t.ref} ${L.TERM_USE[t.ref][0]}`, FS);
+}
 for (const t of outer) for (const q of t.pinList) vertical(top, xOuterLabel, q.y, L.NET_LABEL[q.net], FS);
-// 外列 1 号孔标记 + 位号+用途：1 号孔在本体上端，"1" 写在本体上沿外；位号+用途横排在 J3 上方空白区
+// 外列 1 号孔标记：v3.2 写在本体上沿外；v3.3 J3 本体上沿离板顶只有 42mil（字框要 ≥20mil 留边），改写在 1 号孔标签（24V）正上方、与标签同 x
 for (const t of outer) {
-  const y1 = t.body.y2 + 6 + textH(FS) / 2;
-  const above = outer.find((o) => o !== t && Math.abs(o.body.x1 - t.body.x1) < 1 && o.body.y1 >= t.body.y2);
-  need(!above || above.body.y1 - t.body.y2 >= textH(FS) + 12, `${t.ref} 与 ${above && above.ref} 之间放不下 "1" 标记`);
-  T({ text: '1', x: Math.round(t.pins[1][0]), y: Math.round(y1) });
-}
-// 顶面右上空白区（最上面一个外列端子本体上方）：外列位号+用途、板名、使用说明，整体竖向居中
-{
-  const topOuter = outer.reduce((a, b) => (b.body.y2 > a.body.y2 ? b : a));
-  const y0 = topOuter.body.y2 + 6 + textH(FS) + 24;            // 让开最上面外列端子的 "1"
-  // 横排文字只放在缝里左列（内列竖排位号，J4 的会一直伸到最上面端子旁）的右侧；右列（外列孔名）最高只到 J3 的 1 号孔，不会伸到这里；右缘离外列出线口平面 8mil
-  const xMin = xInnerTitle + textH(FS) / 2 + 6; const xMax = outerFace - 8;
-  const cx = Math.round((xMin + xMax) / 2);
-  const lines = [];
-  for (const t of outer.slice().sort((a, b) => b.body.y2 - a.body.y2)) lines.push({ text: `${t.ref} ${L.TERM_USE[t.ref][0]}`, size: FS, stroke: STROKE });   // 自上而下：靠近这块的端子先写
-  for (const s of D.boardNameLines) lines.push({ text: s, size: FS_T, stroke: STROKE_T });
-  for (const s of D.topNoteLines) lines.push({ text: s, size: FS, stroke: STROKE });
-  const pitch = (l) => textH(l.size, l.text) + 12;
-  const total = lines.reduce((n, l) => n + pitch(l), 0) - 12;
-  const avail = (H - 24) - y0;
-  need(total <= avail, `顶面右上空白区高度 ${avail.toFixed(0)}mil 放不下 ${lines.length} 行丝印（要 ${total.toFixed(0)}mil）：加大 cap.topMargin`);
-  // 自上而下按 lines 顺序排（第一行在最上）
-  let yTop = y0 + (avail + total) / 2;
-  for (const l of lines) {
-    const w = textW(l.text, l.size);
-    need(w <= 2 * Math.min(cx - xMin, xMax - cx), `顶面丝印「${l.text}」宽 ${w.toFixed(0)}mil 超过空白区可用宽 ${(2 * Math.min(cx - xMin, xMax - cx)).toFixed(0)}mil（x ${xMin.toFixed(0)}..${xMax.toFixed(0)}）：拆行或缩小字号`);
-    T({ text: l.text, x: cx, y: Math.round(yTop - textH(l.size, l.text) / 2), size: l.size, stroke: l.stroke });
-    yTop -= pitch(l);
+  const p1 = t.pinList.find((q) => q.num === 1);
+  const yAbove = t.body.y2 + 6 + textH(FS) / 2;
+  let y1;
+  if (yAbove + textH(FS) / 2 <= H - 20) y1 = yAbove;
+  else {
+    y1 = p1.y + textW(L.NET_LABEL[p1.net], FS) / 2 + 8 + textH(FS) / 2;
+    T({ text: '1', x: xOuterLabel, y: Math.round(y1) });
+    continue;
   }
+  T({ text: '1', x: Math.round(p1.x), y: Math.round(y1) });
 }
-
-// ---------------------------------------------------------------- 顶面：DC 母座 J1（v3.1；v3.2 母座转 180°，极性符号挪到插口旁）
+// ---------------------------------------------------------------- 顶面：DC 母座 J1（v3.1；v3.2 母座转 180°，极性符号挪到插口旁；v3.3 条紧贴母座上沿）
+// v3.3：母座本体上沿 ↔ J3 本体下沿之间有 659mil（16.7mm，v3.2 只有 94mil），这条不再居中（居中会挡在板名块中间），改为紧贴母座上沿，上面的空白留给板名块
+let jackStripTop = 0;                                                    // 母座条内容（极性符号 / 文字）的上沿，板名块从这里 +12 起
 {
   const j = model.jack; const jb = j.body;
   need(j.face === jb.x2 && j.exit === 'right', `母座插口没有朝板右边外（face ${j.face} / body.x2 ${jb.x2}）：检查 module-geometry.json 的 jack.angle / jack.openSide`);
-  const stripY1 = jb.y2 + 8; const stripY2 = model.term.J3.body.y1 - 8;       // 母座本体上沿 ↔ J3 本体下沿
-  const cy = Math.round((stripY1 + stripY2) / 2);
+  const stripY1 = jb.y2 + 8; const stripY2 = model.term.J3.body.y1 - 8;       // 可用范围：母座本体上沿 ↔ J3 本体下沿（母座本体含焊盘铜皮，上沿 = 3 号脚焊盘上沿）
   const R = 30;                                                           // 极性环半径
   need(2 * R + 16 <= stripY2 - stripY1, `母座上沿到 J3 本体之间 ${(stripY2 - stripY1).toFixed(0)}mil 放不下极性符号（要 ≥${2 * R + 16}）`);
   const x0 = Math.ceil(jb.x1) + 8; const xEnd = Math.floor(jb.x2) - 8;       // 条的左右端：母座背面 + 8 ↔ 插口平面 − 8（v3.2 插口在右）
   // 极性符号（常见「C(+ -」画法）：C 形环开口朝右（= 插口方向），环下端接「-」引线；中心点接「+」引线从开口穿出。v3.2 起排在最靠插口的一端
   const lead = 44; const sign = FS - 6;
+  const open = Math.sin(40 * Math.PI / 180) * R;                            // 开口两端 / 「+」「-」中心离 cy 的高度
+  const half = Math.max(R, open + textH(sign, '+') / 2);                   // 条内容相对 cy 的半高
+  const cy = Math.round(stripY1 + 8 + half);                               // v3.3：条底 = 母座上沿 + 8，内容离条底再留 8
+  jackStripTop = cy + half;
+  need(jackStripTop + 12 <= stripY2, '母座条放不下（顶到 J3 本体）');
   const xSign = xEnd - textW('+', sign) / 2;                               // + / - 的中心 x（右缘贴条右端）
   const cx = xSign - 14 - lead;                                            // 环圆心：引线穿出开口 lead 后再隔 14 接符号
   const ring = [];
   for (let a = -40; a >= -320; a -= 20) { const t = a * Math.PI / 180; ring.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); }   // -40° → +40°（绕过左边）
-  const open = (Math.sin(40 * Math.PI / 180)) * R; const close = (Math.cos(40 * Math.PI / 180)) * R;                              // 开口两端 (cx+close, cy±open)
+  const close = (Math.cos(40 * Math.PI / 180)) * R;                        // 开口两端 (cx+close, cy±open)
   const polyRing = [cx + lead, cy - open];
   for (const p of ring) polyRing.push('L', Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10);
   topPoly.push({ grp: 'J1-pol', width: 8, path: polyRing });
@@ -136,37 +130,62 @@ for (const t of outer) {
   T({ text: t2, x: Math.round(x2), y: cy });
 }
 
-// ---------------------------------------------------------------- 顶面：排母标注（v3.2 新增）
-// 底面的「Hk +ADJ V+ 1^」扣上模块就看不见，顶面原来没有任何排母标注，没法从顶面核对 8 个 1×4 排母哪组是什么。
-// 每组一行「Hk 组 V+  Hk 组 GND」，写在该组上方的空隙里（组间空隙 / 最上一组上方），x 从排母 GND 列焊盘右缘 + 6 起（不压焊盘、不压内列标签窄条）；
-// 高度取空隙里不被内列端子本体（J2/J5/J6/J4）占掉的那段的中线（端子塑料会盖住它下面的丝印）。每根排母 1 号针焊盘正上方再写一个「1^」。
+// ---------------------------------------------------------------- 顶面：位号用途 + 板名 + 使用说明（v3.3 放在 J3 本体下方、母座条之上）
 {
-  const FS_H = 32;                                                        // 0.81mm 字号（≥0.7mm）；36mil 时「H7 3.3V V+  H8 3.3V GND」会伸到 J3 本体
+  // v3.3：J3 本体 y 1120~2320 顶到板顶（上沿外只有 42mil），v3.2 的「J3 上方空白区」不存在了；横排块改放在 J3 本体下方 ↔ 母座条之上的空白区
+  // （y 约 552~1112，x 从内列位号列右边到板右留边）。第一行「J3 ->ESP32 J1」紧贴 J3 本体下沿；板名 + 使用说明在它下方、母座条之上整体竖向居中。
+  // 外列只有 J3 一个端子，位号 + 用途就写这一行；L4（24V 车道 x=1055）从这块中间穿过，丝印压在阻焊上的线没问题
+  const j = model.jack;
+  const yTopMax = model.term.J3.body.y1 - 8;
+  const yBottomMin = jackStripTop + 12;
+  const xMin = Math.round(Math.max(...inner.map((t) => t.body.x2)) + 6 + textH(FS) + 6); const xMax = W - 24;
+  const cx = Math.round((xMin + xMax) / 2);
+  const head = { text: `J3 ${L.TERM_USE.J3[0]}`, size: FS, stroke: STROKE };
+  const lines = [];
+  for (const s of D.boardNameLines) lines.push({ text: s, size: FS_T, stroke: STROKE_T });
+  for (const s of D.topNoteLines) lines.push({ text: s, size: FS, stroke: STROKE });
+  const pitch = (l) => textH(l.size, l.text) + 12;
+  const total = lines.reduce((n, l) => n + pitch(l), 0) - 12;
+  const yHead = yTopMax - textH(head.size, head.text) / 2;
+  const avail = (yHead - textH(head.size, head.text) / 2 - 12) - yBottomMin;
+  need(avail >= 0 && total <= avail, `J3 下方空白区高度 ${avail.toFixed(0)}mil 放不下板名 + 说明 ${lines.length} 行（要 ${total.toFixed(0)}mil）`);
+  need(textW(head.text, head.size) <= xMax - xMin, `顶面丝印「${head.text}」宽 ${textW(head.text, head.size).toFixed(0)}mil 超过空白区 ${xMin}..${xMax}`);
+  T({ text: head.text, x: cx, y: Math.round(yHead), size: head.size, stroke: head.stroke });
+  let yTop = yBottomMin + (avail - total) / 2 + total;
+  for (const l of lines) {
+    const w = textW(l.text, l.size);
+    need(w <= xMax - xMin, `顶面丝印「${l.text}」宽 ${w.toFixed(0)}mil 超过空白区可用宽 ${(xMax - xMin).toFixed(0)}mil（x ${xMin.toFixed(0)}..${xMax.toFixed(0)}）：拆行或缩小字号`);
+    T({ text: l.text, x: cx, y: Math.round(yTop - textH(l.size, l.text) / 2), size: l.size, stroke: l.stroke });
+    yTop -= pitch(l);
+  }
+}
+
+// ---------------------------------------------------------------- 顶面：排母标注（v3.2 新增；v3.3 改写进内列端子之间的缝）
+// 底面的「Hk +ADJ V+ 1^」扣上模块就看不见，顶面要有排母标注才能不翻板核对 8 个 1×4 排母哪组是什么。
+// 每组一行「Hk 组 V+  Hk 组 GND」（32mil 字），从排母 GND 列焊盘右缘 + 6 起横排（不压焊盘、不压内列标签窄条）。
+// v3.2 写在每组上方的空隙里；v3.3 内列 5 个端子把高度占满（J4 一直伸到 +ADJ 组 1 号针上方），组上方没有不被端子塑料盖住的位置，
+// 改写进离本组 1 号针最近的那条「内列相邻端子本体之间的缝」（1.80mm = 71mil，字框高 26mil，两侧各留 ≥4mil）：
+// 3V3 → J2/J5、5V → J5/J6、12V → J6/J7、+ADJ → J7/J4（缝里可能有 80mil 横线，丝印压在阻焊上的线没问题）。
+// 每根排母 1 号针焊盘正上方仍写一个「1^」（x < 246 不在端子本体下；「^」朝上 = 1 号针方向）。
+{
+  const FS_H = 32;                                                        // 0.81mm 字号（≥0.7mm）；36mil 时字框高 29mil，缝两侧只剩 21mil，而且 3.3V 那行会伸到 J3 本体
   const h = textH(FS_H); const padHalf = model.padSize.hdr.w / 2;
   const x1 = Math.floor(model.gndPadR + 6);
   const xMax = outerBack - 4;                                             // 右缘不进外列 J3 本体（J3 本体只在板中段，但统一按它算）
-  const order = L.GROUPS.slice().sort((a, b) => model.hdr[L.VPLUS_OF_GROUP[b]].pins[1][1] - model.hdr[L.VPLUS_OF_GROUP[a]].pins[1][1]);   // 自上而下
-  for (const g of order) {
+  const gaps = model.innerSorted.slice(1).map((ref, i) => ({ belowRef: model.innerSorted[i], aboveRef: ref, below: model.term[model.innerSorted[i]].body, above: model.term[ref].body }));
+  need(gaps.length, '内列只有一个端子，没有可写排母标注的缝');
+  for (const g of L.GROUPS) {
     const v = model.hdr[L.VPLUS_OF_GROUP[g]]; const gd = model.hdr[L.GND_OF_GROUP[g]];
     const padTop = v.pins[1][1] + padHalf;                                // 本组 1 号针焊盘上沿
-    const above = L.GROUPS.map((o) => model.hdr[L.VPLUS_OF_GROUP[o]]).filter((o) => o.pins[4][1] - padHalf > padTop).sort((a, b) => a.pins[4][1] - b.pins[4][1])[0];   // 上方最近的一组
-    const gapHi = above ? above.pins[4][1] - padHalf : H - 20;           // 空隙上沿：上一组 4 号针焊盘下沿 / 板顶留边
-    // 空隙里、标注 x 范围内压着的端子本体
-    const bodies = inner.map((t) => t.body).filter((b) => b.x2 > x1 && b.y2 > padTop && b.y1 < gapHi).sort((a, b) => a.y1 - b.y1);
-    // 可用 y 区间（字心中线可取的范围）：空隙 [padTop + 2, gapHi − 2] 去掉本体 ± 4，再去掉半字高
-    const free = []; let yCur = padTop + 2 + h / 2; const yTop = gapHi - 2 - h / 2;
-    for (const b of bodies) { const hi = Math.min(b.y1 - 4 - h / 2, yTop); if (hi >= yCur) free.push([yCur, hi]); yCur = Math.max(yCur, b.y2 + 4 + h / 2); }
-    if (yCur <= yTop) free.push([yCur, yTop]);
-    need(free.length, `顶面排母标注「${g}」所在空隙 y ${padTop.toFixed(0)}..${gapHi.toFixed(0)} 被端子本体占满，放不下 ${FS_H}mil 字`);
-    // 优先与「1^」同高（1 号针焊盘上沿 + 4 + 半字高），放不下就取最高的那段
-    const yPin = padTop + 4 + h / 2;
-    const span = free.find(([a, b]) => yPin >= a && yPin <= b) || free[free.length - 1];
-    const y = Math.round(Math.max(span[0], Math.min(span[1], yPin)));
+    const mid = (q) => (q.below.y2 + q.above.y1) / 2;
+    const gap = gaps.slice().sort((p, q) => Math.abs(mid(p) - padTop) - Math.abs(mid(q) - padTop))[0];   // 离 1 号针最近的缝
+    need(gap.above.y1 - gap.below.y2 >= h + 8, `顶面排母标注「${g}」要写进 ${gap.belowRef}/${gap.aboveRef} 之间的缝（y ${gap.below.y2.toFixed(0)}..${gap.above.y1.toFixed(0)}），放不下 ${FS_H}mil 字`);
+    const y = Math.round(mid(gap));
     const text = `H${v.ref.slice(1)} ${L.GROUP_LABEL[g]} V+  H${gd.ref.slice(1)} ${L.GROUP_LABEL[g]} GND`;
     const w = textW(text, FS_H);
     need(x1 + w <= xMax, `顶面排母标注「${text}」宽 ${w.toFixed(0)}mil：右端 ${(x1 + w).toFixed(0)} 超过外列本体背面 ${xMax}（缩小 FS_H 或改写法）`);
     T({ text, x: x1 + Math.round(w / 2), y, size: FS_H, stroke: STROKE });
-    for (const hd of [v, gd]) T({ text: '1^', x: hd.x, y: Math.round(yPin), size: FS_H, stroke: STROKE });   // 1 号针焊盘正上方，「^」朝上 = 1 号针方向
+    for (const hd of [v, gd]) T({ text: '1^', x: hd.x, y: Math.round(padTop + 4 + h / 2), size: FS_H, stroke: STROKE });   // 1 号针焊盘正上方
   }
 }
 
@@ -248,7 +267,7 @@ function placeBottomLabel(text, xPref, yPref, xLeftMin, placed) {
     const cxJ = Math.round((jb.x1 + jb.x2) / 2);
     need(textW(text, FS) <= W - 40, '底层母座说明超出板宽');
     // 这一行从母座焊盘上沿之上起，必要时再上移（避开已放的排母标签 / J3 焊盘）
-    const yTopMax = Math.min(...outer.map((t) => t.pins[Object.keys(t.pins).length][1])) - model.padSize.term5.h / 2;   // J3 最下面一个孔（5 号 GND）的焊盘下沿
+    const yTopMax = Math.min(...outer.map((t) => t.pins[Object.keys(t.pins).length][1])) - model.padOf('J3').h / 2;   // J3 最下面一个孔（6 号 GND）的焊盘下沿
     let yText = padTop + 10 + textH(FS, text) + 20;                        // 先给下面留出一行 + / - 的高度
     const sT = () => Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0 }, { text, x: cxJ, y: Math.round(yText) });
     while ((hitsPad(sT()) || conflicts(sT(), bot)) && yText + textH(FS, text) / 2 + 10 <= yTopMax) yText += 6;
@@ -325,6 +344,14 @@ function main() {
   // v3.2：母座库封装丝印按真实插口方向改清楚（插口端按插孔矩形留缺口、背面缺口补齐），再裁短压焊盘外接矩形的段（silkcheck 按外接矩形判 D011）
   const oriented = orientFootprintSilk(PCB_FILE, 'J1', { openSide: model.jack.openSide });
   const trimmed = trimFootprintSilk(PCB_FILE, 'J1', 12);
+  // v3.3：端子库封装的顶层丝印外框改成厂商图纸本体（DB2EV-5.08-2P 库外框 455×335mil 比图纸 10.16×7.80mm 大一圈，471mil 间距下相邻外框只剩 6mil；
+  // J2/J4/J5/J6 共用同一个 FOOTPRINT 文档，第一个改完后其余三个不再有变化；KF2EDGV 的库外框与图纸一致，不动）
+  const mmf = (mm) => mm * L.MIL_PER_MM;
+  const fitted = L.TERM_ORDER.map((ref) => {
+    const t = model.term[ref];
+    const r = fitFootprintOutline(PCB_FILE, ref, { halfLen: t.n * model.pitch / 2, back: -mmf(t.family.backMM), entry: mmf(t.family.entryMM) });
+    return { ref, footprint: model.cap.terminalFamily[ref], changes: r.changes, outline: r.outline, target: r.target };
+  });
 
   const Dm = require(path.join(TOOL, 'lib', 'design'));
   const spec = Dm.readDesign(path.join(__dirname, 'design.json'));
@@ -343,12 +370,16 @@ function main() {
   report.post = {
     appliedAt: new Date().toISOString(),
     flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n,
-    silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented },
+    silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented,
+      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })) },
+    boardMM: { w: Number((W / L.MIL_PER_MM).toFixed(2)), h: Number((H / L.MIL_PER_MM).toFixed(2)) },
+    silkTop: top.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
+    silkBottom: bot.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
     jack: { ref: L.JACK, at: model.jack.at, angle: model.jack.angle, openSide: model.jack.openSide, bodyMil: { w: Number((model.jack.body.x2 - model.jack.body.x1).toFixed(2)), h: Number((model.jack.body.y2 - model.jack.body.y1).toFixed(2)) }, bodyMM: { w: Number(((model.jack.body.x2 - model.jack.body.x1) / L.MIL_PER_MM).toFixed(2)), h: Number(((model.jack.body.y2 - model.jack.body.y1) / L.MIL_PER_MM).toFixed(2)) }, face: model.jack.face, plugEnvelopeMM: { d: params.jack.plugDiameter, len: params.jack.plugLength }, pins: model.jack.pinList },
     drc, validate: val, netcheck: { match: netcheck.match, summary: netcheck.summary, issues: netcheck.issues }
   };
   fs.writeFileSync(bf, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`post.js: 排母翻到底层 ${flipped} 个（ATTR 改层 ${relayered}），隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING，+${topPoly.length} / +${botPoly.length} POLY，铺铜 ${poured}；母座库封装丝印按插口方向改 ${oriented.front.length + 1} 段 + 背面补 1 段（外移 ${oriented.back.shift}mil）、裁短 ${trimmed.length} 段；`
+  console.log(`post.js: 排母翻到底层 ${flipped} 个（ATTR 改层 ${relayered}），隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING，+${topPoly.length} / +${botPoly.length} POLY，铺铜 ${poured}；母座库封装丝印按插口方向改 ${oriented.front.length + 1} 段 + 背面补 1 段（外移 ${oriented.back.shift}mil）、裁短 ${trimmed.length} 段；端子封装外框改成图纸本体 ${fitted.filter((f) => f.changes.length).map((f) => `${f.ref} ${f.changes.length} 段`).join(' / ') || '0 段'}；`
     + `DRC ${drc.errors}E/${drc.warnings}W (score ${drc.score})，validate ${val.errors.length}E/${val.warnings.length}W，netcheck ${netcheck.match ? 'OK' : 'FAIL'} → ${PCB_FILE}`);
   for (const f of drc.findings) console.log(`  drc ${f.code}: ${f.msg}`);
   if (drc.errors || val.errors.length || !netcheck.match) process.exit(1);
