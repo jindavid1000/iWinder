@@ -55,7 +55,7 @@ for (const e of expectedPads) {
   if (ok) used.add(best);
   else { padMismatch += 1; fail.push(`焊盘不符 ${e.ref}.${e.num}: 期望 (${e.x},${e.y}) net=${e.net || 'NC'}，客户端 ${a ? `(${a.x},${a.y}) net=${a.net || 'NC'} 距离 ${bd.toFixed(2)}` : '未找到'}`); }
 }
-info(`焊盘核对：${expectedPads.length} 个，坐标/网络不符 ${padMismatch} 个；PCB 元件 ${padRes.components ? padRes.components.length : '?'} 个（期望 29）`);
+info(`焊盘核对：${expectedPads.length} 个，坐标/网络不符 ${padMismatch} 个；PCB 元件 ${padRes.components ? padRes.components.length : '?'} 个（期望 ${design.parts.length}）`);
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`PCB 元件数不符：客户端 ${padRes.components ? padRes.components.length : '?'} ≠ design ${design.parts.length}`);
 
 // 1b) 装配面 layer：元件层 ↔ design.json 的 side（背面=2 / 正面=1），防止翻面回归

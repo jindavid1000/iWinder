@@ -51,6 +51,7 @@ const LC = (ic, lcsc) => ({ ic, lcsc });
 const DEV = {
   hdr15: LC('排母1X15P 2.54mm', 'C54104'),
   hdr3m: LC('YXY-PZ2.54-1X3PIN-DIP', 'C56434580'),
+  hdr2: LC('YXY-PZ2.54-1X2PIN-DIP', 'C56434579'),
   // v2.5：Q1 直焊 IRLB8721PBF（Infineon），TO-220 2.54；系统库离线查到 C153222（Extended，库内标「停产」）。
   // 同封装可替代：IRLB8721PBF -JSM C52948633 / IRLB8721P-VB C878813 / IRLB8721PBF-VB C7429053（下单时以商城现货为准）
   q1fet: LC('IRLB8721PBF', 'C153222'),
@@ -81,7 +82,7 @@ part({
   id: 'J10', ...DEV.hdr15,
   name: 'ESP32 DevKit V1 30pin 排母·左列（USB 端）', value: '排母1X15P 2.54mm',
   pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝下/天线朝上时左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
-  pins: { 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND' },
+  pins: { 5: 'VBAT_S', 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND' },
   autoNC: true,
 });
 part({
@@ -112,6 +113,9 @@ part({ id: 'J8', ...DEV.hdr3m,
   name: '舵机 3Pin 排针 2.54mm（线序 SIG / + / −；+ = ADJ 可调电源；舵机版必焊（或直接焊线）；信号经 R_SER 串联）', value: 'YXY-PZ2.54-1X3PIN-DIP', pins: { 1: 'SERVO_F', 2: 'ADJ', 3: 'GND' } });
 part({ id: 'J9', ...DEV.kf3,
   name: '备用 L298N 插拔式端子（可不焊）', value: 'KF2EDGV-5.08-3P', pins: { 1: '12V', 2: 'GND', 3: 'PWM_IO4' } });
+// v2.7：电池电压检测输入 J13（2.54 2P 排针，正面；1=VBAT_S 接 J10.5/GPIO35，2=GND；可选·电池版用，默认不焊）
+part({ id: 'J13', ...DEV.hdr2,
+  name: '电池电压检测 2Pin 排针 2.54mm（可选·电池版用，默认不焊；1=VBAT_S 2=GND）', value: 'YXY-PZ2.54-1X2PIN-DIP', pins: { 1: 'VBAT_S', 2: 'GND' } });
 
 // v2.5：IRLB8721 直焊（TO-220，1=G 2=D 3=S）。angle=180 → 板底视角引脚左→右 G-D-S（方焊盘 1 号孔在最左）
 part({ id: 'Q1', ...DEV.q1fet,
@@ -202,6 +206,9 @@ const pcb = {
     // 焊盘右缘 3915 离板边 22mil。H4 同步 x 3800→3835，右列两孔同 x（H4 的螺钉头离 J7 5.3mm、离 J6 2.4mm）。
     // 四孔：H1 (100,840) / H2 (3835,290) / H3 (100,2700) / H4 (3835,2700)——不对称，装外壳前按本表核对。
     H1: [100, 840, 0], H2: [3835, 290, 0], H3: [100, 2700, 0], H4: [3835, 2700, 0],
+    // v2.7：J13 电池电压检测 2P 排针，正面，放在 J7 下方 / J10 右侧顶面空位：本体 x 3046..3254、y 2311..2419；
+    // 模块包络 x≤2209/y≤2351，Q1 丝印框右缘 2809 / 下沿 2158，SCL x=3000 / SDA x=3300 走线在焊盘 60mil 外，J7 本体 y≥2442 / 丝印框 y≥2421
+    J13: [3150, 2365, 0],
   },
 };
 
@@ -215,6 +222,7 @@ const schPlace = {
   J3: [2600, 400, 0], J9: [2800, 400, 0],
   J2: [400, 1100, 0], J4: [650, 1100, 0], J5: [900, 1100, 0], J6: [1150, 1100, 0],
   J7: [1400, 1100, 0], J8: [1650, 1100, 0], R_SER: [1900, 1100, 0], C_SER: [2100, 1100, 0],
+  J13: [2350, 1100, 0],
   H1: [2400, 1100, 0], H2: [2450, 1100, 0], H3: [2500, 1100, 0], H4: [2550, 1100, 0],
 };
 
@@ -258,6 +266,7 @@ const blocks = [
   { title: 'ESP32 DevKit V1 30PIN SOCKETS', parts: ['J10', 'J11'] },
   { title: 'MOTOR: IRLB8721 + FLYBACK + GATE', parts: ['Q1', 'D1', 'R_G', 'R_PD', 'J3', 'J9'] },
   { title: 'SIGNAL CONNECTORS (BACK 5.08MM)', parts: ['J2', 'J4', 'J5', 'J6', 'J7', 'J8', 'R_SER', 'C_SER', 'H1', 'H2', 'H3', 'H4'] },
+  { title: 'BATTERY SENSE (v2.7)', parts: ['J13'] },
 ];
 
 // ---------- 组装 ----------
