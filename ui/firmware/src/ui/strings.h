@@ -2,6 +2,8 @@
  * 文案以 app/lib 各 .dart 现有中文为准（另参考 esp32/src/webui.cpp、docs/local-ui/PLAN.md §4），
  * 带 %s/%d/%f 的是 printf 风格格式串，调用时用 snprintf/lv_label_set_text_fmt 填充。
  * 分组：conn 连接 / home 主页 / param 参数 / preset 预设 / settings 设置 / calib 校准 / about 关于 / common 通用
+ *       hint 提示条 / nav 导航 / edit 数值编辑 / wifi 配网向导 / license 授权 / w1 W1 骨架
+ * UI-SPEC §11 附录 A 的 191 条 NEW 文案已并入（2026-12-23 WB，脚本从 §11 表格解析生成）。
  * 注意：早期因 Hiragino Sans GB 缺 ⚠ ✓ ✗ ² − ▶ ◀ 而用了 "!"、mm/s2、"-"、">" 等替代写法；
  * 现已通过补充字体（Arial Unicode / Apple Symbols / SFCompact）把这些符号补进字库，
  * 旧文案保留可用，新文案可直接用 ✓ ⚠ 等（改完跑 check_charset.py 与 gen_font.py --scan）。
@@ -72,6 +74,34 @@ constexpr const char *kNavConnect = "连接";
 constexpr const char *kNavControl = "控制";
 constexpr const char *kNavPreset = "预设";
 constexpr const char *kNavSettings = "设置";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kManualIp = "手动输入 IP...";
+constexpr const char *kManualIpTitle = "手动 IP";
+constexpr const char *kIpSegmentFmt = "IP 段 %d/4";
+constexpr const char *kIpRangeHint = "当前段高亮 · 范围 0-255";
+constexpr const char *kConfirmConnect = "确认连接";
+constexpr const char *kPortRangeHint = "端口范围 1-65535；默认 8080";
+constexpr const char *kRescan = "重新发现";
+constexpr const char *kUdpHint = "发现走 UDP 8888；绕线器未连家庭 WiFi 时不回复发现";
+constexpr const char *kApHint = "AP 默认 192.168.4.1:8080";
+constexpr const char *kConnectingHint = "TCP 连接中（最多 5 秒）...";
+constexpr const char *kConnectSuccessHint = "连接成功后将自动刷新参数与状态";
+constexpr const char *kConnectFailTitle = "连接失败";
+constexpr const char *kConnectFailTimeout = "连接失败：超时（5s）";
+constexpr const char *kConnectFailNoRespFmt = "%s 无响应";
+constexpr const char *kConnectFailAdvice = "确认已连热点 ESP-Winder，或与绕线器在同一局域网后重试";
+constexpr const char *kErrorCodeTimeout = "错误码：ETIMEDOUT（TCP 5s）";
+constexpr const char *kActive = "当前";
+constexpr const char *kSwitch = "切换";
+constexpr const char *kAddWinder = "添加绕线器...";
+constexpr const char *kSaveCurrentWinder = "保存为绕线器...";
+constexpr const char *kDisconnectConfirm = "断开当前连接？";
+constexpr const char *kDisconnectedHint = "连接已断开，正在重连...";
+constexpr const char *kReconnected = "已重连";
+constexpr const char *kOffline = "离线";
+constexpr const char *kNoWifiHint = "未连接 WiFi，请先完成 WiFi 设置";
+constexpr const char *kDefaultWinderName = "绕线器";
 } // namespace conn
 
 // ===========================================================================
@@ -129,6 +159,17 @@ constexpr const char *kClearError = "清除错误";
 constexpr const char *kClear = "清除";
 constexpr const char *kUnknownError = "未知错误";
 constexpr const char *kParseFailedFmt = "消息解析失败: %s (%s)";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kBatteryValueFmt = "%.1fV %d%%";
+constexpr const char *kTraverseRangeFmt = "排线范围 %d-%d mm";
+constexpr const char *kRoundTripsShortFmt = "往返 %d";
+constexpr const char *kDirLeft = "左行";
+constexpr const char *kDirRight = "右行";
+constexpr const char *kDirNone = "--";
+constexpr const char *kStartWarnTitle = "启动前确认";
+constexpr const char *kHomingWarn = "尚未回原点，仍要启动？";
+constexpr const char *kManualShortHint = "手动模式：请手摇驱动料盘";
 } // namespace home
 
 // ===========================================================================
@@ -276,6 +317,34 @@ constexpr const char *kWifiDisconnectStop = "WiFi 断开停机";
 constexpr const char *kOn = "是";
 constexpr const char *kOff = "否";
 constexpr const char *kYesLong = "是（DRV8825 低有效，不用改）";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kQuickTitle = "参数编辑";
+constexpr const char *kPageSummaryFmt = "%d/%d · 共 %d 项";
+constexpr const char *kWidthOk = "宽度一致";
+constexpr const char *kManualHiddenHint = "手动模式：已隐藏速度参数";
+constexpr const char *kActuatorCat = "排线执行器";
+constexpr const char *kStepperCat = "步进参数";
+constexpr const char *kOtherCat = "其它";
+constexpr const char *kVisibleCountFmt = "%d/56 项";
+constexpr const char *kVisibleHiddenFmt = "显示 %d/56 项 · 隐藏 %d 项";
+constexpr const char *kAdvancedFmt = "+ 高级（%d 项）";
+constexpr const char *kAdvancedOpenFmt = "- 高级（%d 项）";
+constexpr const char *kServoPulseMin = "满速左极限 (us)";
+constexpr const char *kServoPulseMax = "满速右极限 (us)";
+constexpr const char *kEncMmPerRev = "每圈位移 (mm/圈)";
+constexpr const char *kEndstopDebounce = "限位去抖 (us)";
+constexpr const char *kFullLoadWarn = "满盘提醒 (%)";
+constexpr const char *kDriveElectricShort = "电动";
+constexpr const char *kDriveManualShort = "手动";
+constexpr const char *kMotorMosShort = "MOS PWM";
+constexpr const char *kMotorL298nShort = "L298N 开关";
+constexpr const char *kEncoderOpenShort = "开环";
+constexpr const char *kEncoderClosedShort = "AS5600 闭环";
+constexpr const char *kPinInfo1 = "改引脚需重启后生效";
+constexpr const char *kPinInfo2 = "避开 GPIO 0/2/12/15、1/3、6-11";
+constexpr const char *kMotorInfoShort = "手动模式无缠料保护";
+constexpr const char *kServoNotCalibrated = "舵机速度未标定";
 } // namespace param
 
 // ===========================================================================
@@ -305,6 +374,28 @@ constexpr const char *kDeleteHint = "此操作不可撤销。";
 constexpr const char *kTapToLoad = "点击加载到当前配置";
 constexpr const char *kLoadedFmt = "已加载预设 %s";
 constexpr const char *kSavedFmt = "已保存预设 %s";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kSummaryLine1Fmt = "线径 %.2f · 宽 %.1f · 纸筒 %s";
+constexpr const char *kSummaryLine2Fmt = "默认速度 %d%% · 校准间隔 %d";
+constexpr const char *kCardboardYes = "有";
+constexpr const char *kCardboardNo = "无";
+constexpr const char *kSaveCurrent = "保存当前配置...";
+constexpr const char *kRenameSelected = "重命名所选...";
+constexpr const char *kDeleteSelected = "删除所选...";
+constexpr const char *kEmptyHintUi = "旋转到下方保存项按压保存";
+constexpr const char *kLoadConfirmFmt = "加载预设「%s」？当前活动配置将被覆盖";
+constexpr const char *kOverwriteTitle = "覆盖预设";
+constexpr const char *kOverwriteConfirm = "已存在同名预设，覆盖？";
+constexpr const char *kRenameTitle = "重命名预设";
+constexpr const char *kRenameHint = "将加载旧预设并以新名保存，再删除旧名；活动配置会变为该预设";
+constexpr const char *kDeleteToast = "已删除";
+constexpr const char *kEmptyName = "名称不能为空";
+constexpr const char *kNameTooLong = "名称最长 31 字节";
+constexpr const char *kPresetsFull = "预设已满（10/10），请先删除";
+constexpr const char *kNeedSelectPreset = "请先选择一个预设";
+constexpr const char *kNameHint = "第 %d/%d 页 · 旋转选择 · 按压输入";
+constexpr const char *kNameAsciiHint = "仅允许 ASCII，最长 31 字节";
 } // namespace preset
 
 // ===========================================================================
@@ -357,6 +448,9 @@ constexpr const char *kFactoryReset = "恢复出厂设置";
 constexpr const char *kFactoryResetConfirm = "将清除所有参数和预设，设备将重启。确认？";
 constexpr const char *kConfirm = "确认";
 constexpr const char *kCancel = "取消";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kOtaUpgradeInApp = "请到 APP/Web 升级";
 } // namespace settings
 
 // ===========================================================================
@@ -378,6 +472,22 @@ constexpr const char *kEncoderHint =
     "（闭环下默认 8mm/圈已准确，可跑也可不跑）。";
 constexpr const char *kStateCalibrating = "校准中";
 constexpr const char *kStateServoCalib = "舵机标定中";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kPageTitle = "校准";
+constexpr const char *kServoDescShort = "排线满速左右运动 3 个来回";
+constexpr const char *kIdleOnly = "仅待机状态可开始";
+constexpr const char *kSpeedsShortFmt = "右 %.1f · 左 %.1f mm/s";
+constexpr const char *kEncoderSection = "编码器标定（自动）";
+constexpr const char *kNoCommand = "无独立命令";
+constexpr const char *kEncoderHintShort = "AS5600：随标定同时写入每圈位移";
+constexpr const char *kPeriodicHint = "运行中每 N 个来回自动校准";
+constexpr const char *kCalibCountdownLabel = "距下次校准";
+constexpr const char *kTimesUnit = "次";
+constexpr const char *kDone = "标定完成";
+constexpr const char *kDoneFmt = "标定完成：右 %.1f / 左 %.1f mm/s";
+constexpr const char *kUncalibratedStartWarn = "舵机速度未标定，仍要启动？";
+constexpr const char *kServoNotApplicable = "步进排线不适用舵机标定";
 } // namespace calib
 
 // ===========================================================================
@@ -394,6 +504,11 @@ constexpr const char *kActiveLink = "通信链路";
 constexpr const char *kUnknown = "未知";
 constexpr const char *kLicensed = "已授权";
 constexpr const char *kUnlicensed = "未授权";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kUiVersionFmt = "UI v%s";
+constexpr const char *kDeviceSection = "设备";
+constexpr const char *kUiSection = "界面";
 } // namespace about
 
 // ===========================================================================
@@ -430,8 +545,131 @@ constexpr const char *kDeviceIdShort = "设备ID";
 constexpr const char *kLicenseStatus = "授权状态";
 constexpr const char *kState = "状态";
 constexpr const char *kError = "异常";
+
+// --- UI-SPEC §11 附录 A 新增 ---
+constexpr const char *kDone = "完成";
+constexpr const char *kEmergencyStopped = "已急停";
+constexpr const char *kEmergencyNotConnected = "未连接，无法急停";
+constexpr const char *kLockedRunning = "电机运行中，页面已锁定";
+constexpr const char *kEditing = "编辑中";
+constexpr const char *kRetry = "重试";
+constexpr const char *kExpand = "展开";
+constexpr const char *kCollapse = "收起";
+constexpr const char *kSavedToast = "已保存";
+constexpr const char *kLoadingConfig = "读取配置中...";
+constexpr const char *kLoadConfigFail = "读取参数失败";
+constexpr const char *kSaveTimeout = "保存超时";
+constexpr const char *kOpTimeout = "操作超时";
+constexpr const char *kUnavailable = "当前状态不可用";
+constexpr const char *kStopFirst = "请先停止电机";
+constexpr const char *kFailed = "失败";
+constexpr const char *kPageFmt = "%d/%d";
+constexpr const char *kCountRightFmt = "%d 项 >";
+constexpr const char *kItemsFmt = "%d 项";
+constexpr const char *kByteCountFmt = "%d/%d";
+constexpr const char *kPercentFmt = "%d%%";
+constexpr const char *kPrevPage = "上页";
+constexpr const char *kNextPage = "下页";
 } // namespace common
 
+// ===========================================================================
+// 底部提示条（UI-SPEC §11 新增）
+// ===========================================================================
+namespace hint {
+constexpr const char *kK1Back = "K1 返回";
+constexpr const char *kK1Cancel = "K1 取消";
+constexpr const char *kK1LongStop = "K1 长按急停";
+constexpr const char *kK1Long3sWifi = "K1 长按3s WiFi";
+constexpr const char *kK1DisconnectBack = "K1 断开/返回";
+constexpr const char *kRotateSelectPressEnter = "旋 选择 · 按 进入";
+constexpr const char *kRotateSelectPressConnect = "旋 选择 · 按 连接";
+constexpr const char *kRotateSelectPressEdit = "旋 选择 · 按 编辑";
+constexpr const char *kRotateSelectPressAction = "旋 选择 · 按压 执行";
+constexpr const char *kRotateSelectPressStart = "旋 选择 · 按 开始";
+constexpr const char *kRotateSelectPressInput = "旋 选择 · 按 输入";
+constexpr const char *kRotateSelectPressConfirm = "旋 选择 · 按 确认";
+constexpr const char *kRotateSelectPressOperate = "旋 选择 · 按 操作";
+constexpr const char *kRotateScroll = "旋 滚动";
+constexpr const char *kRotateScrollPressRefresh = "旋 滚动 · 按 刷新";
+constexpr const char *kRotateChange = "旋 改值 · 按 确认";
+constexpr const char *kRotateNext = "旋 改值 · 按 下一位";
+constexpr const char *kPleaseWait = "请稍候";
+} // namespace hint
+
+// ===========================================================================
+// 导航 / 菜单（UI-SPEC §11 新增）
+// ===========================================================================
+namespace nav {
+constexpr const char *kMenu = "菜单";
+constexpr const char *kParamEdit = "参数编辑";
+constexpr const char *kCalibration = "校准";
+constexpr const char *kCalibrationRow = "校准...";
+constexpr const char *kWifiSetup = "WiFi 设置";
+} // namespace nav
+
+// ===========================================================================
+// 数值编辑（UI-SPEC §11 新增）
+// ===========================================================================
+namespace edit {
+constexpr const char *kPercentTitleFmt = "%s (%%)";
+constexpr const char *kOldValueFmt = "原值 %s";
+constexpr const char *kRangeFmt = "范围 %.2f-%.2f · 步进 %.2f";
+constexpr const char *kIntRangeFmt = "范围 %d-%d · 步进 %d";
+constexpr const char *kAccelHint = "快转 ×10 · 更快 ×100";
+constexpr const char *kFineHint = "停 0.4s 回细步";
+constexpr const char *kCurrentDigitFmt = "当前高亮：%s";
+constexpr const char *kOnesPlace = "个位 (1%)";
+constexpr const char *kHundredthsPlace = "百分位 (0.01)";
+constexpr const char *kSpeedNote = "确认后：set_speed / start";
+constexpr const char *kConfirmSetParam = "按压提交 set_param";
+constexpr const char *kLimitsFromMotor = "上下限来自电机参数";
+} // namespace edit
+
+// ===========================================================================
+// WiFi 配网向导（UI-SPEC §11 新增）
+// ===========================================================================
+namespace wifi {
+constexpr const char *kScanTitle = "扫描 WiFi";
+constexpr const char *kRescan = "重新扫描";
+constexpr const char *kEncrypted = "加密";
+constexpr const char *kOpen = "开放";
+constexpr const char *kNoAp = "未发现 WiFi，按压重新扫描";
+constexpr const char *kStepFmt = "%d/5";
+constexpr const char *kConnectToFmt = "连接到 %s";
+constexpr const char *kShow = "显示";
+constexpr const char *kHide = "隐藏";
+constexpr const char *kPasswordHint = "仅允许 ASCII，最长 63 字节";
+constexpr const char *kPasswordByteFmt = "%d/63";
+constexpr const char *kEmptyPassword = "密码不能为空";
+constexpr const char *kPasswordTooLong = "密码最长 63 字节";
+constexpr const char *kConnectingToFmt = "正在连接 %s ...";
+constexpr const char *kConnectingHint = "最多等待 15 秒";
+constexpr const char *kConnectFailTitle = "WiFi 连接失败";
+constexpr const char *kReasonTimeout = "连接超时（15s）";
+constexpr const char *kReasonAuth = "密码错误或认证失败";
+constexpr const char *kReasonNotFound = "找不到该 WiFi";
+constexpr const char *kReenterPassword = "重输密码";
+constexpr const char *kConnectedToNetworkFmt = "已连接 %s";
+constexpr const char *kIpAssignedFmt = "本机 IP: %s";
+constexpr const char *kNextDiscoverWinder = "下一步：查找绕线器";
+constexpr const char *kWinderListTitle = "选择绕线器";
+constexpr const char *kWinderCountFmt = "%d/%d";
+constexpr const char *kWinderNameLabel = "绕线器名称";
+constexpr const char *kSavedWinderToast = "已保存绕线器";
+constexpr const char *kSwitchConfirm = "切换到该绕线器？";
+constexpr const char *kNoSavedWinder = "暂无保存的绕线器";
+constexpr const char *kScanHint = "选择 UI 板要连接的 WiFi";
+constexpr const char *kSaveNetworkHint = "已保存该 WiFi 凭据";
+} // namespace wifi
+
+// ===========================================================================
+// 授权提示（UI-SPEC §11 新增）
+// ===========================================================================
+namespace license {
+constexpr const char *kUnlicensedBanner = "未授权，无法启动";
+constexpr const char *kUnlicensedToast = "未授权，请在 APP/Web 激活";
+constexpr const char *kUnlicensedHint = "未授权无法启动；请在 APP/Web 激活";
+} // namespace license
 
 // ===========================================================================
 // W1 骨架页面（连接 / 主页 / 菜单 / 全局提示 / 占位）—— W2 可继续复用或替换
