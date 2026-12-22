@@ -25,8 +25,8 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 419,
-    "vias": 27,
+    "tracks": 425,
+    "vias": 32,
     "board": {
       "width": 2636,
       "height": 3937
@@ -525,8 +525,8 @@
       "lcsc": "C723460"
     }
   ],
-  "elapsed_ms": 76983,
-  "generatedAt": "2026-12-22T19:36:42.962Z",
+  "elapsed_ms": 73928,
+  "generatedAt": "2026-12-22T19:45:30.158Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -545,68 +545,68 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "5f30eaf1c28a9db7"
+            "sheet": "ac0e6b034901206e",
+            "id": "ae3a4ff18f3ac6c3"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "27d9925c12b61372"
+            "sheet": "ac0e6b034901206e",
+            "id": "da35d694a8025e0f"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "ae5e126f3359afb4"
+            "sheet": "ac0e6b034901206e",
+            "id": "730872526df88a40"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "89763af759acba48"
+            "sheet": "ac0e6b034901206e",
+            "id": "aec40a4efe044327"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "360d6bcb51b695e1"
+            "sheet": "ac0e6b034901206e",
+            "id": "677dba10f7d09940"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "cfc48047b3c3c048"
+            "sheet": "ac0e6b034901206e",
+            "id": "d01a819aa339afe8"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "de35a636301f5754"
+            "sheet": "ac0e6b034901206e",
+            "id": "a8313b48070ce61f"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "cf8b753fb3a570f1"
+            "sheet": "ac0e6b034901206e",
+            "id": "ecd03dc88a409785"
           },
           {
             "name": "D4($1I40)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "4d36e4cb93443d69"
+            "sheet": "ac0e6b034901206e",
+            "id": "6c4d443359766976"
           },
           {
             "name": "R4($1I49)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "75dfa07e8d9056da"
+            "sheet": "ac0e6b034901206e",
+            "id": "93b8b71d76be5778"
           },
           {
             "name": "C8($1I67)",
             "designator": null,
-            "sheet": "5b2ecf4c7a6a0bc3",
-            "id": "aa0093901f776ecb"
+            "sheet": "ac0e6b034901206e",
+            "id": "f5bd98cbdf1e93d4"
           }
         ]
       }
@@ -1617,6 +1617,30 @@
       {
         "code": "D001",
         "level": "error",
+        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [543,845] — min 10",
+        "a": "GND",
+        "b": "SENS_OUT",
+        "at": [
+          543,
+          845
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [530,868] — min 10",
+        "a": "GND",
+        "b": "SENS_OUT",
+        "at": [
+          530,
+          868
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
         "msg": "pad U1.4 (VC) is 1.9 mil from via (FB) at [1278,783] — min 10",
         "a": "VC",
         "b": "FB",
@@ -1635,6 +1659,18 @@
         "at": [
           1278,
           917
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "pad U2.5 (SENS_OUT) is 1.5 mil from via (GND) at [555,845] — min 10",
+        "a": "SENS_OUT",
+        "b": "GND",
+        "at": [
+          555,
+          845
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
@@ -1931,18 +1967,18 @@
         "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
       }
     ],
-    "errors": 97,
+    "errors": 100,
     "warnings": 7,
     "score": 0,
     "counts": {
       "pads": 181,
-      "tracks": 419,
-      "vias": 27,
+      "tracks": 425,
+      "vias": 32,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-22T19:36:43.841Z",
+    "appliedAt": "2026-12-22T19:45:31.115Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -2001,13 +2037,13 @@
     ],
     "designatorsHidden": 70,
     "attrRelayered": 183,
-    "recordsAdded": 179,
+    "recordsAdded": 185,
     "beta": {
       "trackRuleWidened": 1,
       "topPour": 1,
       "silk": {
-        "top": 36,
-        "bottom": 31,
+        "top": 39,
+        "bottom": 34,
         "bottomPolys": 24
       },
       "footprintSilkTrimmed": [
@@ -2127,8 +2163,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 3412,
-            "id": "654a1b32a63d2c11",
+            "ticket": 3429,
+            "id": "1d7ae8e9a7dfe673",
             "path": [
               -440.945,
               197.807,
@@ -2231,7 +2267,11 @@
           }
         }
       ],
-      "u4PadWidened": 3
+      "u4PadWidened": 3,
+      "schValuePatched": {
+        "devices": 1,
+        "attrs": 4
+      }
     },
     "boardMM": {
       "w": 66.95,
@@ -2853,8 +2893,8 @@
       "score": 100,
       "counts": {
         "pads": 181,
-        "tracks": 419,
-        "vias": 27,
+        "tracks": 425,
+        "vias": 32,
         "pours": 2
       },
       "slotRingReeval": {

@@ -58,28 +58,66 @@ for (const r of badBot) fail.push(`底层 STRING "${r.body.text}" mirror=${r.bod
 for (const r of badTop) fail.push(`顶层 STRING "${r.body.text}" mirror=${r.body.mirror}（应为 false）`);
 for (const r of badAttr) fail.push(`底层位号 ${r.body.value} mirror=${r.body.mirror}（应为 false）`);
 
-// ---------- 1b) 每个端子每针在两面都有对应网络名 STRING（B-6，防回归） ----------
+// ---------- 1b) 每个端子每针 + J1/F1/SW1/LED 极性档位 两面 STRING（B-6，缺 → FAIL） ----------
 let perPin = { checked: 0, missing: [] };
 {
   const L = require('../layout.js');
   const model = L.buildModel(L.loadParams(), L.loadLibGeo());
   const labelsOf = (net) => net === 'VSYS' ? ['24V', 'VSYS'] : net === 'BAT_GND' ? ['BAT−', 'BAT-', 'BAT_GND'] : [String(net)];
   const want = [];
-  for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y });
-  if (model.beta) for (const ref of ['J8', 'J9', 'J10']) {
-    const t = model.beta.parts[ref]; if (!t) continue;
-    for (const q of t.pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y });
+  // 端子每针（J2~J7 + J3 6P + J8/J9/J10）
+  for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) });
+  if (model.beta) {
+    for (const ref of ['J8', 'J9', 'J10']) { const t = model.beta.parts[ref]; if (!t) continue; for (const q of t.pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) }); }
+    // F1 每针极性（BAT+/VB）
+    { const t = model.beta.parts.F1; for (const q of t.pinList) want.push({ ref: 'F1', num: q.num, net: q.net, x: q.x, y: q.y, labels: [String(q.net)] }); }
+    // SW1 档位（5S/COM/6S）
+    { const t = model.beta.parts.SW1; const map = { CV_5S: ['5S'], CV_SEL: ['COM'], CV_6S: ['6S'] }; for (const q of t.pinList) want.push({ ref: 'SW1', num: q.num, net: q.net, x: q.x, y: q.y, labels: map[q.net] || [String(q.net)] }); }
+    // LED1/LED2 极性（+ / −）
+    for (const ref of ['LED1', 'LED2']) { const t = model.beta.parts[ref]; for (const q of t.pinList) { const isAnode = (ref === 'LED1' && String(q.num) === '1') || (ref === 'LED2' && String(q.num) === '1'); want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: isAnode ? ['+'] : ['−', '-'] }); } }
   }
-  const PROX = 300;   // 网络名 STRING 中心离该针焊盘中心 ≤ 300mil（顶面内列/外列竖排字离孔 ~170~205mil）
+  // J1 母座每针（1=VA，2/3=GND）
+  for (const q of model.jack.pinList) want.push({ ref: 'J1', num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) });
+  const PROX = 300;   // 字样中心离该针焊盘中心 ≤ 300mil
   for (const w of want) {
     perPin.checked += 1;
-    const labs = labelsOf(w.net);
     for (const [layer, side] of [[3, '顶面'], [4, '底面']]) {
-      const ok = strings.some((r) => r.body.layerId === layer && labs.includes(String(r.body.text || '').trim()) && Math.hypot(r.body.x - w.x, r.body.y - w.y) <= PROX);
-      if (!ok) { perPin.missing.push(`${w.ref}.${w.num}(${w.net}) ${side}`); fail.push(`端子每针丝印缺失：${w.ref}.${w.num}(${w.net}) ${side} layer ${layer} 附近找不到 ${labs.join('/')}`); }
+      const ok = strings.some((r) => r.body.layerId === layer && w.labels.includes(String(r.body.text || '').trim()) && Math.hypot(r.body.x - w.x, r.body.y - w.y) <= PROX);
+      if (!ok) { perPin.missing.push(`${w.ref}.${w.num}(${w.net}:${w.labels.join('/')}) ${side}`); fail.push(`每针/极性丝印缺失：${w.ref}.${w.num}(${w.net}:${w.labels.join('/')}) ${side} layer ${layer} 附近 300mil 找不到`); }
     }
   }
-  info(`每端子每针丝印（两面）：${perPin.checked} 针 × 2 面，缺失 ${perPin.missing.length} 个${perPin.missing.length ? '：' + perPin.missing.slice(0, 12).join('、') : ''}`);
+  info(`每针/极性丝印（两面，含 J1/F1/SW1/LED）：${perPin.checked} 针 × 2 面，缺失 ${perPin.missing.length} 个${perPin.missing.length ? '：' + perPin.missing.slice(0, 12).join('、') : ''}`);
+}
+
+// ---------- 1c) 丝印外框不得与同面器件本体 bbox 相交（B-6 遮挡门禁，防回归） ----------
+let silkBody = { checked: 0, overlaps: [] };
+{
+  const L = require('../layout.js');
+  const model = L.buildModel(L.loadParams(), L.loadLibGeo());
+  const isCJK = (ch) => /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef\u2190-\u21ff]/.test(ch);
+  const sRect = (b) => {
+    const text = String(b.text || ''); if (!text) return null;
+    let w = 0; for (const ch of text) w += (isCJK(ch) ? 1.0 : 0.64) * b.fontSize;
+    const h = ([...text].some(isCJK) ? 1.0 : 0.8) * b.fontSize;
+    const o = String(b.origin || 'CENTER_MIDDLE');
+    const x0 = o.startsWith('LEFT') ? 0 : o.startsWith('RIGHT') ? -w : -w / 2;
+    const y0 = o.includes('TOP') ? -h : o.includes('BOTTOM') ? 0 : -h / 2;
+    const a = (b.angle || 0) * Math.PI / 180; const cs = Math.cos(a); const sn = Math.sin(a);
+    const pts = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].map(([x, y]) => [x * cs - y * sn + b.x, x * sn + y * cs + b.y]);
+    return { x1: Math.min(...pts.map((p) => p[0])), x2: Math.max(...pts.map((p) => p[0])), y1: Math.min(...pts.map((p) => p[1])), y2: Math.max(...pts.map((p) => p[1])) };
+  };
+  const topBodies = L.TERM_ORDER.map((r) => model.term[r].body).concat([model.jack.body], model.beta ? model.beta.order.filter((r) => model.beta.parts[r].side === 'top').map((r) => model.beta.parts[r].body) : []);
+  const botBodies = L.HEADERS.map((k) => model.hdr[k].body).concat(model.beta ? model.beta.order.filter((r) => model.beta.parts[r].side === 'bottom').map((r) => model.beta.parts[r].body) : []);
+  for (const r of strings) {
+    const layer = r.body.layerId; if (layer !== 3 && layer !== 4) continue;
+    const sr = sRect(r.body); if (!sr) continue; silkBody.checked += 1;
+    const bodies = layer === 3 ? topBodies : botBodies;
+    for (const bd of bodies) if (sr.x1 < bd.x2 && bd.x1 < sr.x2 && sr.y1 < bd.y2 && bd.y1 < sr.y2) {
+      silkBody.overlaps.push(`"${String(r.body.text).slice(0, 24)}" @${Math.round(r.body.x)},${Math.round(r.body.y)} L${layer} × body[${Math.round(bd.x1)},${Math.round(bd.y1)},${Math.round(bd.x2)},${Math.round(bd.y2)}]`);
+      fail.push(`丝印被同面器件本体遮挡：${silkBody.overlaps[silkBody.overlaps.length - 1]}`);
+    }
+  }
+  info(`丝印↔同面本体遮挡检查：${silkBody.checked} 条 STRING，压本体 ${silkBody.overlaps.length} 条${silkBody.overlaps.length ? '：' + silkBody.overlaps.slice(0, 6).join('；') : ''}`);
 }
 
 // ---------- 2) Gerber 字形 ----------
@@ -210,7 +248,7 @@ if (fs.existsSync(GERBER)) {
   }
 }
 
-const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, perPin, gerber, padInk, ok: fail.length === 0, fail };
+const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, perPin, silkBody, gerber, padInk, ok: fail.length === 0, fail };
 fs.writeFileSync(OUT, `${JSON.stringify(result, null, 2)}\n`);
 if (fail.length) {
   console.error(`silkcheck: FAIL（${fail.length} 项）`);

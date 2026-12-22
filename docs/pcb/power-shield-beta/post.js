@@ -304,12 +304,14 @@ function placeBottomLabel(text, xPref, yPref, xLeftMin, placed) {
 {
   const FS_P = 24; const ST_P = 5;
   const botPolyRects = botPoly.map((p) => polyRect(p));
+  const hdrBodies = L.HEADERS.map((k) => model.hdr[k].body);
   const fits = (s) => {
     const r = textRect(s);
     if (r.x1 < 20 || r.y1 < 20 || r.x2 > W - 20 || r.y2 > H - 20) return false;
     if (hitsPad(s)) return false;
     if (conflicts(s, bot)) return false;
     if (botPolyRects.some((pr) => G.rectsOverlap(r, pr))) return false;
+    if (hdrBodies.some((bd) => G.rectsOverlap(r, bd))) return false;
     return true;
   };
   for (const ref of L.TERM_ORDER) {
@@ -429,6 +431,45 @@ function main() {
     return { ref, footprint: model.cap.terminalFamily[ref], changes: r.changes, outline: r.outline, target: r.target };
   });
 
+  // B-5：客户端库器件 3296W-1-103_C56237 的 DEVICE 属性 Value/Name 是 "-"（库默认），导致 client BOM RV1/RV2 Comment/Value 为 "-"；
+  // 在原理图文件 P1.esch2 里把 DEVICE 文档 attributes.Value 以及 RV1/RV2 的 Value/Name ATTR 改为 10kΩ，让客户端导出 BOM/网表一致。
+  let schValuePatched = { devices: 0, attrs: 0 };
+  {
+    const E = require(path.join(TOOL, 'lib', 'eprj3'));
+    const schFile = path.join(__dirname, 'proj', 'sch', 'Schematic1', 'P1.esch2');
+    const lines = E.readLines(schFile);
+    // 1) DEVICE META record attributes.Value / Description
+    for (let i = 0; i < lines.length; i += 1) {
+      if (!/"title":"3296W-1-103_C56237"/.test(lines[i])) continue;
+      const r = E.parseRecord(lines[i]);
+      if (!r || !r.body || !r.body.attributes) continue;
+      r.body.attributes.Value = '10kΩ';
+      r.body.attributes.Description = '阻值:10kΩ;功率:-;';
+      lines[i] = E.formatRecord(r.head, r.body);
+      schValuePatched.devices += 1;
+    }
+    // 2) SCH_PAGE 里 RV1/RV2 的 Value / Name ATTR
+    const pageStart = lines.reduce((acc, l, i) => (E.isDocHeadLine(l) && /"docType":"SCH_PAGE"/.test(l) ? i : acc), -1);
+    if (pageStart >= 0) {
+      const parents = new Map();
+      for (let i = pageStart + 1; i < lines.length; i += 1) {
+        const r = E.parseRecord(lines[i]);
+        if (r && r.type === 'ATTR' && r.body && r.body.key === 'Designator' && (r.body.value === 'RV1' || r.body.value === 'RV2')) parents.set(r.body.parentId, r.body.value);
+      }
+      for (let i = pageStart + 1; i < lines.length; i += 1) {
+        const r = E.parseRecord(lines[i]);
+        if (!r || r.type !== 'ATTR' || !r.body || !parents.has(r.body.parentId)) continue;
+        if (r.body.key === 'Value' || r.body.key === 'Name') {
+          r.body.value = '10kΩ';
+          if (r.body.key === 'Value') r.body.valueVisible = true;
+          lines[i] = E.formatRecord(r.head, r.body);
+          schValuePatched.attrs += 1;
+        }
+      }
+    }
+    E.writeLines(schFile, lines);
+  }
+
   const Dm = require(path.join(TOOL, 'lib', 'design'));
   const spec = Dm.readDesign(path.join(__dirname, 'design.json'));
   const dr = spec.pcbSpec.rules || {};
@@ -447,7 +488,7 @@ function main() {
     appliedAt: new Date().toISOString(),
     flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost, boardOutline: { replaced: outlineReplaced, vertices: model.outline.length, path: model.outline },
     silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented,
-      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })), u4PadWidened },
+      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })), u4PadWidened, svg: undefined, schValuePatched },
     boardMM: { w: Number((W / L.MIL_PER_MM).toFixed(2)), h: Number((H / L.MIL_PER_MM).toFixed(2)) },
     silkTop: top.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
     silkBottom: bot.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),

@@ -7,8 +7,8 @@
   "score": 100,
   "counts": {
     "pads": 181,
-    "tracks": 419,
-    "vias": 27,
+    "tracks": 425,
+    "vias": 32,
     "pours": 2
   },
   "slotRingReeval": {

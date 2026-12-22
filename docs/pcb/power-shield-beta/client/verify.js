@@ -147,12 +147,33 @@ else {
     for (const p of design.parts) if (!seenRefs.has(p.id)) fail.push(`BOM 未包含器件 ${p.id}`);
   }
 }
+// B-5：client-out BOM 的 RV1/RV2 Comment/Value 必须 = 10kΩ（DEVICE 属性补丁后导出生效）
+if (fs.existsSync(bomFile)) {
+  const text = fs.readFileSync(bomFile, 'utf8').replace(/^\uFEFF/, '');
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  const header = lines[0].split('\t').map((h) => h.trim());
+  const iDes = header.findIndex((h) => h === 'Designator'); const iCom = header.findIndex((h) => h === 'Comment'); const iVal = header.findIndex((h) => h === 'Value');
+  let checked = 0; const bad = [];
+  for (const line of lines.slice(1)) {
+    const cells = line.split('\t'); const des = String(cells[iDes] || '').split(',').map((s) => s.trim());
+    for (const r of ['RV1', 'RV2']) if (des.includes(r)) {
+      checked += 1;
+      const com = String(cells[iCom] || '').trim(); const val = String(cells[iVal] || '').trim();
+      if (com !== '10kΩ' || val !== '10kΩ') bad.push(`${r} Comment="${com}" Value="${val}"`);
+    }
+  }
+  if (checked !== 2) fail.push(`client BOM 里 RV1/RV2 行数 ${checked} ≠ 2`);
+  if (bad.length) fail.push(`client BOM RV1/RV2 Comment/Value 不是 10kΩ：${bad.join('; ')}`);
+  info(`client BOM RV1/RV2：${checked} 行，Comment/Value = 10kΩ ${bad.length ? '✗' : '✓'}`);
+}
+// 板框 model ↔ design.board 交叉核对
+if (design.board && (design.board.width !== model.W || design.board.height !== model.H)) fail.push(`design.board ${design.board.width}×${design.board.height} ≠ 模型 ${model.W}×${model.H}`);
 info(`BOM 核对：UTF-8，${bomRows} 行，带 LCSC 编号 ${bomLcsc} 行，无 LCSC 的行 ${bomNoLcsc} 行`);
 
 // 5) BOM 交付物（B-5）：bom-master / bom-beta-required / bom-beta-optional / bom-buy
 {
   const dirD = dir;
-  const needFiles = ['bom-master.csv', 'bom-beta-required.csv', 'bom-beta-optional.csv', 'bom-buy.csv'];
+  const needFiles = ['bom-master.csv', 'bom-beta-required.csv', 'bom-beta-optional.csv', 'bom-buy.csv', 'bom-plugs.csv'];
   for (const f of needFiles) if (!fs.existsSync(path.join(dirD, f))) fail.push(`缺少 BOM 交付物 ${f}`);
   const readCsvRefs = (f) => { const t = fs.readFileSync(path.join(dirD, f), 'utf8').split(/\r?\n/).filter(Boolean); const out = new Set(); for (const line of t.slice(1)) { const first = line.split(',')[0].replace(/^"|"$/g, '').trim(); if (first) out.add(first); } return out; };
   if (fs.existsSync(path.join(dirD, 'bom-master.csv'))) {

@@ -4497,6 +4497,90 @@
         ],
         "thin": "auto",
         "auto": true
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 12,
+        "points": [
+          [
+            1347,
+            1309
+          ],
+          [
+            1347,
+            1370
+          ]
+        ],
+        "thin": "signal"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 12,
+        "points": [
+          [
+            1247,
+            1319
+          ],
+          [
+            1247,
+            1380
+          ]
+        ],
+        "thin": "signal"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 12,
+        "points": [
+          [
+            776,
+            1020
+          ],
+          [
+            720,
+            1020
+          ]
+        ],
+        "thin": "signal"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 12,
+        "points": [
+          [
+            541,
+            1040
+          ],
+          [
+            514,
+            1040
+          ]
+        ],
+        "thin": "signal"
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 12,
+        "thin": "signal",
+        "points": [
+          [
+            555,
+            845
+          ],
+          [
+            530,
+            845
+          ],
+          [
+            530,
+            890
+          ]
+        ]
       }
     ],
     "vias": [
@@ -4754,6 +4838,51 @@
         "diameter": 28,
         "drill": 14,
         "auto": true
+      },
+      {
+        "net": "GND",
+        "at": [
+          1347,
+          1370
+        ],
+        "diameter": 28,
+        "drill": 14
+      },
+      {
+        "net": "GND",
+        "at": [
+          1247,
+          1380
+        ],
+        "diameter": 28,
+        "drill": 14
+      },
+      {
+        "net": "GND",
+        "at": [
+          720,
+          1020
+        ],
+        "diameter": 28,
+        "drill": 14
+      },
+      {
+        "net": "GND",
+        "at": [
+          514,
+          1040
+        ],
+        "diameter": 28,
+        "drill": 14
+      },
+      {
+        "net": "GND",
+        "at": [
+          530,
+          890
+        ],
+        "diameter": 28,
+        "drill": 14
       }
     ],
     "silk": {
