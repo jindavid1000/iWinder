@@ -9,7 +9,7 @@
       "ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES",
       "BATTERY (5S/6S Li-ion WITH BMS) + FUSE F1 5A + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7",
       "CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF",
-      "CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k / C9 100nF INTEGRATOR (0.016Hz zero? 15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k)",
+      "CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k + C9 100nF INTEGRATOR (fz=15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / R8 1.8k TL431 bias / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k), CC 0.30~2.97A",
       "VBAT_S (OPTIONAL): VB 100k/10k -> 2.29V @ 25.2V FOR ESP32 ADC"
     ],
     "wiring": "ai-authored",
@@ -25,7 +25,7 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 425,
+    "tracks": 426,
     "vias": 32,
     "board": {
       "width": 2636,
@@ -393,10 +393,10 @@
     },
     {
       "ref": "R8",
-      "device": "RC0805FR-072K2L",
-      "value": "2.2kΩ 1% 0805",
+      "device": "RC0805FR-071K8L",
+      "value": "1.8kΩ 1% 0805",
       "footprint": "R0805",
-      "lcsc": "C114561"
+      "lcsc": "C137579"
     },
     {
       "ref": "R9",
@@ -525,8 +525,8 @@
       "lcsc": "C723460"
     }
   ],
-  "elapsed_ms": 73928,
-  "generatedAt": "2026-12-22T19:45:30.158Z",
+  "elapsed_ms": 78173,
+  "generatedAt": "2026-12-22T20:05:57.002Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -545,68 +545,68 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "ae3a4ff18f3ac6c3"
+            "sheet": "f67a123badeec7e1",
+            "id": "e3888ca4dd17b839"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "da35d694a8025e0f"
+            "sheet": "f67a123badeec7e1",
+            "id": "f9647fccba4514f7"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "730872526df88a40"
+            "sheet": "f67a123badeec7e1",
+            "id": "4afb0589df5a2cc8"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "aec40a4efe044327"
+            "sheet": "f67a123badeec7e1",
+            "id": "89bbf5aa27ca5ea3"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "677dba10f7d09940"
+            "sheet": "f67a123badeec7e1",
+            "id": "d85d9e93e11cd2a5"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "d01a819aa339afe8"
+            "sheet": "f67a123badeec7e1",
+            "id": "c824fb2c59c1791b"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "a8313b48070ce61f"
+            "sheet": "f67a123badeec7e1",
+            "id": "b4bce9bac3aee2e8"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "ecd03dc88a409785"
+            "sheet": "f67a123badeec7e1",
+            "id": "b93bfaca84ac27d7"
           },
           {
             "name": "D4($1I40)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "6c4d443359766976"
+            "sheet": "f67a123badeec7e1",
+            "id": "eb115c3a45ad5f0d"
           },
           {
             "name": "R4($1I49)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "93b8b71d76be5778"
+            "sheet": "f67a123badeec7e1",
+            "id": "de4fe1b3d60dd7e7"
           },
           {
             "name": "C8($1I67)",
             "designator": null,
-            "sheet": "ac0e6b034901206e",
-            "id": "f5bd98cbdf1e93d4"
+            "sheet": "f67a123badeec7e1",
+            "id": "b5ad2470f3f1d955"
           }
         ]
       }
@@ -933,6 +933,162 @@
       {
         "code": "D001",
         "level": "error",
+        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [543,845] — min 10",
+        "a": "GND",
+        "b": "SENS_OUT",
+        "at": [
+          543,
+          845
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [530,868] — min 10",
+        "a": "GND",
+        "b": "SENS_OUT",
+        "at": [
+          530,
+          868
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (V5) is 0.0 mil from pad C10.2 (GND) at [1400,566] — min 10",
+        "a": "V5",
+        "b": "GND",
+        "at": [
+          1400,
+          566
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (V5) is 0.0 mil from pad C10.1 (VC) at [1400,566] — min 10",
+        "a": "V5",
+        "b": "VC",
+        "at": [
+          1400,
+          566
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (V5) is 0.0 mil from pad R14.2 (Q1_B) at [1400,566] — min 10",
+        "a": "V5",
+        "b": "Q1_B",
+        "at": [
+          1400,
+          566
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (V5) is 0.0 mil from pad R14.2 (Q1_B) at [1501,100] — min 10",
+        "a": "V5",
+        "b": "Q1_B",
+        "at": [
+          1501,
+          100
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad C8.1 (V5) at [245,1320] — min 10",
+        "a": "CC_SET",
+        "b": "V5",
+        "at": [
+          245,
+          1320
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad C8.2 (GND) at [330,1210] — min 10",
+        "a": "CC_SET",
+        "b": "GND",
+        "at": [
+          330,
+          1210
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad C8.1 (V5) at [330,1210] — min 10",
+        "a": "CC_SET",
+        "b": "V5",
+        "at": [
+          330,
+          1210
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [893,770] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          893,
+          770
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 6.9 mil from pad R21.2 (GND) at [663,1080] — min 10",
+        "a": "CC_SET",
+        "b": "GND",
+        "at": [
+          663,
+          1080
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [868,770] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          868,
+          770
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [855,758] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          855,
+          758
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
         "msg": "track (V5) is 7.4 mil from pad C8.2 (GND) at [650,1280] — min 10",
         "a": "V5",
         "b": "GND",
@@ -987,54 +1143,6 @@
         "at": [
           1020,
           835
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad C10.2 (GND) at [1400,566] — min 10",
-        "a": "V5",
-        "b": "GND",
-        "at": [
-          1400,
-          566
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad C10.1 (VC) at [1400,566] — min 10",
-        "a": "V5",
-        "b": "VC",
-        "at": [
-          1400,
-          566
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad R14.2 (Q1_B) at [1400,566] — min 10",
-        "a": "V5",
-        "b": "Q1_B",
-        "at": [
-          1400,
-          566
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad R14.2 (Q1_B) at [1510,100] — min 10",
-        "a": "V5",
-        "b": "Q1_B",
-        "at": [
-          1510,
-          100
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
@@ -1389,90 +1497,6 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad C8.1 (V5) at [245,1320] — min 10",
-        "a": "CC_SET",
-        "b": "V5",
-        "at": [
-          245,
-          1320
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad C8.2 (GND) at [330,1210] — min 10",
-        "a": "CC_SET",
-        "b": "GND",
-        "at": [
-          330,
-          1210
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad C8.1 (V5) at [330,1210] — min 10",
-        "a": "CC_SET",
-        "b": "V5",
-        "at": [
-          330,
-          1210
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [893,770] — min 10",
-        "a": "CC_SET",
-        "b": "SENS_IN",
-        "at": [
-          893,
-          770
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 6.9 mil from pad R21.2 (GND) at [663,1080] — min 10",
-        "a": "CC_SET",
-        "b": "GND",
-        "at": [
-          663,
-          1080
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [868,770] — min 10",
-        "a": "CC_SET",
-        "b": "SENS_IN",
-        "at": [
-          868,
-          770
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [855,758] — min 10",
-        "a": "CC_SET",
-        "b": "SENS_IN",
-        "at": [
-          855,
-          758
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
         "msg": "track (CC_OUT) is 0.0 mil from pad U2.2 (SENS_FB) at [718,670] — min 10",
         "a": "CC_OUT",
         "b": "SENS_FB",
@@ -1611,30 +1635,6 @@
         "at": [
           855,
           633
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [543,845] — min 10",
-        "a": "GND",
-        "b": "SENS_OUT",
-        "at": [
-          543,
-          845
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (GND) is 0.0 mil from pad U2.5 (SENS_OUT) at [530,868] — min 10",
-        "a": "GND",
-        "b": "SENS_OUT",
-        "at": [
-          530,
-          868
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
@@ -1972,13 +1972,13 @@
     "score": 0,
     "counts": {
       "pads": 181,
-      "tracks": 425,
+      "tracks": 426,
       "vias": 32,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-22T19:45:31.115Z",
+    "appliedAt": "2026-12-22T20:05:57.938Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -2163,8 +2163,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 3429,
-            "id": "1d7ae8e9a7dfe673",
+            "ticket": 3432,
+            "id": "b00a69286b302fdc",
             "path": [
               -440.945,
               197.807,
@@ -2893,7 +2893,7 @@
       "score": 100,
       "counts": {
         "pads": 181,
-        "tracks": 425,
+        "tracks": 426,
         "vias": 32,
         "pours": 2
       },

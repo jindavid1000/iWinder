@@ -233,7 +233,7 @@ function betaSilk(model, geo, capSilk) {
   place(3, '21.0V / 25.2V', 1675, 1480, { gapBody: 10 });
   // RV1 / RV2（本体 y1017..1237，文字在下方）
   place(3, 'CV 微调 ±0.6V', 805, 1270, { gapBody: 10 });
-  place(3, 'CC 0.3~3A', 1235, 1270, { gapBody: 10 });
+  place(3, 'CC 0.30~2.97A', 1235, 1270, { gapBody: 10 });
   place(3, '默认 1A', 1235, 1305, { gapBody: 10 });
   // J9（pin1=VBAT_S (2420,200)，pin2=GND (2220,200)）：文字放本体上方 y>384
   place(3, 'GND', 2220, 415, { size: 28, near: PT('J9', 2), maxDist: 300, gapBody: 10 });

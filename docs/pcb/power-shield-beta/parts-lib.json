@@ -278,7 +278,7 @@
         }
       },
       "C_100N": {
-        "use": "C2/C4（充电器去耦）/ C5（5V 去耦）/ C7 旧值 / C9（U2B 积分补偿 100nF，与 R20 100k 串联，零点 15.9Hz）/ C6（VBAT_S 可选）100nF 50V 0805",
+        "use": "C2/C4（充电器去耦）/ C5（5V 去耦）/ C9（U2B 积分补偿 100nF，与 R20 100k 串联，零点 15.92Hz）/ C6（VBAT_S 可选）100nF 50V 0805",
         "ic": "CC0805KRX7R9BB104",
         "lcsc": "C49678",
         "symbol": "CC0805KRX7R9BB104",
@@ -354,7 +354,7 @@
         "7.5k": {
           "lcsc": "C114547",
           "ic": "RC0805FR-077K5L",
-          "use": "R9（CC 设定上限 3.0A）"
+          "use": "R9（CC 设定上臂；RV2 上端实际 CC 上限 ≈2.97A）"
         },
         "1.1k": {
           "lcsc": "C185294",
@@ -369,7 +369,7 @@
         "100k": {
           "lcsc": "C149504",
           "ic": "0805W8F1003T5E",
-          "use": "R16（Q2 基极 100k，从 LED_R_K）/ R18（VBAT_S 上臂可选）/ R20（U2B 积分补偿 100k）",
+          "use": "R16（Q2 基极 100k，从 LED_R_K）/ R18（VBAT_S 上臂可选）/ R20（U2B 积分补偿 100k，与 C9 100nF 串联，零点 15.9Hz）",
           "note": "UNI-ROYAL 厚声 0805W8F1003T5E（Basic Part）"
         },
         "47k": {
@@ -381,7 +381,12 @@
         "1M": {
           "lcsc": "C107700",
           "ic": "RC0805FR-071ML",
-          "use": "R21（CC_SET 对地 1M 下拉，fail-safe；CC 上限约 2.97A）"
+          "use": "R21（CC_SET 对地 1M 下拉，fail-safe；CC 范围 0.295~2.971A 默认 1A@26.3%）"
+        },
+        "1.8k": {
+          "lcsc": "C137579",
+          "ic": "RC0805FR-071K8L",
+          "use": "R8（TL431 偏置，V5 → 2.5V；标称总 1.39mA，扣分压+R21 后 Ik≈1.25mA，V5=4.75V 时 ≈1.11mA）"
         }
       },
       "LDO_5V": {
@@ -451,7 +456,7 @@
         "note": "0805 10µF 50V X5R（5V 偏压下容量够用）"
       },
       "C_1N_50": {
-        "use": "C9 U2B CC 环本地补偿电容 1nF（与 R20 100k 串联接 CC_OUT↔CC_SET）",
+        "use": "C7（TL431 VREF / CC_TOP 参考旁路 1nF，从 U2B pin6 移走）",
         "ic": "CC0805X7R50V102KN",
         "lcsc": "C53084525",
         "symbol": "CC0805X7R50V102KN",

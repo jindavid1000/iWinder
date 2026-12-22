@@ -18,7 +18,7 @@
  *   CV：VB →（SW1 选 R2 154k（5S）/ R3 187k（6S））→ RV1 10k（0 ~ 10k 串入）→ FB → R1 10k → GND；
  *       Vout = 1.25 × (1 + (R2 + RV1) / 10k)：5S 20.50 ~ 21.75V（21.0V ≈ 4.0k，40% 圈），6S 24.63 ~ 25.88V（25.2V ≈ 4.6k，46% 圈）
  *   LED（BETA v3，5V 供电）：红 V5→R12 2.2k→LED1→LED_R_K→Q1.C（Q1.B←R14 10k←CC_OUT）；绿 V5→R17 2.2k→LED2→LED_G_K→Q2.C；Q2.B←R16 100k←LED_R_K（Q1 截止时由 LED1+R12 支路给 ~24µA）。
- *   V5 = U4 78L05 从 VA 取 5V（C8 10µF / C5 100nF）；VREF = TL431（R8 2.2k 从 V5 偏置）
+ *   V5 = U4 78L05 从 VA 取 5V（C8 10µF / C5 100nF）；VREF = TL431（R8 1.8k 从 V5 偏置）
  *   VBAT_S（可选）：VB → R18 100k / R15 10k 分压（25.2V → 2.29V，C6 100nF）→ J9（给 ESP32 ADC）
  *
  * 摆放 / 走线全部是给定值（module-geometry.json 的 beta.place / beta.tracks / beta.vias），这里只校验：
@@ -40,7 +40,7 @@ const BETA_PARTS = {
   F1: { lib: 'FUSE_HOLDER', side: 'top', kind: 'fuse', pins: { 1: 'BAT+', 2: 'VB' }, value: '5×20 保险丝座 5A 快断', name: '保险丝座 F1（电池短路电流大，必装）' },
   SW1: { lib: 'SW_SS12D00', side: 'top', kind: 'switch', pins: { 1: 'CV_5S', 2: 'CV_SEL', 3: 'CV_6S' }, value: 'SS-12D00-G3', name: '5S/6S 拨动开关（2 = 公共端；1 → 5S 档，3 → 6S 档；换档前先断开输入 / 电池）' },
   RV1: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CV_SEL', 2: 'FB', 3: 'FB' }, value: '10kΩ', name: 'CV 微调 10kΩ 3296W 多圈（滑臂串入 FB 分压，约 ±0.6V）' },
-  RV2: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CC_TOP', 2: 'CC_SET', 3: 'CC_BOT' }, value: '10kΩ', name: 'CC 电流设定 10kΩ 3296W 多圈（0.3 ~ 3.0A，默认 1A）' },
+  RV2: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CC_TOP', 2: 'CC_SET', 3: 'CC_BOT' }, value: '10kΩ', name: 'CC 电流设定 10kΩ 3296W 多圈（0.30 ~ 2.97A，默认 1A，1A ≈26.3% 行程）' },
   LED1: { lib: 'LED_RED', side: 'top', kind: 'led', pins: { 1: 'LED_R_A', 2: 'LED_R_K' }, polarity: { 1: '+', 2: '-' }, value: '红 3mm', name: '红灯 = CC 正在充电（阴极 LED_R_K 只由 Q1 拉低，CV 无微亮回路）' },
   LED2: { lib: 'LED_GREEN', side: 'top', kind: 'led', pins: { 1: 'LED_G_A', 2: 'LED_G_K' }, polarity: { 1: '+', 2: '-' }, value: '绿 3mm', name: '绿灯 = CV 恒压段（不等于满电）；阳极 LED_G_A 由 R17 上拉，阴极 LED_G_K → Q2.C' },
   J9: { lib: 'TERM_2P_K', side: 'top', kind: 'terminal', exit: 'down', optional: true, pins: { 1: 'VBAT_S', 2: 'GND' }, value: 'KF2EDGV-5.08-2P', name: 'VBAT_S 电池电压检测端子（可选，ESP32 ADC 用；出线口朝板下边外）' },
@@ -75,8 +75,8 @@ const BETA_PARTS = {
   R5: R('18k', { 1: 'SENS_FB', 2: 'SENS_OUT' }, '采样放大器反馈（×10）'),
   R6: R('2k', { 1: 'SENS_FB', 2: 'GND' }, '采样放大器增益电阻（×10）'),
   R7: R('1k', { 1: 'BAT_GND', 2: 'SENS_IN' }, '采样输入串联'),
-  R8: R('2.2k', { 1: 'V5', 2: 'VREF' }, 'TL431 偏置（V5 → 2.5V，约 1.14mA）'),
-  R9: R('7.5k', { 1: 'VREF', 2: 'CC_TOP' }, 'CC 设定上限（3.0A）'),
+  R8: R('1.8k', { 1: 'V5', 2: 'VREF' }, 'TL431 偏置（V5 → 2.5V；标称总 1.39mA，扣 R9/RV2/R10 分压 134µA + R21 2.5µA 后 Ik≈1.25mA；V5=4.75V 时 ≈1.11mA）'),
+  R9: R('7.5k', { 1: 'VREF', 2: 'CC_TOP' }, 'CC 设定上臂（RV2 上端实际 CC 上限 ≈2.97A）'),
   R10: R('1.1k', { 1: 'CC_BOT', 2: 'GND' }, 'CC 设定下限（0.3A）'),
   R12: R('2.2k', { 1: 'V5', 2: 'LED_R_A' }, '红灯限流（V5 → 2.2k，约 1.4mA，P≈4.2mW）'),
   R14: R('10k', { 1: 'CC_OUT', 2: 'Q1_B' }, 'Q1 基极（10k，≤0.2mA）'),
@@ -85,7 +85,7 @@ const BETA_PARTS = {
   R17: R('2.2k', { 1: 'V5', 2: 'LED_G_A' }, '绿灯限流 / LED2 阳极上拉（V5 → 2.2k，约 1.2mA，P≈3.3mW）'),
   R18: R('100k', { 1: 'VB', 2: 'VBAT_S' }, 'VBAT_S 分压上臂（可选）', { optional: true }),
   R19: R('10k', { 1: 'CC_OUT', 2: 'CC_D4' }, 'CC_OUT → D4 串联限流 10k（配合 D5 5.1V 钳位保护 FB）'),
-  R20: R('100k', { 1: 'CC_OUT', 2: 'CC_COMP' }, 'U2B 本地 RC 补偿电阻 100k（与 C9 1nF 串联到 CC_SET）'),
+  R20: R('100k', { 1: 'CC_OUT', 2: 'CC_COMP' }, 'U2B 本地积分补偿电阻 100k（与 C9 100nF 串联到 CC_SET，零点 15.92Hz）'),
   R21: R('1M', { 1: 'CC_SET', 2: 'GND' }, 'RV2 滑臂对地 1M 下拉（滑臂开路 → CC_SET=0 → 无输出，fail-safe；CC 上限 ≈2.97A）'),
   R22: R('10k', { 1: 'CV_SEL', 2: 'FB' }, 'RV1 两端 10k 并联 fail-safe（RV1 整体开路时上臂 = Rtop+10k → 5S 21.75V / 6S 25.88V；RV1 在时 X=RV1‖10k = 0~5kΩ）'),
   C6: { lib: 'C_100N', side: 'bottom', smd: true, optional: true, pins: { 1: 'VBAT_S', 2: 'GND' }, value: '100nF', name: 'VBAT_S 滤波（可选）' },
