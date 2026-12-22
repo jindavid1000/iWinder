@@ -2,6 +2,8 @@
 #include <ArduinoJson.h>
 #include <unity.h>
 
+#include <cmath>
+#include <set>
 #include <string>
 
 #include "drivers/encoder_core.h"
@@ -11,6 +13,10 @@
 #include "protocol/protocol_core.h"
 #include "protocol/reconnect.h"
 #include "ui/numeric_edit_core.h"
+#include "ui/page_params.h"
+#include "ui/page_presets.h"
+#include "ui/page_settings.h"
+#include "ui/page_textinput.h"
 
 using namespace proto;
 
@@ -526,6 +532,260 @@ static void test_numeric_editor_acceleration() {
     TEST_ASSERT_EQUAL_FLOAT((float)(1000), (float)(e.stepFast(+1)));
 }
 
+
+// ---------------------------------------------------------------------------
+// W2a：参数编辑 / 预设 / 文字网格 / 设置（纯逻辑）
+// ---------------------------------------------------------------------------
+static void test_w2a_param_fields_and_variants() {
+    // UI-SPEC v2 §4③ + §6：舵机/步进电动 14 项；手动隐藏 3 个速度项 = 11 项
+    TEST_ASSERT_EQUAL_INT(14, ui::paramFieldCount(0, 0));
+    TEST_ASSERT_EQUAL_INT(14, ui::paramFieldCount(0, 1));
+    TEST_ASSERT_EQUAL_INT(11, ui::paramFieldCount(1, 0));
+    TEST_ASSERT_EQUAL_INT(11, ui::paramFieldCount(1, 1));
+
+    auto field = [](const std::string &k) { return ui::findParamField(k); };
+    // CONFIG-KEYS 标「参数编辑页」的 13 项：12 项在③，calIntervalRounds 按 v2 在⑤ 其它
+    const char *keys13[] = {"filamentDiameter",
+                            "spoolOuterDiameter",
+                            "spoolWidth",
+                            "spoolHasCardboard",
+                            "spoolCoreDiaWithCard",
+                            "spoolCoreDiaNoCard",
+                            "motorMinSpeed",
+                            "motorDefaultSpeed",
+                            "motorMaxSpeed",
+                            "traverseLeftStart",
+                            "traverseRightEnd",
+                            "traverseDistPerRev",
+                            "calIntervalRounds"};
+    for (const char *k : keys13) {
+        bool in_params = field(k) != nullptr;
+        bool in_settings = ui::findSettingField(k) != nullptr;
+        TEST_ASSERT_TRUE(in_params || in_settings);
+    }
+    TEST_ASSERT_TRUE(field("filamentDiameter") != nullptr);
+    TEST_ASSERT_TRUE(field("servoTraverseSpeedRight") != nullptr);
+    TEST_ASSERT_TRUE(field("stepperMaxSpeedMmS") != nullptr);
+    // 变体可见性
+    auto servo = ui::visibleParamFields(0, 0);
+    auto stepper = ui::visibleParamFields(0, 1);
+    auto manual = ui::visibleParamFields(1, 0);
+    TEST_ASSERT_EQUAL_INT(14, (int)servo.size());
+    TEST_ASSERT_EQUAL_INT(14, (int)stepper.size());
+    TEST_ASSERT_EQUAL_INT(11, (int)manual.size());
+    auto has = [](const std::vector<const ui::ParamField *> &v, const std::string &k) {
+        for (auto *f : v)
+            if (k == f->key) return true;
+        return false;
+    };
+    TEST_ASSERT_TRUE(has(servo, "servoTraverseSpeedRight"));
+    TEST_ASSERT_FALSE(has(servo, "stepperMaxSpeedMmS"));
+    TEST_ASSERT_TRUE(has(stepper, "stepperAccelMmS2"));
+    TEST_ASSERT_FALSE(has(stepper, "servoTraverseSpeedLeft"));
+    TEST_ASSERT_FALSE(has(manual, "motorMinSpeed"));
+    TEST_ASSERT_FALSE(has(manual, "motorDefaultSpeed"));
+    TEST_ASSERT_FALSE(has(manual, "motorMaxSpeed"));
+    // 分页：页 1 六项 + 页 2 五项（手动）；舵机/步进电动 7+7
+    int p1_servo = 0, p2_servo = 0, p1_manual = 0, p2_manual = 0;
+    for (auto *f : servo) (f->page == 1 ? p1_servo : p2_servo)++;
+    for (auto *f : manual) (f->page == 1 ? p1_manual : p2_manual)++;
+    TEST_ASSERT_EQUAL_INT(7, p1_servo);
+    TEST_ASSERT_EQUAL_INT(7, p2_servo);
+    TEST_ASSERT_EQUAL_INT(6, p1_manual);
+    TEST_ASSERT_EQUAL_INT(5, p2_manual);
+}
+
+static void test_w2a_value_rounding_and_width() {
+    // ValueEdit 提交舍入：round(v/step)*step，按 step 精度去浮点长尾
+    TEST_ASSERT_TRUE(std::fabs(ui::snapToStep(1.7500000001, 0.01) - 1.75) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::snapToStep(1.2349, 0.01) - 1.23) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::snapToStep(1.2351, 0.01) - 1.24) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::snapToStep(62.04, 0.1) - 62.0) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::clampToStep(100.4, 0, 100, 1) - 100.0) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::clampToStep(-5, 0, 100, 1) - 0.0) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::clampToStep(0.504, 0.5, 5.0, 0.01) - 0.50) < 1e-9);
+    // 宽度校验与联动左起始
+    TEST_ASSERT_FALSE(ui::widthMismatch(60.0, 2.0, 62.0));
+    TEST_ASSERT_TRUE(ui::widthMismatch(60.0, 4.0, 62.0));
+    TEST_ASSERT_TRUE(std::fabs(ui::autoLeftStart(62.0, 60.0) - 2.0) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::autoLeftStart(50.0, 60.0) - 0.0) < 1e-9);
+    TEST_ASSERT_TRUE(std::fabs(ui::autoLeftStart(200.0, 10.0) - 190.0) < 1e-9);
+}
+
+static void test_w2a_preset_model_states() {
+    ui::PresetModel m;
+    // 空
+    TEST_ASSERT_EQUAL_INT(0, m.count());
+    TEST_ASSERT_FALSE(m.full());
+    TEST_ASSERT_FALSE(m.hasSelectedPreset());
+    TEST_ASSERT_EQUAL_INT(3, m.focusCount());  // 保存/重命名/删除
+    TEST_ASSERT_EQUAL_INT(ui::PresetModel::SaveCheck::Ok, m.checkSave("P1"));
+    // 满 10 个
+    for (int i = 0; i < 10; i++) TEST_ASSERT_TRUE(m.addName("P" + std::to_string(i)));
+    TEST_ASSERT_TRUE(m.full());
+    TEST_ASSERT_EQUAL_INT(10, m.count());
+    TEST_ASSERT_FALSE(m.addName("NEW"));
+    TEST_ASSERT_EQUAL_INT(10, m.count());
+    TEST_ASSERT_EQUAL_INT(ui::PresetModel::SaveCheck::Full, m.checkSave("NEW"));
+    TEST_ASSERT_EQUAL_INT(ui::PresetModel::SaveCheck::Overwrite, m.checkSave("P3"));
+    // 焦点循环：10 预设 + 3 操作行
+    TEST_ASSERT_EQUAL_INT(13, m.focusCount());
+    m.setFocus(0);
+    m.moveFocus(-1);
+    TEST_ASSERT_EQUAL_INT(12, m.focus());  // 删除行
+    m.moveFocus(+1);
+    TEST_ASSERT_EQUAL_INT(0, m.focus());
+    TEST_ASSERT_TRUE(m.focusIsPreset());
+    TEST_ASSERT_EQUAL_INT(0, m.selectedPreset());
+    // 加载/删除（以设备 preset_list 刷新）：删中间项，选中不越界
+    m.setNames({"A", "B", "C"});
+    TEST_ASSERT_EQUAL_INT(3, m.count());
+    m.setFocus(1);
+    TEST_ASSERT_EQUAL_INT(1, m.selectedPreset());
+    TEST_ASSERT_TRUE(m.removeName("B"));
+    TEST_ASSERT_EQUAL_INT(2, m.count());
+    TEST_ASSERT_EQUAL_INT(1, m.selectedPreset());  // 指向 C
+    TEST_ASSERT_TRUE(m.removeName("C"));
+    TEST_ASSERT_EQUAL_INT(1, m.count());
+    TEST_ASSERT_EQUAL_INT(0, m.selectedPreset());
+    TEST_ASSERT_TRUE(m.removeName("A"));
+    TEST_ASSERT_EQUAL_INT(0, m.count());
+    TEST_ASSERT_FALSE(m.hasSelectedPreset());
+    // 重命名本地
+    m.setNames({"OLD", "X"});
+    m.renameLocal("OLD", "NEW");
+    TEST_ASSERT_TRUE(m.contains("NEW"));
+    TEST_ASSERT_FALSE(m.contains("OLD"));
+    // 重名覆盖
+    m.setNames({"A", "B"});
+    TEST_ASSERT_EQUAL_INT(ui::PresetModel::SaveCheck::Overwrite, m.checkSave("A"));
+    TEST_ASSERT_EQUAL_INT(ui::PresetModel::SaveCheck::Ok, m.checkSave("C"));
+}
+
+static void test_w2a_text_grid_input() {
+    ui::TextGridModel m;
+    TEST_ASSERT_EQUAL_INT(2, ui::TextGridModel::pageCount());
+    TEST_ASSERT_EQUAL_INT(24, ui::TextGridModel::validCellCount(0));
+    TEST_ASSERT_EQUAL_INT(16, ui::TextGridModel::validCellCount(1));
+    TEST_ASSERT_EQUAL_CHAR('A', ui::TextGridModel::cellChar(0, 0));
+    TEST_ASSERT_EQUAL_CHAR('X', ui::TextGridModel::cellChar(0, 23));
+    TEST_ASSERT_EQUAL_CHAR('Y', ui::TextGridModel::cellChar(1, 0));
+    TEST_ASSERT_EQUAL_CHAR(' ', ui::TextGridModel::cellChar(1, 15));
+    TEST_ASSERT_EQUAL_CHAR(0, ui::TextGridModel::cellChar(1, 16));
+    // 插入/删除
+    TEST_ASSERT_TRUE(m.empty());
+    TEST_ASSERT_TRUE(m.appendAscii('P'));
+    TEST_ASSERT_TRUE(m.appendAscii('L'));
+    TEST_ASSERT_TRUE(m.appendAscii('A'));
+    TEST_ASSERT_EQUAL_STRING("PLA", m.text().c_str());
+    TEST_ASSERT_EQUAL_INT(3, m.byteCount());
+    m.eraseLast();
+    TEST_ASSERT_EQUAL_STRING("PL", m.text().c_str());
+    // 31 字节上限
+    m.reset("");
+    for (int i = 0; i < 31; i++) TEST_ASSERT_TRUE(m.appendAscii('A'));
+    TEST_ASSERT_EQUAL_INT(31, m.byteCount());
+    TEST_ASSERT_FALSE(m.appendAscii('B'));
+    TEST_ASSERT_EQUAL_INT(31, m.byteCount());
+    TEST_ASSERT_TRUE(m.validName());
+    // 不可打印 ASCII 拒绝
+    ui::TextGridModel m2;
+    TEST_ASSERT_FALSE(m2.appendAscii('\n'));
+    TEST_ASSERT_FALSE(m2.appendAscii((char)0x80));
+    // 中文初始名（设备已有）：UTF-8 删除按码点，字节计数按字节
+    m2.reset("预设");
+    TEST_ASSERT_EQUAL_INT(6, m2.byteCount());
+    m2.eraseLast();
+    TEST_ASSERT_EQUAL_STRING("预", m2.text().c_str());
+    TEST_ASSERT_EQUAL_INT(3, m2.byteCount());
+    TEST_ASSERT_FALSE(m2.empty());
+    // 空名/超长校验
+    ui::TextGridModel m3;
+    TEST_ASSERT_FALSE(m3.validName());
+    m3.reset(std::string(32, 'A'));
+    TEST_ASSERT_FALSE(m3.validName());
+    TEST_ASSERT_EQUAL_INT(32, m3.byteCount());
+}
+
+static void test_w2a_settings_groups_and_keys() {
+    // 56 个 key 全覆盖（与 protocol_core 的 allConfigKeys 完全一致）
+    TEST_ASSERT_EQUAL_INT(56, (int)ui::settingFields().size());
+    std::set<std::string> fromDoc;
+    for (const auto &k : allConfigKeys()) fromDoc.insert(k);
+    TEST_ASSERT_EQUAL_INT(56, (int)fromDoc.size());
+    std::set<std::string> fromSettings;
+    for (const auto &f : ui::settingFields()) {
+        TEST_ASSERT_TRUE(fromSettings.insert(f.key).second);  // 无重复
+        TEST_ASSERT_TRUE(fromDoc.count(f.key) == 1);
+    }
+    TEST_ASSERT_EQUAL_INT(56, (int)fromSettings.size());
+    for (const auto &k : fromDoc) TEST_ASSERT_TRUE(fromSettings.count(k) == 1);
+
+    // 7 组：电机 6 / 排线执行器 2 / 舵机 8 / 步进 6 / 编码器 5 / 引脚 8 / 其它 21
+    TEST_ASSERT_EQUAL_INT(7, (int)ui::settingGroups().size());
+    int sum = 0;
+    for (const auto &g : ui::settingGroups()) {
+        int n = 0;
+        for (const auto &f : ui::settingFields())
+            if (f.group == g.id) n++;
+        TEST_ASSERT_EQUAL_INT(g.total, n);
+        sum += g.total;
+    }
+    TEST_ASSERT_EQUAL_INT(56, sum);
+    TEST_ASSERT_EQUAL_INT(6, ui::settingGroupTotal(ui::SG_Motor));
+    TEST_ASSERT_EQUAL_INT(2, ui::settingGroupTotal(ui::SG_Actuator));
+    TEST_ASSERT_EQUAL_INT(8, ui::settingGroupTotal(ui::SG_Servo));
+    TEST_ASSERT_EQUAL_INT(6, ui::settingGroupTotal(ui::SG_Stepper));
+    TEST_ASSERT_EQUAL_INT(5, ui::settingGroupTotal(ui::SG_Encoder));
+    TEST_ASSERT_EQUAL_INT(8, ui::settingGroupTotal(ui::SG_Pins));
+    TEST_ASSERT_EQUAL_INT(21, ui::settingGroupTotal(ui::SG_Other));
+
+    // 变体可见总数：舵机显示 50/56（隐藏步进 6），步进显示 48/56（隐藏舵机 8）
+    TEST_ASSERT_EQUAL_INT(50, ui::settingsVisibleCount(0));
+    TEST_ASSERT_EQUAL_INT(6, ui::settingsHiddenCount(0));
+    TEST_ASSERT_EQUAL_INT(48, ui::settingsVisibleCount(1));
+    TEST_ASSERT_EQUAL_INT(8, ui::settingsHiddenCount(1));
+    // 根页 6 分组 + 校准 = 7 行；舵机/步进组按变体出现
+    auto root0 = ui::settingsRootGroupIds(0);
+    auto root1 = ui::settingsRootGroupIds(1);
+    TEST_ASSERT_EQUAL_INT(6, (int)root0.size());
+    TEST_ASSERT_EQUAL_INT(6, (int)root1.size());
+    TEST_ASSERT_EQUAL_INT(ui::SG_Servo, root0[2]);
+    TEST_ASSERT_EQUAL_INT(ui::SG_Stepper, root1[2]);
+    // 高级折叠：默认折叠，展开后高级项紧跟
+    proto::ParamMap cfg;
+    cfg["autoStopMode"] = 0;
+    TEST_ASSERT_EQUAL_INT(6, (int)ui::settingGroupRows(ui::SG_Motor, cfg, 0, false).size());  // 5 + 折叠行
+    TEST_ASSERT_EQUAL_INT(7, (int)ui::settingGroupRows(ui::SG_Motor, cfg, 0, true).size());   // +1 高级
+    TEST_ASSERT_EQUAL_INT(1, (int)ui::settingGroupRows(ui::SG_Pins, cfg, 0, false).size());  // 仅折叠行
+    TEST_ASSERT_EQUAL_INT(9, (int)ui::settingGroupRows(ui::SG_Pins, cfg, 0, true).size());  // 折叠行 + 8 项
+    // 其它组：基础 13（含 target* 按 autoStopMode 过滤：mode=0 → 11？见下）+ 折叠行 + 恢复出厂
+    // autoStopMode=0 时 targetLengthM/targetTurns 都不显示 → 基础 11
+    TEST_ASSERT_EQUAL_INT(11 + 1 + 1, (int)ui::settingGroupRows(ui::SG_Other, cfg, 0, false).size());
+    cfg["autoStopMode"] = 1;
+    TEST_ASSERT_EQUAL_INT(12 + 1 + 1, (int)ui::settingGroupRows(ui::SG_Other, cfg, 0, false).size());
+    cfg["autoStopMode"] = 2;
+    TEST_ASSERT_EQUAL_INT(12 + 1 + 1, (int)ui::settingGroupRows(ui::SG_Other, cfg, 0, false).size());
+    TEST_ASSERT_EQUAL_INT(12 + 1 + 8 + 1, (int)ui::settingGroupRows(ui::SG_Other, cfg, 0, true).size());
+    // 枚举/布尔字段选项数
+    TEST_ASSERT_EQUAL_INT(3, ui::findSettingField("autoStopMode")->enumCount);
+    TEST_ASSERT_EQUAL_INT(2, ui::findSettingField("driveMode")->enumCount);
+    TEST_ASSERT_TRUE(ui::findSettingField("wifiDisconnectStop")->type == ui::SettingType::Bool);
+    TEST_ASSERT_TRUE(ui::findSettingField("spoolHasCardboard")->type == ui::SettingType::Bool);
+    // 全 56 项两变体 + 两种 autoStop 模式均可达
+    std::set<std::string> reachable;
+    for (int td = 0; td <= 1; td++) {
+        for (int mode = 0; mode <= 2; mode++) {
+            proto::ParamMap c;
+            c["autoStopMode"] = (float)mode;
+            for (const auto &g : ui::settingGroups())
+                for (auto *f : ui::visibleSettingFields(g.id, c, td, true))
+                    reachable.insert(f->key);
+        }
+    }
+    TEST_ASSERT_EQUAL_INT(56, (int)reachable.size());
+}
+
 // ---------------------------------------------------------------------------
 int main(int, char **) {
     UNITY_BEGIN();
@@ -546,5 +806,10 @@ int main(int, char **) {
     RUN_TEST(test_button_short_and_long);
     RUN_TEST(test_numeric_editor_step_and_clamp);
     RUN_TEST(test_numeric_editor_acceleration);
+    RUN_TEST(test_w2a_param_fields_and_variants);
+    RUN_TEST(test_w2a_value_rounding_and_width);
+    RUN_TEST(test_w2a_preset_model_states);
+    RUN_TEST(test_w2a_text_grid_input);
+    RUN_TEST(test_w2a_settings_groups_and_keys);
     return UNITY_END();
 }

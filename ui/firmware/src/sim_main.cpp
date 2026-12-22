@@ -46,6 +46,30 @@ const char *kCannedStatusNoBatt =
     "\"licensed\":true,\"expiry\":\"\",\"fw_version\":\"1.3.0\",\"hw_variant\":\"servo\","
     "\"traverse_drive\":0,\"ota_msg\":\"\",\"ota_seq\":0,\"srv_license\":\"\"}";
 
+// W2a 截图用配置（字段与 CONFIG-KEYS 一致；缺项由页面元数据默认值兜底显示）
+const char *kCannedParams =
+    "{\"type\":\"params\",\"params\":{\"filamentDiameter\":1.75,"
+    "\"spoolOuterDiameter\":200.0,\"spoolWidth\":60.0,"
+    "\"spoolHasCardboard\":1,\"spoolCoreDiaWithCard\":87.0,"
+    "\"spoolCoreDiaNoCard\":81.5,\"motorMinSpeed\":20,"
+    "\"motorDefaultSpeed\":100,\"motorMaxSpeed\":100,"
+    "\"motorDriver\":0,\"motorSoftStartMs\":1000,"
+    "\"driveMode\":0,\"traverseLeftStart\":2.0,"
+    "\"traverseRightEnd\":62.0,\"traverseDistPerRev\":1.75,"
+    "\"servoTraverseSpeedRight\":45.0,\"servoTraverseSpeedLeft\":45.0,"
+    "\"servoStopPulse\":1500,\"servoLeftPulse\":500,\"servoRightPulse\":2500,"
+    "\"servoHomePulse\":500,\"servoPulseMin\":500,\"servoPulseMax\":2500,"
+    "\"traverseDrive\":0,\"traverseGearRatio\":3.0,"
+    "\"stepperMaxSpeedMmS\":40.0,\"stepperAccelMmS2\":2000.0,"
+    "\"traverseEncoder\":1,\"encGearRatio\":1.0,\"encMmPerRev\":0.0,"
+    "\"calIntervalRounds\":3,\"autoStopMode\":0,\"targetLengthM\":0.0,"
+    "\"targetTurns\":0,\"leadScrewPitch\":22.0,\"travelRangeMm\":62.0,"
+    "\"fullLoadWarnPct\":95,\"statusReportIntervalMs\":500,"
+    "\"wifiDisconnectStop\":0}}";
+
+const char *kCannedPresetList =
+    "{\"type\":\"preset_list\",\"presets\":[\"PLA 1kg\",\"PETG 500g\",\"低速备用\"]}";
+
 std::string g_ssidName = "ESP-Winder";
 
 struct SimRunner {
@@ -180,9 +204,64 @@ int runSnapshot(const std::string &dir) {
     // 顺带验证菜单命令（Stop）：回主页 → 菜单 → 停止
     sim.app.handle(ui::InputEvent::Back);  // 取消编辑回主页
     sim.settle();
-    sim.press();  // 打开菜单（焦点默认在主操作? 见下：菜单页选中第一项）
+    sim.press();
     sim.settle();
     std::printf("[sim] menu page open=%d\n", sim.app.menuOpen() ? 1 : 0);
+
+    // ---- W2a 截图：③ 参数编辑 / ④ 预设 + 命名 / ⑤ 设置 + 电机组 ----
+    lv_obj_clean(lv_screen_active());
+    simhal::tick(5);
+    lv_obj_update_layout(lv_screen_active());
+    SimRunner w2;
+    w2.setup(true);
+    w2.connectToMock();
+    w2.mock.injectLine(kCannedParams);
+    w2.mock.injectLine(kCannedPresetList);
+    w2.client.loop(w2.now);
+    w2.advance(10);
+    w2.client.loop(w2.now);
+    if (!w2.app.configLoaded()) {
+        std::fprintf(stderr, "[sim] expected params loaded\n");
+        return 11;
+    }
+    // 03 参数编辑（舵机电动 14 项，页 1/2，选中线径）
+    w2.app.showParams();
+    if (!w2.snapshot(dir, "w2a-03-params")) return 12;
+    // 03b 数值编辑态（线径 1.75 高亮百分位）
+    w2.app.handle(ui::InputEvent::Press);
+    w2.settle();
+    if (w2.app.page() != ui::UiApp::PageKind::ValueEdit) {
+        std::fprintf(stderr, "[sim] expected param value edit page\n");
+        return 13;
+    }
+    if (!w2.snapshot(dir, "w2a-03b-params-editing")) return 14;
+    w2.app.handle(ui::InputEvent::Back);  // 取消回参数页
+    w2.settle();
+    // 04 预设（摘要 + 3 预设 + 保存/重命名/删除）
+    w2.app.showPresets();
+    if (!w2.snapshot(dir, "w2a-04-presets")) return 15;
+    // 04b 预设命名（6x4 字符网格，13/31 字节）
+    w2.app.presetsPage().model().setFocus(w2.app.presetsPage().model().actionSave());
+    w2.app.handle(ui::InputEvent::Press);  // 保存当前配置… -> 进入命名
+    w2.settle();
+    if (w2.app.page() != ui::UiApp::PageKind::TextInput) {
+        std::fprintf(stderr, "[sim] expected text input page\n");
+        return 16;
+    }
+    w2.app.textInputPage().open("PLA 1kg 200mm");
+    w2.app.textInputPage().setCursor(15);  // 选中 P
+    w2.app.handle(ui::InputEvent::RotateLeft);
+    w2.app.handle(ui::InputEvent::RotateRight);
+    w2.settle();
+    if (!w2.snapshot(dir, "w2a-04b-preset-name")) return 17;
+    w2.app.handle(ui::InputEvent::Back);  // 取消命名回预设
+    w2.settle();
+    // 05 设置根页（舵机变体 50/56 项，7 行）
+    w2.app.showSettingsRoot();
+    if (!w2.snapshot(dir, "w2a-05-settings")) return 18;
+    // 05b 电机组（5 基础项 + 高级折叠行）
+    w2.app.showSettingsGroup(ui::SG_Motor);
+    if (!w2.snapshot(dir, "w2a-05b-settings-motor")) return 19;
     return 0;
 }
 

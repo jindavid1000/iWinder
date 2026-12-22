@@ -77,7 +77,9 @@ void ValueEditView::open(const char *field_label, double value, double min, doub
     editor_.configure(value, min, max, step, 10.0, 8, 400);
     lv_label_set_text(field_, label_.c_str());
     char buf[96];
-    std::snprintf(buf, sizeof(buf), str::w1::kOriginalFmt, editor_.format(decimals_).c_str());
+    char fixed[48];
+    std::snprintf(fixed, sizeof(fixed), "%.*f", decimals_, editor_.value());
+    std::snprintf(buf, sizeof(buf), str::w1::kOriginalFmt, fixed);
     lv_label_set_text(original_, buf);
     std::snprintf(buf, sizeof(buf), str::w1::kRangeHintFmt,
                   proto::formatFloat(min_, 4).c_str(), proto::formatFloat(max_, 4).c_str(),
@@ -123,33 +125,23 @@ void ValueEditView::commit() {
 
 void ValueEditView::refresh() {
     if (!root_) return;
-    // 编辑位：按最近一次步进量级选十进制位（1→个位，10→十位，100→百位）；
-    // 初始（尚未旋转）用基础步进量级。
+    // 编辑位：按最近一次步进量级选十进制位（10^exp；固定小数位字符串中从右数 D+exp 位）
     double eff_step = editor_.lastStep();
-    int place = 0;
-    if (eff_step >= 99.5) place = 3;
-    else if (eff_step >= 9.95) place = 2;
-    else if (eff_step >= 0.995 && eff_step < 9.95) place = 1;
-
-    // 数字字符串（固定小数位）
-    std::string s = editor_.format(decimals_);
-    // 收集所有数字字符的位置（从左到右）
+    if (eff_step <= 0) eff_step = editor_.stepSize();
+    int exp = (int)std::lround(std::log10(eff_step));
+    int offset = decimals_ + exp;
+    // 固定小数位格式化（与字段 decimals 一致，不裁尾零）
+    char fbuf[48];
+    std::snprintf(fbuf, sizeof(fbuf), "%.*f", decimals_, editor_.value());
+    std::string s(fbuf);
     std::vector<int> digit_idx;
     for (int i = 0; i < (int)s.size(); i++) {
         if (s[i] >= '0' && s[i] <= '9') digit_idx.push_back(i);
     }
-    // place=0 个位 → 最后一个数字；place=1 十分位 → 倒数第二个数字；...
-    // 对整数步进，place 取“基础步进=1 → 个位 = 最后一位”；加速到 10 → 十位 = 倒数第二位
-    int place_from_base = 0;
-    double base = editor_.stepSize();
-    if (base >= 0.0995 && base < 0.995) place_from_base = 1;
-    else if (base >= 0.00995 && base < 0.0995) place_from_base = 2;
-    int hi_place = place_from_base + (eff_step > base * 1.5 ? 1 : 0);
-    if (eff_step >= base * 9.5) hi_place = place_from_base + 1;
-    if (eff_step >= base * 99.0) hi_place = place_from_base + 2;
-    int target_digit_pos = (int)digit_idx.size() - 1 - hi_place;
+    int target_digit_pos = (int)digit_idx.size() - 1 - offset;
     if (target_digit_pos < 0) target_digit_pos = 0;
-    if (target_digit_pos >= (int)digit_idx.size()) target_digit_pos = (int)digit_idx.size() - 1;
+    if (target_digit_pos >= (int)digit_idx.size())
+        target_digit_pos = (int)digit_idx.size() - 1;
 
     lv_obj_clean(value_row_);
     int di = 0;
