@@ -2,7 +2,7 @@
 
 ## 当前状态
 - 分支：`feature/local-ui`（固件/文档）；`feature/local-ui-pcb`（W3 板子，最后合回）
-- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → W4a 集成收尾 ✅ → W4b 只读复核 ✅ → W3 UI 板 PCB ✅ → **W4c 按 W4b 修阻断项与关键建议 ✅（2026-12-23，已推 feature/local-ui）** → 下一步 **W4d 文档同步** → W4e 复检
+- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → W4a 集成收尾 ✅ → W4b 只读复核 ✅ → W3 UI 板 PCB ✅ → W4c 按 W4b 修阻断项与关键建议 ✅ → **W4d 文档同步 + 分支收尾 ✅（2026-12-23，已合 origin/main 并推 feature/local-ui）** → 下一步 **W4e 只读复检 → 直接合 main**
 - 主控：**ESP32 DevKit V1 30pin（不是 ESP32-C3）**，引脚按 PLAN §2.2（VSPI：SCK 18 / MOSI 23 / CS 5 / DC 17 / RST 16 / BL 22；EC11 32/33/25；K1 26；蜂鸣器 27；预留 34/35）。
 
 ## 做到哪（W1，2026-12-22）
@@ -93,15 +93,33 @@
 | 14 | `14-screen-dim.png` | `w2-14-screen-dim.png` | sim 70% 黑遮罩近似；真机为 LEDC PWM ch6 背光 20%（内容不变，B-4） |
 | 15 | `15-screen-off.png` | `w2-15-screen-off.png` | 新补：全黑黑屏帧（视觉稿灰字标注不是设备 UI，按规格不绘制） |
 
-- 覆盖：**33/33 张 mockup 均有对应实拍截图（缺 0 张）**，另补 7 张断线/离线图 `w2-offline-*.png`。
+- 覆盖：**33/33 张 mockup 均有对应实拍截图（缺 0 张）**，另补 7 张断线/离线图 `w2-offline-*.png`。数字核对（W4d）：`docs/local-ui/screenshots/` 共 **40** 个 PNG（33 页面 + 7 离线 `w2-offline-*`）；`docs/local-ui/mockups/` 共 **34** 个 PNG（33 视觉稿表内逐行对应 + `fonts-specimen.png` 字样张）。
 - sim 局限说明：真机 WiFi 射频扫描/认证握手、背光 PWM 调暗与实屏 12/14px 可读性无法在 sim 验证——10/10b/11 用假 AP/内存连接/内存 profile 模拟，14 用遮罩近似调暗；这些需 W4b/上板实物复核（已列入 README 待补清单）。
 
 
-## 下一步（W4c 完成 → W4d 文档同步 → W4e 复检）
-- W4c 已完成并推 `origin/feature/local-ui`：B-1 LVGL CLIB+懒创建/销毁+原地更新+断言护栏+sim_heap 门禁；B-2 14px CJK+check_fonts 静态/运行时门禁+重出截图；B-3 菜单/连接页焦点保持+host 测试；B-4 LEDC PWM 背光 20%/0%；B-5 R_BL 文档统一；W4b §3 关键建议已按上面清单修复。
-- **W4d 文档同步**：根 `README.md` 增「UI 版本」一节、`.gitignore` 加 `ui/firmware/.pio/`、`ui/firmware/README.md` 重写/标过期、`docs/local-ui/CONFIG-KEYS.md` 范围与 `pinStepperEnable=255` 语义、README 剩余行为差异（§3-26/27/28/29/30/31 清单）逐条回写；补真机 pending 清单。
-- **W4e 复检**：按 W4b §2/§3/§5 复核 + 上板实测真机内存（`heap_caps_get_free_size` ≥40KB）、真 AP/真绕线器联调、背光 PWM 极性与亮度。
-- 等实物/打样后复核项见 `README.md` §13 待补清单。
+## 做到哪（W4d 文档同步 + 分支收尾，2026-12-23）
+- **根 `README.md`**：新增「自带 UI 版本（可选）· BETA」一节（是什么/硬件/固件/手册与视觉稿与截图链接/状态「硬件已复核可打样、固件模拟器与 host 校验通过，真机联调待做」），不写未验证估算。
+- **`ui/firmware/README.md`**：重写到 W4c 现状：PlatformIO 环境（`esp32`/`sim`/`sim_heap`/`native_test`）、LVGL 内存（`LV_STDLIB_CLIB` + 懒创建/销毁 + `LV_ASSERT_HANDLER` 重启 + `printMemory`/`lv_mem_monitor`）、背光 LEDC PWM ch6（100/20/0）、引脚表、测试与模拟器全命令、WiFi profile/NVS 与上电自动连已保存 TCP、目录结构、真机待验证清单。
+- **`docs/local-ui/` 同步**：`PLAN.md` 改正主控（DevKit V1 非 C3）/屏幕（8 pin、9.3mm、28×58×62）/R_BL 必焊/字体 12·14·16·20 且 CJK≥14px/LVGL 内存方案/真实阶段表/目录；`DECISIONS.md` 补 W2~W4a 与 W4d 决定（NVS profile、免 PR 直接合 main 等）；`CONFIG-KEYS.md` 分组/范围/页面与 `page_settings.h`/`page_params.h` 逐条对齐（新增「排线执行器」组、步进 6 项、`calIntervalRounds` 移出③、`pinStepperEnable=255` 语义）；用户手册校对 W4c 行为（LEDC 20%、K1 0.8s、取消 K1 3s 向导、自动连 TCP、密码字符集 93 字/4 页、首次保存需填 IP Toast「手动 IP」、UI 0.2.0、pin1 9.3mm、参数 14/11 项范围），「待补清单」收敛为 3 项；`TESTING.md`/`FONTS.md` 校对命令并补新门禁命令。
+- **分支收尾**：`git diff origin/main...HEAD` 仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/`（254 文件），无 `.pio/`、`node_modules`、`*.bak`、临时日志、`__pycache__`；`.gitignore` 补 `ui/firmware/.pio/`、`ui/firmware/.vscode/`、`__pycache__/`、`*.pyc`、`ui/tools/__pycache__/`；`docs/local-ui/REVIEW-2026-12-23.md` 等报告保留；`git merge origin/main`（ef82931，含 BETA 电池板）无冲突，已推 `origin/feature/local-ui`。
+- **门禁复核**：`check_charset.py --min-files 15` PASS（charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）；`check_fonts.py` PASS（36 文件 0 失败）；`protocol_conformance.py --check --defaults` PASS（命令 24 / key 56 / status 28 / 默认值 56）；`ui_probe.py` 命令与 11 场景有效。
+
+## 最终状态表
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| W0 | 规格冻结（UI-SPEC / PROTOCOL / CONFIG-KEYS / 33 张视觉稿） | ✅ |
+| W1 | 固件骨架（DevKit V1 + LVGL + 驱动 + 协议客户端 + 连接/主页） | ✅ |
+| W2a/W2b/WB | 全部页面、WiFi 向导、休眠/OTA 横幅、191 条文案并入、四档字库 | ✅ |
+| W3 | UI 板 PCB（DRC/bodyclear/silkcheck/verify 全过，Gerber/BOM/坐标/README） | ✅ |
+| W4a | 集成收尾（NVS profile 接通、校准入口、中文化、--flow-test、离线截图、手册写实） | ✅ |
+| W4b | 独立只读复核（`REVIEW-2026-12-23.md`，B-1~B-5 + 建议清单） | ✅ |
+| W4c | 修阻断项（CLIB+懒创建+sim_heap、14px CJK+check_fonts、焦点保持、LEDC PWM、R_BL 统一） | ✅ |
+| **W4d** | **文档同步 + 分支收尾（根 README/固件 README/PLAN/DECISIONS/CONFIG-KEYS/手册/PROGRESS/TESTING/FONTS；.gitignore；合 main）** | **✅** |
+| W4e | 只读复检 → 直接合 main（不开 PR、不 force） | ⏳ 下一步 |
+
+- 下一步：**W4e 只读复检**（按 W4b §2/§3/§5 复核 + 上板实测真机内存 `heap_caps_get_free_size` ≥40KB、真 AP/真绕线器联调、背光 PWM 极性与亮度）→ 通过后直接合 main。
+- 等实物/打样/真绕线器复核项见 `README.md` §13 待补清单（3 项）。
 
 ## 附：W2 接手的接口（历史记录）
 - 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。

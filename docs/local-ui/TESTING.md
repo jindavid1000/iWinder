@@ -217,6 +217,8 @@ python3 ui/tools/ui_probe.py --only slow_link,paused
 python3 ui/tools/ui_probe.py --no-cli-checks
 ```
 
+> W4d 复核（2026-12-23）复跑通过：`OK: 场景 11/11 全部通过，CLI 故障注入检查通过`（含 `--delay-cmd-ms` / `--drop-after` / `--record`）。
+
 实测输出（2026-12-22，macOS Python 3.9.6）：
 
 ```
@@ -279,8 +281,10 @@ print(c.recvfrom(128))
 # 重新生成下表并检查（默认同时更新本文件第 7 节；--stdout 只打印；--check 只检查不写文件）
 python3 ui/tools/protocol_conformance.py
 python3 ui/tools/protocol_conformance.py --defaults   # 显式校验 config.h 默认值/范围
-python3 ui/tools/protocol_conformance.py --check
+python3 ui/tools/protocol_conformance.py --check --defaults   # 只检查不写文件 + 默认值/范围校验（W4d 复跑 PASS）
 ```
+
+> W4d 复核（2026-12-23）：`protocol_conformance.py --check --defaults` → **PASS**（命令 24、配置 key 56、status 字段 28、config.h 默认值/范围 56/56）。相关字体/缺字门禁：`check_charset.py --min-files 15`（PASS：charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）、`check_fonts.py`（PASS：36 文件 0 失败）、`gen_font.py --scan`（重扫并重生成字库）均有效。
 
 脚本用正则 + 花括号匹配从 `esp32/src/protocol.cpp` 抽取：
 

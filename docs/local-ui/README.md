@@ -2,7 +2,9 @@
 
 > 适用分支：`feature/local-ui`。UI 固件工程在 `ui/firmware/`；协议/测试见 `docs/local-ui/CONFIG-KEYS.md`、`TESTING.md`；页面规格见 `UI-SPEC.md`；视觉稿在 `docs/local-ui/mockups/`；UI 板 Gerber 在 `docs/pcb/ui-board/client-out/ui-board-gerber.zip`（板子/BOM 文档在 `docs/pcb/ui-board/`）。
 >
-> 本文引脚/针脚照 `docs/local-ui/PLAN.md` §2.1 / §2.2 与 `docs/local-ui/display/2.0寸-机械图与引脚.png` 抄录；固件与页面行为对照 W4a 实际实现，只剩等实物/打样复核项列在文末「待补清单」。
+> **版本日期：2026-12-23（W4c 实现 / W4d 文档同步；固件 `UI_VERSION` = `0.2.0`）**。
+>
+> 本文引脚/针脚照 `docs/local-ui/PLAN.md` §2.1 / §2.2 与 `docs/local-ui/display/2.0寸-机械图与引脚.png` 抄录；固件与页面行为对照 W4c 实际实现，只剩等实物/打样/真机联调复核项列在文末「待补清单」。
 
 ---
 
@@ -78,7 +80,7 @@ UI 板自己**不带电源**，从绕线器现有 5V 取电，拉两根线到 UI
 | 5 | 接 5V 电源线到 UI 板 J1 | 从帽板 J5 或扩展板 J1.3 取 5V + GND；**先量电压和极性再插** |
 | 6 | 上电前自检 | 万用表查 5V 对 GND 不短路、3V3 对 GND 不短路、正负没接反 |
 
-> 屏幕孔距/排针位置已按图纸更正为 **28.00 × 58.00、Ø2.5**；图纸是位图，最终以下单前/装配前**实物卡尺**为准（pin1 距模块左边约 2.8 mm，排孔行距上边约 5.4 mm）。
+> 屏幕孔距/排针位置已按图纸更正为 **28.00 × 58.00、Ø2.5**；图纸是位图，最终以下单前/装配前**实物卡尺**为准（pin1 距模块左边 **9.3 mm**，排孔行距上边约 5.4 mm）。
 
 ### 3.2 引脚对照表（严格照 PLAN §2.2）
 
@@ -148,7 +150,7 @@ UI 板自己**不带电源**，从绕线器现有 5V 取电，拉两根线到 UI
 | 模块 PCB | **37.10 (W) × 62.00 (H) mm**，PCB 厚 1.20 ± 0.1，总厚 2.20 ± 0.10（SMD 区在后） |
 | 可视区 AA | 30.6 (W) × 40.8 (H) mm |
 | 安装孔 | 4 × **Ø2.5**（用 **M2.5** 螺丝），孔距 **28.00 (W) × 58.00 (H) mm** |
-| 排针 | **1×8，2.54**（2.54×7 = 17.78），在模块**上边**；从左到右 GND VCC SCL SDA RST DC CS BL；pin1 距模块左边约 2.8 mm |
+| 排针 | **1×8，2.54**（2.54×7 = 17.78），在模块**上边**；从左到右 GND VCC SCL SDA RST DC CS BL；pin1 距模块左边 **9.3 mm** |
 | 背光窗口 BL | 高 51.20 mm |
 | 点距 | 0.1275 (W) × 0.1275 (H) mm |
 
@@ -180,7 +182,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 绕线器默认热点是 **`ESP-Winder`**，**默认无密码**（`esp32/src/comms.cpp` 的 `WiFi.softAP("ESP-Winder")`）。UI 板不靠重新编译改 WiFi：
 
-1. 首次上电（UI 板 NVS 里没有已保存的绕线器 profile/凭据）会自动进入 **WiFi 设置向导**（§7）：选 AP → 字符网格输密码 → 连接（15s 超时）→ 保存 WiFi 凭据与绕线器 profile（`ip:port`）。
+1. 首次上电（UI 板 NVS 里没有已保存的绕线器 profile/凭据）会自动进入 **WiFi 设置向导**（§7）：选 AP → 字符网格输密码 → 连接（15s 超时）→ 保存 WiFi 凭据与绕线器 profile（`ip:port`）。**首次「保存当前」必须已有绕线器 IP**（UDP 发现或连接页手动输入得到）：未拿到 IP 时固件**不会默认写 192.168.4.1**，而是 Toast「手动 IP」引导用户等待发现或去连接页手动填 IP 后再保存。
 2. 以后改 WiFi/切绕线器：菜单「WiFi 设置」重进向导；切换/删除 profile 后固件调用 `WifiClient::reconfigure()` 立即重连新 WiFi 并同步新的绕线器 `ip:port`。
 3. 已保存配置存在 UI 板自己的 NVS（Preferences 命名空间 `uiwifi`：`creds` 最多 5 条、`profiles` 最多 8 条）；启动时 `main.cpp` 读取**活动 profile** 的 SSID/密码/ip/port，没有就自动进向导。
 
@@ -236,7 +238,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 按压 EC11（短按 <1s） | 进入 / 确认 / 执行当前选中项；数值/枚举编辑=提交并发送；确认框=执行当前选项 |
 | **K1 短按** | 返回上一页；编辑态=取消并恢复旧值；对话框/命名输入=取消退出；主页=无操作（不退出） |
 | **K1 长按约 0.8s** | **急停**：任何页面、任何编辑态/对话框都优先；已连接立即发 `{"cmd":"stop"}`，丢弃未提交编辑、关闭弹窗、回主页，Toast「已急停」；未连接 Toast「未连接，无法急停」（驱动 `encoder.cpp` 长按阈值 800ms，文档旧写 ≥1s 统一改为 0.8s；不设 3s WiFi 向导入口，避免误触急停，向导从菜单第 7 项进入） |
-| 10 秒无操作 | 可选 `UI_IDLE_RETURN_MS=10000`（默认开启）：任意页 10s 无操作 → 丢弃未提交编辑/弹窗、回主页；正在标定/运行不受影响；可用编译开关关闭 |
+| 10 秒无操作 | 固定 `idle_return_ms_=10000`（无编译开关）：任何页（主页除外，WiFi 向导排除）10s 无操作 → 丢弃未提交编辑/弹窗、回主页；正在标定/运行不受影响 |
 | 休眠菜单 | 菜单页第 8 项「休眠 30 秒 / 休眠 1 分钟 / 休眠 3 分钟 / 休眠 关闭」（旋转档位即保存到 NVS），详见 §8 |
 
 > 断线时所有需要下发的操作（启动/停止/改参/预设/标定）置灰或按压 Toast「未连接」，不乐观改界面。
@@ -258,13 +260,14 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
      │    ├─ ⑤ 设置 ──▶ ⑥ 校准 / 恢复出厂设置
      │    ├─ ⑥ 校准
      │    ├─ ⑦ 关于
-     │    └─ ① 连接设备
+     │    ├─ ① 连接设备 / ⑧ WiFi 设置向导（菜单第 7 项）
+     │    └─ ⑨ 休眠档位（菜单第 8 项）/ 返回主页（第 9 项）
      └─ K1 短按：子页逐级返回
 ```
 
 ### 6.4 各页面怎么操作
 
-> 页面细则以 `docs/local-ui/UI-SPEC.md`（v2）为准；下面是对照实际固件（W4a）的使用说明。
+> 页面细则以 `docs/local-ui/UI-SPEC.md`（v2）为准；下面是对照实际固件（W4c）的使用说明。
 
 #### ① 连接设备
 
@@ -295,20 +298,21 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 页 | 项（key） | 显示/范围 |
 | --- | --- | --- |
 | 1 | 线径 `filamentDiameter` | `1.75 mm`，步 0.01，0.50–5.00 |
-| 1 | 料盘外径 `spoolOuterDiameter` | `200.0 mm`，步 0.1，50–400 |
-| 1 | 料盘宽度 `spoolWidth` | `60.0 mm`，步 0.1，10–200 |
+| 1 | 料盘外径 `spoolOuterDiameter` | `200.0 mm`，步 0.1，10–500 |
+| 1 | 料盘宽度 `spoolWidth` | `60.0 mm`，步 0.1，1–500 |
 | 1 | 有纸筒 `spoolHasCardboard` | 开/关 |
-| 1 | 有纸筒芯径 `spoolCoreDiaWithCard` | `87.0 mm`，步 0.1，10–300 |
-| 1 | 无纸筒芯径 `spoolCoreDiaNoCard` | `81.5 mm`，步 0.1，10–300 |
+| 1 | 有纸筒芯径 `spoolCoreDiaWithCard` | `87.0 mm`，步 0.1，1–400 |
+| 1 | 无纸筒芯径 `spoolCoreDiaNoCard` | `81.5 mm`，步 0.1，1–400 |
 | 1 | 最低速度 `motorMinSpeed` | `20 %`，步 1，0–100 |
 | 2 | 默认速度 `motorDefaultSpeed` | `100 %`，步 1，0–100 |
 | 2 | 最高速度 `motorMaxSpeed` | `100 %`，步 1，0–100 |
-| 2 | 左起始位置 `traverseLeftStart` | `2.0 mm`，步 0.1，0–200 |
-| 2 | 右终止位置 `traverseRightEnd` | `62.0 mm`，步 0.1，0–200 |
-| 2 | 单圈移动距离 `traverseDistPerRev` | `1.75 mm`，步 0.01，0.1–10 |
-| 2 | 校准间隔 `calIntervalRounds` | `3 来回`，步 1，1–99 |
-| 2 | 舵机左右行速度（仅舵机变体） | `servoTraverseSpeedRight/Left`，`mm/s`，步 0.1，0–200 |
-| 2 | 步进满速/加减速（仅步进变体） | `stepperMaxSpeedMmS` / `stepperAccelMmS2`，`mm/s` / `mm/s2` |
+| 2 | 左起始位置 `traverseLeftStart` | `2.0 mm`，步 0.1，0–500 |
+| 2 | 右终止位置 `traverseRightEnd` | `62.0 mm`，步 0.1，0–500 |
+| 2 | 单圈移动距离 `traverseDistPerRev` | `1.75 mm`，步 0.01，0.1–50 |
+| 2 | 舵机左右行速度（仅舵机变体） | `servoTraverseSpeedRight/Left`，`mm/s`，步 0.1，0–500 |
+| 2 | 步进满速/加减速（仅步进变体） | `stepperMaxSpeedMmS`（0.1–500 `mm/s`）/ `stepperAccelMmS2`（1–100000 `mm/s2`） |
+
+> 校准间隔 `calIntervalRounds`（0–255）不在参数编辑页，在设置·其它（运动）里改（③ 参数页已按 W4c 实际 16 字段定义：舵机/步进电动 14 项、手动 11 项）。范围已按 `page_params.h` / `page_settings.h` 与 `config.h` 对齐。
 
 > 手动模式（`driveMode=1`）隐藏电机速度 3 项（`motorMinSpeed/DefaultSpeed/MaxSpeed`），共 11 项。
 
@@ -321,7 +325,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 列表 | 显示已保存预设（最多 10 组，空时提示「暂无预设（0/10）」）；顶部显示当前配置摘要 |
 | 加载 | 选中预设按压 → 确认框 → `load_preset`；成功后刷新参数并 Toast |
 | 保存当前配置 | 选「保存当前配置…」→ 字符网格输入名称（ASCII，最多 31 字节）→ `save_preset`；重名确认覆盖；满 10 组提示先删除 |
-| 重命名所选 | 需先选中一个预设 → 输入新名 → 依次 `load_preset(旧)` → `save_preset(新)` → `delete_preset(旧)`；任一步失败中止并重同步 |
+| 重命名所选 | 需先选中一个预设 → 输入新名 → 依次 `load_preset(旧)` → `save_preset(新)` → `delete_preset(旧)`；任一步失败中止并重同步。**满 10 组时无法重命名**（设备没有 rename 命令，先提示「预设已满」，需先删一组） |
 | 删除所选 | 确认框 → `delete_preset`；成功后刷新列表 |
 
 > 命名输入：6 列 × 4 行字符网格，共 2 页（第 1 页 `A–X`；第 2 页 `Y–Z 0–9 - _ . 空格`，另加删除/完成/上下页），页脚显示「第 1/2 页」；旋转移动光标、按压输入/执行；**只支持 ASCII，最多 31 字节，不支持中文名**。
@@ -367,17 +371,17 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 ## 7. WiFi 设置向导
 
-入口：首次上电（NVS 中没有「有效 profile + 对应 WiFi 凭据」）自动进入；也可从菜单「WiFi 设置」进入（运行时菜单入口在电机运动中禁止，提示先停止）。
+入口：首次上电（NVS 中没有「有效 profile + 对应 WiFi 凭据」）自动进入；也可从菜单**第 7 项**「WiFi 设置」进入（电机运动中禁止，提示先停止）。**没有 K1 长按 3s 进向导**（K1 长按统一是约 0.8s 急停，避免误触）。
 
 5 步流程（标题右显示 `1/5`…`5/5`）：
 
 | 步 | 页面 | 操作 |
 | --- | --- | --- |
 | 1 | 扫描 WiFi | 列出扫描到的 AP（按信号强弱排序，显示加密/开放）＋末行「重新扫描」；旋转选择、按压进入 |
-| 2 | 密码输入 | 6 列 × 4 行 ASCII 字符网格多页（a–z/A–Z/0–9/标点符号/空格，每页 24 格，含 删除/完成/上页/下页/显示）；密码用 `*` 掩码，可按「显示」切换明文；上限 63 字节，不能为空；按压「完成」提交 |
+| 2 | 密码输入 | 6 列 × 4 行 ASCII 字符网格多页（每页 24 格，含 删除/完成/上页/下页/显示），字符集 = `a–z`(26) + `A–Z`(26) + `0–9`(10) + 标点 `!@#$%^&*()-_=+[]{};:',.<>/?\|`~"` + **空格**（共 93 字符、4 页；空格格显示为「空格」与 `_` 区分；`"` `~` 反引号已补齐）；密码用 `*` 掩码，可按「显示」切换明文；上限 63 字节，不能为空；按压「完成」提交 |
 | 3 | 连接中 | `WiFi.begin` 连接，最多等 15 秒；K1 取消返回密码页 |
 | 4 | 结果 | 成功：显示已连接 SSID + 本机 IP，自动把该 WiFi 凭据存到 NVS（`uiwifi/creds`，最多 5 条），按压「下一步：查找绕线器」进第 5 步；失败：显示原因（密码错误/认证失败、找不到 WiFi、15s 超时），可选「重试 / 重输密码 / 重新扫描」 |
-| 5 | 选择绕线器 | 列出已保存的绕线器 profile（`uiwifi/profiles`，最多 8 条，显示「当前/切换」）；按「切换」弹确认框，确认后保存活动 profile 并回主页（Toast「已保存绕线器」）；底部动作行：保存为绕线器… / 添加绕线器… / 删除；删除活动 profile 后自动选剩余第一台，列表空则清空活动项 |
+| 5 | 选择绕线器 | 列出已保存的绕线器 profile（`uiwifi/profiles`，最多 8 条，显示「当前/切换」）；按「切换」弹确认框，确认后保存活动 profile 并回主页（Toast「已保存绕线器」）；底部动作行：保存为绕线器… / 添加绕线器… / 删除；删除活动 profile 后自动选剩余第一台，列表空则清空活动项。**首次保存当前需要已有绕线器 IP**：无 endpoint 时保存动作不落盘并 Toast「手动 IP」提醒（不默认写 `192.168.4.1`）；待 UDP 发现或去连接页手动输入 IP 后再保存 |
 
 - **NVS profile 实际行为（W4a 接通）**：ESP 启动时 `main.cpp` 调 `ui::wifiWizardActiveProfile()` 从 `Preferences("uiwifi")` 读活动绕线器 profile，得到 `{wifi_ssid, wifi_password, ip, port}`；有则 `WifiClient::configure()` + `begin()` 连该 WiFi，并把 `ip:port` 带入连接页「最近连接」；**没有就保持未连并由 UiApp 自动进入向导**。
 - **向导选/切换/删除 profile 后**：`WifiClient::reconfigure(ssid, password)` 按新凭据立即重连（不直接 `WiFi.begin` 与状态机竞争）；活动 endpoint 变化时同步重配 TCP 客户端目标。
@@ -450,24 +454,25 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 ```text
 feature/local-ui
-├── ui/firmware/                 PlatformIO 工程（W4a 完成：全部页面 + 向导 + 休眠/OTA 横幅）
-│   ├── platformio.ini           [env:esp32] 真机 / [env:sim] SDL 模拟器 / [env:native_test] host 测试
-│   ├── include/lv_conf.h        LVGL 9 配置
+├── ui/firmware/                 PlatformIO 工程（W4c 完成：全部页面 + 向导 + 休眠/OTA 横幅）
+│   ├── platformio.ini           [env:esp32] 真机 / [env:sim] SDL 模拟器 / [env:sim_heap] 固定池内存门禁 / [env:native_test] host 测试
+│   ├── include/lv_conf.h        LVGL 9 配置（ESP：LV_STDLIB_CLIB 堆 + assert hook；sim：SDL；sim_heap：builtin 48KB）
 │   ├── src/
-│   │   ├── main.cpp             入口：屏幕/LVGL、EC11/K1、NVS 读活动 profile→WiFi、UDP 发现、TCP 客户端
-│   │   ├── ui_config.h          WiFi 默认宏/端口/版本（见 §4.2）
-│   │   ├── drivers/             board_pins.h、display_st7789、encoder、buzzer
-│   │   ├── net/                 wifi_client、device_discovery、esp_tcp_transport、mock_transport
+│   │   ├── main.cpp             入口：屏幕/LVGL、EC11/K1、NVS 读活动 profile→WiFi、自动连已保存 TCP、发现、TCP、背光回调
+│   │   ├── sim_main.cpp         模拟器入口（--snapshot/--bench/--flow-test/--sleep-test/--font-test/--heap-test/--host）
+│   │   ├── ui_config.h          WiFi 默认宏/端口/版本 UI_VERSION="0.2.0"（见 §4.2）
+│   │   ├── drivers/             board_pins.h、display_st7789（LEDC ch6）、encoder、buzzer
+│   │   ├── net/                 wifi_client、device_discovery、esp_tcp_transport、posix_transport、mock_transport
 │   │   ├── protocol/            client、reconnect、protocol_core
-│   │   ├── ui/                  ui_app、page_connect/control/params/presets/settings/textinput/calibration/about/wifi_wizard、list_view、value_edit、numeric_edit_core、status_bar、theme、strings.h、fonts/
+│   │   ├── ui/                  ui_app、page_connect/control/params/presets/settings/textinput/calibration/about/wifi_wizard/todo、list_view、value_edit、numeric_edit_core、status_bar、theme、strings.h（623 条）、fonts/（12/14/16/20）
 │   │   └── platform/            sim_hal（模拟器）
 │   ├── test/test_core/          host 单元测试（30 用例）
-│   └── tools/                   gen_font.py、check_charset.py、charset.txt（中文字库生成/校验）
+│   └── tools/                   gen_font.py、charset.txt（1093 字）、check_charset.py、check_fonts.py
 ├── ui/tools/                    mock_winder.py、ui_probe.py、scenarios/*.json、protocol_conformance.py
-├── docs/local-ui/               PLAN/DECISIONS/PROGRESS/UI-SPEC/CONFIG-KEYS/TESTING/FONTS/README
+├── docs/local-ui/               PLAN/DECISIONS/PROGRESS/UI-SPEC/CONFIG-KEYS/TESTING/FONTS/README/REVIEW-2026-12-23
 │   ├── display/                 屏幕厂商资料、机械图与引脚
 │   ├── mockups/                 33 张 720×960 页面视觉稿 + fonts-specimen.png
-│   └── screenshots/             模拟器截图 w2-*（33 张页面 + 7 张断线/离线）
+│   └── screenshots/             40 张模拟器截图（w2-* 33 张页面 + 7 张断线/离线）
 └── docs/pcb/ui-board/           W3：UI 板原理图脚本、布局、门禁、Gerber（client-out/ui-board-gerber.zip）、BOM、README
 ```
 
@@ -491,14 +496,26 @@ cd ui/firmware
 pio run -e esp32
 pio run -e esp32 -t upload
 
-# SDL 模拟器（macOS，sdl2-compat；W1/W2 产出截图到 docs/local-ui/screenshots/）
+# SDL 模拟器（macOS，sdl2-compat）
 pio run -e sim
+.pio/build/sim/program --snapshot ../../docs/local-ui/screenshots   # 重出 40 张截图
+.pio/build/sim/program --bench / --sleep-test / --flow-test / --font-test
 
-# host 单元测试（协议解析/重连/编码器/数值编辑/页面核心）
+# 固定池内存门禁（W4c B-1 回归）
+pio run -e sim_heap
+.pio/build/sim_heap/program --heap-test
+
+# host 单元测试（30 条：协议解析/重连/编码器/数值编辑/页面核心）
 pio test -e native_test
 
-# 重新生成中文字库（改了 strings.h 之后；扫描用字 -> charset.txt -> 生成字库）
-python3 ui/firmware/tools/gen_font.py --scan
+# 字体/文案门禁（仓库根执行）
+python3 ui/firmware/tools/gen_font.py --scan          # 重扫用字并重生成四档字库
+python3 ui/firmware/tools/check_charset.py --min-files 15   # 缺字校验（PASS）
+python3 ui/firmware/tools/check_fonts.py              # CJK 不得绑定 12px 静态检查（可加 --run 跑 --font-test）
+
+# 协议/场景回归（仓库根执行）
+python3 ui/tools/ui_probe.py                          # 11 场景 + CLI 故障注入
+python3 ui/tools/protocol_conformance.py --check --defaults
 ```
 
 > 模拟器运行/截图参数及截图清单见 §12.4。
@@ -541,14 +558,10 @@ python3 ui/tools/protocol_conformance.py --check
 
 ## 13. 待补清单
 
-> 只剩「等实物 / 等 UI 板打样 / 真绕线器联调后」才能补的项；代码/文案/截图/门禁已落地（W4c 修复 B-1~B-5），剩余文档全量同步见 W4d。
+> 只剩「等实物 / 等 UI 板打样 / 真绕线器联调」3 项；代码/文案/截图/文档/门禁已落地（W4c 修复 B-1~B-5，W4d 文档同步）。
 
 | # | 待补内容 | 等什么 | 回填位置 |
 | --- | --- | --- | --- |
-| 1 | ESP32 真机性能复测（`--bench` 三指标、LVGL 刷新/按键延迟）与实屏 14px 可读性终判 | 等实物上板 | §12.2、`PROGRESS.md` |
-| 2 | UI 板 Gerber / BOM / 板框 / 丝印最终核对（`docs/pcb/ui-board/README.md`，Gerber 位于 `docs/pcb/ui-board/client-out/ui-board-gerber.zip`） | 等 UI 板打样后按实物复核 | §2.1、§2.2、§3 |
-| 3 | 屏幕 8 pin/7 pin、背光 R_BL（默认必焊 0Ω）焊法、EC11 手感与 5V 取电实测 | 等 UI 板打样/装板实物 | §3、§5、§11 |
-| 4 | ESP32 真机内存：LVGL 走 CLIB 堆后 `heap_caps_get_free_size` 在 WiFi+TCP+多页切换后 ≥40KB 余量、长时间 status 碎片率 | 等实物上板（host `sim_heap` 回归已过） | §8、`PROGRESS.md` |
-| 5 | 真 AP 扫描/认证握手、WiFi 掉线重连、真实 TCP（含 0.8s connect 超时）与真绕线器协议联调 | 等真绕线器 + 真 AP | §7、§12 |
-| 6 | `calibrate_servo` 真机走完 `servo_calib` → `servo_calib_result` 回写；`BATTERY_SENSE_ENABLE=1` 的 vbat/batteryPct 显示 | 等真绕线器（v2.7 / BETA 电池板） | §12 |
-| 7 | `R_BL` 0Ω 实焊后背光 PWM 20%/0% 亮度与 `HIGH=亮` 极性实测 | 等实物装板 | §3、§8 |
+| 1 | **等实物上板**：ESP32 真机内存（CLIB 堆 WiFi+TCP+多页切换后 `heap_caps_get_free_size` ≥40KB 余量/碎片率）、性能三指标与实屏 14px 可读性；屏幕 8 pin/7 pin 与 `R_BL` 0Ω 焊接、背光 LEDC 20%/0% 亮度与 `HIGH=亮` 极性；EC11/K1 手感、5V 取电与温升/掉压 | 等实物装板 | §3、§5、§8、§11、§12.2、`PROGRESS.md` |
+| 2 | **等 UI 板打样**：Gerber / BOM / 板框 / 丝印 / 装配尺寸最终按实物复核（`docs/pcb/ui-board/README.md`，Gerber 位于 `docs/pcb/ui-board/client-out/ui-board-gerber.zip`） | 等 UI 板打样后按实物复核 | §2.1、§2.2、§3 |
+| 3 | **等真绕线器 + 真 AP 联调**：真 AP 扫描/认证握手、WiFi 掉线重连、首次保存 profile 的 IP 正确性、真实 TCP（含 0.8s connect 超时）与协议全流程；`calibrate_servo` 走完 `servo_calib` → `servo_calib_result` 回写；`BATTERY_SENSE_ENABLE=1` 的 vbat/batteryPct 显示；手机 APP 同时在线 | 等真绕线器（v2.7 / BETA 电池板） | §7、§11、§12、`PROGRESS.md` |
