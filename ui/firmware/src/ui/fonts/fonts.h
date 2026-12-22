@@ -2,6 +2,7 @@
 #ifndef UI_FONT_CN_ALL_H
 #define UI_FONT_CN_ALL_H
 
+#include "font_cn_12.h"
 #include "font_cn_14.h"
 #include "font_cn_16.h"
 #include "font_cn_20.h"

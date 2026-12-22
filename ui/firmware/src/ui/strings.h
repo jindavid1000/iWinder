@@ -2,7 +2,9 @@
  * 文案以 app/lib 各 .dart 现有中文为准（另参考 esp32/src/webui.cpp、docs/local-ui/PLAN.md §4），
  * 带 %s/%d/%f 的是 printf 风格格式串，调用时用 snprintf/lv_label_set_text_fmt 填充。
  * 分组：conn 连接 / home 主页 / param 参数 / preset 预设 / settings 设置 / calib 校准 / about 关于 / common 通用
- * 注意：Hiragino Sans GB 没有 ⚠ ✓ ✗ ² − ▶ ◀ 等字符，对应文案改成 "!"、去掉勾、mm/s2、"-"、">"。
+ * 注意：早期因 Hiragino Sans GB 缺 ⚠ ✓ ✗ ² − ▶ ◀ 而用了 "!"、mm/s2、"-"、">" 等替代写法；
+ * 现已通过补充字体（Arial Unicode / Apple Symbols / SFCompact）把这些符号补进字库，
+ * 旧文案保留可用，新文案可直接用 ✓ ⚠ 等（改完跑 check_charset.py 与 gen_font.py --scan）。
  */
 #ifndef UI_STRINGS_H
 #define UI_STRINGS_H
