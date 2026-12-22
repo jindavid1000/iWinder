@@ -93,4 +93,22 @@ void main() {
       expect(s.traverseDrive, 0);
     });
   });
+
+  group('DeviceStatus 电池字段', () {
+    test('启用电池检测的固件上报 vbat / batteryPct', () {
+      final s = DeviceStatus.fromMap({
+        'state': 'idle',
+        'vbat': 20.42,
+        'batteryPct': 78,
+      });
+      expect(s.vbat, closeTo(20.42, 1e-6));
+      expect(s.batteryPct, 78);
+    });
+
+    test('未启用/旧固件缺少字段时为 null 不报错', () {
+      final s = DeviceStatus.fromMap({'state': 'idle'});
+      expect(s.vbat, isNull);
+      expect(s.batteryPct, isNull);
+    });
+  });
 }

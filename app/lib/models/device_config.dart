@@ -303,6 +303,10 @@ class DeviceStatus {
   String? hwVariant;   // 编译期变体: 'servo' / 'stepper-t8'
   int traverseDrive = 0; // 运行时实际生效的排线执行器: 0=舵机 1=步进
 
+  // 电池电压检测（仅启用该功能的固件会上报）
+  double? vbat;        // 电池总电压 (V)
+  int? batteryPct;     // 电量百分比 (0~100)
+
   /// 硬件变体的中文标签（界面显示用）
   String get hwVariantLabel => hwVariant == 'stepper-t8'
       ? '步进 T8 直驱'
@@ -327,6 +331,8 @@ class DeviceStatus {
     s.errorMsg = m['error_msg'];
     s.hwVariant = m['hw_variant'] as String?;
     s.traverseDrive = (m['traverse_drive'] as num?)?.toInt() ?? 0;
+    s.vbat = (m['vbat'] as num?)?.toDouble();
+    s.batteryPct = (m['batteryPct'] as num?)?.toInt();
     return s;
   }
 

@@ -6,6 +6,7 @@
 #include "config.h"
 #include "license.h"
 #include "ota.h"
+#include "battery.h"
 #include <WiFi.h>
 
 #include <ArduinoJson.h>
@@ -405,6 +406,11 @@ String Protocol::buildStatusJson() {
     doc["traverse_drive"]     = (int)g_config.traverseDrive;  // 0=舵机 1=步进
     doc["ota_msg"]            = Ota::lastMsg();
     doc["ota_seq"]            = Ota::checkSeq();
+#if BATTERY_SENSE_ENABLE
+    // 电池检测启用时上报（未启用/老硬件不出现这两个字段）
+    doc["vbat"]               = roundf(g_battery.voltage() * 100.0f) / 100.0f;
+    doc["batteryPct"]         = g_battery.percent();
+#endif
 
     if (g_state.state == STATE_ERROR) {
         doc["error_code"] = errorName(g_state.errorCode);
