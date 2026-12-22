@@ -85,7 +85,7 @@ if (pour) console.log("铺铜重建: pours="+pour.pours.length+" poured="+pour.p
 const m3=rd("08-model3d"); if (m3) console.log("3D 模型: "+m3.withModel+"/"+m3.count+"（无模型: "+(m3.withoutModel.join(",")||"无")+"）");
 if (nc) console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.skipped.length+" 失败 "+nc.failed.length+"；ERC "+nc.ercCount+" 条");
 let body=null,silk=null; try{body=JSON.parse(fs.readFileSync("bodyclear.json","utf8"));}catch{} try{silk=JSON.parse(fs.readFileSync(out+"/silkcheck.json","utf8"));}catch{}
-if (body) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 screen→front "+body.minGapMM.screenToFront+"mm / top "+body.minGapMM.topSameSide+"mm / bottom "+body.minGapMM.bottomSameSide+"mm / devkit→back "+body.minGapMM.devkitToBack+"mm");
+if (body) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 screen→front "+body.minGapMM.screenToFront+"mm / top "+body.minGapMM.topSameSide+"mm / bottom "+body.minGapMM.bottomSameSide+"mm / devkit→back "+body.minGapMM.devkitToBack+"mm / M2.5螺钉头Ø5→器件 "+body.minGapMM.holeScrewHead+"mm");
 if (silk&&silk.gerber) console.log("丝印可读性: mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");

@@ -22,6 +22,7 @@
 | `client/strip-footprint-silk.js` | 清 U1/K1 库封装丝印（PCB1.epcb2 与 P1.esch2 两处，importChanges 会从 sch 恢复，重开会话导出前再清） |
 | `bom-ui-board.csv` / `bom-optional.csv` / `bom-plugs.csv` / `bom-modules.csv` / `bom-mechanical.csv` | 必焊/可选(DNP)/插头/模块/机械件采购清单 |
 | `client-out/` | Gerber/BOM(带 Assembly/DNP)/网表/坐标/PDF/PNG/原理图 PNG/silkcheck 等导出成品 |
+| `REVIEW-2026-12-23.md` / `REVIEW-2026-12-23-2.md` | 第一轮（NO-GO）/第二轮（可打样）独立复核报告 |
 
 ## 2. 屏幕座（2.0" ST7789V2）机械换算依据（B-2 已修）
 
@@ -129,7 +130,7 @@
 
 - 本地 `build.sh`：validate 0 / ERC 0 / lint 0 error / schDrc 0 fatal,0 error / netcheck OK / audit ok；**pincheck --design-only PASS**（30 针硬编码表）。
 - 本地 `drc.js --design design.json`：**routed，100/100，0 错 0 警**；**73 pads / 1851 tracks / 12 vias / 1 pour**。
-- `bodyclear.js`：**61 对，0 违例，0 出板框**；最小 gap：屏幕模块→正面件 **1.36mm**，正面同面 2.746mm，背面同面 4.206mm，DevKit→背面件 18.209mm；J1 插头包络 outward=true。
+- `bodyclear.js`：**121 对（含 4×M2.5 螺钉头 Ø5mm 包络 60 对），0 违例，0 出板框**；最小 gap：屏幕模块→正面件 **1.36mm**，正面同面 2.746mm，背面同面 4.206mm，DevKit→背面件 18.209mm，**M2.5 螺钉头 Ø5mm→器件/排母本体 1.24mm**；J1 插头包络 outward=true。
 - 客户端 `client/review.sh`（LCEDA-Pro **4.1.128** 无头）：
   - 清残留 socket → 启动 owner → `importChanges=true`，18 元件，保存=true；
   - 铺铜重建：pour 1 个，fills=[39]；**GND 焊盘 13 个（10 通孔 + 3 贴片）全连通**；**客户端 DRC（重建后）0 条**；
@@ -138,7 +139,7 @@
   - **silkcheck.js PASS**：底层/顶层 STRING 各 69 条，底层位号 4，mirror≠false 0 条；Gerber 底层「J1 5V IN」最左为镜像 N（板底可读），顶层为正向 J；GTO/GBO 焊盘区丝印笔画 0 段；
   - 客户端保存后本地 DRC 仍 100/100 0 错 0 警；bodyclear PASS；汇总 **GATE PASS**。
 - 导出成品：`client-out/ui-board-gerber.zip`（GTL/GBL/GTS/GBS/GTO/GBO/GKO + `Drill_PTH_Through.DRL`/`Drill_PTH_Through_Via.DRL`）、`ui-board-bom.csv`（含 Assembly/DNP）、`ui-board-netlist-client.enet`、`ui-board-pickandplace.xlsx`、`ui-board-pcb.pdf`、`ui-board-schematic.pdf/.png`、`ui-board-pcb-top/bottom/bottom-view.png`。
-- **下单钻孔提醒**：`Drill_PTH_Through.DRL` 里 T01(Ø0.3048, 20 个) 与 `Drill_PTH_Through_Via.DRL` 重复列出 20 个过孔；多数板厂会自动合并/去重，下单时确认按一份计（或让客服/工程只取一份 Via 文件），避免统计/报价多算 20 孔。
+- **下单钻孔提醒**：`Drill_PTH_Through.DRL` 里 T01(Ø0.3048, 12 个) 与 `Drill_PTH_Through_Via.DRL` 重复列出 12 个过孔；多数板厂会自动合并/去重，下单时确认按一份计（或让客服/工程只取一份 Via 文件），避免统计/报价多算 12 孔。
 - Gerber zip 内有中文文件名 `PCB下单必读.txt`；若 fab 上传工具不认非 ASCII 文件名，改 ASCII 名再传。
 
 ## 8. 人工项（下单/焊接/上电前必须确认）
@@ -152,7 +153,7 @@
 7. **EC11**：确认 C2830186 为带按压开关 EC11B152442D（5 脚+2 固定脚，A/B/C 编码、D/E 开关），轴长/轴型（花柄/半轴）与旋钮帽（Ø≤12.8mm）、面板开孔匹配；固定脚 6/7 封装槽孔 1.9×0.9mm 与实物脚宽核对。
 8. **K1/蜂鸣器/ADC 选装**：K1 键帽高度；J_BZ 必须配 **3 脚带三极管驱动的无源蜂鸣器模块**，针序按本板丝印 `1=BZ(GPIO27) / 2=GND / 3=3V3`（不要直驱裸电磁蜂鸣器；市售模块针序不一，插前核对）；J_ADC 输入 0~3.3V，电池检测需分压；J_BZ/J_ADC 默认 DNP。
 9. **丝印被遮提醒**：装屏后正面 J_TFT/J10/J11 针名被屏遮住；插 DevKit 后背面 J10/J11 针名被 DevKit 本体盖住（板底视角/拆下模块可见）。装配前拍照核对 `J10 RIGHT`/`J11 LEFT` 及 `USB` 箭头。
-10. **钻孔文件去重**：见 §7 提醒（DRL 与 Via DRL 重复 20 个过孔，下单确认只算一份）。
+10. **钻孔文件去重**：见 §7 提醒（DRL 与 Via DRL 重复 12 个过孔，下单确认只算一份）。
 11. **5V 来源/线缆**：按 §6 选帽板 J5（DB2EK-5.08-2P C395732）或扩展板 J1.3（KF2EDGK-5.08-6P C440884）→ 本板 J1（C440880）；22–24AWG；核对 J1 1=5V/2=GND；烧录时只插 USB，不同时接外部 5V。
 12. **首次上电**：严格按 §6 bring-up 顺序（不插模块量 J11.15=5V、J10.15/J_TFT.2=0V 且 5V/3V3 不短 → 插 DevKit 量 3V3=3.3V → 插屏看背光）。
 13. **高度/结构**：bodyclear 不检查高度与外壳；EC11/旋钮帽、K1/键帽、屏（30.6×40.8 可视区在板上 x7.25..37.85 / y19.6..60.4）、隔离柱高度与面板开窗需按实物装配确认。

@@ -78,7 +78,7 @@ part({ id: 'C2', ...DEV.c100n, value: '100nF 50V X7R 0805', name: '5V 去耦 100
 part({ id: 'C3', ...DEV.c100n, value: '100nF 50V X7R 0805', name: '屏幕 3V3 去耦 100nF', pins: { 1: '3V3', 2: 'GND' } });
 part({ id: 'R_PWR', ...DEV.r1k, value: '1kΩ 0805', name: '电源 LED 限流 1k', pins: { 1: '5V', 2: 'LED_A' } });
 part({ id: 'D1', ...DEV.led, value: 'KT-0603R 红色', name: '电源 LED（1=A 2=K）', polarity: { 1: '+', 2: '-' }, pins: { 1: 'LED_A', 2: 'GND' } });
-part({ id: 'R_BL', ...DEV.r0, value: '0Ω 0805（可选）', name: '背光 BL 0Ω 可选连接（不焊则模块自身上拉）', pins: { 1: 'TFT_BL_MOD', 2: 'BL_CTRL' } });
+part({ id: 'R_BL', ...DEV.r0, value: '0Ω 0805（默认必焊）', name: '背光 BL 0Ω 默认必焊（GPIO22→BL，HIGH=亮）', pins: { 1: 'TFT_BL_MOD', 2: 'BL_CTRL' } });
 for (const id of ['H1', 'H2', 'H3', 'H4']) {
   part({ id, symbol: { name: 'MOUNT_HOLE', designator: 'H', pins: ['1'] }, footprint: mhole(), value: 'M2.5', name: '⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）', pins: { 1: 'NC' } });
 }

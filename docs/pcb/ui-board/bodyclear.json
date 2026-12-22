@@ -59,7 +59,8 @@
     "parts": 18,
     "top": 10,
     "bottom": 4,
-    "pairs": 61
+    "pairs": 121,
+    "holeScrewHeadPairs": 60
   },
   "violations": [],
   "offBoard": [],
@@ -67,7 +68,46 @@
     "screenToFront": 1.36,
     "topSameSide": 2.746,
     "bottomSameSide": 4.206,
-    "devkitToBack": 18.209
+    "devkitToBack": 18.209,
+    "holeScrewHead": 1.24
+  },
+  "screwHead": {
+    "diameterMM": 5,
+    "radiusMM": 2.5,
+    "holes": [
+      {
+        "ref": "H1",
+        "center": [
+          336.61,
+          2716.54,
+          0
+        ]
+      },
+      {
+        "ref": "H2",
+        "center": [
+          1438.98,
+          2716.54,
+          0
+        ]
+      },
+      {
+        "ref": "H3",
+        "center": [
+          336.61,
+          433.07,
+          0
+        ]
+      },
+      {
+        "ref": "H4",
+        "center": [
+          1438.98,
+          433.07,
+          0
+        ]
+      }
+    ]
   },
   "pairs": [
     {
@@ -617,6 +657,546 @@
       "gapMM": 46.858,
       "minMM": 1,
       "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 46.051,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 51.817,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 79.028,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 74.028,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 68.782,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 31.593,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 68.573,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 71.2,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 39.364,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 1.24,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 12.429,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 37.829,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 58.034,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 58.069,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 28.327,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 26.852,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 62.931,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 55.662,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 57.05,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 4.379,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 59.476,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 60.397,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 20.786,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 1.858,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 12.429,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 37.829,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 30.052,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 30.117,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 38.648,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 58.962,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 53.75,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 55.699,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 38.91,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 60.016,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 33.285,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 38.019,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 46.741,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 50.864,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 37.828,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 12.428,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 82.437,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 77.681,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 14.42,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 38.594,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 25.759,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 27.722,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 10.91,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 50.352,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 5.881,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 10.386,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 32.348,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 50.911,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 37.828,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 12.428,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 65.394,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 59.34,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
       "ok": true
     }
   ]

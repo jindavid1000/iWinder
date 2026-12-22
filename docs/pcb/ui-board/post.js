@@ -75,9 +75,9 @@ add('H3 M2.5', 8.55, 14.1, 24); add('H4 M2.5', 36.55, 14.1, 24);
 
 // ---------- 可选座 J_BZ / J_ADC 引脚名（两面） ----------
 const jbz1 = padXY('J_BZ', 1), jbz2 = padXY('J_BZ', 2), jbz3 = padXY('J_BZ', 3);
-add('1 BZ', jbz1[0], 74.2, 22); add('2 GND', jbz2[0], 74.2, 22); add('3 3V3', jbz3[0], 74.2, 22);
+add('1 BZ', jbz1[0], 74.2, 24); add('2 GND', jbz2[0], 74.2, 24); add('3 3V3', jbz3[0], 74.2, 24);
 const jad1 = padXY('J_ADC', 1), jad2 = padXY('J_ADC', 2), jad3 = padXY('J_ADC', 3);
-add('1 34', jad1[0], 63.0, 22); add('2 35', jad2[0], 63.0, 22); add('3 GND', jad3[0], 63.0, 22);
+add('1 34', jad1[0], 63.0, 24); add('2 35', jad2[0], 63.0, 24); add('3 GND', jad3[0], 63.0, 24);
 
 // ---------- 板名（两面） ----------
 addT(BOARD_NAME, 40.0, 77.2, 40);
