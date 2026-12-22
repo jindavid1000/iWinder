@@ -1,0 +1,30 @@
+{
+  "name": "drop_mid_command",
+  "description": "命令中途断连：第 1 条收到的命令被记录后直接断开 TCP（不回复、不执行）；重连后恢复正常，用来测 UI 回滚与自动重连。",
+  "device_id": "ESP-WINDER-MOCK09",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "drop_after_commands": 1,
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "garbage_frames",
+  "description": "脏帧健壮性：客户端混入半截 JSON、非 UTF-8 字节、超长行（>1024）后连接仍存活，随后正常命令照常响应；配合 ui_probe.py 使用。",
+  "device_id": "ESP-WINDER-MOCK11",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

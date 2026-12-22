@@ -1,0 +1,39 @@
+{
+  "name": "stepper_variant",
+  "description": "步进排线变体：hw_variant=stepper-t8，status drive_mode=1 / traverse_drive=1，配置为 T8 导程 8 直驱（齿轮比 1.0）。",
+  "device_id": "ESP-WINDER-MOCK10",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "stepper-t8",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100,
+    "driveMode": 1,
+    "traverseDrive": 1,
+    "leadScrewPitch": 8.0,
+    "traverseGearRatio": 1.0,
+    "servoTraverseSpeedRight": 40.0,
+    "servoTraverseSpeedLeft": 40.0,
+    "stepperFullStepsPerRev": 200,
+    "stepperMicrosteps": 16,
+    "stepperMaxSpeedMmS": 40.0,
+    "stepperAccelMmS2": 2000.0
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

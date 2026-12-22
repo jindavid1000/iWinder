@@ -18,6 +18,7 @@ import socket
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -159,6 +160,78 @@ CONFIG_TYPES = {
     "stepperAccelMmS2": "float",
 }
 
+# 每个配置 key 的合法范围 (min, max)，与 config.h 的类型/注释一致；
+# 只在场景开启 "validation":{"enabled":true} 时用于拒绝越界写值（如 config_rejected 场景）。
+# 注意 protocol.cpp 本身不做范围校验，默认场景保持固件原行为（强制类型转换）。
+CONFIG_RANGES = {
+    # 引脚（ESP32 GPIO 0~39；pinStepperEnable=255 表示不接 EN）
+    "pinMotorPwm": (0, 39),
+    "pinServoPwm": (0, 39),
+    "pinEndstop": (0, 39),
+    "pinEndstopRight": (0, 39),
+    "pinHallSpool": (0, 39),
+    # 传感器
+    "hallSpoolMagnets": (1, 64),
+    "hallDebounceUs": (0, 10000000),
+    "endstopDebounceUs": (0, 10000000),
+    # 料盘
+    "spoolOuterDiameter": (10.0, 500.0),
+    "spoolWidth": (1.0, 500.0),
+    "spoolCoreDiaWithCard": (1.0, 400.0),
+    "spoolCoreDiaNoCard": (1.0, 400.0),
+    "spoolHasCardboard": (0, 1),
+    "filamentDiameter": (0.5, 5.0),
+    # 运动
+    "traverseLeftStart": (0.0, 500.0),
+    "traverseRightEnd": (0.0, 500.0),
+    "traverseDistPerRev": (0.1, 50.0),
+    "leadScrewPitch": (0.5, 100.0),
+    "travelRangeMm": (1.0, 500.0),
+    "calIntervalRounds": (0, 255),
+    # 舵机（PWM 500~2500us）
+    "servoStopPulse": (500, 2500),
+    "servoLeftPulse": (500, 2500),
+    "servoRightPulse": (500, 2500),
+    "servoHomePulse": (500, 2500),
+    "servoPulseMin": (500, 2500),
+    "servoPulseMax": (500, 2500),
+    "servoTraverseSpeedRight": (0.0, 500.0),
+    "servoTraverseSpeedLeft": (0.0, 500.0),
+    # 排线编码器
+    "traverseEncoder": (0, 1),
+    "pinEncSda": (0, 39),
+    "pinEncScl": (0, 39),
+    "encGearRatio": (0.01, 100.0),
+    "encMmPerRev": (0.0, 100.0),
+    # 电机
+    "driveMode": (0, 1),
+    "motorDriver": (0, 1),
+    "motorMinSpeed": (0, 100),
+    "motorDefaultSpeed": (0, 100),
+    "motorMaxSpeed": (0, 100),
+    "motorSoftStartMs": (0, 60000),
+    # 任务完成
+    "autoStopMode": (0, 2),
+    "targetLengthM": (0.0, 10000.0),
+    "targetTurns": (0, 1000000),
+    "fullLoadWarnPct": (0, 100),
+    # 通信
+    "statusReportIntervalMs": (10, 60000),
+    "wifiDisconnectStop": (0, 1),
+    # 排线执行器
+    "traverseDrive": (0, 1),
+    "traverseGearRatio": (0.01, 100.0),
+    "pinStepperStep": (0, 39),
+    "pinStepperDir": (0, 39),
+    "pinStepperEnable": (0, 255),
+    "stepperInvertDir": (0, 1),
+    "stepperEnableActiveLow": (0, 1),
+    "stepperFullStepsPerRev": (1, 2048),
+    "stepperMicrosteps": (1, 256),
+    "stepperMaxSpeedMmS": (0.1, 500.0),
+    "stepperAccelMmS2": (1.0, 100000.0),
+}
+
 # protocol.cpp Protocol::handle() 中支持的全部命令（顺序即分支顺序）
 COMMAND_NAMES = (
     "start",
@@ -276,7 +349,8 @@ class Client(object):
 
 class WinderMock(object):
     def __init__(self, scenario, port=DEFAULT_TCP_PORT, udp=None, log_path=None,
-                 advertise_ip=None, interval_ms=None):
+                 advertise_ip=None, interval_ms=None, record_path=None,
+                 delay_cmd_ms=None, drop_after=None):
         self.scenario = scenario or {}
         self.port = int(port)
         self.udp_enabled = udp
@@ -288,6 +362,26 @@ class WinderMock(object):
                 self.log_file = sys.stdout
             else:
                 self.log_file = open(log_path, "a", encoding="utf-8")
+
+        # --record: 每条收到的命令行写一条 JSONL（含时间戳/客户端/原始行/解析后的 cmd）
+        self.record_file = None
+        self.record_path = record_path
+        self._record_lock = threading.Lock()
+        if record_path:
+            self.record_file = open(record_path, "w", encoding="utf-8")
+
+        # 故障注入：--delay-cmd-ms 覆盖场景 response_delay_ms；--drop-after 覆盖 drop_after_commands
+        if delay_cmd_ms is not None:
+            self.response_delay_ms = float(delay_cmd_ms)
+        else:
+            self.response_delay_ms = float(self.scenario.get("response_delay_ms", 0) or 0)
+        if drop_after is not None:
+            self.drop_after = int(drop_after)
+        else:
+            self.drop_after = int(self.scenario.get("drop_after_commands", 0) or 0)
+        self._cmd_count = 0
+        self.validation_enabled = bool(
+            (self.scenario.get("validation") or {}).get("enabled", False))
 
         self.lock = threading.RLock()
         self.clients = []  # list[Client]
@@ -549,14 +643,63 @@ class WinderMock(object):
         self.send_json(self.build_status())
 
     # ---------------------------------------------------------------- commands
-    def handle_line(self, line):
+    def record_line(self, line, client=None):
+        if not self.record_file:
+            return
+        entry = {
+            "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace(
+                "+00:00", "Z"),
+            "epoch": round(time.time(), 3),
+            "client": ("%s:%s" % (client.addr[0], client.addr[1])) if client else "",
+            "raw": line,
+            "cmd": None,
+            "json": None,
+        }
+        try:
+            parsed = json.loads(line)
+            entry["json"] = parsed
+            if isinstance(parsed, dict):
+                entry["cmd"] = parsed.get("cmd")
+        except Exception:
+            pass
+        with self._record_lock:
+            try:
+                self.record_file.write(
+                    json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + "\n")
+                self.record_file.flush()
+            except Exception as exc:
+                self.log("写 record 失败: %s" % exc)
+
+    def _drop_all_clients(self, reason=""):
+        with self.lock:
+            clients = list(self.clients)
+            self.clients = []
+        for c in clients:
+            try:
+                c.sock.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+            try:
+                c.sock.close()
+            except Exception:
+                pass
+        if clients:
+            self.log("断开全部 TCP 客户端%s" % ((" (" + reason + ")") if reason else ""))
+
+    def handle_line(self, line, client=None):
         line = line.strip()
         if not line:
             return
         self.log("RECV " + line)
-        delay_ms = float(self.scenario.get("response_delay_ms", 0) or 0)
-        if delay_ms > 0:
-            time.sleep(delay_ms / 1000.0)
+        self.record_line(line, client)
+        self._cmd_count += 1
+        if self.drop_after and self._cmd_count == self.drop_after:
+            self.log("故障注入 --drop-after %d: 收到第 %d 条命令后断开 TCP（不回复/不执行）" % (
+                self.drop_after, self._cmd_count))
+            self._drop_all_clients("drop-after %d" % self.drop_after)
+            return
+        if self.response_delay_ms > 0:
+            time.sleep(self.response_delay_ms / 1000.0)
         try:
             doc = json.loads(line)
         except Exception:
@@ -696,6 +839,13 @@ class WinderMock(object):
             val = float(doc.get("value", 0.0))
         except Exception:
             val = 0.0
+        if self.validation_enabled:
+            lo, hi = CONFIG_RANGES.get(key, (None, None))
+            if lo is not None and not (lo <= val <= hi):
+                self.send_response(
+                    "set_param", False,
+                    "参数越界: %s=%s (允许范围 %s~%s)" % (key, val, lo, hi))
+                return
         with self.lock:
             self.config[key] = coerce_config_value(key, val)
             self._apply_config_change()
@@ -705,17 +855,27 @@ class WinderMock(object):
         # 固件把 doc["params"] 序列化后反序列化；TCP JSON 里总能解析，非对象视为 0 个
         params = doc.get("params")
         count = 0
+        updates = []
+        if isinstance(params, dict):
+            for key, raw in params.items():
+                if key not in self.config:
+                    continue
+                try:
+                    val = float(raw)
+                except Exception:
+                    continue
+                if self.validation_enabled:
+                    lo, hi = CONFIG_RANGES.get(key, (None, None))
+                    if lo is not None and not (lo <= val <= hi):
+                        self.send_response(
+                            "set_params", False,
+                            "参数越界: %s=%s (允许范围 %s~%s)" % (key, val, lo, hi))
+                        return
+                updates.append((key, val))
         with self.lock:
-            if isinstance(params, dict):
-                for key, raw in params.items():
-                    if key not in self.config:
-                        continue
-                    try:
-                        val = float(raw)
-                        self.config[key] = coerce_config_value(key, val)
-                        count += 1
-                    except Exception:
-                        pass
+            for key, val in updates:
+                self.config[key] = coerce_config_value(key, val)
+                count += 1
             self._apply_config_change()
         self.send_response("set_params", True, "已更新 %d 个参数" % count)
 
@@ -1136,9 +1296,12 @@ class WinderMock(object):
                     line = line.replace("\r", "").strip()
                     if len(line) > 1024:
                         client.buf = ""
+                        self.log("收到超长行 (%d 字节)，丢弃并返回解析错误" % len(line))
+                        self.record_line(line, client)
+                        self.send_response("error", False, "JSON 解析失败")
                         continue
                     if line:
-                        self.handle_line(line)
+                        self.handle_line(line, client)
                 if len(client.buf) > 1024:
                     # 与固件一致：超长未换行的缓冲丢弃
                     client.buf = ""
@@ -1204,6 +1367,13 @@ class WinderMock(object):
             except Exception:
                 pass
             self.log_file = None
+        if self.record_file is not None:
+            with self._record_lock:
+                try:
+                    self.record_file.close()
+                except Exception:
+                    pass
+                self.record_file = None
 
 
 def main(argv=None):
@@ -1222,6 +1392,12 @@ def main(argv=None):
                         help="UDP 广播里的设备 IP（默认场景 advertise_ip 或 127.0.0.1）")
     parser.add_argument("--log", nargs="?", const="-", default=None,
                         help="打开日志：--log 打到 stdout，--log FILE 写入文件")
+    parser.add_argument("--record", default=None,
+                        help="把收到的每条命令行（含时间戳）写入 JSONL 文件，供 UI 测试断言")
+    parser.add_argument("--delay-cmd-ms", type=int, default=None,
+                        help="故障注入：每条命令延迟 N ms 再处理/回复（覆盖场景 response_delay_ms）")
+    parser.add_argument("--drop-after", type=int, default=None,
+                        help="故障注入：收到第 N 条命令后断开 TCP 连接（不回复、不执行；0=关闭）")
     args = parser.parse_args(argv)
 
     scenario, path = load_scenario(args.scenario)
@@ -1232,6 +1408,9 @@ def main(argv=None):
         log_path=args.log,
         advertise_ip=args.advertise_ip,
         interval_ms=args.interval_ms,
+        record_path=args.record,
+        delay_cmd_ms=args.delay_cmd_ms,
+        drop_after=args.drop_after,
     )
     if not args.log:
         print("场景文件: %s" % path)

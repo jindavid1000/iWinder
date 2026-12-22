@@ -1,0 +1,41 @@
+{
+  "name": "preset_full",
+  "description": "预设已满：预置 10 组 preset_01..preset_10；save_preset 新名字返回 预设已满；可 list/load/delete，删一个槽位后又能保存。",
+  "device_id": "ESP-WINDER-MOCK07",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "presets": [
+    {"name": "preset_01", "config": {"filamentDiameter": 1.60, "motorDefaultSpeed": 50}},
+    {"name": "preset_02", "config": {"filamentDiameter": 1.65}},
+    {"name": "preset_03", "config": {"filamentDiameter": 1.70}},
+    {"name": "preset_04", "config": {"filamentDiameter": 1.75}},
+    {"name": "preset_05", "config": {"filamentDiameter": 1.80}},
+    {"name": "preset_06", "config": {"filamentDiameter": 1.85}},
+    {"name": "preset_07", "config": {"filamentDiameter": 2.00}},
+    {"name": "preset_08", "config": {"filamentDiameter": 2.85}},
+    {"name": "preset_09", "config": {"filamentDiameter": 1.75, "motorDefaultSpeed": 80}},
+    {"name": "preset_10", "config": {"filamentDiameter": 1.75, "motorDefaultSpeed": 60}}
+  ],
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

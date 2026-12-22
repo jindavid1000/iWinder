@@ -1,0 +1,29 @@
+{
+  "name": "unlicensed",
+  "description": "未授权：licensed=false / srv_license=false，start 与 resume 被拒（ok:false）；license 带 key 激活后恢复。",
+  "device_id": "ESP-WINDER-MOCK06",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": false,
+    "expiry": "",
+    "srv_license": false
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

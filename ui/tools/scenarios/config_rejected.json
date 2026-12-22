@@ -1,0 +1,32 @@
+{
+  "name": "config_rejected",
+  "description": "参数越界拒绝：启用 validation，set_param/set_config 超出 CONFIG_RANGES 范围时返回 ok:false + 参数越界（默认场景不校验，保持固件强制转换原行为）。",
+  "device_id": "ESP-WINDER-MOCK08",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "validation": {
+    "enabled": true
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

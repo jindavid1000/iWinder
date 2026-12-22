@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_CPP = ROOT / "esp32" / "src" / "protocol.cpp"
+CONFIG_H = ROOT / "esp32" / "include" / "config.h"
 MOCK_PY = Path(__file__).resolve().parent / "mock_winder.py"
 SCENARIO_DIR = Path(__file__).resolve().parent / "scenarios"
 TESTING_MD = ROOT / "docs" / "local-ui" / "TESTING.md"
@@ -23,7 +24,11 @@ TESTING_MD = ROOT / "docs" / "local-ui" / "TESTING.md"
 BEGIN_MARK = "<!-- protocol-conformance:begin -->"
 END_MARK = "<!-- protocol-conformance:end -->"
 
-REQUIRED_SCENARIOS = ("normal_winding", "paused", "error_state", "battery_5s", "slow_link")
+REQUIRED_SCENARIOS = (
+    "normal_winding", "paused", "error_state", "battery_5s", "slow_link",
+    "unlicensed", "preset_full", "config_rejected", "drop_mid_command",
+    "stepper_variant", "garbage_frames",
+)
 
 
 def find_function_body(src, signature_regex):
@@ -132,6 +137,222 @@ def load_mock():
     return mod
 
 
+def _preprocess_servo(src):
+    """只保留默认（servo 原版）编译分支：跳过 WINDER_VARIANT_STEPPER_T8 的 #if 块。"""
+    out = []
+    # 栈元素: [parent_active, cond_active, active]
+    stack = []
+    for line in src.splitlines():
+        st = line.strip()
+        if st.startswith("#if"):
+            parent = all(e[2] for e in stack)
+            if "WINDER_VARIANT_STEPPER_T8" in st:
+                cond = False
+            elif st.startswith("#ifndef"):
+                cond = True
+            else:
+                cond = True
+            stack.append([parent, cond, parent and cond])
+            continue
+        if st.startswith("#else"):
+            if stack:
+                e = stack[-1]
+                e[2] = e[0] and (not e[1])
+            continue
+        if st.startswith("#endif"):
+            if stack:
+                stack.pop()
+            continue
+        if all(e[2] for e in stack):
+            out.append(line)
+    return "\n".join(out)
+
+
+def _resolve_define(name, defines, cache, stack=None):
+    if name in cache:
+        return cache[name]
+    stack = stack or set()
+    if name in stack:
+        raise SystemExit("config.h 宏循环定义: %s" % name)
+    if name not in defines:
+        raise SystemExit("config.h 中找不到宏: %s" % name)
+    expr = defines[name]
+    stack.add(name)
+
+    def repl(m):
+        tok = m.group(0)
+        if tok == "true":
+            return "1"
+        if tok == "false":
+            return "0"
+        if tok in defines:
+            return repr(_resolve_define(tok, defines, cache, stack))
+        raise SystemExit("config.h 默认值表达式含未知标识符 %r（表达式: %s）" % (tok, expr))
+
+    replaced = re.sub(r"\b[A-Za-z_]\w*\b", repl, expr)
+    replaced = re.sub(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)[fFuUlL]+\b", r"\1", replaced)
+    try:
+        val = eval(replaced, {"__builtins__": {}}, {})
+    except Exception as exc:
+        raise SystemExit("无法求值 config.h 表达式 %r -> %r: %s" % (expr, replaced, exc))
+    cache[name] = val
+    return val
+
+
+def extract_config_defaults():
+    """从 esp32/include/config.h 抽取 DeviceConfig::defaults() 的 56 个字段默认值。"""
+    raw = CONFIG_H.read_text(encoding="utf-8")
+    src = _preprocess_servo(raw)
+    defines = {}
+    for line in src.splitlines():
+        code = line.split("//", 1)[0].strip()
+        m = re.match(r"^#define\s+([A-Za-z_]\w*)(?:\s+(.*))?$", code)
+        if not m:
+            continue
+        name = m.group(1)
+        val = (m.group(2) or "").strip()
+        if val:
+            defines[name] = val
+
+    body = find_function_body(src, r"static\s+DeviceConfig\s+defaults\s*\(\s*\)")
+    body = re.sub(r"//[^\n]*", "", body)
+    cache = {}
+    defaults = {}
+    for m in re.finditer(r"c\.([A-Za-z_]\w*)\s*=\s*([^;]+);", body):
+        field = m.group(1)
+        expr = m.group(2).strip()
+        # 只接受纯宏/数字/true/false 表达式，避免把注释或结构体初始化误解析
+        tokens = set(re.findall(r"\b[A-Za-z_]\w*\b", expr))
+        unknown = [t for t in tokens if t not in ("true", "false") and t not in defines]
+        if unknown:
+            continue
+        try:
+            defaults[field] = _resolve_define_expr(expr, defines, cache)
+        except SystemExit:
+            raise
+        except Exception as exc:
+            raise SystemExit("无法解析 config.h defaults() 字段 %s: %r (%s)" % (field, expr, exc))
+    return defaults, defines
+
+
+def _resolve_define_expr(expr, defines, cache):
+    def repl(m):
+        tok = m.group(0)
+        if tok == "true":
+            return "1"
+        if tok == "false":
+            return "0"
+        if tok in defines:
+            return repr(_resolve_define(tok, defines, cache))
+        raise SystemExit("config.h 默认值表达式含未知标识符 %r（表达式: %s）" % (tok, expr))
+
+    replaced = re.sub(r"\b[A-Za-z_]\w*\b", repl, expr)
+    replaced = re.sub(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)[fFuUlL]+\b", r"\1", replaced)
+    return eval(replaced, {"__builtins__": {}}, {})
+
+
+def _normalize_config_value(kind, value):
+    if kind == "bool":
+        if isinstance(value, bool):
+            return 1 if value else 0
+        return 1 if float(value) != 0 else 0
+    if kind == "float":
+        return float(value)
+    return int(round(float(value)))
+
+
+def build_defaults_report(mock):
+    expected, _defines = extract_config_defaults()
+    mock_keys = list(mock.DEFAULT_CONFIG.keys())
+    range_keys = list(getattr(mock, "CONFIG_RANGES", {}).keys())
+
+    value_rows = []
+    matched = 0
+    missing_in_cfg = []
+    for key in mock_keys:
+        if key not in expected:
+            missing_in_cfg.append(key)
+            value_rows.append({"key": key, "config_h": None, "mock": mock.DEFAULT_CONFIG[key],
+                               "range": getattr(mock, "CONFIG_RANGES", {}).get(key),
+                               "value_ok": False, "range_ok": True})
+            continue
+        kind = mock.CONFIG_TYPES[key]
+        exp_norm = _normalize_config_value(kind, expected[key])
+        act_norm = _normalize_config_value(kind, mock.DEFAULT_CONFIG[key])
+        if kind == "float":
+            ok = abs(exp_norm - act_norm) < 1e-6
+        else:
+            ok = exp_norm == act_norm
+        if ok:
+            matched += 1
+        rng = getattr(mock, "CONFIG_RANGES", {}).get(key)
+        rng_ok = rng is not None and rng[0] <= float(mock.DEFAULT_CONFIG[key]) <= rng[1]
+        value_rows.append({"key": key, "config_h": expected[key],
+                           "mock": mock.DEFAULT_CONFIG[key], "range": rng,
+                           "value_ok": ok, "range_ok": rng_ok})
+    extra_in_cfg = sorted(set(expected.keys()) - set(mock_keys))
+    missing_in_mock = sorted(missing_in_cfg)
+
+    # 范围表本身必须覆盖全部 56 个 key
+    range_missing = sorted(set(mock_keys) - set(range_keys))
+    range_extra = sorted(set(range_keys) - set(mock_keys))
+    out_of_range = [r["key"] for r in value_rows if not r["range_ok"]]
+
+    total = len(mock_keys)
+    value_result = {
+        "name": "config.h 默认值（DeviceConfig::defaults）",
+        "proto": mock_keys,
+        "mock": mock_keys,
+        "missing": sorted(missing_in_mock + extra_in_cfg),
+        "extra": extra_in_cfg,
+        "total": total,
+        "covered": matched,
+        "pct": 100.0 * matched / max(1, total),
+        "ok": (matched == total) and not missing_in_mock and not extra_in_cfg,
+    }
+
+    # 直接实例化一个未覆盖配置的 mock，校验 get_params 实际返回的 config 与 config.h 默认一致
+    wm = mock.WinderMock({}, udp=False)
+    get_params_cfg = json.loads(json.dumps(wm.config))
+    gp_matched = 0
+    gp_mismatch = []
+    for key in mock_keys:
+        if key not in expected or key not in get_params_cfg:
+            gp_mismatch.append(key)
+            continue
+        kind = mock.CONFIG_TYPES[key]
+        exp_norm = _normalize_config_value(kind, expected[key])
+        act_norm = _normalize_config_value(kind, get_params_cfg[key])
+        ok = (abs(exp_norm - act_norm) < 1e-6) if kind == "float" else (exp_norm == act_norm)
+        if ok:
+            gp_matched += 1
+        else:
+            gp_mismatch.append(key)
+    get_params_result = {
+        "name": "get_params 默认返回值（空场景）",
+        "proto": mock_keys,
+        "mock": mock_keys,
+        "missing": sorted(gp_mismatch),
+        "extra": [],
+        "total": total,
+        "covered": gp_matched,
+        "pct": 100.0 * gp_matched / max(1, total),
+        "ok": not gp_mismatch and gp_matched == total,
+    }
+    range_result = {
+        "name": "config 默认值合法范围（CONFIG_RANGES）",
+        "proto": mock_keys,
+        "mock": mock_keys,
+        "missing": sorted(range_missing + out_of_range),
+        "extra": range_extra,
+        "total": total,
+        "covered": total - len(range_missing) - len(out_of_range),
+        "pct": 100.0 * (total - len(range_missing) - len(out_of_range)) / max(1, total),
+        "ok": not range_missing and not range_extra and not out_of_range,
+    }
+    return [value_result, get_params_result, range_result], value_rows
+
+
 def check_scenarios():
     rows = []
     ok = True
@@ -178,6 +399,8 @@ def compare_sets(proto_name, proto_items, mock_items):
 
 def build_report(proto, mock):
     results = []
+    defaults_results, defaults_rows = build_defaults_report(mock)
+    results.extend(defaults_results)
     results.append(compare_sets("命令", proto["commands"], mock.COMMAND_NAMES))
     results.append(compare_sets("配置 key（setConfigValue）", proto["set_keys"], mock.DEFAULT_CONFIG.keys()))
     results.append(compare_sets("配置 key（getConfigJson）", proto["get_keys"], mock.DEFAULT_CONFIG.keys()))
@@ -227,7 +450,7 @@ def build_report(proto, mock):
     return results
 
 
-def render_markdown(proto, results, scenario_rows, all_ok):
+def render_markdown(proto, results, scenario_rows, defaults_rows, all_ok):
     lines = []
     lines.append("<!-- 本区块由 python3 ui/tools/protocol_conformance.py 自动生成，请勿手改 -->")
     lines.append("### 协议一致性对照表（自动生成）")
@@ -260,6 +483,19 @@ def render_markdown(proto, results, scenario_rows, all_ok):
                  "`error_code`、`error_msg`（`state=error` 时）")
     lines.append("- **mock 额外别名（2，非协议）**：`get_config`→`get_params`、`set_config`→`set_param`")
     lines.append("")
+    lines.append("#### config.h 默认值逐项对照（DeviceConfig::defaults）")
+    lines.append("")
+    lines.append("| 配置 key | config.h 默认 | mock 默认 | 合法范围 | 结果 |")
+    lines.append("|---|---|---|---|---|")
+    for row in defaults_rows:
+        exp = "缺失" if row["config_h"] is None else ("%g" % row["config_h"]
+                if isinstance(row["config_h"], (int, float)) else str(row["config_h"]))
+        act = "%g" % row["mock"] if isinstance(row["mock"], (int, float)) else str(row["mock"])
+        rng = "%s~%s" % (row["range"][0], row["range"][1]) if row["range"] else "未定义"
+        ok = row["value_ok"] and row["range_ok"]
+        lines.append("| `%s` | %s | %s | %s | %s |" % (
+            row["key"], exp, act, rng, "✅" if ok else "❌"))
+    lines.append("")
     lines.append("#### 场景文件检查")
     lines.append("")
     lines.append("| 场景 | 状态 |")
@@ -267,9 +503,11 @@ def render_markdown(proto, results, scenario_rows, all_ok):
     for name, status, ok in scenario_rows:
         lines.append("| `scenarios/%s.json` | %s |" % (name, "✅ " + status if ok else "❌ " + status))
     lines.append("")
-    lines.append("**总结果：%s**（命令 %d、配置 key %d、status 字段 %d）" % (
+    lines.append("**总结果：%s**（命令 %d、配置 key %d、status 字段 %d、config.h 默认值 %d/%d）" % (
         "✅ PASS" if all_ok else "❌ FAIL",
-        len(proto["commands"]), len(proto["set_keys"]), len(proto["status_fields"])))
+        len(proto["commands"]), len(proto["set_keys"]), len(proto["status_fields"]),
+        len([r for r in defaults_rows if r["value_ok"] and r["range_ok"]]),
+        len(defaults_rows)))
     return "\n".join(lines)
 
 
@@ -299,6 +537,8 @@ def main(argv=None):
     parser.add_argument("--stdout", action="store_true",
                         help="只打印对照表，不写 TESTING.md")
     parser.add_argument("--doc", default=str(TESTING_MD), help="TESTING.md 路径")
+    parser.add_argument("--defaults", action="store_true",
+                        help="显式执行 config.h 默认值/范围对照检查（默认也会校验并写入对照表）")
     args = parser.parse_args(argv)
 
     doc_path = Path(args.doc)
@@ -306,9 +546,12 @@ def main(argv=None):
     proto = extract_from_protocol()
     mock = load_mock()
     results = build_report(proto, mock)
+    defaults_rows = build_defaults_report(mock)[1]
+    if args.defaults:
+        print("--defaults: 已按 esp32/include/config.h DeviceConfig::defaults() 校验 56 个默认值与合法范围")
     scenario_rows, scenarios_ok = check_scenarios()
     all_ok = all(r["ok"] for r in results) and scenarios_ok
-    block = render_markdown(proto, results, scenario_rows, all_ok)
+    block = render_markdown(proto, results, scenario_rows, defaults_rows, all_ok)
 
     print(block)
     print("")
@@ -333,8 +576,9 @@ def main(argv=None):
         return 1
     if args.check and doc_stale:
         return 1
-    print("协议一致性检查通过：命令 %d、配置 key %d、status 字段 %d 均 100%% 覆盖。" % (
-        len(proto["commands"]), len(proto["set_keys"]), len(proto["status_fields"])))
+    print("协议一致性检查通过：命令 %d、配置 key %d、status 字段 %d、config.h 默认值/范围 %d 均 100%% 覆盖。" % (
+        len(proto["commands"]), len(proto["set_keys"]), len(proto["status_fields"]),
+        len(defaults_rows)))
     return 0
 
 
