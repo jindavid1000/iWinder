@@ -329,7 +329,7 @@ function buildModel(p = loadParams(), libGeo = loadLibGeo(), opts = {}) {
   need(jack.body.y2 + jackGap <= term.J3.body.y1, `${JACK} 母座本体上沿 ${jack.body.y2} 离 J3 本体下沿 ${term.J3.body.y1} 不足 ${jackGap}mil`);
   // BETA：帽板下边（y = DY）不再是板边——电池区接在下面；这两条按「离帽板下边线」算（与 v3.5 同值）
   need(jack.body.x1 >= DX && jack.body.y1 - DY >= mmf(JK.bottomMargin) - 1 && jack.body.x2 <= W && jack.body.y2 <= H, `${JACK} 母座本体 ${JSON.stringify(jack.body)} 超出板框或离帽板下边不足`);
-  need(BETA ? (H <= mm2mil(100) + 1 && W <= mm2mil(60) + 1) : (H <= mm2mil(60) + 1 && W <= mm2mil(35)), `板框 ${(W / MIL_PER_MM).toFixed(1)}×${(H / MIL_PER_MM).toFixed(1)}mm 超过目标（BETA 60×100mm / v3.5 35×60mm）`);
+  need(BETA ? (H <= mm2mil(100) + 1 && W <= mm2mil(100) + 1) : (H <= mm2mil(60) + 1 && W <= mm2mil(35)), `板框 ${(W / MIL_PER_MM).toFixed(1)}×${(H / MIL_PER_MM).toFixed(1)}mm 超过目标（BETA ≤100×100mm / v3.5 35×60mm）`);
 
   // ---- 车道（竖线）
   const LN = cap.lanes || {};

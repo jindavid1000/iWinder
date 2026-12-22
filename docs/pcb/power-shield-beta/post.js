@@ -31,7 +31,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk, fitFootprintOutline } = require('./post-lib');
+const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk, fitFootprintOutline, widenPadWidth } = require('./post-lib');
 const L = require('./layout.js');
 
 const argv = process.argv.slice(2);
@@ -300,6 +300,41 @@ function placeBottomLabel(text, xPref, yPref, xLeftMin, placed) {
   }
 }
 
+// ---------------------------------------------------------------- 底层：全部端子每针网络名（B-6 两面都要有）
+{
+  const FS_P = 24; const ST_P = 5;
+  const botPolyRects = botPoly.map((p) => polyRect(p));
+  const hdrBodies = L.HEADERS.map((k) => model.hdr[k].body);
+  const fits = (s) => {
+    const r = textRect(s);
+    if (r.x1 < 20 || r.y1 < 20 || r.x2 > W - 20 || r.y2 > H - 20) return false;
+    if (hitsPad(s)) return false;
+    if (conflicts(s, bot)) return false;
+    if (botPolyRects.some((pr) => G.rectsOverlap(r, pr))) return false;
+    if (hdrBodies.some((bd) => G.rectsOverlap(r, bd))) return false;
+    return true;
+  };
+  for (const ref of L.TERM_ORDER) {
+    const t = model.term[ref]; const padHalf = t.padHalf !== undefined ? t.padHalf : model.padOf(ref).w / 2;
+    for (const q of t.pinList) {
+      const txt = L.NET_LABEL[q.net] || q.net; const w = textW(txt, FS_P); const h = textH(FS_P, txt);
+      const cands = [];
+      for (const d of [14, 40, 70, 100, 140]) {
+        cands.push([q.x + padHalf + d + w / 2, q.y]);
+        cands.push([q.x - padHalf - d - w / 2, q.y]);
+      }
+      for (const d of [12, 34, 60]) { cands.push([q.x, q.y + padHalf + d + h / 2]); cands.push([q.x, q.y - padHalf - d - h / 2]); }
+      let placed = null;
+      for (const [x, y] of cands) {
+        const s = { text: txt, x: Math.round(x), y: Math.round(y), size: FS_P, stroke: ST_P, origin: 'CENTER_MIDDLE', angle: 0 };
+        if (fits(s)) { placed = s; break; }
+      }
+      need(placed, `底层端子每针丝印「${txt}」(${ref}.${q.num}) 放不下`);
+      bot.push(placed);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 自检：丝印↔焊盘 / 丝印两两 / 板边 / 底层锚点
 function selfCheck(geo) {
   const problems = [];
@@ -332,6 +367,16 @@ function main() {
     console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
     process.exit(1);
   }
+  // B-1：把 build.js 生成的矩形 BOARD_OUTLINE 改成 L 形多边形（layout.js 模型 outline，板坐标 mil；6 顶点，平铺 'L' 路径，闭合回起点）
+  let outlineReplaced = 0;
+  {
+    const pts = model.outline; // [[0,0],[W,0],[W,H],[DX,H],[DX,DY],[0,DY]]
+    const path = [pts[0][0], pts[0][1], 'L'];
+    for (let i = 1; i < pts.length; i += 1) path.push(pts[i][0], pts[i][1]);
+    path.push(pts[0][0], pts[0][1]);
+    outlineReplaced = doc.replace((r) => r.type === 'POLY' && r.body && r.body.polyType === 'BOARD_OUTLINE', (b) => Object.assign(b, { path }));
+    if (outlineReplaced !== 1) { console.error(`post.js: BOARD_OUTLINE 记录数 ${outlineReplaced} ≠ 1`); process.exit(1); }
+  }
   const geo = pcbGeometry(doc.file);
   const problems = selfCheck(geo);
   if (problems.length) { for (const p of problems) console.error(`  ✗ ${p}`); process.exit(1); }
@@ -350,7 +395,7 @@ function main() {
   for (const p of topPoly) doc.add('POLY', silkPoly({ layer: 3, width: p.width, path: p.path }));
   for (const p of botPoly) doc.add('POLY', silkPoly({ layer: 4, width: p.width, path: p.path }));
   let poured = 0;
-  if (!argv.includes('--no-pour')) { doc.add('POUR', gndPour(W, H, 20)); poured = 1; }
+  if (!argv.includes('--no-pour')) { doc.add('POUR', gndPour(W, H, 20, model.outline)); poured = 1; }
   // ---- BETA 电池区：线宽规则 / 顶层 GND 铺铜 / 丝印标注（beta-post.js）
   const BP = require('./beta-post');
   let betaPost = null;
@@ -373,6 +418,8 @@ function main() {
     betaPost.footprintSilkTrimmed = tr.filter((o) => o.trimmed.length).map((o) => ({ refs: o.refs, side: o.side, lines: o.trimmed.length }));
   }
   // v3.2：母座库封装丝印按真实插口方向改清楚（插口端按插孔矩形留缺口、背面缺口补齐），再裁短压焊盘外接矩形的段（silkcheck 按外接矩形判 D011）
+  // U4 78L05 TO-92 库焊盘 35.433mil / 孔 27.56mil → 环宽 3.9 < 4mil（D010 警告）；焊盘宽放大到 40mil（3 脚距 50mil，焊盘间隙仍 10mil）
+  const u4PadWidened = widenPadWidth(PCB_FILE, 'U4', null, 40);
   const oriented = orientFootprintSilk(PCB_FILE, 'J1', { openSide: model.jack.openSide });
   const trimmed = trimFootprintSilk(PCB_FILE, 'J1', 12);
   // v3.3：端子库封装的顶层丝印外框改成厂商图纸本体（DB2EV-5.08-2P 库外框 455×335mil 比图纸 10.16×7.80mm 大一圈，471mil 间距下相邻外框只剩 6mil；
@@ -383,6 +430,45 @@ function main() {
     const r = fitFootprintOutline(PCB_FILE, ref, { halfLen: t.n * model.pitch / 2, back: -mmf(t.family.backMM), entry: mmf(t.family.entryMM) });
     return { ref, footprint: model.cap.terminalFamily[ref], changes: r.changes, outline: r.outline, target: r.target };
   });
+
+  // B-5：客户端库器件 3296W-1-103_C56237 的 DEVICE 属性 Value/Name 是 "-"（库默认），导致 client BOM RV1/RV2 Comment/Value 为 "-"；
+  // 在原理图文件 P1.esch2 里把 DEVICE 文档 attributes.Value 以及 RV1/RV2 的 Value/Name ATTR 改为 10kΩ，让客户端导出 BOM/网表一致。
+  let schValuePatched = { devices: 0, attrs: 0 };
+  {
+    const E = require(path.join(TOOL, 'lib', 'eprj3'));
+    const schFile = path.join(__dirname, 'proj', 'sch', 'Schematic1', 'P1.esch2');
+    const lines = E.readLines(schFile);
+    // 1) DEVICE META record attributes.Value / Description
+    for (let i = 0; i < lines.length; i += 1) {
+      if (!/"title":"3296W-1-103_C56237"/.test(lines[i])) continue;
+      const r = E.parseRecord(lines[i]);
+      if (!r || !r.body || !r.body.attributes) continue;
+      r.body.attributes.Value = '10kΩ';
+      r.body.attributes.Description = '阻值:10kΩ;功率:-;';
+      lines[i] = E.formatRecord(r.head, r.body);
+      schValuePatched.devices += 1;
+    }
+    // 2) SCH_PAGE 里 RV1/RV2 的 Value / Name ATTR
+    const pageStart = lines.reduce((acc, l, i) => (E.isDocHeadLine(l) && /"docType":"SCH_PAGE"/.test(l) ? i : acc), -1);
+    if (pageStart >= 0) {
+      const parents = new Map();
+      for (let i = pageStart + 1; i < lines.length; i += 1) {
+        const r = E.parseRecord(lines[i]);
+        if (r && r.type === 'ATTR' && r.body && r.body.key === 'Designator' && (r.body.value === 'RV1' || r.body.value === 'RV2')) parents.set(r.body.parentId, r.body.value);
+      }
+      for (let i = pageStart + 1; i < lines.length; i += 1) {
+        const r = E.parseRecord(lines[i]);
+        if (!r || r.type !== 'ATTR' || !r.body || !parents.has(r.body.parentId)) continue;
+        if (r.body.key === 'Value' || r.body.key === 'Name') {
+          r.body.value = '10kΩ';
+          if (r.body.key === 'Value') r.body.valueVisible = true;
+          lines[i] = E.formatRecord(r.head, r.body);
+          schValuePatched.attrs += 1;
+        }
+      }
+    }
+    E.writeLines(schFile, lines);
+  }
 
   const Dm = require(path.join(TOOL, 'lib', 'design'));
   const spec = Dm.readDesign(path.join(__dirname, 'design.json'));
@@ -400,9 +486,9 @@ function main() {
   const report = JSON.parse(fs.readFileSync(bf, 'utf8'));
   report.post = {
     appliedAt: new Date().toISOString(),
-    flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost,
+    flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost, boardOutline: { replaced: outlineReplaced, vertices: model.outline.length, path: model.outline },
     silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented,
-      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })) },
+      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })), u4PadWidened, svg: undefined, schValuePatched },
     boardMM: { w: Number((W / L.MIL_PER_MM).toFixed(2)), h: Number((H / L.MIL_PER_MM).toFixed(2)) },
     silkTop: top.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
     silkBottom: bot.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),

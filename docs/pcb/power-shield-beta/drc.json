@@ -6,9 +6,9 @@
   "warnings": 0,
   "score": 100,
   "counts": {
-    "pads": 156,
-    "tracks": 336,
-    "vias": 10,
+    "pads": 181,
+    "tracks": 426,
+    "vias": 32,
     "pours": 2
   },
   "slotRingReeval": {

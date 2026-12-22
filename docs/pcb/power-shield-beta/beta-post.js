@@ -149,45 +149,168 @@ function textRectOf(s) {
 /** 丝印清单：按模型（layout.js）的摆放算位置；返回 { top:[], bottom:[], polys:[], problems:[] } */
 function betaSilk(model, geo, capSilk) {
   const B = require('./beta.js');
+  const L = require('./layout.js');
   const beta = model.beta; const parts = beta.parts;
+  const W = model.W, H = model.H, DY = model.DY;
+  const FS_D = FS; const ST_D = STROKE;
   const top = []; const bot = []; const polys = [];
-  const T = (o) => top.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0, layer: 3 }, o));
-  const Bt = (o) => bot.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0, layer: 4 }, o));
-  const cx = (ref) => parts[ref].at[0];
-  // --- 顶面（用户操作件）
-  T({ text: 'BAT−', x: 160, y: 130 }); T({ text: 'BAT+', x: 360, y: 130 });
-  T({ text: 'BAT 5S/6S Li-ion', x: 260, y: 85 }); T({ text: '带BMS · 充电≤3A', x: 260, y: 50 });
-  T({ text: 'F1 5A', x: 700, y: 540 }); T({ text: '5×20 快断', x: 910, y: 100 });
-  T({ text: '充电红', x: cx('LED1'), y: 190 }); T({ text: '满电绿', x: cx('LED2'), y: 190 });
-  T({ text: '5S ◁ ▷ 6S', x: cx('SW1'), y: 1440 }); T({ text: '21.0V / 25.2V', x: cx('SW1'), y: 1480 });
-  T({ text: 'CV 微调 ±0.6V', x: cx('RV1'), y: 1265 });
-  T({ text: 'CC 0.3~3A', x: cx('RV2'), y: 1265 }); T({ text: '默认 1A', x: cx('RV2'), y: 1300 });
-  T({ text: 'GND', x: 1945, y: 405 }); T({ text: 'VBAT_S', x: 2145, y: 405 }); T({ text: 'J9 可选', x: cx('J9'), y: 445 });
-  // --- 底面（功率器件）
-  Bt({ text: 'D_B → VSYS', x: parts.DB.at[0], y: 1470 }); Bt({ text: 'D_A → VSYS', x: parts.DA.at[0], y: 1470 });
-  Bt({ text: 'R4 0.05Ω 3W', x: 260, y: 215 });
-  Bt({ text: 'U1 XL4015E1', x: 760, y: 850 }); Bt({ text: 'D1 MBR1045', x: 1350, y: 600 }); Bt({ text: 'L1 47µH', x: 1890, y: 1000 });
-  for (const ref of ['DA', 'DB']) {           // 散热片位（8×8mm）四角短线
+  // ---- 同面器件本体 bbox（遮挡门禁：STRING 外框不得与同面本体相交）
+  const topBodies = L.TERM_ORDER.map((r) => model.term[r].body).concat([model.jack.body], beta.order.filter((r) => parts[r].side === 'top').map((r) => parts[r].body));
+  const botBodies = L.HEADERS.map((k) => model.hdr[k].body).concat(beta.order.filter((r) => parts[r].side === 'bottom').map((r) => parts[r].body));
+  const padRects = geo.pads.filter((p) => p.layer === 1 || p.layer === 2 || p.layer === 12).map((p) => ({ ref: p.ref, num: p.num, net: p.net, layer: p.layer, r: G.rect(p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2) }));
+  const silkRects = (capSilk || []).map((c) => ({ layer: c.layer, rect: c.rect, label: c.label }));
+  const hsPolys = [];
+  for (const ref of ['D1', 'DA', 'DB']) {
     const h = parts[ref].hs; const k = 25;
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
       const x = sx > 0 ? h.x2 : h.x1; const y = sy > 0 ? h.y2 : h.y1;
-      polys.push({ layer: 4, width: 8, path: [x, y, 'L', x - sx * k, y, 'L', x - sx * k, y] }); polys.push({ layer: 4, width: 8, path: [x, y, 'L', x, y - sy * k] });
+      hsPolys.push({ layer: 4, width: 8, path: [x, y, 'L', x - sx * k, y] });
+      hsPolys.push({ layer: 4, width: 8, path: [x, y, 'L', x, y - sy * k] });
     }
   }
-  // --- 自检：焊盘 / 互相 / 板边 / 与帽板丝印
+  const hsRects = hsPolys.map((p) => { const n = p.path.filter((v) => typeof v === 'number'); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push({ x: n[i], y: n[i + 1] }); return G.bboxOfPoints(pts); });
   const problems = [];
-  const items = [...top.map((s) => ({ s, layer: 3, label: `"${s.text}"` })), ...bot.map((s) => ({ s, layer: 4, label: `"${s.text}"` })), ...polys.map((p, i) => ({ s: { kind: 'poly' }, layer: 4, label: `hsPoly#${i}`, poly: p }))];
+  const overlap = (a, b, e = 0) => a.x1 < b.x2 + e && b.x1 < a.x2 + e && a.y1 < b.y2 + e && b.y1 < a.y2 + e;
+  const inOutline = (r) => {
+    if (r.x1 < 20 || r.y1 < 20 || r.x2 > W - 20 || r.y2 > H - 20) return false;
+    for (const [cx, cy] of [[r.x1, r.y1], [r.x2, r.y1], [r.x2, r.y2], [r.x1, r.y2], [(r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2]]) if (!B.pointInPoly([cx, cy], model.outline)) return false;
+    return true;
+  };
+  /** 自动避让摆放：避开焊盘 / 同面器件本体（gapBody）/ 已放丝印 / 散热片角线 / 板边；near 时距该针 ≤ maxDist。 */
+  function place(layer, text, prefX, prefY, o = {}) {
+    const size = o.size || FS_D; const stroke = o.stroke || (size >= 34 ? STROKE : 5); const angle = o.angle || 0;
+    const gapBody = o.gapBody !== undefined ? o.gapBody : 8; const near = o.near || null; const maxDist = near ? (o.maxDist || 300) : null;
+    const searchR = o.searchR || (maxDist ? 260 : 320); const step = o.step || 8;
+    const bodies = layer === 3 ? topBodies : botBodies;
+    const make = (x, y) => ({ text, x: Math.round(x), y: Math.round(y), size: size, stroke, origin: 'CENTER_MIDDLE', angle, layer });
+    const valid = (s) => {
+      const r = textRectOf(s);
+      if (!inOutline(r)) return false;
+      if (near && Math.hypot(s.x - near.x, s.y - near.y) > maxDist + 0.01) return false;
+      for (const p of padRects) { if (!(p.layer === 12 || p.layer === layer)) continue; if (overlap(r, p.r)) return false; }
+      for (const bd of bodies) if (overlap(r, bd, gapBody)) return false;
+      for (const sr of silkRects) if (sr.layer === layer && overlap(r, sr.rect)) return false;
+      if (layer === 4) for (const hp of hsRects) if (overlap(r, hp)) return false;
+      return true;
+    };
+    const tryAt = (x, y) => { const s = make(x, y); if (valid(s)) { silkRects.push({ layer, rect: textRectOf(s), label: `"${text}"` }); if (layer === 3) top.push(s); else bot.push(s); return s; } return null; };
+    // 先试首选位置，再按距离环搜索
+    let s = tryAt(prefX, prefY); if (s) return s;
+    const R = Math.ceil(searchR / step); const ring = [];
+    for (let iy = -R; iy <= R; iy += 1) for (let ix = -R; ix <= R; ix += 1) { const dx = ix * step; const dy = iy * step; const d = Math.hypot(dx, dy); if (d > 0 && d <= searchR) ring.push([d, dx, dy]); }
+    ring.sort((a, b) => a[0] - b[0]);
+    for (const [, dx, dy] of ring) { s = tryAt(prefX + dx, prefY + dy); if (s) return s; }
+    problems.push(`丝印「${text}」(L${layer}) 在 (${prefX},${prefY}) 附近 ${searchR}mil 内找不到可见位置（避本体/焊盘/丝印）${near ? `（需距针 ${near.x},${near.y} ≤${maxDist}mil）` : ''}`);
+    return null;
+  }
+  const PT = (ref, num) => { const t = parts[ref]; for (const q of t.pinList) if (String(q.num) === String(num)) return q; throw new Error(`betaSilk: ${ref}.${num}`); };
+  // ================= 顶面（操作件；文字全部在本体投影外可见处，F1/SW1/LED 与本体 ≥20mil；每针名距针 ≤300mil）
+  // J8（pin1=BAT+ (635,315)，pin2=BAT− (435,315)）
+  place(3, 'BAT−', 435, 120, { size: 28, near: PT('J8', 2), maxDist: 300, gapBody: 10 });
+  place(3, 'BAT+', 635, 120, { size: 28, near: PT('J8', 1), maxDist: 300, gapBody: 10 });
+  place(3, '1', 760, 315, { size: 24, near: PT('J8', 1), maxDist: 300, gapBody: 6 });
+  place(3, 'BAT 5S/6S Li-ion', 1050, 90, { size: 28, gapBody: 10 });
+  place(3, '带BMS · 充电≤3A', 1050, 55, { size: 28, gapBody: 10 });
+  // F1（pin1=BAT+ (884,315)，pin2=VB (1486,315)）
+  place(3, 'BAT+', 884, 525, { size: 28, near: PT('F1', 1), maxDist: 300, gapBody: 20 });
+  place(3, 'VB', 1486, 525, { size: 28, near: PT('F1', 2), maxDist: 300, gapBody: 20 });
+  place(3, '1', 800, 525, { size: 24, near: PT('F1', 1), maxDist: 300, gapBody: 20 });
+  place(3, 'F1 5A', 1185, 560, { size: 30, gapBody: 20 });
+  place(3, '5×20 快断', 1185, 90, { size: 28, gapBody: 20 });
+  // LED1（红，pin1=+ (1665,315)，pin2=− (1765,315)）/ LED2（绿，pin1=+ (1875,315)，pin2=− (1975,315)）
+  place(3, '充电红', 1715, 470, { size: 30, gapBody: 10 });
+  place(3, '恒压绿', 1925, 470, { size: 30, gapBody: 10 });
+  place(3, '+', 1665, 180, { size: 26, near: PT('LED1', 1), maxDist: 300, gapBody: 20 });
+  place(3, '−', 1765, 180, { size: 26, near: PT('LED1', 2), maxDist: 300, gapBody: 20 });
+  place(3, '+', 1875, 180, { size: 26, near: PT('LED2', 1), maxDist: 300, gapBody: 20 });
+  place(3, '−', 1975, 180, { size: 26, near: PT('LED2', 2), maxDist: 300, gapBody: 20 });
+  // SW1（pin1=5S (1577,1130)，pin2=COM (1675,1130)，pin3=6S (1773,1130)）
+  place(3, '1', 1455, 1010, { size: 24, near: PT('SW1', 1), maxDist: 300, gapBody: 20 });
+  place(3, '5S', 1577, 1010, { size: 26, near: PT('SW1', 1), maxDist: 300, gapBody: 20 });
+  place(3, 'COM', 1675, 1010, { size: 26, near: PT('SW1', 2), maxDist: 300, gapBody: 20 });
+  place(3, '6S', 1773, 1010, { size: 26, near: PT('SW1', 3), maxDist: 300, gapBody: 20 });
+  place(3, '5S ◁ ▷ 6S', 1675, 1440, { gapBody: 10 });
+  place(3, '21.0V / 25.2V', 1675, 1480, { gapBody: 10 });
+  // RV1 / RV2（本体 y1017..1237，文字在下方）
+  place(3, 'CV 微调 ±0.6V', 805, 1270, { gapBody: 10 });
+  place(3, 'CC 0.30~2.97A', 1235, 1270, { gapBody: 10 });
+  place(3, '默认 1A', 1235, 1305, { gapBody: 10 });
+  // J9（pin1=VBAT_S (2420,200)，pin2=GND (2220,200)）：文字放本体上方 y>384
+  place(3, 'GND', 2220, 415, { size: 28, near: PT('J9', 2), maxDist: 300, gapBody: 10 });
+  place(3, 'VBAT_S', 2420, 415, { size: 28, near: PT('J9', 1), maxDist: 300, gapBody: 10 });
+  place(3, '1', 2502, 200, { size: 24, near: PT('J9', 1), maxDist: 300, gapBody: 10 });
+  place(3, 'J9 可选', 2320, 465, { size: 28, gapBody: 10 });
+  // J10（pin1=VA (180,650)，pin2=GND (180,850)）：文字放本体右侧 x>364
+  place(3, '1', 395, 600, { size: 24, near: PT('J10', 1), maxDist: 300, gapBody: 10 });
+  place(3, 'VA', 400, 650, { size: 28, near: PT('J10', 1), maxDist: 300, gapBody: 10 });
+  place(3, 'GND', 400, 850, { size: 28, near: PT('J10', 2), maxDist: 300, gapBody: 10 });
+  place(3, 'J10 CHG 6S IN', 1120, 560, { size: 28, gapBody: 10 });
+  place(3, '6S 28~30V ≤3A', 1120, 598, { size: 28, gapBody: 10 });
+  place(3, 'J1 24V ≤4A', 1120, 636, { size: 28, gapBody: 10 });
+  place(3, '二选一 勿同时接', 1120, 674, { size: 28, gapBody: 10 });
+  // J1 母座每针 VA / GND（cap 区，离针 ≤300mil，避 jack 本体与板名块）
+  place(3, 'VA', 1935, 1800, { size: 24, near: PTJ('J1', '1'), maxDist: 300, gapBody: 8 });
+  place(3, 'GND', 2272, 1588, { size: 24, near: PTJ('J1', '2'), maxDist: 300, gapBody: 8 });
+  place(3, 'GND', 1910, 1996, { size: 24, near: PTJ('J1', '3'), maxDist: 300, gapBody: 6 });
+  // ================= 底面（功率器件 + 两面每针网络名 / 控制件标注；全部避同面器件本体）
+  place(4, 'D_B → VSYS', 1645, 1510, { gapBody: 8 });
+  place(4, 'D_A → VSYS', 2095, 1510, { gapBody: 8 });
+  place(4, 'R4 0.05Ω', 535, 242, { size: 26, gapBody: 6 });
+  place(4, '3W', 535, 205, { size: 24, gapBody: 6 });
+  place(4, 'BAT−≠GND 禁短接', 1130, 250, { size: 26, gapBody: 6 });
+  place(4, 'U1 XL4015E1', 1035, 850, { size: 30, gapBody: 8 });
+  place(4, 'D1 MBR1045', 1330, 430, { size: 30, gapBody: 8 });
+  place(4, 'L1 47µH', 2100, 400, { size: 30, gapBody: 8 });
+  // J8 每针
+  place(4, 'BAT+', 635, 215, { size: 28, near: PT('J8', 1), maxDist: 300, gapBody: 8 });
+  place(4, 'BAT−', 435, 215, { size: 28, near: PT('J8', 2), maxDist: 300, gapBody: 8 });
+  place(4, '1', 720, 315, { size: 24, near: PT('J8', 1), maxDist: 300, gapBody: 6 });
+  // F1 每针
+  place(4, 'BAT+', 884, 230, { size: 28, near: PT('F1', 1), maxDist: 300, gapBody: 8 });
+  place(4, 'VB', 1550, 230, { size: 28, near: PT('F1', 2), maxDist: 300, gapBody: 8 });
+  place(4, '1', 820, 230, { size: 24, near: PT('F1', 1), maxDist: 300, gapBody: 6 });
+  // J9 每针
+  place(4, 'GND', 2125, 200, { size: 24, near: PT('J9', 2), maxDist: 300, gapBody: 6 });
+  place(4, 'VBAT_S', 2544, 200, { size: 22, near: PT('J9', 1), maxDist: 300, gapBody: 6 });
+  place(4, '1', 2502, 150, { size: 24, near: PT('J9', 1), maxDist: 300, gapBody: 6 });
+  // J10 每针
+  place(4, 'VA', 300, 650, { size: 28, near: PT('J10', 1), maxDist: 300, gapBody: 8 });
+  place(4, 'GND', 300, 850, { size: 28, near: PT('J10', 2), maxDist: 300, gapBody: 8 });
+  place(4, '1', 105, 650, { size: 24, near: PT('J10', 1), maxDist: 300, gapBody: 6 });
+  // SW1 每针
+  place(4, '1', 1525, 1130, { size: 24, near: PT('SW1', 1), maxDist: 300, gapBody: 6 });
+  place(4, '5S', 1577, 1185, { size: 26, near: PT('SW1', 1), maxDist: 300, gapBody: 6 });
+  place(4, 'COM', 1675, 1185, { size: 26, near: PT('SW1', 2), maxDist: 300, gapBody: 6 });
+  place(4, '6S', 1773, 1185, { size: 26, near: PT('SW1', 3), maxDist: 300, gapBody: 6 });
+  // RV1 / RV2 / FB
+  place(4, 'CV 微调', 805, 1078, { size: 24, gapBody: 6 });
+  place(4, 'CC 设定', 1235, 1078, { size: 24, gapBody: 6 });
+  place(4, 'FB', 1160, 783, { size: 24, gapBody: 6 });
+  // LED 极性（底面视角，按各自焊盘附近）
+  place(4, '+', 1618, 315, { size: 26, near: PT('LED1', 1), maxDist: 300, gapBody: 6 });
+  place(4, '−', 1812, 315, { size: 26, near: PT('LED1', 2), maxDist: 300, gapBody: 6 });
+  place(4, '+', 1875, 385, { size: 26, near: PT('LED2', 1), maxDist: 300, gapBody: 6 });
+  place(4, '−', 1975, 385, { size: 26, near: PT('LED2', 2), maxDist: 300, gapBody: 6 });
+  // J1 母座每针 VA / GND（底面）
+  place(4, 'VA', 2012, 1590, { size: 24, near: PTJ('J1', '1'), maxDist: 300, gapBody: 8 });
+  place(4, 'GND', 2272, 1590, { size: 24, near: PTJ('J1', '2'), maxDist: 300, gapBody: 8 });
+  place(4, 'GND', 2132, 2085, { size: 24, near: PTJ('J1', '3'), maxDist: 300, gapBody: 8 });
+  function PTJ(ref, num) { for (const q of model.jack.pinList) if (String(q.num) === String(num)) return q; throw new Error('betaSilk: jack pin'); }
+  // 最终自检：焊盘 / 本体遮挡 / 丝印两两 / 板边 / 帽板丝印
+  const items = [...top.map((s) => ({ s, layer: 3, label: `"${s.text}"` })), ...bot.map((s) => ({ s, layer: 4, label: `"${s.text}"` })), ...hsPolys.map((p, i) => ({ s: { kind: 'poly' }, layer: 4, label: `hsPoly#${i}`, poly: p }))];
   const rectOf = (it) => { if (it.poly) { const n = it.poly.path.filter((v) => typeof v === 'number'); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push({ x: n[i], y: n[i + 1] }); return G.bboxOfPoints(pts); } return textRectOf(it.s); };
-  const padRects = geo.pads.filter((p) => p.layer === 1 || p.layer === 2 || p.layer === 12).map((p) => ({ ref: p.ref, num: p.num, layer: p.layer, net: p.net, r: G.rect(p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2) }));
   for (const it of items) {
     const r = rectOf(it);
-    for (const [x, y] of [[r.x1, r.y1], [r.x2, r.y1], [r.x2, r.y2], [r.x1, r.y2]]) if (!B.pointInPoly([x, y], model.outline) || !B.pointInPoly([x + (x < model.W / 2 ? 20 : -20), y + (y < model.DY / 2 ? 20 : -20)], model.outline)) problems.push(`silk ${it.label} (L${it.layer}) 离 L 形板边不足 20mil`);
-    for (const p of padRects) { if (!(p.layer === 12 || p.layer === it.layer)) continue; if (G.rectsOverlap(r, p.r)) problems.push(`silk ${it.label} (L${it.layer}) overlaps pad ${p.ref}.${p.num}(${p.net})`); }
+    if (it.s.kind !== 'poly' && !inOutline(r)) problems.push(`silk ${it.label} (L${it.layer}) 出板框 / 离板边 <20mil`);
+    if (it.s.kind !== 'poly') {
+      for (const p of padRects) { if (!(p.layer === 12 || p.layer === it.layer)) continue; if (overlap(r, p.r)) problems.push(`silk ${it.label} (L${it.layer}) overlaps pad ${p.ref}.${p.num}(${p.net})`); }
+      for (const bd of (it.layer === 3 ? topBodies : botBodies)) if (overlap(r, bd)) problems.push(`silk ${it.label} (L${it.layer}) overlaps body ${JSON.stringify(bd)}`);
+    }
     if (it.s.kind !== 'poly' && it.layer === 4 && it.s.text && it.s.origin && !/^CENTER/.test(it.s.origin)) problems.push(`底层丝印 ${it.label} 用了 ${it.s.origin} 锚点`);
   }
-  for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) if (items[i].layer === items[j].layer && G.rectsOverlap(rectOf(items[i]), rectOf(items[j]))) problems.push(`silk ${items[i].label} overlaps silk ${items[j].label} (L${items[i].layer})`);
-  for (const c of capSilk || []) { const cr = c.rect; for (const it of items) if (c.layer === it.layer && G.rectsOverlap(cr, rectOf(it))) problems.push(`silk ${it.label} overlaps cap silk ${c.label}`); }
-  return { top, bot, polys, problems, rectOf };
+  for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) if (items[i].layer === items[j].layer && overlap(rectOf(items[i]), rectOf(items[j]))) problems.push(`silk ${items[i].label} overlaps silk ${items[j].label} (L${items[i].layer})`);
+  for (const c of capSilk || []) { const cr = c.rect; for (const it of items) if (c.layer === it.layer && overlap(cr, rectOf(it))) problems.push(`silk ${it.label} overlaps cap silk ${c.label}`); }
+  return { top, bot, polys: hsPolys, problems, rectOf };
 }
 
 module.exports = { widenTrackRule, topPourBattery, trimFootprintSilkCross, betaSilk, textRectOf, MIL_PER_MM };

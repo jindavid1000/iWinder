@@ -1,0 +1,5 @@
+Designator,Quantity,Value,IC/MPN,Footprint,LCSC,Manufacturer,Side,Assembly,Note
+J9,1,KF2EDGV-5.08-2P,KF2EDGV-5.08-2P,CONN-TH_P5.08_KF2EDGV-5.08-2P,C441354,KEFA(科发) KF2EDGV-5.08-2P 插拔式接线端子,顶,可选 DNP（默认不焊）,VBAT_S 电池电压检测端子（可选，ESP32 ADC 用；出线口朝板下边外）
+R15,1,10kΩ 1% 0805,RC0805FR-0710KL,R0805,C84376,,底,可选 DNP（默认不焊）,VBAT_S 分压下臂（可选）
+R18,1,100kΩ 1% 0805,0805W8F1003T5E,R0805,C149504,,底,可选 DNP（默认不焊）,VBAT_S 分压上臂（可选）
+C6,1,100nF,CC0805KRX7R9BB104,C0805,C49678,YAGEO(国巨),底,可选 DNP（默认不焊）,VBAT_S 滤波（可选）
