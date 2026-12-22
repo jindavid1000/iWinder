@@ -420,7 +420,7 @@
 **命名输入（04b）**
 - 标题：`preset::kNameLabel`；右 12px `common::kByteCountFmt`（当前字节/31）。
 - 预览框 y=52..84：16px 当前名称（空时占位 `preset::kNameLabel` TextDim），末尾 `_` 主色光标。
-- 字符网格 6×4（每格 32×26，间距 4，x=12 起）：A–Z、0–9、`-`、`_`、`.`、空格、`删除`、`完成`、上页/下页（多页）。选中格反色；`删除`=`common::kDelete`；`完成`=`common::kDone`；翻页=`common::kPrevPage`/`common::kNextPage`。
+- 字符网格 6×4（每格 32×26，间距 4，x=12 起）：A–Z、0–9、`-`、`_`、`.`、空格、`删除`、`完成`、上页/下页（共 40 字符 / 每页 24 格 = 2 页：第 1 页 A–X，第 2 页 Y–Z 0–9 `-_.` 空格）。选中格反色；`删除`=`common::kDelete`；`完成`=`common::kDone`；翻页=`common::kPrevPage`/`common::kNextPage`。
 - 特殊行下方页脚 14px 两行：`preset::kNameHint`（`第 %d/%d 页 · 旋转选择 · 按压输入`）、`preset::kNameAsciiHint`。
 - 操作：旋转移动网格光标，按压输入字符/执行特殊格；`完成`：空名 Toast `preset::kEmptyName`，UTF-8 字节 >31 Toast `preset::kNameTooLong`，否则提交；K1 短按取消并返回；底部左 `hint::kK1Cancel`、右 `hint::kRotateSelectPressInput`。
 
@@ -802,39 +802,39 @@
 
 | 编号 | 视觉稿文件（mockups/） | 状态/内容 | W2 截图对比 |
 |---|---|---|---|
-| 01 | `01-connect.png` | ① 连接页：已保存绕线器 + 发现 + 搜索/手动/断开 | [ ] `w2-01-connect.png` |
-| 01b | `01b-connect-manual.png` | ① 手动 IP 第 4 段高亮 + 端口 | [ ] `w2-01b-connect-manual.png` |
-| 01c | `01c-connect-connecting.png` | ① TCP 连接中 | [ ] `w2-01c-connect-connecting.png` |
-| 01d | `01d-connect-fail.png` | ① 连接失败超时 + 重试/手动/重新发现 | [ ] `w2-01d-connect-fail.png` |
-| 02 | `02-home.png` | ② 主页运行中（去噪状态栏/无执行器/无 calib_countdown/排线范围） | [ ] `w2-02-home.png` |
-| 02b | `02b-home-editing.png` | ② 主页数值编辑（速度 100%，高亮个位） | [ ] `w2-02b-home-editing.png` |
-| 02c | `02c-home-start-warning.png` | ② 启动前确认（未标定警告框） | [ ] `w2-02c-home-start-warning.png` |
-| 03 | `03-params-servo.png` | ③ 参数编辑 1/2 舵机变体（14 项） | [ ] `w2-03-params-servo.png` |
-| 03b | `03b-params-stepper.png` | ③ 参数编辑 2/2 步进变体（满速/加减速） | [ ] `w2-03b-params-stepper.png` |
-| 03c | `03c-params-manual.png` | ③ 参数编辑 1/2 手动模式（隐藏速度项，11 项） | [ ] `w2-03c-params-manual.png` |
-| 03d | `03d-params-editing.png` | ③ 数值编辑（线径 1.75，高亮百分位） | [ ] `w2-03d-params-editing.png` |
-| 04 | `04-presets.png` | ④ 预设列表（摘要/3 预设/保存-重命名-删除） | [ ] `w2-04-presets.png` |
-| 04b | `04b-preset-name.png` | ④ 预设命名输入（字符网格/13/31） | [ ] `w2-04b-preset-name.png` |
-| 05 | `05-settings-servo.png` | ⑤ 设置根页舵机变体（50/56 项，舵机组） | [ ] `w2-05-settings-servo.png` |
-| 05b | `05b-settings-stepper.png` | ⑤ 设置根页步进变体（48/56 项，步进组） | [ ] `w2-05b-settings-stepper.png` |
-| 05c | `05c-settings-servo-group.png` | ⑤ 舵机组页（基础速度 + 高级展开 6 项 PWM） | [ ] `w2-05c-settings-servo-group.png` |
-| 05d | `05d-settings-stepper-group.png` | ⑤ 步进组页（基础满速/加减速 + 高级展开 4 项） | [ ] `w2-05d-settings-stepper-group.png` |
-| 05e | `05e-settings-motor.png` | ⑤ 电机组页（驱动方式/电路/速度 + 高级折叠） | [ ] `w2-05e-settings-motor.png` |
-| 06 | `06-calibration.png` | ⑥ 校准待机（舵机标定入口 + 编码器只读） | [ ] `w2-06-calibration.png` |
-| 06b | `06b-calib-confirm.png` | ⑥ 标定确认框（对齐 APP 文案） | [ ] `w2-06b-calib-confirm.png` |
-| 06c | `06c-calib-running.png` | ⑥ 舵机标定中（按钮「标定中...」+ 距下次校准） | [ ] `w2-06c-calib-running.png` |
-| 07 | `07-about.png` | ⑦ 关于（固件/硬件/授权/设备 ID/UI 版本/检查更新） | [ ] `w2-07-about.png` |
-| 07b | `07b-about-update.png` | ⑦ 关于有新固件（ota_check 只读提示） | [ ] `w2-07b-about-update.png` |
-| 07c | `07c-about-checking.png` | ⑦ 关于检查更新中（15s 超时） | [ ] `w2-07c-about-checking.png` |
-| 08 | `08-wifi-scan.png`（页脚 `wifi::kScanHint`） | ⑧ WiFi 向导 1/5 扫描 AP 列表 | [ ] `w2-08-wifi-scan.png` |
-| 09 | `09-wifi-password.png` | ⑧ WiFi 向导 2/5 密码字符网格（掩码/显示） | [ ] `w2-09-wifi-password.png` |
-| 10 | `10-wifi-result.png` | ⑧ WiFi 向导 4/5 连接成功 + 下一步 | [ ] `w2-10-wifi-result.png` |
-| 10b | `10b-wifi-fail.png` | ⑧ WiFi 向导 4/5 连接失败（密码错误） | [ ] `w2-10b-wifi-fail.png` |
-| 11 | `11-winder-profiles.png` | ⑧ 向导 5/5 / 绕线器多 profile 保存切换 | [ ] `w2-11-winder-profiles.png` |
-| 12 | `12-home-unlicensed.png` | ② 主页未授权横幅态 | [ ] `w2-12-home-unlicensed.png` |
-| 13 | `13-menu-running-locked.png` | 菜单运行中锁定（参数/预设/设置/校准/WiFi 置灰） | [ ] `w2-13-menu-running-locked.png` |
-| 14 | `14-screen-dim.png` | ⑨ 屏幕调暗态（背光 20% 视觉示意） | [ ] `w2-14-screen-dim.png` |
-| 15 | `15-screen-off.png` | ⑨ 屏幕休眠/关背光（无 BL 脚黑屏帧） | [ ] `w2-15-screen-off.png` |
+| 01 | `01-connect.png` | ① 连接页：已保存绕线器 + 发现 + 搜索/手动/断开 | [x] `w2-01-connect.png` |
+| 01b | `01b-connect-manual.png` | ① 手动 IP 第 4 段高亮 + 端口 | [x] `w2-01b-connect-manual.png` |
+| 01c | `01c-connect-connecting.png` | ① TCP 连接中 | [x] `w2-01c-connect-connecting.png` |
+| 01d | `01d-connect-fail.png` | ① 连接失败超时 + 重试/手动/重新发现 | [x] `w2-01d-connect-fail.png` |
+| 02 | `02-home.png` | ② 主页运行中（去噪状态栏/无执行器/无 calib_countdown/排线范围） | [x] `w2-02-home.png` |
+| 02b | `02b-home-editing.png` | ② 主页数值编辑（速度 100%，高亮个位） | [x] `w2-02b-home-editing.png` |
+| 02c | `02c-home-start-warning.png` | ② 启动前确认（未标定警告框） | [x] `w2-02c-home-start-warning.png` |
+| 03 | `03-params-servo.png` | ③ 参数编辑 1/2 舵机变体（14 项） | [x] `w2-03-params-servo.png` |
+| 03b | `03b-params-stepper.png` | ③ 参数编辑 2/2 步进变体（满速/加减速） | [x] `w2-03b-params-stepper.png` |
+| 03c | `03c-params-manual.png` | ③ 参数编辑 1/2 手动模式（隐藏速度项，11 项） | [x] `w2-03c-params-manual.png` |
+| 03d | `03d-params-editing.png` | ③ 数值编辑（线径 1.75，高亮百分位） | [x] `w2-03d-params-editing.png` |
+| 04 | `04-presets.png` | ④ 预设列表（摘要/3 预设/保存-重命名-删除） | [x] `w2-04-presets.png` |
+| 04b | `04b-preset-name.png` | ④ 预设命名输入（字符网格/13/31） | [x] `w2-04b-preset-name.png` |
+| 05 | `05-settings-servo.png` | ⑤ 设置根页舵机变体（50/56 项，舵机组） | [x] `w2-05-settings-servo.png` |
+| 05b | `05b-settings-stepper.png` | ⑤ 设置根页步进变体（48/56 项，步进组） | [x] `w2-05b-settings-stepper.png` |
+| 05c | `05c-settings-servo-group.png` | ⑤ 舵机组页（基础速度 + 高级展开 6 项 PWM） | [x] `w2-05c-settings-servo-group.png` |
+| 05d | `05d-settings-stepper-group.png` | ⑤ 步进组页（基础满速/加减速 + 高级展开 4 项） | [x] `w2-05d-settings-stepper-group.png` |
+| 05e | `05e-settings-motor.png` | ⑤ 电机组页（驱动方式/电路/速度 + 高级折叠） | [x] `w2-05e-settings-motor.png` |
+| 06 | `06-calibration.png` | ⑥ 校准待机（舵机标定入口 + 编码器只读） | [x] `w2-06-calibration.png` |
+| 06b | `06b-calib-confirm.png` | ⑥ 标定确认框（对齐 APP 文案） | [x] `w2-06b-calib-confirm.png` |
+| 06c | `06c-calib-running.png` | ⑥ 舵机标定中（按钮「标定中...」+ 距下次校准） | [x] `w2-06c-calib-running.png` |
+| 07 | `07-about.png` | ⑦ 关于（固件/硬件/授权/设备 ID/UI 版本/检查更新） | [x] `w2-07-about.png` |
+| 07b | `07b-about-update.png` | ⑦ 关于有新固件（ota_check 只读提示） | [x] `w2-07b-about-update.png` |
+| 07c | `07c-about-checking.png` | ⑦ 关于检查更新中（15s 超时） | [x] `w2-07c-about-checking.png` |
+| 08 | `08-wifi-scan.png`（页脚 `wifi::kScanHint`） | ⑧ WiFi 向导 1/5 扫描 AP 列表 | [x] `w2-08-wifi-scan.png` |
+| 09 | `09-wifi-password.png` | ⑧ WiFi 向导 2/5 密码字符网格（掩码/显示） | [x] `w2-09-wifi-password.png` |
+| 10 | `10-wifi-result.png` | ⑧ WiFi 向导 4/5 连接成功 + 下一步 | [x] `w2-10-wifi-result.png` |
+| 10b | `10b-wifi-fail.png` | ⑧ WiFi 向导 4/5 连接失败（密码错误） | [x] `w2-10b-wifi-fail.png` |
+| 11 | `11-winder-profiles.png` | ⑧ 向导 5/5 / 绕线器多 profile 保存切换 | [x] `w2-11-winder-profiles.png` |
+| 12 | `12-home-unlicensed.png` | ② 主页未授权横幅态 | [x] `w2-12-home-unlicensed.png` |
+| 13 | `13-menu-running-locked.png` | 菜单运行中锁定（参数/预设/设置/校准/WiFi 置灰） | [x] `w2-13-menu-running-locked.png` |
+| 14 | `14-screen-dim.png` | ⑨ 屏幕调暗态（背光 20% 视觉示意） | [x] `w2-14-screen-dim.png` |
+| 15 | `15-screen-off.png` | ⑨ 屏幕休眠/关背光（无 BL 脚黑屏帧） | [x] `w2-15-screen-off.png` |
 
 > 共 **33** 张（含 01b/02b 等带字母编号）；W2 截图对比全部打勾后方可收工。视觉稿路径 `docs/local-ui/mockups/`，均为 720×960 PNG（240×320 ×3）。
 
