@@ -212,13 +212,16 @@ bool PageWifiWizard::platformPollScan(std::vector<WifiAp> &out) {
 
 void PageWifiWizard::platformStartConnect(const std::string &ssid, const std::string &password) {
 #if defined(ARDUINO)
-    // 直接驱动 UI 板本机 WiFi；保存的凭据已写 NVS（uiwifi/creds）
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(true);
-    WiFi.disconnect(true, false);
-    delay(10);
-    WiFi.begin(ssid.c_str(), password.c_str());
-    (void)password;
+    // 优先交给 WifiClient 统一重连（不直接 WiFi.begin，避免与重连状态机竞争）
+    if (onWifiConnect) {
+        onWifiConnect(ssid, password);
+    } else {
+        WiFi.mode(WIFI_STA);
+        WiFi.setAutoReconnect(false);
+        WiFi.disconnect(true, false);
+        delay(10);
+        WiFi.begin(ssid.c_str(), password.c_str());
+    }
 #elif defined(SIM_ENV)
     g_sim_connect_active = true;
     g_sim_connect_start = (uint32_t)lv_tick_get();
@@ -282,7 +285,30 @@ void PageWifiWizard::syncDirty() {
             flow_.setCurrentEndpoint(act.ip, act.port);
         }
         platformSaveProfiles();
+        ActiveWinder aw;
+        if (resolveActiveWinder(flow_.savedCreds(), flow_.profiles(), aw)) {
+            if (!notified_active_ || aw.wifi_ssid != last_active_.wifi_ssid ||
+                aw.wifi_password != last_active_.wifi_password || aw.ip != last_active_.ip ||
+                aw.port != last_active_.port) {
+                last_active_ = aw;
+                notified_active_ = true;
+                if (onActiveProfile) onActiveProfile(aw);
+            }
+        } else {
+            notified_active_ = false;
+        }
     }
+}
+
+bool wifiWizardActiveProfile(ActiveWinder &out) {
+#if defined(ARDUINO)
+    return resolveActiveWinder(loadCredsEsp(), loadProfilesEsp(), out);
+#elif defined(SIM_ENV)
+    return resolveActiveWinder(loadCredsSim(), loadProfilesSim(), out);
+#else
+    (void)out;
+    return false;
+#endif
 }
 
 void wifiWizardSeedForSim(const std::vector<WifiCred> &creds,
@@ -319,7 +345,8 @@ lv_obj_t *PageWifiWizard::create(lv_obj_t *parent) {
 
 bool PageWifiWizard::hasSaved() {
     platformLoad();
-    return !flow_.savedCreds().empty() && !flow_.profiles().empty();
+    ActiveWinder aw;
+    return resolveActiveWinder(flow_.savedCreds(), flow_.profiles(), aw);
 }
 
 void PageWifiWizard::open() {

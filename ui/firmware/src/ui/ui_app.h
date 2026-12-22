@@ -41,6 +41,8 @@ public:
     void tickIdle(uint32_t now_ms);
 
     void setDevices(const std::vector<net::WinderDevice> &devices);
+    // 启动时从 NVS 活动绕线器 profile 带入 endpoint（连接页「最近连接」与默认目标）
+    void setSavedEndpoint(const std::string &ip, uint16_t port);
     void showConnect();
     void showControl();
     void showMenu();
@@ -71,6 +73,8 @@ public:
 
     // 连接页重新发现钩子（ESP main 接 UDP 发现；sim 可直接注入设备）
     std::function<void()> onRediscover;
+    // WiFi 向导选定/切换网络后通知主程序重配 WifiClient（ESP main 接 WifiClient::reconfigure）
+    std::function<void(const std::string &ssid, const std::string &password)> onWifiReconfigure;
 
     PageConnect &connectPage() { return connect_; }
     PageControl &controlPage() { return control_; }
@@ -174,6 +178,7 @@ private:
     void updateAboutRssi();
     void cycleSleep();
     void exitWizard();
+    void requestStart(int speed);
 
     proto::Client &client_;
     StatusBar bar_;
@@ -214,7 +219,9 @@ private:
 
     PageKind page_ = PageKind::Connect;
     PageKind wizard_return_ = PageKind::Connect;
+    PageKind calib_return_ = PageKind::Menu;
     bool unlicensed_ = false;
+    bool has_homed_ = false;
     bool ota_available_ = false;
     std::string ota_latest_;
     bool ever_connected_ = false;

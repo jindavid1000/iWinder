@@ -218,7 +218,7 @@ void PageTextInput::render() {
     lv_obj_set_style_text_font(footer_, fontCjk(), 0);
     lv_obj_set_style_text_color(footer_, Theme::color(Theme::kTextDim), 0);
     lv_obj_set_style_text_align(footer_, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_line_space(footer_, -3, 0);
+    lv_obj_set_style_text_line_space(footer_, 0, 0);
     lv_obj_set_width(footer_, 224);
     lv_obj_set_pos(footer_, 8, 190);
 }

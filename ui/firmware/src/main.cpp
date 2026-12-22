@@ -81,9 +81,23 @@ void setup() {
     g_encoder.begin();
     g_buzzer.begin();
 
-    // 3) WiFi（连绕线器 AP；SSID/密码在 ui_config.h）
-    g_wifi.configure(WINDER_AP_SSID, WINDER_AP_PASSWORD);
-    g_wifi.begin(millis());
+    // 3) WiFi：启动时从 NVS（向导写入的 Preferences）读选中的绕线器 profile
+    //    （WiFi SSID/密码 + 绕线器 ip/port）；没有保存的凭据则保持未连，UiApp 自动进 WiFi 向导。
+    ui::ActiveWinder aw;
+    if (ui::wifiWizardActiveProfile(aw)) {
+        Serial.printf("[UI] saved winder profile: wifi=%s ip=%s:%u\n", aw.wifi_ssid.c_str(),
+                      aw.ip.c_str(), (unsigned)aw.port);
+        g_app->setSavedEndpoint(aw.ip, aw.port);
+        g_wifi.configure(aw.wifi_ssid.c_str(), aw.wifi_password.c_str());
+        g_wifi.begin(millis());
+    } else {
+        Serial.println("[UI] no saved WiFi profile -> WiFi wizard");
+    }
+    // 向导里选网络/切换或删除绕线器 profile 后，让 WifiClient 按新凭据重连
+    g_app->onWifiReconfigure = [](const std::string &ssid, const std::string &pass) {
+        Serial.printf("[UI] reconfigure WiFi -> %s\n", ssid.c_str());
+        g_wifi.reconfigure(ssid.c_str(), pass.c_str(), millis());
+    };
     g_discovery.onDevice = onDeviceFound;
     g_discovery.begin();
 }

@@ -11,7 +11,20 @@ void WifiClient::configure(const char *ssid, const char *password) {
     password_ = password ? password : "";
 }
 
+void WifiClient::reconfigure(const char *ssid, const char *password, uint32_t now_ms) {
+    configure(ssid, password);
+    backoff_ms_ = backoff_min_ms_;
+    ip_.clear();
+    if (!begun_) {
+        begin(now_ms);
+        return;
+    }
+    state_ = LinkState::Disconnected;
+    startConnect(now_ms);
+}
+
 void WifiClient::begin(uint32_t now_ms) {
+    begun_ = true;
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false);
     WiFi.setAutoReconnect(false);  // 重连由本状态机统一驱动

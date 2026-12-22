@@ -43,22 +43,22 @@ lv_obj_t *ValueEditView::create(lv_obj_t *parent) {
 
     original_ = lv_label_create(root_);
     lv_label_set_text(original_, "");
-    lv_obj_set_style_text_font(original_, Theme::fontSmall(), 0);
+    lv_obj_set_style_text_font(original_, &lv_font_cn_14, 0);
     lv_obj_set_style_text_color(original_, Theme::color(Theme::kTextMuted), 0);
 
     range_ = lv_label_create(root_);
     lv_label_set_text(range_, "");
-    lv_obj_set_style_text_font(range_, Theme::fontSmall(), 0);
+    lv_obj_set_style_text_font(range_, &lv_font_cn_14, 0);
     lv_obj_set_style_text_color(range_, Theme::color(Theme::kTextDim), 0);
 
     hint_ = lv_label_create(root_);
-    lv_label_set_text(hint_, str::w1::kEditHintL1);
-    lv_obj_set_style_text_font(hint_, Theme::fontSmall(), 0);
+    lv_label_set_text(hint_, str::edit::kAccelHint);
+    lv_obj_set_style_text_font(hint_, &lv_font_cn_14, 0);
     lv_obj_set_style_text_color(hint_, Theme::color(Theme::kTextMuted), 0);
 
     error_ = lv_label_create(root_);
     lv_label_set_text(error_, "");
-    lv_obj_set_style_text_font(error_, Theme::fontSmallCn(), 0);
+    lv_obj_set_style_text_font(error_, &lv_font_cn_14, 0);
     lv_obj_set_style_text_color(error_, Theme::color(Theme::kRed), 0);
 
     lv_obj_add_flag(root_, LV_OBJ_FLAG_HIDDEN);
@@ -73,17 +73,20 @@ void ValueEditView::open(const char *field_label, double value, double min, doub
     min_ = min;
     max_ = max;
     step_ = step;
-    hint_line_ = str::w1::kEditHintL1;
+    hint_line_ = std::string(str::edit::kAccelHint) + "\n" + str::edit::kFineHint;
     editor_.configure(value, min, max, step, 10.0, 8, 400);
     lv_label_set_text(field_, label_.c_str());
     char buf[96];
     char fixed[48];
     std::snprintf(fixed, sizeof(fixed), "%.*f", decimals_, editor_.value());
-    std::snprintf(buf, sizeof(buf), str::w1::kOriginalFmt, fixed);
+    std::snprintf(buf, sizeof(buf), str::edit::kOldValueFmt, fixed);
     lv_label_set_text(original_, buf);
-    std::snprintf(buf, sizeof(buf), str::w1::kRangeHintFmt,
-                  proto::formatFloat(min_, 4).c_str(), proto::formatFloat(max_, 4).c_str(),
-                  proto::formatFloat(step_, 4).c_str());
+    if (decimals_ == 0) {
+        std::snprintf(buf, sizeof(buf), str::edit::kIntRangeFmt, (int)std::lround(min_),
+                      (int)std::lround(max_), (int)std::lround(step_));
+    } else {
+        std::snprintf(buf, sizeof(buf), str::edit::kRangeFmt, min_, max_, step_);
+    }
     lv_label_set_text(range_, buf);
     lv_label_set_text(hint_, hint_line_.c_str());
     lv_label_set_text(error_, "");

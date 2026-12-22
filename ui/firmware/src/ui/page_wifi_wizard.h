@@ -37,6 +37,42 @@ struct WinderProfile {
     bool active = false;
 };
 
+// 启动时从 NVS（向导写入的 Preferences：creds/profiles）解析活动绕线器 profile 的
+// WiFi 凭据 + 绕线器 endpoint。找不到活动 profile 或对应 WiFi 凭据时返回 false（→ 进向导）。
+struct ActiveWinder {
+    std::string wifi_ssid;
+    std::string wifi_password;
+    std::string ip;
+    uint16_t port = 8080;
+};
+
+inline bool resolveActiveWinder(const std::vector<WifiCred> &creds,
+                                const std::vector<WinderProfile> &profiles,
+                                ActiveWinder &out) {
+    const WinderProfile *act = nullptr;
+    for (const auto &p : profiles) {
+        if (p.active) {
+            act = &p;
+            break;
+        }
+    }
+    if (!act && !profiles.empty()) act = &profiles.front();
+    if (!act || act->ip.empty() || act->wifi_ssid.empty()) return false;
+    const WifiCred *cred = nullptr;
+    for (const auto &c : creds) {
+        if (c.ssid == act->wifi_ssid) {
+            cred = &c;
+            break;
+        }
+    }
+    if (!cred) return false;
+    out.wifi_ssid = act->wifi_ssid;
+    out.wifi_password = cred->password;
+    out.ip = act->ip;
+    out.port = act->port ? act->port : 8080;
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // 密码字符网格（6×4/页，多页 + 特殊行 删除/完成/上页/下页/显示）
 // ---------------------------------------------------------------------------
@@ -662,7 +698,11 @@ public:
     void refresh();
 
     std::function<void(const std::string &ssid, const std::string &password)> onConnect;
+    // ESP: 用户选网络后交由 WifiClient 重连（避免向导直接 WiFi.begin 与状态机竞争）
+    std::function<void(const std::string &ssid, const std::string &password)> onWifiConnect;
     std::function<void(const std::string &ip, uint16_t port)> onSwitchWinder;
+    // 活动绕线器 profile 切换/新增/删除（含其 WiFi 凭据）后通知主程序重配 WifiClient/TCP
+    std::function<void(const ActiveWinder &)> onActiveProfile;
     std::function<void(const char *, bool)> onToast;
 
 private:
@@ -690,7 +730,12 @@ private:
     lv_obj_t *confirm_layer_ = nullptr;
     bool connecting_platform_ = false;
     uint32_t scan_poll_at_ = 0;
+    bool notified_active_ = false;
+    ActiveWinder last_active_;
 };
+
+// 读取 NVS/内存里活动绕线器 profile 的 WiFi 凭据 + endpoint（启动用；无则 false → 进向导）
+bool wifiWizardActiveProfile(ActiveWinder &out);
 
 // sim 调试/测试注入（非 SIM_ENV 下为空操作）
 void wifiWizardSeedForSim(const std::vector<WifiCred>& creds,

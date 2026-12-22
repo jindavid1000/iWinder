@@ -1122,6 +1122,49 @@ static void test_wifi_wizard_open_ap_and_profiles_switch_delete() {
     TEST_ASSERT_EQUAL_INT((int)ui::PasswordGrid::PressResult::TooLong, (int)grid.press());
 }
 
+static void test_w4a_active_winder_resolution() {
+    std::vector<ui::WifiCred> creds = {{"ESP-Winder", ""}, {"HomeWiFi", "secret123"}};
+    std::vector<ui::WinderProfile> profs;
+    ui::WinderProfile p1;
+    p1.name = "W1"; p1.ip = "192.168.4.1"; p1.port = 8080; p1.wifi_ssid = "ESP-Winder"; p1.active = true;
+    ui::WinderProfile p2;
+    p2.name = "W2"; p2.ip = "192.168.1.50"; p2.port = 8080; p2.wifi_ssid = "HomeWiFi"; p2.active = false;
+    profs.push_back(p1);
+    profs.push_back(p2);
+
+    // 启动读选中的 active profile：WiFi 凭据 + endpoint
+    ui::ActiveWinder aw;
+    TEST_ASSERT_TRUE(ui::resolveActiveWinder(creds, profs, aw));
+    TEST_ASSERT_EQUAL_STRING("ESP-Winder", aw.wifi_ssid.c_str());
+    TEST_ASSERT_EQUAL_STRING("", aw.wifi_password.c_str());
+    TEST_ASSERT_EQUAL_STRING("192.168.4.1", aw.ip.c_str());
+    TEST_ASSERT_EQUAL_INT(8080, (int)aw.port);
+
+    // 切换到第二台 → 解析出新 WiFi/密码/endpoint
+    profs[0].active = false;
+    profs[1].active = true;
+    TEST_ASSERT_TRUE(ui::resolveActiveWinder(creds, profs, aw));
+    TEST_ASSERT_EQUAL_STRING("HomeWiFi", aw.wifi_ssid.c_str());
+    TEST_ASSERT_EQUAL_STRING("secret123", aw.wifi_password.c_str());
+    TEST_ASSERT_EQUAL_STRING("192.168.1.50", aw.ip.c_str());
+
+    // 删除 active 后无 active 时回退到剩余第一台；删光 → false（进向导）
+    profs.erase(profs.begin() + 1);
+    profs[0].active = true;
+    TEST_ASSERT_TRUE(ui::resolveActiveWinder(creds, profs, aw));
+    TEST_ASSERT_EQUAL_STRING("ESP-Winder", aw.wifi_ssid.c_str());
+    TEST_ASSERT_FALSE(ui::resolveActiveWinder(creds, {}, aw));
+
+    // 没有对应 WiFi 凭据 → false（启动进向导）
+    std::vector<ui::WifiCred> other = {{"Other", "x"}};
+    TEST_ASSERT_FALSE(ui::resolveActiveWinder(other, profs, aw));
+    // 空 IP 的 profile 不可用
+    ui::WinderProfile bad;
+    bad.name = "bad"; bad.ip = ""; bad.wifi_ssid = "HomeWiFi"; bad.active = true;
+    std::vector<ui::WinderProfile> badp = {bad};
+    TEST_ASSERT_FALSE(ui::resolveActiveWinder(creds, badp, aw));
+}
+
 // ---------------------------------------------------------------------------
 // W2b：关于页字段格式化
 // ---------------------------------------------------------------------------
@@ -1247,5 +1290,6 @@ int main(int, char **) {
     RUN_TEST(test_wifi_wizard_open_ap_and_profiles_switch_delete);
     RUN_TEST(test_about_model_fields);
     RUN_TEST(test_sleep_schedule);
+    RUN_TEST(test_w4a_active_winder_resolution);
     return UNITY_END();
 }

@@ -663,6 +663,17 @@ constexpr const char *kSaveNetworkHint = "已保存该 WiFi 凭据";
 } // namespace wifi
 
 // ===========================================================================
+// 休眠菜单（菜单页 109 项；W4a 中文化）
+// ===========================================================================
+namespace sleep {
+constexpr const char *kSleepTime = "休眠时间";
+constexpr const char *kOff = "休眠 关闭";
+constexpr const char *k30s = "休眠 30 秒";
+constexpr const char *k1Min = "休眠 1 分钟";
+constexpr const char *k3Min = "休眠 3 分钟";
+} // namespace sleep
+
+// ===========================================================================
 // 授权提示（UI-SPEC §11 新增）
 // ===========================================================================
 namespace license {

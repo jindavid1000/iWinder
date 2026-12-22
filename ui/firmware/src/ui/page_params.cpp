@@ -203,7 +203,7 @@ void PageParams::render(const proto::ParamMap &cfg, bool loaded, bool loadFailed
     std::snprintf(buf, sizeof(buf), str::param::kPageSummaryFmt, page, 2, total);
     lv_label_set_text(footer_left_, buf);
     if (driveMode == 1) {
-        lv_label_set_text(footer_right_, str::param::kManualHiddenHint);
+        lv_label_set_text(footer_right_, str::home::kManualModeTitle);
         lv_obj_set_style_text_color(footer_right_, Theme::color(Theme::kTextDim), 0);
     } else {
         double sp = cfgValue(cfg, "spoolWidth", 60.0);

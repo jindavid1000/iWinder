@@ -11,9 +11,12 @@ class WifiClient {
 public:
     void configure(const char *ssid, const char *password);
     void begin(uint32_t now_ms);
+    // 切换 WiFi 凭据并立即重连（已 begin 则断开重连；未 begin 则顺带 begin）
+    void reconfigure(const char *ssid, const char *password, uint32_t now_ms);
     void loop(uint32_t now_ms);
 
     bool connected() const;
+    bool started() const { return begun_; }
     const std::string &ip() const { return ip_; }
     const std::string &ssid() const { return ssid_; }
     net::LinkState state() const { return state_; }
@@ -24,6 +27,7 @@ private:
 
     std::string ssid_ = "ESP-Winder";
     std::string password_;
+    bool begun_ = false;
     net::LinkState state_ = net::LinkState::Disconnected;
     uint32_t attempt_started_at_ = 0;
     uint32_t next_attempt_at_ = 0;

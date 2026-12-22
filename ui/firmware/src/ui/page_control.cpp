@@ -73,9 +73,11 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
     lv_label_set_long_mode(state_lbl_, LV_LABEL_LONG_DOT);
 
     tag_lbl_ = lv_label_create(capsule_);
-    lv_label_set_text(tag_lbl_, "wifi");
+    lv_label_set_text(tag_lbl_, "");
     lv_obj_set_style_text_font(tag_lbl_, Theme::fontSmall(), 0);
     lv_obj_set_style_text_color(tag_lbl_, Theme::color(Theme::kTextDim), 0);
+    // UI-SPEC §3.2：状态胶囊右侧留空（不放 servo/wifi 等执行器/链路文字）
+    lv_obj_add_flag(tag_lbl_, LV_OBJ_FLAG_HIDDEN);
 
     // ---- 错误条 22px（默认隐藏）----
     error_bar_ = lv_obj_create(root_);
@@ -90,7 +92,7 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
     lv_obj_set_width(error_lbl_, 212);
     lv_label_set_long_mode(error_lbl_, LV_LABEL_LONG_DOT);
     lv_label_set_text(error_lbl_, "");
-    lv_obj_set_style_text_font(error_lbl_, Theme::fontSmallCn(), 0);
+    lv_obj_set_style_text_font(error_lbl_, &lv_font_cn_14, 0);
     lv_obj_set_style_text_color(error_lbl_, Theme::color(Theme::kRed), 0);
     lv_obj_align(error_lbl_, LV_ALIGN_LEFT_MID, 0, 0);
     lv_obj_add_flag(error_bar_, LV_OBJ_FLAG_HIDDEN);
@@ -257,9 +259,7 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
 void PageControl::setVariant(int driveMode, int traverseDrive) {
     drive_mode_ = driveMode;
     traverse_drive_ = traverseDrive;
-    if (tag_lbl_) {
-        lv_label_set_text(tag_lbl_, traverse_drive_ ? str::w1::kT8Tag : str::w1::kServoTag);
-    }
+    (void)traverseDrive;
     applyFocus();
 }
 
@@ -306,7 +306,8 @@ void PageControl::setMetric(int idx, const char *label, const std::string &value
     lv_label_set_text(card_labels_[idx], label);
     lv_label_set_text(card_vals_[idx], value.c_str());
     lv_label_set_text(card_units_[idx], unit.c_str());
-    lv_obj_set_style_text_color(card_vals_[idx], Theme::color(has_status_ ? valueColor : Theme::kTextDim), 0);
+    lv_obj_set_style_text_color(
+        card_vals_[idx], Theme::color((has_status_ && connected_) ? valueColor : Theme::kTextDim), 0);
 }
 
 void PageControl::update(const proto::DeviceStatus &s) {
@@ -347,19 +348,27 @@ void PageControl::update(const proto::DeviceStatus &s) {
         lv_obj_set_style_bg_color(state_dot_, Theme::color(sc), 0);
     }
 
-    // 错误条
+    // 错误条 / 断线横幅（UI-SPEC §3.5）
     std::string err_msg;
     if (has_error_override_) err_msg = error_override_msg_;
     else if (connected_ && has_status_ && s.isError())
         err_msg = !s.error_msg.empty() ? s.error_msg : s.error_code;
     if (!err_msg.empty()) {
+        lv_obj_set_style_bg_color(error_bar_, lv_color_hex(0x3A1618), 0);
+        lv_obj_set_style_text_color(error_lbl_, Theme::color(Theme::kRed), 0);
         lv_label_set_text(error_lbl_, err_msg.c_str());
+        lv_obj_remove_flag(error_bar_, LV_OBJ_FLAG_HIDDEN);
+    } else if (!connected_) {
+        lv_obj_set_style_bg_color(error_bar_, lv_color_hex(0x3A2E12), 0);
+        lv_obj_set_style_text_color(error_lbl_, Theme::color(Theme::kAmber), 0);
+        lv_label_set_text(error_lbl_, str::conn::kDisconnectedHint);
         lv_obj_remove_flag(error_bar_, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(error_bar_, LV_OBJ_FLAG_HIDDEN);
     }
 
-    bool show = connected_ && has_status_;
+    // 断线时保留最后一次数值并灰显（UI-SPEC §3.5）；从未收到 status 才显示 --
+    bool show = has_status_;
     char buf[48];
     // 1) 速度
     if (show) {
