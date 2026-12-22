@@ -1,0 +1,1203 @@
+{
+  "mode": "body-clearance",
+  "units": "mm",
+  "screenModule": {
+    "boxMM": {
+      "x1": 4,
+      "x2": 41.1,
+      "y1": 9,
+      "y2": 71
+    },
+    "pcbW": 37.1,
+    "pcbH": 62,
+    "holeDx": 28,
+    "holeDy": 58,
+    "holeDrill": 2.7,
+    "pin1Offset": 9.3,
+    "pinRowFromTop": 5.4,
+    "moduleLeft": 4,
+    "moduleTop": 9
+  },
+  "devkitModule": {
+    "boxMM": {
+      "x1": 0,
+      "x2": 53.5,
+      "y1": 25.85,
+      "y2": 54.15
+    }
+  },
+  "ec11": {
+    "body": {
+      "x1": 1876.8949999999998,
+      "y1": 935.0349999999999,
+      "x2": 2373.116,
+      "y2": 1584.645
+    },
+    "knob": {
+      "x1": 1929.1394999999998,
+      "y1": 1062.9895,
+      "x2": 2322.8405,
+      "y2": 1456.6905
+    },
+    "envelope": {
+      "x1": 1876.8949999999998,
+      "y1": 935.0349999999999,
+      "x2": 2373.116,
+      "y2": 1584.645
+    }
+  },
+  "j1Plug": {
+    "box": {
+      "x1": 2550.81,
+      "x2": 2961.0099999999998,
+      "y1": -420.3592,
+      "y2": 52.081999999999994
+    },
+    "outward": true
+  },
+  "counts": {
+    "parts": 18,
+    "top": 10,
+    "bottom": 4,
+    "pairs": 121,
+    "holeScrewHeadPairs": 60
+  },
+  "violations": [],
+  "offBoard": [],
+  "minGapMM": {
+    "screenToFront": 1.36,
+    "topSameSide": 2.746,
+    "bottomSameSide": 4.206,
+    "devkitToBack": 18.209,
+    "holeScrewHead": 1.24
+  },
+  "screwHead": {
+    "diameterMM": 5,
+    "radiusMM": 2.5,
+    "holes": [
+      {
+        "ref": "H1",
+        "center": [
+          336.61,
+          2716.54,
+          0
+        ]
+      },
+      {
+        "ref": "H2",
+        "center": [
+          1438.98,
+          2716.54,
+          0
+        ]
+      },
+      {
+        "ref": "H3",
+        "center": [
+          336.61,
+          433.07,
+          0
+        ]
+      },
+      {
+        "ref": "H4",
+        "center": [
+          1438.98,
+          433.07,
+          0
+        ]
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "U1",
+      "gapMM": 6.573,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "K1",
+      "gapMM": 18.75,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "J1",
+      "gapMM": 23.691,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C1",
+      "gapMM": 25.623,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C2",
+      "gapMM": 8.86,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C3",
+      "gapMM": 1.36,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "R_PWR",
+      "gapMM": 3.413,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "D1",
+      "gapMM": 7.979,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "R_BL",
+      "gapMM": 3.063,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "K1",
+      "gapMM": 4.6,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "J1",
+      "gapMM": 14.494,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C1",
+      "gapMM": 7.846,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C2",
+      "gapMM": 12.77,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C3",
+      "gapMM": 23.298,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "R_PWR",
+      "gapMM": 16.256,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "D1",
+      "gapMM": 16.422,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "R_BL",
+      "gapMM": 4.757,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "J1",
+      "gapMM": 34.873,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C1",
+      "gapMM": 25.573,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C2",
+      "gapMM": 34.365,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C3",
+      "gapMM": 18.171,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "R_PWR",
+      "gapMM": 39.241,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "D1",
+      "gapMM": 38.269,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "R_BL",
+      "gapMM": 12.013,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C1",
+      "gapMM": 2.746,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C2",
+      "gapMM": 10.751,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C3",
+      "gapMM": 56.568,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "R_PWR",
+      "gapMM": 16.953,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "D1",
+      "gapMM": 12.464,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "R_BL",
+      "gapMM": 38.917,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "C2",
+      "gapMM": 12.802,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "C3",
+      "gapMM": 48.629,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "R_PWR",
+      "gapMM": 19.596,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "D1",
+      "gapMM": 15.374,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "R_BL",
+      "gapMM": 31.917,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "C3",
+      "gapMM": 52.652,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "R_PWR",
+      "gapMM": 2.615,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "D1",
+      "gapMM": 1.692,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "R_BL",
+      "gapMM": 34.093,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "R_PWR",
+      "gapMM": 56.027,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "D1",
+      "gapMM": 56.242,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "R_BL",
+      "gapMM": 16.527,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "R_PWR",
+      "bName": "D1",
+      "gapMM": 1.065,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "R_PWR",
+      "bName": "R_BL",
+      "gapMM": 37.513,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "D1",
+      "bName": "R_BL",
+      "gapMM": 37.693,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "DEVKIT_MODULE",
+      "bName": "J_BZ",
+      "gapMM": 22.648,
+      "minMM": 1,
+      "rule": "devkit-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "DEVKIT_MODULE",
+      "bName": "J_ADC",
+      "gapMM": 18.209,
+      "minMM": 1,
+      "rule": "devkit-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J11",
+      "gapMM": 22.657,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J_BZ",
+      "gapMM": 31.555,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J_ADC",
+      "gapMM": 28.518,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J11",
+      "bName": "J_BZ",
+      "gapMM": 49.806,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J11",
+      "bName": "J_ADC",
+      "gapMM": 44.075,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J_BZ",
+      "bName": "J_ADC",
+      "gapMM": 4.206,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "U1",
+      "gapMM": 22.877,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "K1",
+      "gapMM": 43.527,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C1",
+      "gapMM": 11.4,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C2",
+      "gapMM": 13.222,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C3",
+      "gapMM": 64.82,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "R_PWR",
+      "gapMM": 17.462,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "D1",
+      "gapMM": 13.201,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "R_BL",
+      "gapMM": 46.858,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 46.051,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 51.817,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 79.028,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 74.028,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 68.782,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 31.593,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 68.573,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 71.2,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 39.364,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 1.24,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 12.429,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 37.829,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 58.034,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 58.069,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 28.327,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 26.852,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 62.931,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 55.662,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 57.05,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 4.379,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 59.476,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 60.397,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 20.786,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 1.858,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 12.429,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 37.829,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 30.052,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 30.117,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 38.648,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 58.962,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 53.75,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 55.699,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 38.91,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 60.016,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 33.285,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 38.019,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 46.741,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 50.864,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 37.828,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 12.428,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 82.437,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 77.681,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "U1",
+      "gapMM": 14.42,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "K1",
+      "gapMM": 38.594,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J1",
+      "gapMM": 25.759,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C1",
+      "gapMM": 27.722,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C2",
+      "gapMM": 10.91,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "C3",
+      "gapMM": 50.352,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "R_PWR",
+      "gapMM": 5.881,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "D1",
+      "gapMM": 10.386,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "R_BL",
+      "gapMM": 32.348,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_TFT",
+      "gapMM": 50.911,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J10",
+      "gapMM": 37.828,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J11",
+      "gapMM": 12.428,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_BZ",
+      "gapMM": 65.394,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "J_ADC",
+      "gapMM": 59.34,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD_D5",
+      "b": "DEVKIT_MODULE",
+      "gapMM": 12.35,
+      "minMM": 1,
+      "rule": "M2.5 screw head Ø5mm 1.0mm",
+      "ok": true
+    }
+  ]
+}
