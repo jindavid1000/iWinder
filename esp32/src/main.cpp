@@ -12,6 +12,7 @@
 #include "webui.h"
 #include "led.h"
 #include "license.h"
+#include "battery.h"
 #include <WiFi.h>
 
 void setup() {
@@ -40,6 +41,7 @@ void setup() {
     // 3. 硬件（即使 LEDC 出问题也不影响已建立的 WiFi）
     Serial.println("[Main] 3/5 初始化硬件");
     g_winder.begin();
+    g_battery.begin();
     Serial.println("[Main] 硬件就绪");
 
     // 4. 状态灯
@@ -71,6 +73,7 @@ void loop() {
     g_winder.update();
     g_comms.update();
     g_webui.update();
+    g_battery.update();
     g_led.setState(g_state.state, false, g_state.wifiConnected);
     g_led.update();
 }
