@@ -134,6 +134,16 @@ QQ 交流群：1103884695
 > 不想改硬件也可以先体验：原版固件支持运行期把「排线执行器」切到步进
 > （APP「设置 → 排线执行器」/ Web「参数 → 排线执行器」），反之亦然。
 
+### 自带 UI 版本（可选）· BETA
+
+> 状态：**BETA — 硬件已复核可打样、固件模拟器与 host 校验通过，真机联调待做**。
+
+给绕线器加一块独立的 **UI 板**，相当于「硬件版 APP」：自带一颗 **ESP32 DevKit V1**（和绕线器同款），通过 WiFi 连绕线器 AP（或同一局域网），走现有 TCP JSON 协议。**不改原固件**（`esp32/`）、不改手机 APP，**可以和手机同时连接**绕线器。
+
+- **硬件**：`docs/pcb/ui-board/` 的 **80×80 mm** UI 板 + **2.0 寸 ST7789V2 240×320** 屏 + EC11 旋转编码器 + K1 轻触键 + DevKit V1 30pin 同款模块座。5V 来自电源帽板 **J5** 或扩展板 **J1.3**；背光电阻 **`R_BL` 默认必焊**（0Ω）。
+- **固件**：PlatformIO 工程在 `ui/firmware/`；烧录 `cd ui/firmware && pio run -e esp32 -t upload`。首次上电没有 WiFi 凭据时自动进 **WiFi 设置向导**，配网后可保存多台绕线器 profile。
+- **文档**：使用 / 装配 / 烧录手册见 [`docs/local-ui/README.md`](docs/local-ui/README.md)；页面视觉稿见 [`docs/local-ui/mockups/`](docs/local-ui/mockups/)；模拟器实测截图见 [`docs/local-ui/screenshots/`](docs/local-ui/screenshots/)。
+
 ### 硬件清单
 
 | 部件 | 规格 | 说明 |

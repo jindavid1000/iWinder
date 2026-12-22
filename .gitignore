@@ -17,6 +17,13 @@ app/**/*.iml
 # PlatformIO
 esp32/.pio/
 esp32/.vscode/
+ui/firmware/.pio/
+ui/firmware/.vscode/
+
+# Python 缓存
+__pycache__/
+*.pyc
+ui/tools/__pycache__/
 
 # 编辑器
 .vscode/
