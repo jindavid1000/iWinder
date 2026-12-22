@@ -2,7 +2,14 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
+#if defined(ARDUINO)
+#include <Preferences.h>
+#include <WiFi.h>
+#endif
+
+#include "ui/fonts/fonts.h"
 #include "ui/strings.h"
 #include "ui/theme.h"
 #include "ui/ui_hooks.h"
@@ -12,6 +19,37 @@ namespace ui {
 
 namespace {
 UiApp *g_app = nullptr;
+#if !defined(ARDUINO)
+int g_sim_sleep_saved = -1;  // -1=未设置；sim/测试内存 NVS
+#endif
+
+bool loadSleepPref(uint32_t &out) {
+#if defined(ARDUINO)
+    Preferences prefs;
+    if (!prefs.begin("ui_cfg", true)) return false;
+    bool has = prefs.isKey("sleep_ms");
+    if (has) out = (uint32_t)prefs.getUInt("sleep_ms", 60000);
+    prefs.end();
+    return has;
+#else
+    if (g_sim_sleep_saved < 0) return false;
+    out = (uint32_t)g_sim_sleep_saved;
+    return true;
+#endif
+}
+
+void saveSleepPref(uint32_t ms) {
+#if defined(ARDUINO)
+    Preferences prefs;
+    if (prefs.begin("ui_cfg", false)) {
+        prefs.putUInt("sleep_ms", ms);
+        prefs.end();
+    }
+#else
+    g_sim_sleep_saved = (int)ms;
+#endif
+}
+
 bool isAsciiCStr(const char *s) {
     if (!s) return true;
     for (; *s; ++s)
@@ -24,6 +62,14 @@ UiApp::UiApp(proto::Client &client) : client_(client) {}
 
 void UiApp::init(lv_obj_t *screen) {
     g_app = this;
+    {
+        uint32_t sv = 0;
+        if (loadSleepPref(sv)) {
+            has_saved_sleep_ = true;
+            saved_sleep_ms_ = sv;
+            idle_sleep_ms_ = sv;
+        }
+    }
     Theme::init();
     lv_obj_set_style_bg_color(screen, Theme::color(Theme::kBg), 0);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
@@ -82,6 +128,9 @@ void UiApp::init(lv_obj_t *screen) {
     presets_.create(content_);
     settings_.create(content_);
     text_input_.create(content_);
+    calib_.create(content_);
+    about_.create(content_);
+    wifi_wizard_.create(content_);
 
     // ValueEdit 字段名的中文 14px 覆盖层（ValueEditView 内部字段名是 ASCII 12px）
     edit_field_overlay_ = lv_label_create(content_);
@@ -125,6 +174,7 @@ void UiApp::init(lv_obj_t *screen) {
     lv_obj_remove_style_all(toast_);
     lv_obj_set_size(toast_, 208, 26);
     lv_obj_set_pos(toast_, 16, 268);
+    lv_obj_add_flag(toast_, LV_OBJ_FLAG_FLOATING);
     lv_obj_set_style_bg_color(toast_, Theme::color(Theme::kPanelAlt), 0);
     lv_obj_set_style_bg_opa(toast_, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(toast_, 4, 0);
@@ -190,11 +240,33 @@ void UiApp::init(lv_obj_t *screen) {
     }
     lv_obj_add_flag(dialog_root_, LV_OBJ_FLAG_HIDDEN);
 
+    // 5c) 未授权/OTA 横幅（主页状态行右侧覆盖层）
+    banner_ = lv_obj_create(root_);
+    lv_obj_remove_style_all(banner_);
+    lv_obj_set_size(banner_, 148, 24);
+    lv_obj_set_pos(banner_, 84, 56);
+    lv_obj_add_flag(banner_, LV_OBJ_FLAG_FLOATING);
+    lv_obj_set_style_bg_color(banner_, lv_color_hex(0x3A2E12), 0);
+    lv_obj_set_style_bg_opa(banner_, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(banner_, 4, 0);
+    lv_obj_set_style_pad_hor(banner_, 4, 0);
+    lv_obj_clear_flag(banner_, LV_OBJ_FLAG_SCROLLABLE);
+    banner_lbl_ = lv_label_create(banner_);
+    lv_obj_set_style_text_font(banner_lbl_, &lv_font_cn_14, 0);
+    lv_obj_set_style_text_color(banner_lbl_, Theme::color(Theme::kAmber), 0);
+    lv_obj_set_width(banner_lbl_, 140);
+    lv_obj_set_style_text_align(banner_lbl_, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(banner_lbl_, LV_LABEL_LONG_DOT);
+    lv_label_set_text(banner_lbl_, "");
+    lv_obj_center(banner_lbl_);
+    lv_obj_add_flag(banner_, LV_OBJ_FLAG_HIDDEN);
+
     // 6) 休眠黑帧覆盖层（无 BL 脚时模拟黑屏）
     sleep_overlay_ = lv_obj_create(root_);
     lv_obj_remove_style_all(sleep_overlay_);
     lv_obj_set_size(sleep_overlay_, 240, 320);
     lv_obj_set_pos(sleep_overlay_, 0, 0);
+    lv_obj_add_flag(sleep_overlay_, LV_OBJ_FLAG_FLOATING);
     lv_obj_set_style_bg_color(sleep_overlay_, lv_color_hex(0x000000), 0);
     lv_obj_set_style_bg_opa(sleep_overlay_, LV_OPA_COVER, 0);
     lv_obj_add_flag(sleep_overlay_, LV_OBJ_FLAG_HIDDEN);
@@ -203,12 +275,36 @@ void UiApp::init(lv_obj_t *screen) {
     wireConnect();
     wirePages();
 
+    // ---- W2b 页面接线 ----
+    calib_.onSendCalibrate = [this]() { client_.sendCalibrateServo(); };
+    calib_.onRequestParams = [this]() { client_.sendGetConfig(); };
+    calib_.onToast = [this](const char *m, bool err) { showToast(m, err); };
+    about_.onOtaCheck = [this](bool send_ota) {
+        if (send_ota) client_.send(proto::buildOtaCheck());
+    };
+    about_.onRequestStatus = [this]() { client_.sendGetStatus(); };
+    about_.onToast = [this](const char *m, bool err) { showToast(m, err); };
+    wifi_wizard_.onSwitchWinder = [this](const std::string &ip, uint16_t port) {
+        target_ip_ = ip;
+        target_port_ = port;
+        connecting_view_armed_ = false;
+        client_.configure(ip, port);
+        client_.begin((uint32_t)lv_tick_get());
+        showControl();
+        showToast(str::wifi::kSavedWinderToast, false);
+    };
+    wifi_wizard_.onToast = [this](const char *m, bool err) { showToast(m, err); };
+
     // ---- Client 回调 ----
     client_.onLinkState([this](net::LinkState st) {
         bar_.setLink(st == net::LinkState::Connected,
                      st == net::LinkState::Connecting || st == net::LinkState::Backoff);
-        control_.setConnected(st == net::LinkState::Connected,
-                              st == net::LinkState::Connecting || st == net::LinkState::Backoff);
+        bool up = (st == net::LinkState::Connected);
+        control_.setConnected(up, st == net::LinkState::Connecting || st == net::LinkState::Backoff);
+        calib_.flow().setConnected(up);
+        about_.model().setConnection(up, client_.host(), client_.port());
+        if (page_ == PageKind::Calibration) calib_.refresh();
+        if (page_ == PageKind::About) about_.refresh();
         if (st == net::LinkState::Connecting) {
             if (connecting_view_armed_ && page_ == PageKind::Connect) {
                 connect_.showConnecting(target_ip_, target_port_);
@@ -224,6 +320,8 @@ void UiApp::init(lv_obj_t *screen) {
             client_.sendGetStatus();
             client_.sendGetConfig();
             client_.sendListPresets();
+            client_.send(proto::buildOtaCheck());
+            updateAboutRssi();
             showControl();
             if (!connecting_view_armed_) {
                 // 重连成功提示（首次连接不提示）
@@ -247,6 +345,18 @@ void UiApp::init(lv_obj_t *screen) {
     client_.onStatus([this](const proto::DeviceStatus &st) {
         ever_got_status_ = true;
         control_.update(st);
+        unlicensed_ = !st.licensed;
+        auto ca = calib_.flow().setStatus(st);
+        if (ca == CalibrationFlow::Action::RequestParams) client_.sendGetConfig();
+        about_.model().updateStatus(st);
+        if (st.isError() && (sleeping_ || dimmed_)) {
+            wake();
+            showControl();
+        }
+        if (page_ == PageKind::Calibration) calib_.refresh();
+        if (page_ == PageKind::About) about_.refresh();
+        if (page_ == PageKind::Menu) rebuildMenu();
+        updateBanner();
         if (!battery_override_ && (st.has_vbat || st.has_battery_pct)) {
             bar_.setBattery(true, st.vbat, st.battery_pct);
         }
@@ -264,6 +374,12 @@ void UiApp::init(lv_obj_t *screen) {
         refreshChrome();
     });
     client_.onError([this](const std::string &code, const std::string &msg) {
+        calib_.flow().onError(code, msg);
+        if (page_ == PageKind::Calibration) calib_.refresh();
+        if (sleeping_ || dimmed_) {
+            wake();
+            showControl();
+        }
         (void)code;
         if (page_ == PageKind::Connect) {
             showToast(msg.c_str(), true);
@@ -277,9 +393,11 @@ void UiApp::init(lv_obj_t *screen) {
         for (const auto &kv : p) config_[kv.first] = kv.second;
         config_loaded_ = true;
         config_failed_ = false;
+        calib_.flow().setParams(p);
         syncConfigToControl();
         applyConfigVariant();
         renderCurrentPage();
+        if (page_ == PageKind::Calibration) calib_.refresh();
         refreshChrome();
     });
     client_.onPresetList([this](const proto::PresetList &pl) {
@@ -290,10 +408,39 @@ void UiApp::init(lv_obj_t *screen) {
     client_.onLicense([this](const proto::LicenseInfo &li) {
         (void)li;
     });
+    client_.onRaw([this](const std::string &line) {
+        auto t = proto::classify(line);
+        if (t == proto::MsgType::ServoCalibResult) {
+            double r = 0, l = 0;
+            if (parseCalibResult(line, r, l)) {
+                calib_.flow().onCalibResult(r, l);
+                client_.sendGetConfig();
+                if (page_ == PageKind::Calibration) calib_.refresh();
+                if (!calib_.flow().successMsg().empty())
+                    showToast(calib_.flow().successMsg().c_str(), false);
+            }
+        } else if (t == proto::MsgType::OtaCheck) {
+            bool avail = false;
+            std::string cur, latest, msg;
+            if (proto::parseOtaCheck(line, avail, cur, latest, msg)) {
+                about_.model().onOtaCheck(true, avail, cur, latest, msg);
+                ota_available_ = avail;
+                ota_latest_ = latest;
+                updateBanner();
+                if (page_ == PageKind::About) about_.refresh();
+            }
+        }
+    });
 
     last_activity_ms_ = (uint32_t)lv_tick_get();
-    switchPage(PageKind::Connect);
-    connect_.showView(PageConnect::View::List);
+    if (!wifi_wizard_.hasSaved()) {
+        wizard_return_ = PageKind::Connect;
+        switchPage(PageKind::WifiWizard);
+        wifi_wizard_.open();
+    } else {
+        switchPage(PageKind::Connect);
+        connect_.showView(PageConnect::View::List);
+    }
     refreshChrome();
 }
 
@@ -352,6 +499,9 @@ void UiApp::switchPage(PageKind kind) {
     lv_obj_add_flag(presets_.root(), LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(settings_.root(), LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(text_input_.root(), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(calib_.root(), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(about_.root(), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(wifi_wizard_.root(), LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(value_edit_.root(), LV_OBJ_FLAG_HIDDEN);
     if (kind != PageKind::ValueEdit) {
         if (value_edit_.visible()) value_edit_.close();
@@ -381,7 +531,15 @@ void UiApp::switchPage(PageKind kind) {
         lv_obj_remove_flag(text_input_.root(), LV_OBJ_FLAG_HIDDEN);
     } else if (kind == PageKind::SettingsRoot || kind == PageKind::SettingsGroup) {
         lv_obj_remove_flag(settings_.root(), LV_OBJ_FLAG_HIDDEN);
+    } else if (kind == PageKind::Calibration) {
+        lv_obj_remove_flag(calib_.root(), LV_OBJ_FLAG_HIDDEN);
+    } else if (kind == PageKind::About) {
+        lv_obj_remove_flag(about_.root(), LV_OBJ_FLAG_HIDDEN);
+    } else if (kind == PageKind::WifiWizard) {
+        lv_obj_remove_flag(wifi_wizard_.root(), LV_OBJ_FLAG_HIDDEN);
     }
+    updateBanner();
+    if (banner_) lv_obj_move_foreground(banner_);
     if (toast_) lv_obj_move_foreground(toast_);
     if (dialog_open_ && dialog_root_) lv_obj_move_foreground(dialog_root_);
     if (sleep_overlay_) lv_obj_move_foreground(sleep_overlay_);
@@ -514,6 +672,66 @@ void UiApp::refreshChrome() {
             hr = str::hint::kRotateSelectPressEdit;
             break;
         }
+        case PageKind::Calibration: {
+            title = str::calib::kPageTitle;
+            if (!client_.connected()) right = str::conn::kOffline;
+            else right = PageControl::stateLabel(calib_.flow().deviceState());
+            hl = calib_.flow().confirmOpen() ? str::hint::kK1Cancel : str::hint::kK1Back;
+            hr = calib_.hintRight();
+            break;
+        }
+        case PageKind::About: {
+            title = str::about::kTitle;
+            std::snprintf(right_buf, sizeof(right_buf), "%s",
+                          about_.model().titleRight().c_str());
+            right = right_buf;
+            hl = str::hint::kK1Back;
+            hr = str::hint::kRotateScrollPressRefresh;
+            break;
+        }
+        case PageKind::WifiWizard: {
+            WifiWizardFlow &wf = wifi_wizard_.flow();
+            if (wf.view() == WifiWizardFlow::View::ApList) {
+                title = str::conn::kWifiConnectTitle;
+                std::snprintf(right_buf, sizeof(right_buf), str::wifi::kStepFmt, wf.step());
+                right = right_buf;
+                right_font = Theme::fontSmall();
+                hl = str::hint::kK1Back;
+                hr = str::hint::kRotateSelectPressConnect;
+            } else if (wf.view() == WifiWizardFlow::View::Password) {
+                title = str::conn::kWifiPassword;
+                std::snprintf(right_buf, sizeof(right_buf), str::wifi::kPasswordByteFmt,
+                              wf.grid().textBytes());
+                right = right_buf;
+                right_font = Theme::fontSmall();
+                hl = str::hint::kK1Cancel;
+                hr = str::hint::kRotateSelectPressInput;
+            } else if (wf.view() == WifiWizardFlow::View::Connecting) {
+                title = str::conn::kConnecting;
+                std::snprintf(right_buf, sizeof(right_buf), str::wifi::kStepFmt, wf.step());
+                right = right_buf;
+                right_font = Theme::fontSmall();
+                hl = str::hint::kK1Cancel;
+                hr = str::hint::kPleaseWait;
+            } else if (wf.view() == WifiWizardFlow::View::Result) {
+                title = wf.resultOk() ? str::conn::kConnectSuccess : str::wifi::kConnectFailTitle;
+                std::snprintf(right_buf, sizeof(right_buf), str::wifi::kStepFmt, wf.step());
+                right = right_buf;
+                right_font = Theme::fontSmall();
+                hl = str::hint::kK1Back;
+                hr = wf.resultOk() ? str::hint::kRotateSelectPressEnter
+                                   : str::hint::kRotateSelectPressOperate;
+            } else {
+                title = str::wifi::kWinderListTitle;
+                std::snprintf(right_buf, sizeof(right_buf), str::wifi::kWinderCountFmt,
+                              (int)wf.profiles().size(), 8);
+                right = right_buf;
+                right_font = Theme::fontSmall();
+                hl = str::hint::kK1Back;
+                hr = str::hint::kRotateSelectPressAction;
+            }
+            break;
+        }
     }
     lv_label_set_text(title_lbl_, title ? title : "");
     lv_label_set_text(right_lbl_, right ? right : "");
@@ -580,19 +798,54 @@ void UiApp::showSettingsGroup(int group) {
     renderSettings();
 }
 
+void UiApp::showCalibration() {
+    switchPage(PageKind::Calibration);
+    calib_.flow().setConnected(client_.connected());
+    calib_.beginPage();
+    if (client_.connected()) client_.sendGetStatus();
+    if (!config_loaded_ && client_.connected()) client_.sendGetConfig();
+    calib_.refresh();
+    refreshChrome();
+}
+
+void UiApp::showAbout() {
+    switchPage(PageKind::About);
+    about_.beginPage((uint32_t)lv_tick_get());
+    about_.model().setConnection(client_.connected(), client_.host(), client_.port());
+    updateAboutRssi();
+    about_.refresh();
+    if (client_.connected()) client_.sendGetStatus();
+    refreshChrome();
+}
+
 void UiApp::rebuildMenu() {
+    bool moving = isMoving();
     menu_.clear();
-    menu_.addItem(str::w1::kMenuParameters, 101);
-    menu_.addItem(str::w1::kMenuPresets, 102);
-    menu_.addItem(str::w1::kMenuSettings, 103);
-    menu_.addItem(str::w1::kMenuCalib, 104, ">");
-    menu_.addItem(str::w1::kMenuAbout, 105);
-    menu_.addItem(str::w1::kMenuConnect, 106);
+    menu_.addItem(str::nav::kParamEdit, 101, "", !moving);
+    menu_.addItem(str::preset::kTitle, 102, "", !moving);
+    menu_.addItem(str::settings::kTitle, 103, "", !moving);
+    menu_.addItem(str::nav::kCalibration, 104, ">", !moving);
+    menu_.addItem(str::about::kTitle, 105, ">");
+    menu_.addItem(str::conn::kTitle, 106, ">");
+    menu_.addItem(str::nav::kWifiSetup, 108, ">", !moving);
+    const char *sleep_opts[] = {"30s", "1min", "3min", "off"};
+    int sleep_idx = 1;
+    uint32_t cur = idle_sleep_ms_;
+    if (cur == 30000) sleep_idx = 0;
+    else if (cur == 60000) sleep_idx = 1;
+    else if (cur == 180000) sleep_idx = 2;
+    else if (cur == 0) sleep_idx = 3;
+    std::string sleep_label = std::string("Sleep ") + sleep_opts[sleep_idx];
+    menu_.addItem(sleep_label, 109, "");
     menu_.addItem(str::w1::kMenuBackHome, 107);
-    menu_.setSelected(0);
+    menu_.setSelected(moving ? 4 : 0);
 }
 
 void UiApp::onMenuActivate(int id) {
+    if (isMoving() && (id == 101 || id == 102 || id == 103 || id == 104 || id == 108)) {
+        showToast(str::common::kStopFirst, true);
+        return;
+    }
     switch (id) {
         case 101:
             showParams();
@@ -604,17 +857,22 @@ void UiApp::onMenuActivate(int id) {
             showSettingsRoot();
             break;
         case 104:
-            // TODO(W2b): page_calibration.* 推上来后直接接入；当前保留菜单项 ID 104
-            showPlaceholder(str::nav::kCalibration, str::w1::kTodoCalibDesc);
+            showCalibration();
             break;
         case 105:
-            showPlaceholder(str::w1::kMenuAbout, str::w1::kTodoAboutDesc);
+            showAbout();
             break;
         case 106:
             showConnect();
             break;
         case 107:
             showControl();
+            break;
+        case 108:
+            showWifiWizard();
+            break;
+        case 109:
+            cycleSleep();
             break;
         default:
             break;
@@ -650,7 +908,7 @@ void UiApp::openSpeedEdit() {
 
 void UiApp::handle(InputEvent ev) {
     last_activity_ms_ = (uint32_t)lv_tick_get();
-    if (sleeping_) {
+    if (sleeping_ || dimmed_) {
         wake();
         return;  // 任意键只唤醒，不执行动作
     }
@@ -662,9 +920,10 @@ void UiApp::handle(InputEvent ev) {
             client_.sendStop();
         }
         clearTransientStates();
+        if (page_ == PageKind::Calibration) calib_.flow().back();
         todo_title_.clear();
         switchPage(PageKind::Control);
-        showToast(ok ? str::w1::kStopToast : str::w1::kToastNotConnected, !ok);
+        showToast(ok ? str::common::kEmergencyStopped : str::common::kEmergencyNotConnected, !ok);
         return;
     }
 
@@ -686,7 +945,16 @@ void UiApp::handle(InputEvent ev) {
         case PageKind::Menu:
             if (ev == InputEvent::RotateLeft) menu_.moveSelection(-1);
             else if (ev == InputEvent::RotateRight) menu_.moveSelection(+1);
-            else if (ev == InputEvent::Press || ev == InputEvent::LongPress) menu_.activateSelected();
+            else if (ev == InputEvent::Press || ev == InputEvent::LongPress) {
+                if (isMoving()) {
+                    int id = menu_.selectedId();
+                    if (id == 101 || id == 102 || id == 103 || id == 104 || id == 108) {
+                        showToast(str::common::kStopFirst, true);
+                        break;
+                    }
+                }
+                menu_.activateSelected();
+            }
             else if (ev == InputEvent::Back) showControl();
             break;
         case PageKind::Todo:
@@ -707,6 +975,32 @@ void UiApp::handle(InputEvent ev) {
         case PageKind::SettingsGroup:
             handleSettings(ev);
             break;
+        case PageKind::Calibration: {
+            bool was_confirm = calib_.flow().confirmOpen();
+            calib_.handle(ev);
+            if (ev == InputEvent::Back && !was_confirm) showMenu();
+            refreshChrome();
+            break;
+        }
+        case PageKind::About:
+            if (about_.handle(ev)) refreshChrome();
+            else if (ev == InputEvent::Back) showMenu();
+            break;
+        case PageKind::WifiWizard: {
+            if (isMoving() && ev != InputEvent::Back) {
+                showToast(str::common::kLockedRunning, true);
+                break;
+            }
+            WifiWizardFlow &wf = wifi_wizard_.flow();
+            if (ev == InputEvent::Back && !wf.confirmOpen() &&
+                wf.view() == WifiWizardFlow::View::ApList) {
+                exitWizard();
+                break;
+            }
+            wifi_wizard_.handle(ev);
+            refreshChrome();
+            break;
+        }
     }
 }
 
@@ -736,13 +1030,21 @@ void UiApp::handleControl(InputEvent ev) {
         PageControl::Action a = control_.activate(speed);
         switch (a) {
             case PageControl::Action::Start:
-                client_.sendStart(speed);
+                if (unlicensed_) {
+                    showToast(str::license::kUnlicensedToast, true);
+                } else {
+                    client_.sendStart(speed);
+                }
                 break;
             case PageControl::Action::Pause:
                 client_.sendPause();
                 break;
             case PageControl::Action::Resume:
-                client_.sendResume();
+                if (unlicensed_) {
+                    showToast(str::license::kUnlicensedToast, true);
+                } else {
+                    client_.sendResume();
+                }
                 break;
             case PageControl::Action::Stop:
                 client_.sendStop();
@@ -1388,6 +1690,12 @@ void UiApp::handleResponse(const proto::Response &r) {
         if (r.ok) bar_.setLink(true, false);
         return;
     }
+    if (r.cmd == "calibrate_servo") {
+        calib_.flow().onResponse(r.cmd, r.ok, r.msg);
+        if (page_ == PageKind::Calibration) calib_.refresh();
+        if (!r.ok && !r.msg.empty()) showToast(r.msg.c_str(), true);
+        return;
+    }
     if (r.cmd == "set_param" || r.cmd == "set_params") {
         if (!pending_param_.active || pending_param_.cmd != r.cmd) return;
         bool ok = r.ok;
@@ -1543,30 +1851,55 @@ void UiApp::tickIdle(uint32_t now_ms) {
 
     // 10s 无操作：丢弃未提交编辑/弹窗，回主页（标定/运行不受影响）
     if (idle_return_ms_ > 0 && page_ != PageKind::Control &&
-        (now_ms - last_activity_ms_) >= idle_return_ms_) {
+        page_ != PageKind::WifiWizard && (now_ms - last_activity_ms_) >= idle_return_ms_) {
         clearTransientStates();
+        if (page_ == PageKind::Calibration) calib_.flow().beginPage();
         switchPage(PageKind::Control);
         last_activity_ms_ = now_ms;
     }
-    // 休眠黑屏
-    if (idle_sleep_ms_ > 0 && (now_ms - last_activity_ms_) >= idle_sleep_ms_) {
-        enterSleep();
+    // 调暗（阈值=休眠时间的一半；无 BL 脚时不改变画面）→ 关背光/黑屏
+    SleepSchedule sched;
+    sched.configure(idle_sleep_ms_);
+    SleepSchedule::State phase = sched.eval(now_ms - last_activity_ms_);
+    if (phase == SleepSchedule::State::Sleep) {
+        if (!sleeping_) enterSleep();
+    } else if (phase == SleepSchedule::State::Dim) {
+        if (!sleeping_ && !dimmed_) enterDim();
     }
+    // 页面定时推进
+    if (page_ == PageKind::Calibration) calib_.tick(now_ms);
+    if (page_ == PageKind::About) about_.tick(now_ms);
+    if (page_ == PageKind::WifiWizard) wifi_wizard_.tick(now_ms);
+}
+
+void UiApp::enterDim() {
+    if (dimmed_) return;
+    dimmed_ = true;
+    if (dim_cb_) dim_cb_(true);
 }
 
 void UiApp::enterSleep() {
     sleeping_ = true;
+    if (dimmed_) {
+        dimmed_ = false;
+        if (dim_cb_) dim_cb_(false);
+    }
     if (sleep_overlay_) {
         lv_obj_remove_flag(sleep_overlay_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_move_foreground(sleep_overlay_);
     }
-    if (sleep_cb_) sleep_cb_(true);  // ESP: 背光 GPIO22 拉低
+    if (sleep_cb_) sleep_cb_(true);  // ESP: 背光 GPIO22 拉低/黑帧
 }
 
 void UiApp::wake() {
+    bool was_sleeping = sleeping_;
+    bool was_dimmed = dimmed_;
     sleeping_ = false;
+    dimmed_ = false;
     if (sleep_overlay_) lv_obj_add_flag(sleep_overlay_, LV_OBJ_FLAG_HIDDEN);
-    if (sleep_cb_) sleep_cb_(false);
+    if (was_sleeping && sleep_cb_) sleep_cb_(false);
+    if (was_dimmed && dim_cb_) dim_cb_(false);
+    last_activity_ms_ = (uint32_t)lv_tick_get();
 }
 
 // ---------------------------------------------------------------------------
@@ -1597,10 +1930,90 @@ void UiApp::setBatteryOverride(float vbat, int pct) {
     }
 }
 
-void UiApp::setSleepPolicy(uint32_t idle_ms) { idle_sleep_ms_ = idle_ms; }
+void UiApp::setSleepPolicy(uint32_t idle_ms) {
+    if (has_saved_sleep_) {
+        idle_sleep_ms_ = saved_sleep_ms_;
+    } else {
+        idle_sleep_ms_ = idle_ms;
+    }
+}
 
 void UiApp::showWifiWizard() {
-    showPlaceholder(str::w1::kWifiWizardTitle, str::w1::kTodoWifiWizardDesc);
+    if (page_ != PageKind::WifiWizard) {
+        wizard_return_ = page_;
+    }
+    switchPage(PageKind::WifiWizard);
+    wifi_wizard_.open();
+    refreshChrome();
+}
+
+void UiApp::exitWizard() {
+    PageKind back = wizard_return_;
+    if (back == PageKind::WifiWizard) back = PageKind::Connect;
+    if (back == PageKind::Todo) back = PageKind::Connect;
+    switchPage(back);
+    if (back == PageKind::Connect) connect_.showView(PageConnect::View::List);
+    refreshChrome();
+}
+
+bool UiApp::isMoving() const {
+    const std::string &st = control_.state();
+    return st == "running" || st == "paused" || st == "homing" || st == "positioning" ||
+           st == "calibrating" || st == "servo_calib";
+}
+
+void UiApp::updateBanner() {
+    if (!banner_ || !banner_lbl_) return;
+    bool show = false;
+    std::string txt;
+    if (page_ == PageKind::Control) {
+        if (unlicensed_ && ever_got_status_) {
+            show = true;
+            txt = str::license::kUnlicensedBanner;
+        } else if (ota_available_) {
+            show = true;
+            txt = std::string(str::settings::kNewVersion) + " v" + ota_latest_;
+        }
+    }
+    if (!show) {
+        lv_obj_add_flag(banner_, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+    lv_label_set_text(banner_lbl_, txt.c_str());
+    lv_obj_remove_flag(banner_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(banner_);
+    if (toast_) lv_obj_move_foreground(toast_);
+    if (dialog_open_ && dialog_root_) lv_obj_move_foreground(dialog_root_);
+    if (sleep_overlay_) lv_obj_move_foreground(sleep_overlay_);
+}
+
+void UiApp::updateAboutRssi() {
+#if defined(ARDUINO)
+    if (WiFi.status() == WL_CONNECTED) {
+        about_.model().setRssi(true, (int)WiFi.RSSI());
+    } else {
+        about_.model().setRssi(false, 0);
+    }
+#elif defined(SIM_ENV)
+    about_.model().setRssi(client_.connected(), -58);
+#else
+    about_.model().setRssi(false, 0);
+#endif
+}
+
+void UiApp::cycleSleep() {
+    uint32_t next = 30000;
+    if (idle_sleep_ms_ == 30000) next = 60000;
+    else if (idle_sleep_ms_ == 60000) next = 180000;
+    else if (idle_sleep_ms_ == 180000) next = 0;
+    else next = 30000;
+    has_saved_sleep_ = true;
+    saved_sleep_ms_ = next;
+    idle_sleep_ms_ = next;
+    saveSleepPref(next);
+    last_activity_ms_ = (uint32_t)lv_tick_get();
+    rebuildMenu();
+    refreshChrome();
 }
 
 void UiApp::showToast(const char *msg, bool error) {

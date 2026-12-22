@@ -70,6 +70,37 @@ const char *kCannedParams =
 const char *kCannedPresetList =
     "{\"type\":\"preset_list\",\"presets\":[\"PLA 1kg\",\"PETG 500g\",\"低速备用\"]}";
 
+const char *kW2bParams =
+    "{\"type\":\"params\",\"params\":{\"servoTraverseSpeedRight\":40.0,"
+    "\"servoTraverseSpeedLeft\":40.0,\"traverseDrive\":0,"
+    "\"traverseEncoder\":1,\"encMmPerRev\":8.0,"
+    "\"leadScrewPitch\":8.0,\"encGearRatio\":1.0,"
+    "\"calIntervalRounds\":3,\"traverseLeftStart\":2.0,"
+    "\"traverseRightEnd\":62.0,\"motorMinSpeed\":20,"
+    "\"motorMaxSpeed\":100,\"motorDefaultSpeed\":100}}";
+
+const char *kCannedStatusIdle =
+    "{\"type\":\"status\",\"drive_mode\":0,\"state\":\"idle\",\"speed\":0,"
+    "\"spool_rpm\":0,\"spool_turns\":0,\"length\":0,\"effective_diameter\":87.0,"
+    "\"current_layer\":0,\"traverse_pos\":2.0,\"traverse_dir\":\"none\","
+    "\"round_trips\":0,\"calib_countdown\":3,\"link\":\"wifi\",\"uptime\":42,"
+    "\"device_id\":\"A1B2C3D4E5F6\",\"licensed\":true,\"expiry\":\"2027-01-01\","
+    "\"fw_version\":\"1.3.0\",\"hw_variant\":\"servo\",\"traverse_drive\":0,"
+    "\"ota_msg\":\"\",\"ota_seq\":0,\"srv_license\":\"\"}";
+
+const char *kCannedStatusUnlicensed =
+    "{\"type\":\"status\",\"drive_mode\":0,\"state\":\"idle\",\"speed\":0,"
+    "\"spool_rpm\":0,\"spool_turns\":0,\"length\":0,\"effective_diameter\":87.0,"
+    "\"current_layer\":0,\"traverse_pos\":2.0,\"traverse_dir\":\"none\","
+    "\"round_trips\":0,\"calib_countdown\":3,\"link\":\"wifi\",\"uptime\":42,"
+    "\"device_id\":\"A1B2C3D4E5F6\",\"licensed\":false,\"expiry\":\"\","
+    "\"fw_version\":\"1.3.0\",\"hw_variant\":\"servo\",\"traverse_drive\":0,"
+    "\"ota_msg\":\"\",\"ota_seq\":0,\"srv_license\":\"\"}";
+
+const char *kCannedOta =
+    "{\"type\":\"ota_check\",\"ok\":true,\"current\":\"1.3.0\","
+    "\"update_available\":true,\"latest\":\"1.4.0\",\"notes\":\"fix\"}";
+
 std::string g_ssidName = "ESP-Winder";
 
 struct SimRunner {
@@ -79,6 +110,19 @@ struct SimRunner {
     uint32_t now = 0;
 
     void setup(bool with_battery = true) {
+        // 预置 WiFi 凭据 + 绕线器 profile，避免首次上电自动进向导（w1/w2 截图保持连接页）
+        std::vector<ui::WifiCred> creds;
+        creds.push_back({"ESP-Winder", ""});
+        std::vector<ui::WinderProfile> profs;
+        ui::WinderProfile p;
+        p.name = ui::str::conn::kFirmwareTag;
+        p.ip = "192.168.4.1";
+        p.port = 8080;
+        p.wifi_ssid = "ESP-Winder";
+        p.active = true;
+        profs.push_back(p);
+        ui::wifiWizardSeedForSim(creds, profs);
+
         mock.status_script.push_back(with_battery ? kCannedStatus : kCannedStatusNoBatt);
         app.init(lv_screen_active());
         std::vector<net::WinderDevice> devs;
@@ -114,6 +158,12 @@ struct SimRunner {
         client.loop(now);
         advance(30);
         client.loop(now);
+    }
+
+    void inject(const char *line) {
+        mock.injectLine(line);
+        client.loop(now);
+        advance(10);
     }
 
     bool snapshot(const std::string &dir, const std::string &name) {
@@ -262,7 +312,102 @@ int runSnapshot(const std::string &dir) {
     // 05b 电机组（5 基础项 + 高级折叠行）
     w2.app.showSettingsGroup(ui::SG_Motor);
     if (!w2.snapshot(dir, "w2a-05b-settings-motor")) return 19;
+
+    // ---- W2b 截图（复用 w2：已连 mock / 配置已加载） ----
+    w2.inject(kCannedStatusIdle);
+    w2.inject(kW2bParams);
+    w2.settle();
+
+    // w2b-06 校准页
+    w2.app.showCalibration();
+    w2.advance(10);
+    if (!w2.snapshot(dir, "w2b-06-calibration")) return 20;
+    // 06b 确认框
+    w2.press();
+    if (!w2.snapshot(dir, "w2b-06b-calib-confirm")) return 21;
+    w2.app.handle(ui::InputEvent::Back);  // 取消确认框
+    w2.settle();
+    // 06c 标定中
+    w2.press();
+    w2.app.handle(ui::InputEvent::RotateRight);  // 焦点到「开始」
+    w2.press();
+    w2.inject("{\"type\":\"response\",\"cmd\":\"calibrate_servo\",\"ok\":true,"
+              "\"msg\":\"servo calib start\"}");
+    w2.inject("{\"type\":\"status\",\"drive_mode\":0,\"state\":\"servo_calib\","
+              "\"speed\":0,\"calib_countdown\":2,\"licensed\":true,"
+              "\"fw_version\":\"1.3.0\",\"hw_variant\":\"servo\","
+              "\"traverse_drive\":0,\"device_id\":\"A1B2C3D4E5F6\",\"uptime\":50}");
+    w2.advance(1600);  // 清掉「标定已开始」Toast
+    w2.settle();
+    if (!w2.snapshot(dir, "w2b-06c-calib-running")) return 22;
+    w2.inject("{\"type\":\"servo_calib_result\",\"speed_right\":41.5,\"speed_left\":39.8}");
+    w2.settle();
+    w2.advance(1600);
+
+    // w2b-02c 未授权主页横幅
+    w2.inject(kCannedStatusUnlicensed);
+    w2.app.showControl();
+    w2.settle();
+    if (!w2.snapshot(dir, "w2b-02c-unlicensed")) return 23;
+
+    // w2b-07 关于页
+    w2.app.showAbout();
+    w2.advance(10);
+    if (!w2.snapshot(dir, "w2b-07-about")) return 24;
+    w2.app.aboutPage().model().startOtaCheck(w2.now);
+    w2.app.aboutPage().refresh();
+    if (!w2.snapshot(dir, "w2b-07c-about-checking")) return 25;
+    w2.inject(kCannedOta);
+    w2.settle();
+    if (!w2.snapshot(dir, "w2b-07b-about-update")) return 26;
+
+    // w2b-08 WiFi 向导
+    ui::wifiWizardClearStoreForSim();
+    w2.app.showWifiWizard();
+    w2.advance(50);
+    if (!w2.snapshot(dir, "w2b-08-wifi-wizard")) return 27;
+    w2.press();  // 选第一台加密 AP → 密码页
+    for (int i = 0; i < 8; i++) {
+        w2.press();
+        w2.app.handle(ui::InputEvent::RotateRight);
+        w2.settle();
+    }
+    w2.advance(10);
+    if (!w2.snapshot(dir, "w2b-08b-wifi-password")) return 28;
     return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 休眠/唤醒自测（--sleep-test）：调暗 → 黑屏 → 任意键唤醒回原页
+// ---------------------------------------------------------------------------
+int runSleepTest() {
+    SimRunner sim;
+    sim.setup(true);
+    sim.connectToMock();
+    if (!sim.client.connected()) {
+        std::fprintf(stderr, "[sleep-test] connect failed\n");
+        return 2;
+    }
+    int sleep_calls = 0, dim_calls = 0, wake_calls = 0;
+    sim.app.setSleepCallback([&](bool s) {
+        if (s) sleep_calls++;
+        else wake_calls++;
+    });
+    sim.app.setDimCallback([&](bool d) {
+        if (d) dim_calls++;
+    });
+    sim.app.setSleepPolicy(1000);
+    auto page_before = sim.app.page();
+    sim.advance(600);
+    bool dim_ok = sim.app.dimmed() && !sim.app.sleeping();
+    sim.advance(600);
+    bool sleep_ok = sim.app.sleeping() && sleep_calls == 1;
+    sim.app.handle(ui::InputEvent::RotateRight);
+    bool wake_ok = !sim.app.sleeping() && !sim.app.dimmed() && page_before == sim.app.page() &&
+                   wake_calls == 1;
+    std::printf("[sleep-test] dim=%d sleep=%d wake_back_same_page=%d page=%d\n",
+                dim_ok ? 1 : 0, sleep_ok ? 1 : 0, wake_ok ? 1 : 0, (int)sim.app.page());
+    return (dim_ok && sleep_ok && wake_ok) ? 0 : 2;
 }
 
 // ---------------------------------------------------------------------------
@@ -344,6 +489,17 @@ int runBench() {
 // ---------------------------------------------------------------------------
 int runInteractive(net::Transport &transport, const std::string &host, uint16_t port,
                    bool auto_connect = false, uint32_t run_ms = 0) {
+    std::vector<ui::WifiCred> creds;
+    creds.push_back({"ESP-Winder", ""});
+    std::vector<ui::WinderProfile> profs;
+    ui::WinderProfile wp;
+    wp.name = ui::str::conn::kFirmwareTag;
+    wp.ip = "192.168.4.1";
+    wp.port = 8080;
+    wp.wifi_ssid = "ESP-Winder";
+    wp.active = true;
+    profs.push_back(wp);
+    ui::wifiWizardSeedForSim(creds, profs);
     proto::Client client(transport);
     ui::UiApp app(client);
     app.init(lv_screen_active());
@@ -404,6 +560,7 @@ int main(int argc, char **argv) {
     bool headless = false;
     bool bench = false;
     bool auto_connect = false;
+    bool sleep_test = false;
     uint32_t run_ms = 0;
     for (int i = 1; i < argc; i++) {
         if (std::strcmp(argv[i], "--snapshot") == 0 && i + 1 < argc) {
@@ -413,6 +570,9 @@ int main(int argc, char **argv) {
             headless = true;
         } else if (std::strcmp(argv[i], "--bench") == 0) {
             bench = true;
+            headless = true;
+        } else if (std::strcmp(argv[i], "--sleep-test") == 0) {
+            sleep_test = true;
             headless = true;
         } else if (std::strcmp(argv[i], "--host") == 0 && i + 1 < argc) {
             host = argv[++i];
@@ -432,6 +592,7 @@ int main(int argc, char **argv) {
     }
 
     if (!snapshot_dir.empty()) return runSnapshot(snapshot_dir);
+    if (sleep_test) return runSleepTest();
     if (bench) return runBench();
     if (!host.empty()) {
         net::PosixTransport posix;

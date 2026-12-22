@@ -12,6 +12,8 @@
 #include "protocol/client.h"
 #include "ui/event.h"
 #include "ui/list_view.h"
+#include "ui/page_about.h"
+#include "ui/page_calibration.h"
 #include "ui/page_connect.h"
 #include "ui/page_control.h"
 #include "ui/page_params.h"
@@ -19,6 +21,7 @@
 #include "ui/page_settings.h"
 #include "ui/page_textinput.h"
 #include "ui/page_todo.h"
+#include "ui/page_wifi_wizard.h"
 #include "ui/status_bar.h"
 #include "ui/value_edit.h"
 
@@ -45,6 +48,8 @@ public:
     void showPresets();
     void showSettingsRoot();
     void showSettingsGroup(int group);
+    void showCalibration();
+    void showAbout();
     void showPlaceholder(const std::string &title, const std::string &desc);
     void openSpeedEdit();
 
@@ -54,7 +59,11 @@ public:
     void setSleepPolicy(uint32_t idle_ms);
     void showWifiWizard();
     void setSleepCallback(std::function<void(bool sleep)> cb) { sleep_cb_ = std::move(cb); }
+    void setDimCallback(std::function<void(bool dim)> cb) { dim_cb_ = std::move(cb); }
     bool sleeping() const { return sleeping_; }
+    bool dimmed() const { return dimmed_; }
+    bool otaUpdateAvailable() const { return ota_available_; }
+    bool unlicensed() const { return unlicensed_; }
 
     // toast（1.5s 自动消失）
     void showToast(const char *msg, bool error = false);
@@ -69,6 +78,9 @@ public:
     PagePresets &presetsPage() { return presets_; }
     PageSettings &settingsPage() { return settings_; }
     PageTextInput &textInputPage() { return text_input_; }
+    PageCalibration &calibrationPage() { return calib_; }
+    PageAbout &aboutPage() { return about_; }
+    PageWifiWizard &wifiWizardPage() { return wifi_wizard_; }
     ValueEditView &valueEdit() { return value_edit_; }
     StatusBar &statusBar() { return bar_; }
     lv_obj_t *root() const { return root_; }
@@ -86,7 +98,10 @@ public:
         Presets,
         TextInput,
         SettingsRoot,
-        SettingsGroup
+        SettingsGroup,
+        Calibration,
+        About,
+        WifiWizard
     };
     PageKind page() const { return page_; }
     bool menuOpen() const { return page_ == PageKind::Menu; }
@@ -151,8 +166,14 @@ private:
     void syncConfigToControl();
     void applyConfigVariant();
     void clearTransientStates();
+    void enterDim();
     void enterSleep();
     void wake();
+    bool isMoving() const;
+    void updateBanner();
+    void updateAboutRssi();
+    void cycleSleep();
+    void exitWizard();
 
     proto::Client &client_;
     StatusBar bar_;
@@ -165,6 +186,9 @@ private:
     PagePresets presets_;
     PageSettings settings_;
     PageTextInput text_input_;
+    PageCalibration calib_;
+    PageAbout about_;
+    PageWifiWizard wifi_wizard_;
     lv_obj_t *root_ = nullptr;
     lv_obj_t *title_bar_ = nullptr;
     lv_obj_t *title_lbl_ = nullptr;
@@ -175,6 +199,8 @@ private:
     lv_obj_t *hint_right_ = nullptr;
     lv_obj_t *toast_ = nullptr;
     lv_obj_t *toast_lbl_ = nullptr;
+    lv_obj_t *banner_ = nullptr;
+    lv_obj_t *banner_lbl_ = nullptr;
     lv_timer_t *toast_timer_ = nullptr;
     lv_obj_t *sleep_overlay_ = nullptr;
     lv_obj_t *edit_field_overlay_ = nullptr;
@@ -187,6 +213,10 @@ private:
     lv_obj_t *dialog_row_lbl_[2] = {};
 
     PageKind page_ = PageKind::Connect;
+    PageKind wizard_return_ = PageKind::Connect;
+    bool unlicensed_ = false;
+    bool ota_available_ = false;
+    std::string ota_latest_;
     bool ever_connected_ = false;
     bool ever_got_status_ = false;
     bool connecting_view_armed_ = false;
@@ -202,7 +232,11 @@ private:
     uint32_t idle_return_ms_ = 10000;  // UI_IDLE_RETURN_MS
     uint32_t idle_sleep_ms_ = 0;       // 0=关闭（ui_sleep_policy 设置）
     bool sleeping_ = false;
+    bool dimmed_ = false;
+    bool has_saved_sleep_ = false;
+    uint32_t saved_sleep_ms_ = 0;
     std::function<void(bool)> sleep_cb_;
+    std::function<void(bool)> dim_cb_;
 
     // 配置缓存（以设备 params 为准，不用 APP 默认值覆盖）
     proto::ParamMap config_;

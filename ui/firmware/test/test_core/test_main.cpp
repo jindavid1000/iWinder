@@ -17,8 +17,14 @@
 #include "ui/page_presets.h"
 #include "ui/page_settings.h"
 #include "ui/page_textinput.h"
+#define UI_LOGIC_ONLY
+#include "ui/page_about.h"
+#include "ui/page_calibration.h"
+#include "ui/page_wifi_wizard.h"
+#undef UI_LOGIC_ONLY
 
 using namespace proto;
+namespace str = ui::str;
 
 static std::string getStr(const std::string &json, const char *key) {
     JsonDocument doc;
@@ -787,6 +793,429 @@ static void test_w2a_settings_groups_and_keys() {
 }
 
 // ---------------------------------------------------------------------------
+// W2b：校准流程状态机
+// ---------------------------------------------------------------------------
+static proto::DeviceStatus idleStatus(const char *state = "idle", bool licensed = true) {
+    proto::DeviceStatus st;
+    st.state = state;
+    st.licensed = licensed;
+    st.calib_countdown = 2;
+    return st;
+}
+
+static void test_calibration_success_flow() {
+    ui::CalibrationFlow f;
+    f.reset();
+    f.setConnected(true);
+    std::string why;
+    TEST_ASSERT_TRUE(f.unavailableReason(why));
+    f.setStatus(idleStatus());
+    TEST_ASSERT_FALSE(f.unavailableReason(why));
+    TEST_ASSERT_TRUE(f.canStart());
+    proto::ParamMap p;
+    p["servoTraverseSpeedRight"] = 40.0f;
+    p["servoTraverseSpeedLeft"] = 40.0f;
+    p["traverseDrive"] = 0.0f;
+    p["traverseEncoder"] = 1.0f;
+    p["encMmPerRev"] = 8.0f;
+    p["leadScrewPitch"] = 8.0f;
+    p["encGearRatio"] = 1.0f;
+    p["calIntervalRounds"] = 3.0f;
+    f.setParams(p);
+    TEST_ASSERT_FLOAT_WITHIN(0.01, 40.0, f.speedRight());
+    TEST_ASSERT_EQUAL_INT(1, f.traverseEncoder());
+    TEST_ASSERT_FLOAT_WITHIN(0.01, 8.0, f.encMmPerRev());
+
+    // 按压 → 确认框（默认取消）→ 旋转到开始 → 发送
+    TEST_ASSERT_EQUAL_INT((int)(ui::CalibrationFlow::Action)0,
+                          (int)f.press());
+    TEST_ASSERT_TRUE(f.confirmOpen());
+    TEST_ASSERT_EQUAL_INT(0, f.confirmSel());
+    f.rotate(1);
+    TEST_ASSERT_EQUAL_INT(1, f.confirmSel());
+    TEST_ASSERT_EQUAL_INT((int)ui::CalibrationFlow::Action::SendCalibrate,
+                          (int)f.press());
+    TEST_ASSERT_TRUE(f.isSending());
+
+    // 响应 ok → 运行中；status servo_calib 时显示倒计时行
+    f.onResponse("calibrate_servo", true, "");
+    TEST_ASSERT_TRUE(f.isRunning());
+    TEST_ASSERT_FALSE(f.isSending());
+    f.setStatus(idleStatus("servo_calib"));
+    TEST_ASSERT_TRUE(f.countdownVisible());
+    TEST_ASSERT_EQUAL_INT(2, f.calibCountdown());
+
+    // servo_calib_result → 写回速度 + 请求 get_params
+    auto a = f.onCalibResult(41.5, 39.8);
+    TEST_ASSERT_EQUAL_INT((int)ui::CalibrationFlow::Action::RequestParams, (int)a);
+    TEST_ASSERT_FLOAT_WITHIN(0.01, 41.5, f.speedRight());
+    TEST_ASSERT_FLOAT_WITHIN(0.01, 39.8, f.speedLeft());
+    TEST_ASSERT_TRUE(f.gotResult());
+    TEST_ASSERT_FALSE(f.isRunning());
+    TEST_ASSERT_TRUE(f.successMsg().find("41.5") != std::string::npos);
+    // 回 idle → 可再次开始
+    a = f.setStatus(idleStatus());
+    TEST_ASSERT_EQUAL_INT((int)ui::CalibrationFlow::Action::None, (int)a);
+    TEST_ASSERT_TRUE(f.canStart());
+    TEST_ASSERT_FALSE(f.countdownVisible());
+}
+
+static void test_calibration_failure_and_retry() {
+    ui::CalibrationFlow f;
+    f.reset();
+    f.setConnected(true);
+    f.setStatus(idleStatus());
+    // 取消确认框
+    f.press();
+    TEST_ASSERT_TRUE(f.confirmOpen());
+    TEST_ASSERT_TRUE(f.back());
+    TEST_ASSERT_FALSE(f.confirmOpen());
+    TEST_ASSERT_FALSE(f.back());
+    TEST_ASSERT_FALSE(f.isSending());
+
+    // 失败响应 → 可重试
+    f.press();
+    f.rotate(1);
+    f.press();
+    TEST_ASSERT_TRUE(f.isSending());
+    f.onResponse("calibrate_servo", false, "设备需处于待机状态");
+    TEST_ASSERT_TRUE(f.isFailed());
+    TEST_ASSERT_EQUAL_STRING("设备需处于待机状态", f.failMsg().c_str());
+    TEST_ASSERT_TRUE(f.canStart());
+    f.press();
+    f.rotate(1);
+    TEST_ASSERT_EQUAL_INT((int)ui::CalibrationFlow::Action::SendCalibrate, (int)f.press());
+    TEST_ASSERT_FALSE(f.isFailed());
+    f.onResponse("calibrate_servo", true, "");
+    TEST_ASSERT_TRUE(f.isRunning());
+}
+
+static void test_calibration_timeout_and_variants() {
+    ui::CalibrationFlow f;
+    f.reset();
+    f.setConnected(true);
+    f.setStatus(idleStatus());
+    f.press();
+    f.rotate(1);
+    f.press();  // sending at now_=0
+    f.tick(2999);
+    TEST_ASSERT_TRUE(f.isSending());
+    f.tick(3000);
+    TEST_ASSERT_TRUE(f.isFailed());
+    TEST_ASSERT_EQUAL_STRING(str::common::kOpTimeout, f.failMsg().c_str());
+
+    // 非 idle 不可用
+    f.beginPage();
+    f.setStatus(idleStatus("running"));
+    std::string why;
+    TEST_ASSERT_TRUE(f.unavailableReason(why));
+    TEST_ASSERT_EQUAL_STRING(str::calib::kIdleOnly, why.c_str());
+    TEST_ASSERT_FALSE(f.canStart());
+
+    // 步进变体不适用
+    f.setStatus(idleStatus());
+    proto::ParamMap p;
+    p["traverseDrive"] = 1.0f;
+    f.setParams(p);
+    TEST_ASSERT_TRUE(f.unavailableReason(why));
+    TEST_ASSERT_EQUAL_STRING(str::calib::kServoNotApplicable, why.c_str());
+    TEST_ASSERT_FALSE(f.canStart());
+
+    // 错误态
+    ui::CalibrationFlow g;
+    g.reset();
+    g.setConnected(true);
+    g.setStatus(idleStatus("error"));
+    TEST_ASSERT_TRUE(g.unavailableReason(why));
+
+    // 标定中断：servo_calib → idle 且速度仍为 0 → 提示未标定
+    ui::CalibrationFlow h;
+    h.reset();
+    h.setConnected(true);
+    h.setStatus(idleStatus());
+    h.press();
+    h.rotate(1);
+    h.press();
+    h.onResponse("calibrate_servo", true, "");
+    h.setStatus(idleStatus("servo_calib"));
+    auto a = h.setStatus(idleStatus("idle"));
+    TEST_ASSERT_EQUAL_INT((int)ui::CalibrationFlow::Action::RequestParams, (int)a);
+    TEST_ASSERT_EQUAL_STRING(str::param::kServoNotCalibrated, h.warning().c_str());
+}
+
+// ---------------------------------------------------------------------------
+// W2b：WiFi 向导状态机
+// ---------------------------------------------------------------------------
+static void test_wifi_wizard_scan_password_connect_retry() {
+    ui::WifiWizardFlow f;
+    f.open(0);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::ApList, (int)f.view());
+    TEST_ASSERT_TRUE(f.scanning());
+    TEST_ASSERT_EQUAL_INT(1, f.step());
+    std::vector<ui::WifiAp> aps = {
+        {"HomeWiFi-5G", -50, true},
+        {"", -20, false},
+        {"ESP-Winder", -40, false},
+        {"HomeWiFi-5G", -35, true},  // 同 SSID 取更强
+    };
+    f.setScanResults(aps);
+    TEST_ASSERT_FALSE(f.scanning());
+    TEST_ASSERT_EQUAL_INT(2, (int)f.aps().size());
+    TEST_ASSERT_EQUAL_STRING("HomeWiFi-5G", f.aps()[0].ssid.c_str());
+    TEST_ASSERT_EQUAL_INT(-35, (int)f.aps()[0].rssi);
+    TEST_ASSERT_EQUAL_STRING("ESP-Winder", f.aps()[1].ssid.c_str());
+    // 最后一行是重新扫描
+    TEST_ASSERT_EQUAL_INT(3, f.apFocusCount());
+
+    // 选加密 AP → 密码页
+    auto a = f.apPress(100);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::None, (int)a);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Password, (int)f.view());
+    TEST_ASSERT_EQUAL_INT(2, f.step());
+    // 空密码提交 → 报错留本页
+    f.grid().setCursor(f.grid().charCountOnPage() + 1);  // Done
+    f.pwPress(150);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::PwError::Empty, (int)f.pwError());
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Password, (int)f.view());
+
+    // 输入字符 a（光标回 0）
+    f.grid().setCursor(0);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::None, (int)f.pwPress(160));
+    TEST_ASSERT_EQUAL_STRING("a", f.grid().text().c_str());
+    // 显示/隐藏
+    f.grid().setCursor(f.grid().charCountOnPage() + 4);
+    f.pwPress(170);
+    TEST_ASSERT_TRUE(f.pwVisible());
+    // K1 返回 AP 列表
+    f.back();
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::ApList, (int)f.view());
+    f.apPress(180);
+    TEST_ASSERT_TRUE(f.grid().text().empty());  // 未提交的密码不保存
+
+    // 设置密码并提交 → 连接中
+    f.grid().setText("wrong");
+    f.grid().setCursor(f.grid().charCountOnPage() + 1);
+    a = f.pwPress(200);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::Connect, (int)a);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Connecting, (int)f.view());
+    TEST_ASSERT_EQUAL_INT(3, f.step());
+    TEST_ASSERT_TRUE(f.savedCreds().empty());  // 成功后才保存凭据
+
+    // 连接失败 → 失败页（重试/重输/重扫）
+    f.onConnectResult(false, "", ui::WifiWizardFlow::FailReason::Auth, 250);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Result, (int)f.view());
+    TEST_ASSERT_FALSE(f.resultOk());
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::FailReason::Auth, (int)f.failReason());
+    TEST_ASSERT_EQUAL_INT(4, f.step());
+    TEST_ASSERT_EQUAL_INT(0, f.resultFocus());
+    // 旋转到「重输密码」
+    f.resultRotate(+1);
+    TEST_ASSERT_EQUAL_INT(1, f.resultFocus());
+    f.resultRotate(-1);
+    // 重试
+    a = f.resultPress(300);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::Connect, (int)a);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Connecting, (int)f.view());
+    // 15s 超时
+    f.tick(300 + 14999);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Connecting, (int)f.view());
+    f.tick(300 + 15000);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Result, (int)f.view());
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::FailReason::Timeout, (int)f.failReason());
+
+    // 重试后成功
+    f.resultPress(16000);
+    f.onConnectResult(true, "192.168.4.50", ui::WifiWizardFlow::FailReason::None, 16500);
+    TEST_ASSERT_TRUE(f.resultOk());
+    TEST_ASSERT_EQUAL_STRING("192.168.4.50", f.assignedIp().c_str());
+    TEST_ASSERT_EQUAL_INT(1, (int)f.savedCreds().size());
+    TEST_ASSERT_EQUAL_STRING("HomeWiFi-5G", f.savedCreds()[0].ssid.c_str());
+    TEST_ASSERT_EQUAL_STRING("wrong", f.savedCreds()[0].password.c_str());
+    TEST_ASSERT_TRUE(f.takeCredsDirty());
+
+    // 下一步 → 绕线器列表；保存当前 → profile
+    a = f.resultPress(16600);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::WinderList, (int)f.view());
+    TEST_ASSERT_EQUAL_INT(5, f.step());
+    f.setCurrentEndpoint("192.168.4.1", 8080);
+    f.winderPress();  // focus 0 = 保存当前
+    TEST_ASSERT_EQUAL_INT(1, (int)f.profiles().size());
+    TEST_ASSERT_TRUE(f.profiles()[0].active);
+    TEST_ASSERT_EQUAL_STRING("192.168.4.1", f.profiles()[0].ip.c_str());
+    TEST_ASSERT_TRUE(f.takeProfilesDirty());
+}
+
+static void test_wifi_wizard_open_ap_and_profiles_switch_delete() {
+    // 开放热点跳过密码页
+    ui::WifiWizardFlow f;
+    f.open(0);
+    f.setScanResults({{"ESP-Winder", -40, false}});
+    auto a = f.apPress(10);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::Connect, (int)a);
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::Connecting, (int)f.view());
+    TEST_ASSERT_TRUE(f.currentPassword().empty());
+
+    // 多台绕线器 profile 切换/删除
+    ui::WifiWizardFlow g;
+    std::vector<ui::WinderProfile> profs;
+    ui::WinderProfile p1;
+    p1.name = "W1"; p1.ip = "192.168.4.1"; p1.port = 8080; p1.wifi_ssid = "ESP-Winder"; p1.active = true;
+    ui::WinderProfile p2;
+    p2.name = "W2"; p2.ip = "192.168.4.10"; p2.port = 8080; p2.wifi_ssid = "Esp32"; p2.active = false;
+    profs.push_back(p1);
+    profs.push_back(p2);
+    g.loadSaved({}, profs);
+    g.open(0);
+    g.setScanResults({{"ESP-Winder", -40, false}});
+    g.apPress(10);
+    g.onConnectResult(true, "192.168.4.50", ui::WifiWizardFlow::FailReason::None, 100);
+    g.resultPress(200);  // -> WinderList
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::View::WinderList, (int)g.view());
+    // 选第二台 → 确认切换（默认取消）
+    g.winderRotate(+1);
+    TEST_ASSERT_EQUAL_INT(1, g.winderFocus());
+    g.winderPress();
+    TEST_ASSERT_TRUE(g.confirmOpen());
+    TEST_ASSERT_EQUAL_INT(0, g.confirmSel());
+    g.confirmRotate(+1);
+    a = g.confirmPress();
+    TEST_ASSERT_EQUAL_INT((int)ui::WifiWizardFlow::Action::SwitchWinder, (int)a);
+    TEST_ASSERT_FALSE(g.confirmOpen());
+    TEST_ASSERT_FALSE(g.profiles()[0].active);
+    TEST_ASSERT_TRUE(g.profiles()[1].active);
+    ui::WinderProfile act;
+    TEST_ASSERT_TRUE(g.activeProfile(act));
+    TEST_ASSERT_EQUAL_STRING("W2", act.name.c_str());
+    TEST_ASSERT_TRUE(g.takeProfilesDirty());
+
+    // 删除所选（focus 从 1 → 4 = 删除行）
+    g.winderRotate(+3);
+    TEST_ASSERT_EQUAL_INT(4, g.winderFocus());
+    g.winderPress();
+    TEST_ASSERT_EQUAL_INT(1, (int)g.profiles().size());
+    TEST_ASSERT_EQUAL_STRING("W1", g.profiles()[0].name.c_str());
+    // 删除 active 后回退到剩余第一台为 active
+    TEST_ASSERT_TRUE(g.profiles()[0].active);
+
+    // 密码网格：多页/翻页/删除
+    ui::PasswordGrid grid;
+    TEST_ASSERT_TRUE(grid.pageCount() > 1);
+    grid.setCursor(0);
+    grid.setPage(0);
+    grid.press();
+    TEST_ASSERT_EQUAL_INT(1, (int)grid.text().size());
+    // 特殊行 Delete（offset 0）
+    grid.setCursor(grid.charCountOnPage() + 0);
+    grid.press();
+    TEST_ASSERT_TRUE(grid.text().empty());
+    // 下一页（offset 3）
+    grid.setCursor(grid.charCountOnPage() + 3);
+    grid.press();
+    TEST_ASSERT_EQUAL_INT(1, grid.page());
+    // 上页（offset 2）
+    grid.setCursor(grid.charCountOnPage() + 2);
+    grid.press();
+    TEST_ASSERT_EQUAL_INT(0, grid.page());
+    // 超长保护
+    grid.setText(std::string(63, 'x'));
+    grid.setCursor(0);
+    TEST_ASSERT_EQUAL_INT((int)ui::PasswordGrid::PressResult::TooLong, (int)grid.press());
+}
+
+// ---------------------------------------------------------------------------
+// W2b：关于页字段格式化
+// ---------------------------------------------------------------------------
+static void test_about_model_fields() {
+    ui::AboutModel m;
+    m.reset();
+    TEST_ASSERT_EQUAL_STRING("--", m.firmwareText().c_str());
+    TEST_ASSERT_EQUAL_STRING("--", m.variantText().c_str());
+    TEST_ASSERT_EQUAL_STRING("--", m.licenseText().c_str());
+    TEST_ASSERT_EQUAL_STRING(str::conn::kOffline, m.titleRight().c_str());
+    TEST_ASSERT_EQUAL_STRING(str::conn::kOffline, m.footerText().c_str());
+
+    proto::DeviceStatus st;
+    st.state = "idle";
+    st.fw_version = "1.3.0";
+    st.hw_variant = "servo";
+    st.licensed = true;
+    st.expiry = "2027-01-01";
+    st.device_id = "A1B2C3D4E5F6G7";
+    st.uptime = 125;
+    m.updateStatus(st);
+    TEST_ASSERT_EQUAL_STRING("v1.3.0", m.firmwareText().c_str());
+    TEST_ASSERT_EQUAL_STRING(str::home::kHwServoGear, m.variantText().c_str());
+    TEST_ASSERT_EQUAL_STRING("servo", m.variantCode().c_str());
+    TEST_ASSERT_EQUAL_STRING(str::about::kLicensed, m.licenseText().c_str());
+    TEST_ASSERT_FALSE(m.licenseWarning());
+    TEST_ASSERT_EQUAL_STRING("A1B2C3D4E5F6...", m.deviceIdText().c_str());
+    m.toggleFullId();
+    TEST_ASSERT_EQUAL_STRING("A1B2C3D4E5F6G7", m.deviceIdText().c_str());
+    TEST_ASSERT_EQUAL_STRING("v0.1.0", m.uiVersionText().c_str());
+
+    m.setConnection(true, "192.168.4.1", 8080);
+    m.setRssi(true, -58);
+    TEST_ASSERT_EQUAL_STRING("192.168.4.1:8080 -58dBm", m.linkText().c_str());
+    char expect_title[32];
+    std::snprintf(expect_title, sizeof(expect_title), str::about::kUiVersionFmt, "0.1.0");
+    TEST_ASSERT_EQUAL_STRING(expect_title, m.titleRight().c_str());
+    TEST_ASSERT_TRUE(m.footerText().find("有效期至: 2027-01-01") != std::string::npos);
+    TEST_ASSERT_TRUE(m.footerText().find("运行 2 分钟") != std::string::npos);
+
+    // 变体：stepper-t8 / 缺 hw_variant 按 traverse_drive 推断
+    st.hw_variant = "stepper-t8";
+    st.traverse_drive = 1;
+    m.updateStatus(st);
+    TEST_ASSERT_EQUAL_STRING(str::home::kHwStepperT8, m.variantText().c_str());
+    TEST_ASSERT_EQUAL_STRING("stepper", m.variantCode().c_str());
+    st.hw_variant = "";
+    m.updateStatus(st);
+    TEST_ASSERT_EQUAL_STRING(str::home::kHwStepperT8, m.variantText().c_str());
+
+    // 未授权
+    st.licensed = false;
+    st.expiry = "";
+    m.updateStatus(st);
+    TEST_ASSERT_TRUE(m.licenseWarning());
+    TEST_ASSERT_EQUAL_STRING(str::about::kUnlicensed, m.licenseText().c_str());
+    TEST_ASSERT_EQUAL_STRING(str::license::kUnlicensedHint, m.footerText().c_str());
+
+    // OTA 检查：15s 超时 / 有更新 / 最新
+    m.startOtaCheck(1000);
+    TEST_ASSERT_TRUE(m.otaChecking());
+    TEST_ASSERT_FALSE(m.tick(15999));
+    TEST_ASSERT_TRUE(m.tick(16000));
+    TEST_ASSERT_EQUAL_STRING(str::settings::kCheckTimeout, m.otaMsg().c_str());
+    m.onOtaCheck(true, true, "1.3.0", "1.4.0", "");
+    TEST_ASSERT_TRUE(m.otaUpdateAvailable());
+    TEST_ASSERT_EQUAL_STRING("1.4.0", m.otaLatest().c_str());
+    m.onOtaCheck(true, false, "1.3.0", "", "");
+    TEST_ASSERT_TRUE(m.otaLatestIsLatest());
+    m.onOtaCheck(false, false, "", "", "net err");
+    TEST_ASSERT_FALSE(m.otaUpdateAvailable());
+    TEST_ASSERT_EQUAL_STRING("net err", m.otaMsg().c_str());
+}
+
+static void test_sleep_schedule() {
+    ui::SleepSchedule s;
+    s.configure(0);
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Active,
+                          (int)s.eval(999999));
+    s.configure(60000);
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Active, (int)s.eval(29999));
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Dim, (int)s.eval(30000));
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Dim, (int)s.eval(59999));
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Sleep, (int)s.eval(60000));
+    s.configure(30000);
+    TEST_ASSERT_EQUAL_INT(15000, (int)s.dimMs());
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Dim, (int)s.eval(15000));
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Sleep, (int)s.eval(30000));
+    s.configure(180000);
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Dim, (int)s.eval(90000));
+    TEST_ASSERT_EQUAL_INT((int)ui::SleepSchedule::State::Sleep, (int)s.eval(180000));
+}
+
+// ---------------------------------------------------------------------------
 int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_status_with_vbat);
@@ -811,5 +1240,12 @@ int main(int, char **) {
     RUN_TEST(test_w2a_preset_model_states);
     RUN_TEST(test_w2a_text_grid_input);
     RUN_TEST(test_w2a_settings_groups_and_keys);
+    RUN_TEST(test_calibration_success_flow);
+    RUN_TEST(test_calibration_failure_and_retry);
+    RUN_TEST(test_calibration_timeout_and_variants);
+    RUN_TEST(test_wifi_wizard_scan_password_connect_retry);
+    RUN_TEST(test_wifi_wizard_open_ap_and_profiles_switch_delete);
+    RUN_TEST(test_about_model_fields);
+    RUN_TEST(test_sleep_schedule);
     return UNITY_END();
 }
