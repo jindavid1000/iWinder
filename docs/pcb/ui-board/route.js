@@ -22,20 +22,20 @@ const T = (net, layer, width, points) => tracks.push({ net, layer, width, points
 const V = (net, x, y) => vias.push({ net, at: mm(x, y), diameter: 24, drill: 12 });
 
 // ================= 手工电源 / GND 短段 =================
-T('5V', BOT, W_PWR, [pad('J10', 15), mm(2.0, 52.7), mm(2.0, 3.0), mm(67.46, 3.0), pad('J1', 1)]);
+T('5V', BOT, W_PWR, [pad('J11', 15), mm(2.0, 27.3), mm(2.0, 3.0), mm(67.46, 3.0), pad('J1', 1)]);
 T('5V', TOP, W_PWR, [pad('J1', 1), mm(67.46, 14.71), pad('C1', 1)]);
 T('5V', TOP, W_PWR, [pad('C1', 1), mm(51.0, 16.0), pad('C2', 1)]);
 T('5V', TOP, W_PWR, [pad('C2', 1), mm(45.0, 10.0), pad('R_PWR', 1)]);
-T('3V3', TOP, W_PWR, [pad('J11', 15), mm(2.5, 27.3), mm(2.5, 75.0), mm(75.54, 75.0), pad('J_BZ', 3)]);
-T('3V3', TOP, W_PWR, [mm(45.0, 75.0), pad('C3', 1)]);
-T('3V3', TOP, W_PWR, [pad('J_TFT', 2), mm(9.34, 63.0), mm(2.5, 63.0)]);
+T('3V3', TOP, W_PWR, [pad('J10', 15), mm(2.5, 52.7), mm(2.5, 75.0), mm(75.54, 75.0), pad('J_BZ', 3)]);
+T('3V3', TOP, W_PWR, [mm(43.5, 75.0), pad('C3', 1)]);
+T('3V3', TOP, W_PWR, [pad('J_TFT', 2), mm(15.84, 63.0), mm(2.5, 63.0)]);
 V('GND', 53.0, 8.5);
 T('GND', TOP, W_GND, [pad('C2', 2), mm(53.0, 8.5)]);
 T('GND', TOP, W_GND, [pad('D1', 2), mm(51.0, 6.5), mm(51.0, 8.5), mm(53.0, 8.5)]);
 T('GND', BOT, W_GND, [mm(53.0, 8.5), mm(71.25, 8.5), pad('C1', 2)]);
-V('GND', 48.5, 68.0);
-T('GND', TOP, W_GND, [pad('C3', 2), mm(48.5, 68.0)]);
-T('GND', BOT, W_GND, [mm(48.5, 68.0), mm(73.0, 68.0), pad('J_BZ', 2)]);
+V('GND', 47.5, 64.5);
+T('GND', TOP, W_GND, [pad('C3', 2), mm(47.5, 64.5)]);
+T('GND', BOT, W_GND, [mm(47.5, 64.5), mm(47.5, 62.0), mm(78.0, 62.0), mm(78.0, 74.0), mm(73.0, 74.0), pad('J_BZ', 2)]);
 
 // ================= 信号 A* 迷宫布线 =================
 const SMD = new Set(['C2', 'C3', 'R_PWR', 'D1', 'R_BL']);

@@ -10,6 +10,7 @@ echo "== 1/9 电路 + 摆放（gen.js）"; node gen.js > design.json
 echo "== 2/9 客户端解析库封装几何（build.js --geometry）"; node "$BUILD" --design design.json --dir t --geometry > geo.json
 echo "== 3/9 逐脚短桩导线（gen.js --geometry geo.json）"; node gen.js --geometry geo.json > design.json
 echo "== 4/9 布线（route.js：电源手工 + 信号 2 层 A*）"; node route.js
+node client/pincheck.js --design-only
 echo "== 5/9 客户端构建（build.js --force）"
 if node "$BUILD" --design design.json --dir proj --force --report build.json > client-out/.build.log 2>&1; then :; else
   echo "   build.js 退出码 $?（铺铜前 D004 GND 属预期）"

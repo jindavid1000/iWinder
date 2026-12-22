@@ -1,2 +1,4 @@
 Designator,Description,LCSC,Footprint,Qty,Notes
-J1,"KF2EDGK-5.08-2P 插拔式插头（与 J1 KF2EDGV-5.08-2P 配对）",C440880,FL_002,1,"5V 电源输入线插头；1=5V 2=GND"
+J1,"KF2EDGK-5.08-2P 插拔式插头（本板 J1 KF2EDGV-5.08-2P 配对）",C440880,FL_002,1,"5V 电源输入线插头；1=5V 2=GND"
+J5(帽板),"DB2EK-5.08-2P-GN-S 插头（电源帽板 J5 5V SPARE 配对）",C395732,,1,"若从电源帽板 J5 取 5V：帽板 J5 是 DB2EV-5.08-2P 系列（C395733），配此插头；1=5V 2=GND"
+J1.3(扩展板),"KF2EDGK-5.08-6P 插拔式插头（ESP32 扩展板 J1 6P 配对）",C440884,,1,"若从扩展板 J1.3（5V 备用针）取 5V：扩展板 J1 是 KF2EDGV-5.08-6P（C441358），配 6P 插头；针序 1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND，只接 3(5V) 与 6(GND)"

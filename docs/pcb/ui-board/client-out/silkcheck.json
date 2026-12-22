@@ -3,8 +3,8 @@
   "clientVersion": "4.1.128",
   "note": "底层丝印 mirror=false 才是 Gerber 镜像字、板底可读",
   "file": {
-    "bottomStrings": 63,
-    "topStrings": 63,
+    "bottomStrings": 69,
+    "topStrings": 69,
     "bottomAttrs": 4,
     "badMirror": 0
   },
@@ -14,7 +14,7 @@
       "fontSize": 40,
       "entry": "Gerber_BottomSilkscreenLayer.GBO",
       "glyphsInBox": 6,
-      "leftGlyphWidth": 15.3,
+      "leftGlyphWidth": 14.9,
       "leftGlyphSegments": 3,
       "mirrored": true,
       "normal": false,
@@ -26,7 +26,7 @@
       "fontSize": 40,
       "entry": "Gerber_TopSilkscreenLayer.GTO",
       "glyphsInBox": 6,
-      "leftGlyphWidth": 10.9,
+      "leftGlyphWidth": 10.6,
       "leftGlyphSegments": 9,
       "mirrored": false,
       "normal": true,

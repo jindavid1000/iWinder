@@ -1,4 +1,3 @@
-Designator,Value/Device,LCSC,Footprint,Qty,Assembly,Notes
-J_BZ,"排针 1X3 2.54mm",C56434580,HDR-TH_3P-P2.54-V-M-2,1,背面,"蜂鸣器座（可选）；1=GPIO27(BZ) 2=GND 3=3V3；不焊也可"
-J_ADC,"排针 1X3 2.54mm",C56434580,HDR-TH_3P-P2.54-V-M-2,1,背面,"预留 ADC 座（可选，电池检测）；1=GPIO34 2=GPIO35 3=GND"
-R_BL,"0Ω 0805",C17477,R0805,1,正面,"屏幕 BL 背光可选连到 GPIO22；不焊则模块自身上拉（J_TFT.8=TFT_BL_MOD 经 R_BL 到 BL_CTRL GPIO22）DNP"
+Designator,Value/Device,LCSC,Footprint,Qty,Assembly,DNP,Notes
+J_BZ,"排针 1X3 2.54mm",C56434580,HDR-TH_3P-P2.54-V-M-2,1,背面,DNP,"蜂鸣器座（可选，默认不焊）；1=GPIO27(BZ) 2=GND 3=3V3；配带三极管驱动的 3 脚无源蜂鸣器模块"
+J_ADC,"排针 1X3 2.54mm",C56434580,HDR-TH_3P-P2.54-V-M-2,1,背面,DNP,"预留 ADC 座（可选，默认不焊，电池检测）；1=GPIO34 2=GPIO35 3=GND；输入 0~3.3V 需分压"

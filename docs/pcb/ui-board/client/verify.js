@@ -104,6 +104,23 @@ else {
   }
 }
 info(`BOM：${bomRows} 行，带 LCSC ${bomLcsc}，非安装孔缺 LCSC ${bomNoLcsc}`);
+// 3b) Assembly / DNP 列（bomfix.js 追加）
+{
+  const lines = fs.readFileSync(bomFile, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
+  const header = lines[0].split('\t'); const col = (n) => header.findIndex((h) => h.trim() === n);
+  const iDes = col('Designator'), iAsm = col('Assembly'), iDnp = col('DNP');
+  if (iAsm < 0 || iDnp < 0) fail.push('客户端 BOM 缺 Assembly/DNP 列');
+  else {
+    const dnpRows = [];
+    for (const line of lines.slice(1)) {
+      const c = line.split('\t'); const des = (c[iDes] || '').split(',').map((s) => s.trim()).filter(Boolean);
+      if ((c[iDnp] || '').trim() === 'DNP') dnpRows.push(...des);
+      if (des.includes('R_BL') && (c[iDnp] || '').trim() === 'DNP') fail.push('R_BL 应为默认必焊（BOM 不应标 DNP）');
+    }
+    for (const ref of ['J_BZ', 'J_ADC']) if (!dnpRows.includes(ref)) fail.push(`BOM DNP 列未标 ${ref}（默认不焊可选座）`);
+    info(`BOM DNP 列：${dnpRows.join(', ') || '无'}；Assembly 列存在`);
+  }
+}
 
 // 5) Gerber layers
 const zip = path.join(outDir, 'ui-board-gerber.zip');
@@ -115,6 +132,43 @@ else {
   const missing = need.filter((ext) => !list.split(/\r?\n/).some((n) => n.toUpperCase().endsWith('.' + ext) || (ext === 'DRL' && /\.DRL$/i.test(n))));
   info(`Gerber 层：${need.join('/')}；缺失 ${missing.join(',') || '无'}`);
   if (missing.length) fail.push('Gerber 缺层：' + missing.join(','));
+}
+// 6) Gerber 专项：GKO 80×80mm + DRL T03 屏幕排母孔位 X13.30..31.08 / Y65.60
+if (fs.existsSync(zip)) {
+  let gko = '';
+  try { gko = execFileSync('unzip', ['-p', zip, 'Gerber_BoardOutlineLayer.GKO'], { encoding: 'utf8', maxBuffer: 16 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { fail.push('读取 GKO 失败'); }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const raw of gko.split(/\r?\n/)) {
+    const m = /^G0?[12]?X(-?\d+)Y(-?\d+)D0?[12]/.exec(raw.trim());
+    if (!m) continue;
+    const x = Number(m[1]) / 1e5, y = Number(m[2]) / 1e5;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  const w = maxX - minX, h = maxY - minY;
+  info(`GKO 板框：${w.toFixed(3)} × ${h.toFixed(3)} mm（原点 ${minX.toFixed(3)},${minY.toFixed(3)}）`);
+  if (Math.abs(w - 80) > 0.05 || Math.abs(h - 80) > 0.05 || Math.abs(minX) > 0.05 || Math.abs(minY) > 0.05) fail.push(`GKO 板框不是 80×80：${w.toFixed(3)}×${h.toFixed(3)}`);
+
+  let drl = '';
+  try { drl = execFileSync('unzip', ['-p', zip, 'Drill_PTH_Through.DRL'], { encoding: 'utf8', maxBuffer: 16 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { fail.push('读取 DRL 失败'); }
+  const tools = {}; let cur = null; const holes = [];
+  for (const raw of drl.split(/\r?\n/)) {
+    const t = raw.match(/^(T\d+)C([\d.]+)/); if (t) { tools[t[1]] = Number(t[2]); continue; }
+    const s = raw.match(/^(T\d+)\s*$/); if (s) { cur = s[1]; continue; }
+    const c = raw.match(/^X(-?[\d.]+)Y(-?[\d.]+)/); if (c && cur) holes.push({ tool: cur, dia: tools[cur], x: Number(c[1]), y: Number(c[2]) });
+  }
+  const expX = []; for (let i = 0; i < 8; i += 1) expX.push(13.3 + i * 2.54);
+  const tftHoles = [];
+  let ok = true;
+  for (const x of expX) {
+    const hits = holes.filter((h) => Math.abs(h.x - x) < 0.05 && Math.abs(h.y - 65.6) < 0.05);
+    if (hits.length !== 1) ok = false; else tftHoles.push(hits[0]);
+  }
+  const dias = [...new Set(tftHoles.map((h) => h.dia.toFixed(4)))];
+  info(`DRL 屏幕排母孔（J_TFT Ø?）：${tftHoles.length}/8 个；X ${tftHoles.length ? Math.min(...tftHoles.map((h) => h.x)).toFixed(2) + '..' + Math.max(...tftHoles.map((h) => h.x)).toFixed(2) : '?'} mm，Y 65.60 mm，孔径 ${dias.join('/') || '?'}`);
+  if (!ok || tftHoles.length !== 8) fail.push(`DRL 屏幕排母孔位不符：期望 8 个，X13.30..31.08 间距2.54，Y65.60；实际 ${tftHoles.length} 个`);
+  const mounting = holes.filter((h) => Math.abs(h.dia - 2.6924) < 0.02);
+  info(`DRL 安装孔 Ø2.6924：${mounting.length} 个（期望 4）`);
+  if (mounting.length !== 4) fail.push(`安装孔数量不符：${mounting.length} ≠ 4`);
 }
 if (fail.length) { console.error(`verify: FAIL（${fail.length}）`); for (const f of fail.slice(0, 40)) console.error('  ✗ ' + f); process.exit(1); }
 console.log(`verify: PASS —— 焊盘 ${expectedPads.length}/${expectedPads.length}，网表 ${netKeys.length} 网一致，BOM ${bomRows} 行 UTF-8+LCSC，装配面 ${layerChecked} 个全对（背面 ${BACK.size} / 正面 ${layerChecked - BACK.size}），Gerber 层齐全`);

@@ -13,7 +13,7 @@ const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
 const G = require(path.join(TOOL, 'lib', 'geom'));
 const MM = 39.3701;
 const mm = (v) => Math.round(v * MM * 100) / 100;
-const FS = 22, STROKE = 5, LAYER_TOP = 3, LAYER_BOT = 4;
+const FS = 24, STROKE = 6, LAYER_TOP = 3, LAYER_BOT = 4;
 const BOARD_NAME = 'iWinder UI BOARD v1';
 const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), 'utf8'));
 const geo = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
@@ -36,18 +36,18 @@ const addT = (text, xmm, ymm, size = FS) => T({ text, x: mm(xmm), y: mm(ymm), si
 
 // ---------- 屏幕座 J_TFT 每脚名（下方 y=60.1mm）+ 标题 ----------
 const TFT_NAMES = ['GND', 'VCC', 'SCL', 'SDA', 'RST', 'DC', 'CS', 'BL'];
-TFT_NAMES.forEach((nm, i) => { const [x] = padXY('J_TFT', i + 1); add(nm, x, 60.1, 20); });
-add('J_TFT ST7789V2', 15.69, 63.6, 24);
+TFT_NAMES.forEach((nm, i) => { const [x] = padXY('J_TFT', i + 1); add(nm, x, 60.1, 24); });
+add('J_TFT ST7789V2', 22.19, 63.6, 26);
 
 // ---------- DevKit J10/J11 每针 GPIO 名 + 左右列名 ----------
-const JL = ['EN', 'VP36', 'VN39', '34', '35', '32', '33', '25', '26', '27', '14', '12', '13', 'GND', 'VIN'];
-const JR = ['23', '22', 'TX0', 'RX0', '21', '19', '18', '5', '17', '16', '4', '2', '15', 'GND', '3V3'];
+const J10_LABELS = ['23', '22', 'TX0', 'RX0', '21', '19', '18', '5', '17', '16', '4', '2', '15', 'GND', '3V3'];
+const J11_LABELS = ['EN', 'VP36', 'VN39', '34', '35', '32', '33', '25', '26', '27', '14', '12', '13', 'GND', 'VIN'];
 for (let i = 1; i <= 15; i += 1) {
-  const [x10] = padXY('J10', i); add(JL[i - 1], x10, 51.3, 20);
-  const [x11] = padXY('J11', i); add(JR[i - 1], x11, 25.9, 20);
+  const [x10] = padXY('J10', i); add(J10_LABELS[i - 1], x10, 51.3, 24);
+  const [x11] = padXY('J11', i); add(J11_LABELS[i - 1], x11, 25.9, 24);
 }
-add('J10 LEFT', 45.0, 52.7, 24);
-add('J11 RIGHT', 45.0, 27.3, 24);
+add('J10 RIGHT', 45.0, 52.7, 26);
+add('J11 LEFT', 45.0, 27.3, 26);
 // USB 方向（DevKit 在背面，USB 朝板左边）：板底 + 顶层箭头/文字
 const USB_TEXT_X = 4.2, USB_Y = 40.5;
 add('USB', USB_TEXT_X, USB_Y, 24);
@@ -55,23 +55,29 @@ for (const arr of [botPoly, topPoly]) arr.push({ width: 8, path: [mm(2.8), mm(US
 
 // ---------- EC11 A/B/GND/SW + K1 ----------
 const ecA = padXY('U1', 'A'), ecB = padXY('U1', 'B'), ecC = padXY('U1', 'C'), ecD = padXY('U1', 'D'), ecE = padXY('U1', 'E');
-add('A', ecA[0], ecA[1] + 1.9, 20); add('B', ecB[0], ecB[1] + 1.9, 20); add('GND', ecC[0], ecC[1] + 1.9, 20);
-add('SW', ecD[0], ecD[1] - 1.9, 20); add('GND', ecE[0], ecE[1] - 1.9, 20);
+add('A', ecA[0], ecA[1] + 1.9, 24); add('B', ecB[0], ecB[1] + 1.9, 24); add('GND', ecC[0], ecC[1] + 1.9, 24);
+add('SW', ecD[0], ecD[1] - 1.9, 24); add('GND', ecE[0], ecE[1] - 1.9, 24);
 add('EC11', 54.0, 43.0, 24);
 add('K1 GPIO26', 64.0, 43.4, 24);
 
 // ---------- J1 5V/GND + 1；C1/C2/C3/R_BL/LED ----------
 add('5V', 67.46, 9.2, 24); add('GND', 72.54, 9.2, 24); add('1', 65.6, 9.2, 20);
 add('J1 5V IN', 70.0, 12.6, 40);
-add('LED', 49.0, 9.4, 20);
-add('R_BL 0R', 46.0, 43.8, 20);
-add('C3 100nF', 46.0, 70.6, 20);
-add('100uF/16V', 70.0, 20.4, 20);
-add('100nF', 52.0, 12.6, 18);
+add('LED', 49.0, 9.4, 24);
+add('R_BL 0R', 46.0, 43.8, 24);
+add('C3 100nF', 43.2, 66.8, 24);
+add('100uF/16V', 70.0, 20.4, 24);
+add('100nF', 52.0, 12.6, 24);
 
 // ---------- M2.5 安装孔标记 ----------
-add('H1', 8.55, 72.3, 20); add('H2', 36.55, 72.3, 20);
-add('H3', 8.55, 14.1, 20); add('H4', 36.55, 14.1, 20);
+add('H1 M2.5', 8.55, 72.3, 24); add('H2 M2.5', 36.55, 72.3, 24);
+add('H3 M2.5', 8.55, 14.1, 24); add('H4 M2.5', 36.55, 14.1, 24);
+
+// ---------- 可选座 J_BZ / J_ADC 引脚名（两面） ----------
+const jbz1 = padXY('J_BZ', 1), jbz2 = padXY('J_BZ', 2), jbz3 = padXY('J_BZ', 3);
+add('1 BZ', jbz1[0], 74.2, 22); add('2 GND', jbz2[0], 74.2, 22); add('3 3V3', jbz3[0], 74.2, 22);
+const jad1 = padXY('J_ADC', 1), jad2 = padXY('J_ADC', 2), jad3 = padXY('J_ADC', 3);
+add('1 34', jad1[0], 63.0, 22); add('2 35', jad2[0], 63.0, 22); add('3 GND', jad3[0], 63.0, 22);
 
 // ---------- 板名（两面） ----------
 addT(BOARD_NAME, 40.0, 77.2, 40);
@@ -140,6 +146,24 @@ const newLines = doc.lines.map((l) => {
 if (patched !== 2) { console.error(`post.js: EC11 固定脚焊盘补丁期望 2 个实际 ${patched}`); process.exit(1); }
 E.writeLines(doc.file, newLines);
 doc.lines = E.readLines(doc.file);
+// J_TFT pin1 改方焊盘（RECT），便于区分 1 脚
+{
+  const daT = doc.records.find((r) => r.type === 'ATTR' && r.body && r.body.key === 'Designator' && r.body.value === 'J_TFT');
+  const faT = daT && doc.records.find((r) => r.type === 'ATTR' && r.body && r.body.parentId === daT.body.parentId && r.body.key === 'Footprint');
+  if (!faT) { console.error('post.js: 找不到 J_TFT 封装'); process.exit(1); }
+  const jtUuid = faT.body.value; let dtT = null, duT = null, sq = 0;
+  const lT = doc.lines.map((l) => {
+    const r = E.parseRecord(l); if (!r) return l;
+    if (r.type === 'DOCHEAD') { dtT = r.body && r.body.docType; duT = r.body && r.body.uuid; return l; }
+    if (r.type === 'PAD' && dtT === 'FOOTPRINT' && duT === jtUuid && String(r.body.num) === '1') {
+      const dp = Object.assign({}, r.body.defaultPad, { padType: 'RECT' });
+      sq += 1; return E.formatRecord(r.head, Object.assign({}, r.body, { defaultPad: dp }));
+    }
+    return l;
+  });
+  if (sq !== 1) { console.error(`post.js: J_TFT.1 方焊盘补丁期望 1 实际 ${sq}`); process.exit(1); }
+  E.writeLines(doc.file, lT); doc.lines = E.readLines(doc.file);
+}
 
 // 1b) 去掉 U1/K1 库封装丝印 POLY/FILL/STRING（其轮廓线压到焊盘，客户 DRC/silkcheck 报 GTO 笔画压焊盘；本板用自定义丝印标注）
 const fpUuids = new Set();

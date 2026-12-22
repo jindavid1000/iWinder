@@ -40,6 +40,7 @@ console.log("export "+process.argv[3]+": wrote "+process.argv[4]+" ("+size+" byt
 }
 export_one gerber     ui-board-gerber.zip
 export_one bom        ui-board-bom.csv
+node "$DIR/client/bomfix.js" || status=1
 export_one netlist    ui-board-netlist-client.enet
 export_one pick-place ui-board-pickandplace.xlsx
 export_one pcb-pdf    ui-board-pcb.pdf
@@ -65,6 +66,7 @@ if command -v sips >/dev/null 2>&1; then
   sips -f horizontal "$OUT/ui-board-pcb-bottom.png" --out "$OUT/ui-board-pcb-bottom-view.png" >/dev/null 2>&1 && echo "image bottom-view: wrote client-out/ui-board-pcb-bottom-view.png" || echo "image bottom-view: sips 忽略"
 fi
 lc_invoke "$SID" 120000 "$STEPS/07-padcheck.js" "{\"pcb\":\"$PCB\"}" "07-padcheck" || status=1
+node "$DIR/client/pincheck.js" || status=1
 lc_invoke "$SID" 120000 "$STEPS/08-model3d.js" "{\"pcb\":\"$PCB\"}" "08-model3d" || echo "08-model3d: 忽略"
 node "$DIR/client/verify.js" || status=1
 node "$DIR/client/silkcheck.js" || status=1

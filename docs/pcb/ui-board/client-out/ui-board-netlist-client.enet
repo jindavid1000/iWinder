@@ -4,7 +4,7 @@
   "components": {
     "gge13": {
       "props": {
-        "Footprint": "36fb01d179f4fa55",
+        "Footprint": "645d1775ca86258b",
         "Designator": "C1",
         "LCSC Part Name": "100uF ±20% 16V",
         "Supplier Part": "C49304900",
@@ -36,7 +36,7 @@
         "Channel ID": "$1I14",
         "DeviceName": "100uF16V6.3x11KM",
         "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
-        "Device": "28a4fff40c2a7260",
+        "Device": "1ef083501082f88b",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -64,7 +64,7 @@
     },
     "gge14": {
       "props": {
-        "Footprint": "4226a436917f056f",
+        "Footprint": "e14000f948c09f16",
         "Designator": "C2",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -90,7 +90,7 @@
         "Channel ID": "$1I15",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "15b589d96028f8a0",
+        "Device": "c11b5860d629b089",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -118,7 +118,7 @@
     },
     "gge15": {
       "props": {
-        "Footprint": "4226a436917f056f",
+        "Footprint": "e14000f948c09f16",
         "Designator": "C3",
         "LCSC Part Name": "100nF ±10% 50V",
         "Supplier Part": "C49678",
@@ -144,7 +144,7 @@
         "Channel ID": "$1I16",
         "DeviceName": "CC0805KRX7R9BB104",
         "FootprintName": "C0805",
-        "Device": "15b589d96028f8a0",
+        "Device": "c11b5860d629b089",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -174,7 +174,7 @@
       "props": {
         "Name": "KT-0603R",
         "Designator": "D1",
-        "Footprint": "ab2f8b8e9f31b27a",
+        "Footprint": "6bee76ee1f5c3391",
         "LCSC Part Name": "0603 红灯 高亮",
         "Supplier Part": "C2286",
         "Manufacturer": "KENTO",
@@ -208,7 +208,7 @@
         "Channel ID": "$1I18",
         "DeviceName": "KT-0603R",
         "FootprintName": "LED-SMD_L1.6-W0.8-R-RD",
-        "Device": "2bbbe3ab3af04cce",
+        "Device": "6d73064671bb02d7",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -238,7 +238,7 @@
     },
     "gge1": {
       "props": {
-        "Footprint": "1e8c265186b678d4",
+        "Footprint": "bff0babb9a6d39c0",
         "Designator": "H1",
         "Name": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "Description": "",
@@ -250,7 +250,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "FootprintName": "MOUNT_HOLE_M25",
-        "Device": "3ccf18d60274898e",
+        "Device": "339a688eeb9a095a",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -271,7 +271,7 @@
     },
     "gge2": {
       "props": {
-        "Footprint": "1e8c265186b678d4",
+        "Footprint": "bff0babb9a6d39c0",
         "Designator": "H2",
         "Name": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "Description": "",
@@ -283,7 +283,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "FootprintName": "MOUNT_HOLE_M25",
-        "Device": "ca989492c00ea2ac",
+        "Device": "e624934ca2b87e8e",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -304,7 +304,7 @@
     },
     "gge3": {
       "props": {
-        "Footprint": "1e8c265186b678d4",
+        "Footprint": "bff0babb9a6d39c0",
         "Designator": "H3",
         "Name": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "Description": "",
@@ -316,7 +316,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "FootprintName": "MOUNT_HOLE_M25",
-        "Device": "346015e2b9fd0271",
+        "Device": "30b159d80df44a22",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -337,7 +337,7 @@
     },
     "gge4": {
       "props": {
-        "Footprint": "1e8c265186b678d4",
+        "Footprint": "bff0babb9a6d39c0",
         "Designator": "H4",
         "Name": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "Description": "",
@@ -349,7 +349,7 @@
         "Relevance": "[]",
         "DeviceName": "⌀2.7 安装孔（M2.5 螺丝，模块孔 Ø2.5）",
         "FootprintName": "MOUNT_HOLE_M25",
-        "Device": "5f06a7d92fa01556",
+        "Device": "f655d92b22f3483a",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -370,7 +370,7 @@
     },
     "gge12": {
       "props": {
-        "Footprint": "a97177f5a5264448",
+        "Footprint": "66c630ed978cd43c",
         "Designator": "J1",
         "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
         "Supplier Part": "C441354",
@@ -404,7 +404,7 @@
         "Channel ID": "$1I13",
         "DeviceName": "KF2EDGV-5.08-2P",
         "FootprintName": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
-        "Device": "d2e6086c230326f9",
+        "Device": "774d1be86c595378",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -432,7 +432,7 @@
     },
     "gge6": {
       "props": {
-        "Footprint": "0da5b4fb9e1ca1aa",
+        "Footprint": "5c198c917d26501a",
         "Designator": "J10",
         "LCSC Part Name": "排母 1X15P  2.54mm",
         "Supplier Part": "C54104",
@@ -460,7 +460,154 @@
         "Channel ID": "$1I7",
         "DeviceName": "排母1X15P 2.54mm",
         "FootprintName": "HDR-TH_15P-P2.54-V-F",
-        "Device": "35d2489095721a66",
+        "Device": "3cc9d4263e75931f",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TFT_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "BL_CTRL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "TFT_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "TFT_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "TFT_DC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "TFT_RST",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge7": {
+      "props": {
+        "Footprint": "5c198c917d26501a",
+        "Designator": "J11",
+        "LCSC Part Name": "排母 1X15P  2.54mm",
+        "Supplier Part": "C54104",
+        "Manufacturer": "",
+        "Manufacturer Part": "排母1X15P 2.54mm",
+        "Supplier Footprint": "-",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "38ff91cb466b435b8c8f2ba8086ca4a0",
+        "3D Model Title": "HDR-TH_15P-P2.54-V-F",
+        "3D Model Transform": "1515.745,98.425,0,0,0,0,0,0,-125.984",
+        "Circluar Pins/Square Pins": "-",
+        "Current Rating (Max)": "-",
+        "Voltage Rating (Max)": "-",
+        "Length of Mating Pin": "-",
+        "Insulation Height": "-",
+        "Contact Material": "-",
+        "Name": "排母1X15P 2.54mm",
+        "Description": "圆针/方针:-;额定电流:-;额定电压:-;配合针长度:-;塑高:-;触头材质:-;",
+        "Unique ID": "gge7",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I8",
+        "DeviceName": "排母1X15P 2.54mm",
+        "FootprintName": "HDR-TH_15P-P2.54-V-F",
+        "Device": "3cc9d4263e75931f",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -577,156 +724,9 @@
       },
       "altLibs": {}
     },
-    "gge7": {
-      "props": {
-        "Footprint": "0da5b4fb9e1ca1aa",
-        "Designator": "J11",
-        "LCSC Part Name": "排母 1X15P  2.54mm",
-        "Supplier Part": "C54104",
-        "Manufacturer": "",
-        "Manufacturer Part": "排母1X15P 2.54mm",
-        "Supplier Footprint": "-",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "38ff91cb466b435b8c8f2ba8086ca4a0",
-        "3D Model Title": "HDR-TH_15P-P2.54-V-F",
-        "3D Model Transform": "1515.745,98.425,0,0,0,0,0,0,-125.984",
-        "Circluar Pins/Square Pins": "-",
-        "Current Rating (Max)": "-",
-        "Voltage Rating (Max)": "-",
-        "Length of Mating Pin": "-",
-        "Insulation Height": "-",
-        "Contact Material": "-",
-        "Name": "排母1X15P 2.54mm",
-        "Description": "圆针/方针:-;额定电流:-;额定电压:-;配合针长度:-;塑高:-;触头材质:-;",
-        "Unique ID": "gge7",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I8",
-        "DeviceName": "排母1X15P 2.54mm",
-        "FootprintName": "HDR-TH_15P-P2.54-V-F",
-        "Device": "35d2489095721a66",
-        "PCB Layer": "BottomLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "TFT_MOSI",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "BL_CTRL",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "3": {
-          "name": "",
-          "number": "3",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "4": {
-          "name": "",
-          "number": "4",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "5": {
-          "name": "",
-          "number": "5",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "6": {
-          "name": "",
-          "number": "6",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "7": {
-          "name": "",
-          "number": "7",
-          "net": "TFT_SCK",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "8": {
-          "name": "",
-          "number": "8",
-          "net": "TFT_CS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "9": {
-          "name": "",
-          "number": "9",
-          "net": "TFT_DC",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "10": {
-          "name": "",
-          "number": "10",
-          "net": "TFT_RST",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "11": {
-          "name": "",
-          "number": "11",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "12": {
-          "name": "",
-          "number": "12",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "13": {
-          "name": "",
-          "number": "13",
-          "net": "",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "14": {
-          "name": "",
-          "number": "14",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "15": {
-          "name": "",
-          "number": "15",
-          "net": "3V3",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge11": {
       "props": {
-        "Footprint": "f10cb0fb345415e4",
+        "Footprint": "2a6a90b733da2079",
         "Designator": "J_ADC",
         "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
         "Supplier Part": "C56434580",
@@ -763,7 +763,7 @@
         "Channel ID": "$1I12",
         "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
         "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
-        "Device": "6425791db2d13877",
+        "Device": "ae8b49028ba79147",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -798,7 +798,7 @@
     },
     "gge10": {
       "props": {
-        "Footprint": "f10cb0fb345415e4",
+        "Footprint": "2a6a90b733da2079",
         "Designator": "J_BZ",
         "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
         "Supplier Part": "C56434580",
@@ -835,7 +835,7 @@
         "Channel ID": "$1I11",
         "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
         "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
-        "Device": "6425791db2d13877",
+        "Device": "ae8b49028ba79147",
         "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
@@ -870,29 +870,44 @@
     },
     "gge5": {
       "props": {
-        "Footprint": "7796d6d9bf08e018",
+        "Footprint": "9fe9296799e1141a",
         "Designator": "J_TFT",
-        "LCSC Part Name": "1*8P-2.54mm 针长11mm针宽0.6mm",
-        "Supplier Part": "C9900024110",
-        "Manufacturer": "",
-        "Manufacturer Part": "1*8P-2.54mm 针长11mm针宽0.6mm",
-        "Supplier Footprint": "1*8P-2.54mm",
+        "LCSC Part Name": "1x8P 间距:2.54mm 直插",
+        "Supplier Part": "C2905417",
+        "Manufacturer": "kinghelm(金航标)",
+        "Manufacturer Part": "KH-2.54FH-1X8P-H8.5",
+        "Supplier Footprint": "插件,P=2.54mm",
         "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KH-2.54FH-1X8P-H8.5/3175191.html",
         "Supplier": "LCSC",
         "Add into BOM": "yes",
-        "3D Model": "b35579a56077442b94619380f0b0dd6c",
-        "3D Model Title": "HDR-TH_8P-P2.54-V-F-S2.54",
-        "3D Model Transform": "819.6834,100.394,0,0,0,0,0,0,-196.85",
-        "Name": "1*8P-2.54mm 针长11mm针宽0.6mm",
-        "Description": "",
+        "3D Model": "6ab1dac21d924c3d8eea0dfa46d42ff5",
+        "3D Model Title": "HDR-TH_8P-P2.54-V-F",
+        "3D Model Transform": "819.723,98.425,0,0,0,0,0,0,-118.11",
+        "Holes Structure": "1x8P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "-",
+        "Circular Hole / Square Hole": "方孔",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Positions": "8P",
+        "Current Rating": "3A",
+        "Voltage Rating (Max)": "-",
+        "Holes Direction": "顶部",
+        "Insulation Height": "8.5mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "PIN Length": "3mm",
+        "Name": "KH-2.54FH-1X8P-H8.5",
+        "Description": "插孔结构:1x8P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;",
         "Unique ID": "gge5",
         "Reuse Block": "",
         "Group ID": "",
         "Channel ID": "$1I6",
-        "DeviceName": "1*8P-2.54mm 针长11mm针宽0.6mm",
-        "FootprintName": "HDR-TH_8P-P2.54-V-F-S2.54",
-        "Device": "ba0e283c54aa93fe",
+        "DeviceName": "KH-2.54FH-1X8P-H8.5",
+        "FootprintName": "HDR-TH_8P-P2.54-V-F",
+        "Device": "9e173a3d685707c4",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -962,7 +977,7 @@
     },
     "gge9": {
       "props": {
-        "Footprint": "2407487e30eeb01d",
+        "Footprint": "a0d27c5ec68e283b",
         "Designator": "K1",
         "Add into BOM": "yes",
         "Supplier Part": "C2837515",
@@ -978,7 +993,7 @@
         "Channel ID": "$1I10",
         "DeviceName": "Key_TH_6x6x5.5",
         "FootprintName": "SW-TH_4P-L6.0-W6.0-P4.50-LS6.5",
-        "Device": "8f72a243fffe2f4c",
+        "Device": "a863a11c22b40970",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1022,7 +1037,7 @@
       "props": {
         "Name": "0Ω",
         "Designator": "R_BL",
-        "Footprint": "44305ec0a35b5b84",
+        "Footprint": "0e1e6a12efa30b14",
         "LCSC Part Name": "0Ω ±1% 125mW 厚膜电阻",
         "Supplier Part": "C17477",
         "Manufacturer": "UNI-ROYAL(厚声)",
@@ -1049,7 +1064,7 @@
         "Channel ID": "$1I19",
         "DeviceName": "0805W8F0000T5E",
         "FootprintName": "R0805",
-        "Device": "4edb4f8e4bc54b35",
+        "Device": "21e152e8f7f68ec1",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1079,7 +1094,7 @@
       "props": {
         "Name": "1kΩ",
         "Designator": "R_PWR",
-        "Footprint": "44305ec0a35b5b84",
+        "Footprint": "0e1e6a12efa30b14",
         "LCSC Part Name": "1kΩ ±1% 125mW 厚膜电阻",
         "Supplier Part": "C17513",
         "Manufacturer": "UNI-ROYAL(厚声)",
@@ -1106,7 +1121,7 @@
         "Channel ID": "$1I17",
         "DeviceName": "0805W8F1001T5E",
         "FootprintName": "R0805",
-        "Device": "d554c61792366e02",
+        "Device": "d27cd41ad2d99836",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1136,7 +1151,7 @@
       "props": {
         "Name": "EC11B152442D-STEC11B03",
         "Designator": "U1",
-        "Footprint": "5938f29c47e9a155",
+        "Footprint": "7adbf0cb6267ae28",
         "LCSC Part Name": "EC11B152442D-STEC11B03",
         "Supplier Part": "C2830186",
         "Manufacturer": "ALPSALPINE(阿尔卑斯阿尔派)",
@@ -1156,7 +1171,7 @@
         "Channel ID": "$1I9",
         "DeviceName": "EC11B152442D-STEC11B03",
         "FootprintName": "SW-TH_EC11B152442D-STEC11B03",
-        "Device": "f6ab1f0338b1e564",
+        "Device": "50dcf2e621a71703",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -1270,6 +1285,42 @@
           "TrackPhysics": ""
         }
       },
+      "TFT_RST": {
+        "net": "TFT_RST",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_DC": {
+        "net": "TFT_DC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_CS": {
+        "net": "TFT_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_SCK": {
+        "net": "TFT_SCK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "BL_CTRL": {
+        "net": "BL_CTRL",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_MOSI": {
+        "net": "TFT_MOSI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
       "BZ": {
         "net": "BZ",
         "ruleMap": {
@@ -1308,42 +1359,6 @@
       },
       "ADC_34": {
         "net": "ADC_34",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "TFT_RST": {
-        "net": "TFT_RST",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "TFT_DC": {
-        "net": "TFT_DC",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "TFT_CS": {
-        "net": "TFT_CS",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "TFT_SCK": {
-        "net": "TFT_SCK",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "BL_CTRL": {
-        "net": "BL_CTRL",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "TFT_MOSI": {
-        "net": "TFT_MOSI",
         "ruleMap": {
           "TrackPhysics": ""
         }
