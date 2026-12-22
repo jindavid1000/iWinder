@@ -26,3 +26,19 @@
 | 2026-12-22 | 休眠/回主页：`idle_return_ms=10000` 回主页，`ui_sleep_policy(idleMs)` 控制黑屏（ESP 默认 60s 熄背光，无 BL 模块用黑帧覆盖），任意旋转/按键唤醒并吞掉该事件 | W1 追加要求；避免首键误操作 |
 | 2026-12-22 | UDP 8888 发现只在 ESP32 实现；sim 用 `--host` 直连或脚本注入设备 | host 上 SDL 模拟器无真实 AP/UDP 广播环境；mock 的 UDP 回复依赖广播地址，sim 用 `--host 127.0.0.1 --port 8080` 更稳定（TESTING.md 方式 B） |
 | 2026-12-22 | `--bench` 数字取 macOS host headless（`lv_refr_now` 软渲染、无 vsync） | 只作回归基线；PROGRESS 已注明 ESP32 真机需上板复测 |
+
+## W4c 追加决策（2026-12-23，按 W4b 复核报告修复阻断项）
+
+| 日期 | 决定 | 为什么 |
+|---|---|---|
+| 2026-12-23 | **ESP32 分支 LVGL 改用 `LV_STDLIB_CLIB`**（malloc/string/sprintf 都走 ESP-IDF 堆），不再用 32KB 内置 TLSF 池；页面改为**懒创建**（`UiApp::ensurePage`，首次进入才 create），PageParams/PageSettings 行只原地更新不 clean+重建 | W4b 实测 `UiApp::init` 峰值 host ≈88KB / ESP32 ≈62–70KB，32KB 池必在 `LV_ASSERT_MALLOC` 死循环；CLIB 用 ESP32 520KB SRAM 堆，静态 RAM 反而从 90KB 降到 ~58KB；懒创建+原地更新把 init 峰值压进 32KB 固定池（`[env:sim_heap] --heap-test` 门禁） |
+| 2026-12-23 | LVGL 断言/OOM 护栏：ESP 分支 `LV_ASSERT_HANDLER` 调 `lvgl_assert_hook` 打印 `[LVGL] ASSERT/OOM file:line` 后 `ESP.restart()`；`setup()` 末尾打印 `lv_mem_monitor` 与 `heap_caps_get_free_size` | 真机 OOM 时不再无声 while(1) 卡死；串口能直接看到断言位置与堆余量 |
+| 2026-12-23 | **CJK 最小 14px 硬规则**：`Theme::fontSmallCn()` 返回 `&lv_font_cn_14`（原 `lv_font_cn_12` 作废为中文辅助），12px 仅纯 ASCII；新增静态门禁 `ui/firmware/tools/check_fonts.py`（theme 规则/直接引用 12px 字库/字面量+CJK 常量绑定 fontSmall）+ 运行时 `sim --font-test`（遍历全部 label，CJK 且字体为 cn_12/montserrat_12 即失败） | W4b B-2：UI-SPEC §2.2 禁止 12px 中文；首页卡片标签 14px 行高 16 + 数值 20px 行高 22 正好 38px，卡片竖直内边距改 0、根内容区间隔压到 1px，错误条显示时总高 244px 不溢出 |
+| 2026-12-23 | 菜单/连接页焦点保持：`rebuildMenu` 按「标签+置灰+顺序」签名只在真正变化时重建，重建时按 `selectedId` 恢复（原选中项被置灰则落可用项=运行中「关于」）；`ListView` 增 `setSelectedById` + `addItemDeferred/renderNow` 批量添加；`PageConnect::setDevices` 按 `ip:port` 记住当前选中设备（新设备插前面不跳）；`--flow-test` 加菜单 5 次 status 焦点不变 + 连接页新设备插队焦点保持 | W4b B-3：status 默认 500ms 一帧，原来菜单每帧重建把焦点弹回 0/4，后半段不可选 |
+| 2026-12-23 | **休眠调暗用 LEDC PWM 实现**：`display_st7789` 背光走 LEDC channel 6（timer 3，5kHz，8bit，避开蜂鸣器 channel 4/timer 2）；`backlight(on)` 改走同一 PWM（100%/0%）；`main.cpp` 的 `setDimCallback` 接 20%；`setSleepCallback` 接 0% | W4b B-4：原来文档写 20% 但 ESP 无 PWM 代码；现在真机两段为 100% → 20% → 0%（无 BL 脚模块仍用黑屏覆盖层）；sim 用 70% 黑遮罩近似（截图 14） |
+| 2026-12-23 | 其他按 W4b 建议修复：上电 WiFi 连上且 NVS 有活动 profile 时自动 `configure+begin`；WiFi 掉线 `handleTransportLost` 进 Backoff（client.loop 不再以 WiFi.connected 为门槛）；`reconfigure` 前停旧 socket；重复 `begin` 去重；ESP TCP connect 超时 3000→800ms；sim 交互模式用 `addStatusListener` 不覆盖 UiApp 的 onStatus；`tickIdle` 休眠时仍推进 pending/preset 超时/wizard/calib；`has_licensed` 仅在字段存在时更新；无 batteryPct 显示电压/无电池字段隐藏；休眠中 K1 长按唤醒并急停；ValueEdit 高亮位用 `floor(log10(step))`（step=50 高亮十位）；`UI_VERSION`="0.2.0" 与 `AboutModel::kUiVersion` 单一来源；删除未定义的 `showToastFmt` 声明；EspTcpTransport 删死循环 | 全部来自 W4b §3 关键建议，低风险、可模拟器回归 |
+| 2026-12-23 | 参数/设置 UI 范围对齐 `esp32/include/config.h` / `mock_winder.CONFIG_RANGES`（55 个数值键）；`motorMinSpeed/motorDefaultSpeed/motorMaxSpeed` 加交叉校验（min ≤ default ≤ max，编辑时动态夹紧）；`pinStepperEnable` 保留 0–255（255=不接 EN 是固件约定） | W4b §3-15：原范围多处过窄（calIntervalRounds 1–99→0–255、targetTurns→1000000、travelRangeMm 10–200→1–500、leadScrewPitch 1–50→0.5–100 等）；UI 仍可收紧步进/电位器防误操作 |
+| 2026-12-23 | WiFi 向导：首次「保存当前」不再默认 `192.168.4.1`；`setCurrentEndpoint` 由 setSavedEndpoint / 连接页 onConnect / UDP 发现（setDevices）填充，未拿到 IP 时按压保存 → Toast「手动 IP」引导，用户可等到发现或去连接页手动输入 IP；密码字符集补齐 `"`、`~`、`` ` ``，空格在网格显示为「空格」与 `_` 区分 | W4b §3-10：首次家庭 WiFi 场景保存成 192.168.4.1 重启即错；含 " ~ ` 的 WPA2 密码原先无法输入 |
+| 2026-12-23 | **取消 K1 长按 3s 进 WiFi 向导**（入口=首次上电/菜单第 7 项）；K1 长按统一按驱动 800ms（约 0.8s）急停，文档所有「≥1s」改为「约 0.8s」 | W4b §3-4：原文档写 3s 入口但未实现；800ms vs ≥1s 两处矛盾，选改文档与实现一致（急停更灵敏无害，3s 入口取消防误触） |
+| 2026-12-23 | **R_BL 以板子 B-3 结论为准**：`R_BL` 0Ω 默认必焊，GPIO22→BL，HIGH=亮；模块 BL 经内部 1k 进 Q2(SS8050) 基极、**无自身上拉**，不焊背光不亮；PLAN pin1 9.3mm、板 80×80mm | W4b B-5：README 5 处与 PLAN 与板子 README/design.json 冲突 |
+| 2026-12-23 | `check_charset.py` 增加 `--min-files`（默认 15）与必需源文件缺失检查；`--root` 指向不完整副本时 FAIL 而非假绿 | W4b §3-22：/tmp 副本只扫到 1 个文件仍打印 PASS |

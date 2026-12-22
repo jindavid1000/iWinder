@@ -22,9 +22,9 @@
 | 变量名 | `lv_font_cn_12` / `lv_font_cn_14` / `lv_font_cn_16` / `lv_font_cn_20`（头文件 `font_cn_N.h`，聚合头 `fonts.h`） |
 | 文案常量 | `ui/firmware/src/ui/strings.h`，**623** 条 `constexpr const char *` = **`ui::str` 507 条**（原 311 + UI-SPEC §11 附录 A 新增 191 + W4a `sleep` 5）+ W1 的 `w1` 116 条（未动）。分组：`conn` 76 / `home` 58 / `param` 124 / `preset` 43 / `settings` 41 / `calib` 25 / `about` 13 / `common` 53 / `hint` 18 / `nav` 5 / `edit` 12 / `wifi` 31 / `sleep` 5 / `license` 3 + `w1` 116 |
 
-**12px 档说明（UI-SPEC 辅助档）**：`font_cn_12` 与其它档同 charset 生成（1088 字符，汉字也在里面，避免 12px 的说明/页脚/提示条出现方块）。清晰度以字样张为准：**ASCII / 数字 / 单位在 4bpp 下清晰可读**；12px 汉字笔画较挤，W1 现已在 `theme.h` 用 `lv_font_cn_12` 作为中文辅助，实机若觉得挤可在 W2 局部改用 14px 档（布局已按 14px 预留空间）。`font_cn_14` 为原 14px 档保留（兼容已有引用，当前固件未引用被 GC）。
+**12px 档说明（W4c 起 12px 只给纯 ASCII）**：`font_cn_12` 与其它档同 charset 生成（1088 字符，汉字也在里面），但 **UI-SPEC §2.2 禁止 12px 中文**；W4c 把 `theme.h::fontSmallCn()` 改为 `&lv_font_cn_14`，12px 仅 `Theme::fontSmall()`（`lv_font_montserrat_12`）用于 ASCII 数字/单位/页码/状态栏设备名。`lv_font_cn_12` 与 `font_cn_12.c` 仍保留生成以便对照/未来纯 ASCII 图元，但不再被 `fontSmallCn()` 引用（固件不绑定任何 CJK label）。静态门禁 `ui/firmware/tools/check_fonts.py` + 运行时 `sim --font-test`（遍历所有 label 验证 CJK 字体 ≠ 12px）均 PASS。
 
-验收自查（脚本可复跑）：`python3 ui/firmware/tools/check_charset.py` 输出 **RESULT: PASS**——扫描 15 个源文件共 953 个非 ASCII 字符全部在 charset；4 个字库 cmap 各 1088 字形，charset 零缺失。W4a 新增 `sleep` 命名空间中文文案 + 用户手册补写后，跑 `gen_font.py --scan` 将 charset 从 1083 增至 **1088**（新增 争/延/灭/熄/竞/迟/＋ 等），四档字库已重生成。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 30/30 PASSED；实测 flash 见 §4。
+验收自查（脚本可复跑）：`python3 ui/firmware/tools/check_charset.py` 输出 **RESULT: PASS**——扫描 15 个源文件共 958 个非 ASCII 字符全部在 charset；4 个字库 cmap 各 1093 字形（W4c 文档新增 5 字后重生成），charset 零缺失。W4a 新增 `sleep` 命名空间中文文案 + 用户手册补写后，跑 `gen_font.py --scan` 将 charset 从 1083 增至 **1088**（新增 争/延/灭/熄/竞/迟/＋ 等），四档字库已重生成。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 30/30 PASSED；实测 flash 见 §4。
 
 ## 2. 一行命令重新生成
 
@@ -153,7 +153,7 @@ grep -n -A2 'rodata.lv_font_cn_\|rodata.glyph_bitmap' .pio/build/esp32/firmware.
 
 - 内容：12px / 14px / 16px / 20px 四档 4bpp 各展示一行 `0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ` + 60 个代表汉字（`绕线控制状态运行待机暂停恢复停止回原点急停参数设置预设方案保存删除重命名加载连接设备发现搜索断开重试手动输入端口校准舵机编码器电机步进引脚料盘宽度线径纸筒外径速度层数圈数长度距离目标默认最高最低电压授权许可证固件版本`）。
 - 做法：PIL 用同一字体 `/System/Library/Fonts/Hiragino Sans GB.ttc`（index 0）按 12/14/16/20px 渲染，把灰度量化到 16 级（4bpp）后合成到 UI-SPEC 深色底 `#0E1116` / 面板 `#171C24`，再最近邻放大 4 倍，模拟实机像素观感。
-- **结论**：**4bpp 已够清晰**——ASCII/数字/单位在四档都锐利；14px 汉字清晰（无需改 8bpp）；16/20px 汉字饱满；12px 汉字笔画略挤但可辨认（W1 以 `lv_font_cn_12` 作中文辅助，实机挤的地方可局部换 14px）。因此**保持 4bpp**；若以后仍想加清晰度，8bpp 的 flash 代价见 §4（14px 档 +77.9 KiB）。
+- **结论**：**4bpp 已够清晰**——ASCII/数字/单位在四档都锐利；14px 汉字清晰（无需改 8bpp）；16/20px 汉字饱满；12px 汉字笔画略挤，**W4c 起 UI 不再用 12px 渲染任何中文**（`fontSmallCn()` = 14px，门禁 `check_fonts.py --run` 静态+运行时双检）。因此**保持 4bpp**；若以后仍想加清晰度，8bpp 的 flash 代价见 §4。
 - 重新生成（临时脚本思路，不需要入库）：PIL `ImageFont.truetype(Hiragino, size, index=0)` 画到 `L` 图 → `v -> round(v*15/255)*17` 量化 → 合成深色底 → `resize((W*4,H*4), Image.NEAREST)` 保存。
 
 ## 6. 字体覆盖与已知限制

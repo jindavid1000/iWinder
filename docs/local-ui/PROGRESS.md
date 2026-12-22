@@ -2,7 +2,7 @@
 
 ## 当前状态
 - 分支：`feature/local-ui`（固件/文档）；`feature/local-ui-pcb`（W3 板子，最后合回）
-- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → **W4a 集成收尾 ✅（2026-12-24，已推 feature/local-ui）** → W4b 只读复核 → W3 UI 板 PCB
+- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → W4a 集成收尾 ✅ → W4b 只读复核 ✅ → W3 UI 板 PCB ✅ → **W4c 按 W4b 修阻断项与关键建议 ✅（2026-12-23，已推 feature/local-ui）** → 下一步 **W4d 文档同步** → W4e 复检
 - 主控：**ESP32 DevKit V1 30pin（不是 ESP32-C3）**，引脚按 PLAN §2.2（VSPI：SCK 18 / MOSI 23 / CS 5 / DC 17 / RST 16 / BL 22；EC11 32/33/25；K1 26；蜂鸣器 27；预留 34/35）。
 
 ## 做到哪（W1，2026-12-22）
@@ -41,15 +41,29 @@
 - **用户手册写实**：`docs/local-ui/README.md` 回填 Gerber 路径（`docs/pcb/ui-board/client-out/ui-board-gerber.zip`）、截图路径/命令、UI-SPEC v2 细节（参数 14/11 项、设置 7 行根页/50·48 可见项、命名网格 2 页）、烧录 `pio run -e esp32 -t upload`、WiFi 向导实际 5 步/NVS profile 行为、休眠菜单名与两段休眠、校准只发 `calibrate_servo`；「待补清单」只剩等实物/等 UI 板打样复核 3 项。
 - **门禁（最终实测）**：`pio run -e esp32` SUCCESS **RAM 27.5%（90,056 / 327,680 B）/ Flash 52.6%（1,655,749 / 3,145,728 B）**；`pio run -e sim` SUCCESS；`pio test -e native_test` **30/30 PASS**；`--bench` 0.577 ms / 3041.4 fps / 0.004 ms PASS；`--sleep-test` dim=1 sleep=1 wake_back_same_page=1 PASS；`--flow-test` PASS；`gen_font.py --scan`（charset 1083→**1088** 字，四档字库重生成）+ `check_charset.py` **RESULT: PASS**（953 非 ASCII 字符 / 四档各 1088 字形）；`ui/tools/ui_probe.py` 11/11 + CLI 注入 PASS；`protocol_conformance.py --check` PASS。`FONTS.md` 同步更新到 623 条文案 / 1088 字 / 四档链接（含 14px）/ 新 Flash。
 
+## 做到哪（W4c 修复 W4b 阻断项 B-1~B-5 + 关键建议，2026-12-23）
+- **B-1 ESP32 LVGL OOM（真机开机必挂）**：
+  - `include/lv_conf.h` ESP 分支改用 **`LV_USE_STDLIB_MALLOC/STRING/SPRINTF = LV_STDLIB_CLIB`**（LVGL 直接走 ESP32 堆，libc malloc 在 Arduino-ESP32 走 `heap_caps` 多堆），不再用 32KB 内置 TLSF 静态池；静态 RAM 实测从 90,056 B（27.5%）降到 **57,328 B（17.5%）**。`LV_ASSERT_HANDLER` 调 `lvgl_assert_hook`（`main.cpp`）打印 `[LVGL] ASSERT/OOM file:line` 后 `ESP.restart()`，不再无声 while(1)；`setup()` 打印 `lv_mem_monitor`（CLIB 下为 0）+ `heap_caps_get_free_size/minimum/largest`（boot / after-ui-init / setup-done / wifi-up / wifi-lost）。
+  - **页面懒创建 + 离开轻量销毁**：`UiApp::ensurePage()` 首次进入才 `PageX::create()`；`switchPage()` 离开时 `destroyPage()` 删除旧页 root（状态保留在各 `PageX` 成员，重进重建）；`PageConnect` 初始化只建 List 视图，ManualIp/Connecting/Failed 首次进入才建。`PageParams`/`PageSettings` 行改为固定槽位/行缓存，**只原地更新文本与颜色，不 clean+重建**（翻页/展开/加载状态等结构变化才重建）。
+  - **host 内存回归 `[env:sim_heap]`**（builtin 固定池，与旧 ESP32 同分配路径；`--heap-test`）：`LV_MEM_KB=48`（host 64-bit LVGL 对象结构体 ≈ ESP32 的 1.5 倍，48KB ≈ ESP32 32KB 等效）。实测：**48KB 池 `before-init max_used=9,320` / `after-ui-init max_used=25,280、free=19,536`（含 LVGL 自身 9.3KB）/ `after-connect`（主页 61 对象）`max_used=38,760` / 走完 Menu/Params/Presets/Settings/Motor/Servo/Calibration/About/Wizard/ValueEdit 后 `final free=2,960、max_used=38,760` → PASS**（0 abort）。同一路径 32KB 池实测 `after-ui-init max_used=25,280、free=3,408`（init 不再 hang，旧版 32KB 在 init 就挂）；64-bit host 再建主页对象需要 ~39KB，故门禁池取 48KB。**ESP32 真机 `heap_caps_get_free_size` 余量（目标 WiFi+TCP+多页切换后 ≥40KB）等上板实测**，静态估算 CLIB 后堆余量 >150KB。
+  - 门禁结果：`[env:sim_heap]` 构建 SUCCESS + `--heap-test` PASS。
+- **B-2 12px 中文违反 UI-SPEC**：`theme.h::fontSmallCn()` 改返回 `&lv_font_cn_14`（`font_cn_12` 不再绑定任何 CJK label，12px 仅 `Theme::fontSmall()`=montserrat_12 给纯 ASCII）；首页 2x3 卡片竖直内边距改 0（14px 标签行高 16 + 20px 数值行高 22 = 38px 正好）、内容区 pad_top 2/pad_row 1、排线块 trow1/trow3 高 16、连接页列表头/页脚间距收紧（错误条显示时总高 244 不溢出；连接页页脚 14px 4 行不裁切）；`ValueEditView` 字段名/单位按是否 ASCII 选 12/14px；`--font-test` 遍历全部 label（每条状态检查所有已创建页面）**checked=2279 labels, violations=0**；新增静态门禁 **`ui/firmware/tools/check_fonts.py`**（theme 规则/禁止直接引用 12px 字库/fontSmall 绑定 CJK 字面量或 strings.h 常量）**RESULT: PASS**；`check_fonts.py --run` 可同时跑运行时 `--font-test`。重出 40 张截图（`--snapshot`，`docs/local-ui/screenshots/`）并更新下表说明。
+- **B-3 菜单每 500ms 被 status 重置焦点**：`UiApp::rebuildMenu()` 生成「标签+置灰+顺序」签名 `menu_sig_`，不变直接 return；真正变化才重建，保存 `menu_.selectedId()` 并恢复（原选中项变置灰则落默认可用项：运行中=关于）；`ListView` 增 `setSelectedById(id)` / `addItemDeferred()` / `renderNow()`（批量添加只 render 一次）；`PageConnect::setDevices()` 按 `ip:port` 记住当前选中设备（新设备插到列表前面不跳；首次发现默认第一台）；`--flow-test` 新增：菜单选中「休眠」后连续 5 次 running status + 5 次 idle status，`menuSelectedId` 始终不变；连接页 A/B 选中 B 后 C 插队，焦点仍在 B（id 102）。
+- **B-4 休眠调暗 20% 真机实现**：`display_st7789` 背光改走 **LEDC PWM channel 6（timer 3，5kHz，8bit），避开蜂鸣器 channel 4（timer 2，2.7kHz）**；`backlight(on)` 走同一 PWM（100%/0%）；`St7789::setBacklightPercent(0..100)`；`main.cpp` 的 `setDimCallback` → 20%（休眠时 `setSleepCallback` → 0%）。文档（README/UI-SPEC/DECISIONS）统一为「有 BL：100%→20%→0%；7 pin 无 BL：黑屏覆盖层」；sim 的 `--snapshot` 仍用 70% 黑遮罩近似（w2-14）。
+- **B-5 R_BL 文档冲突**：`docs/local-ui/README.md` 5 处 + `PLAN.md` 统一为「`R_BL` 0Ω **默认必焊**，GPIO22→BL，HIGH=亮；模块 BL 经内部 1k 进 Q2(SS8050) 基极、**无自身上拉**，不焊背光不亮」；PLAN pin1 2.8mm→**9.3mm**、板尺寸 80x80mm、命令名 `get_params/set_param/set_params`。
+- **W4b §3 关键建议已修**：上电自动连已保存 TCP（WiFi 连上且 NVS 有活动 profile 且 client 未 active → `configure+begin`）；WiFi 掉线 `handleTransportLost` 进 Backoff 且 `g_client.loop()` 不再以 WiFi.connected 为门槛；`onWifiReconfigure` 先停旧 socket；`Client::begin` 同 endpoint 去重 + `isActive()`；ESP TCP connect 3000→**800ms**；`EspTcpTransport::readLine` 死循环删除；`sim_main` 交互模式用新增 `Client::addStatusListener` 不覆盖 UiApp 的 onStatus；`tickIdle` 休眠时仍推进 pending/preset 超时、wizard/calib/about 状态机（只跳过回主页/调暗调度与渲染刷新，Toast 不抬到黑屏上）；`DeviceStatus::has_licensed` 仅字段存在时更新未授权；电池 pct 缺省显示 vbat（不显示假 0%）、后续无电池字段隐藏；休眠中 K1 长按唤醒并急停；`ValueEditView` 高亮位 `floor(log10(step)+1e-9)`（step=50 高亮十位；0.5 高亮十分位）；`UI_VERSION`="0.2.0" 与 `AboutModel::kUiVersion` 单一来源；删除 `showToastFmt` 声明；`startInlineEdit` 使用 `from_params`；`PageControl::Action::Home` 发送成功才置 `has_homed_`；参数/设置范围对齐 `config.h`/`CONFIG_RANGES`（motorSoftStartMs 0–60000、traverseGearRatio 0.01–100、servo 速度 0–500、stepperAccel 1–100000、stepperMaxSpeed 0.1–500、fullSteps 1–2048、encGearRatio 0.01–100、encMmPerRev 0–100、spoolOuter 10–500、spoolWidth 1–500、core 1–400、traverseLeft/Right 0–500、distPerRev 0.1–50、calInterval 0–255、targetTurns 0–1000000、magnets 1–64、debounce 0–10000000、leadScrewPitch 0.5–100、travelRange 1–500、statusInterval 10–60000；`pinStepperEnable` 保留 0–255=不接 EN）；电机速度三键交叉夹紧 min<=default<=max；WiFi 向导首次「保存当前」不再默认 192.168.4.1（用 setSavedEndpoint/onConnect/UDP 发现的 endpoint，缺 IP 时 Toast「手动 IP」引导）；密码字符集补 `"` `~` 反引号，空格在网格显示「空格」与 `_` 区分；`check_charset.py` 增 `--min-files 15` + 必需源文件缺失即 FAIL（副本不再假绿）；取消 K1 长按 3s 进向导并统一文档为「长按约 0.8s（驱动 800ms）急停」；13 个页面类加 `destroy()`。
+- **未做/受限**：根 `README.md` 的「UI 版本」一节与 `.gitignore` 加 `ui/firmware/.pio/` 不在本任务可改范围（只改 `ui/firmware/`、`ui/tools/`、`docs/local-ui/`），留 W4d；`ui/firmware/README.md` 过期内容留 W4d；`CONFIG-KEYS.md` 未逐条回写新范围（W4d）；预设满 10 组不能重命名、`J_ADC` 电池采样未实现等行为保持原样（README 已注明）；ESP32 真机 heap 实测、真 AP/真绕线器联调待上板。
+- **门禁实测（W4c 收工）**：`pio run -e esp32` SUCCESS **RAM 17.5%（57,328 / 327,680 B）/ Flash 50.6%（1,592,761 / 3,145,728 B）**（charset 1093 重生成四档字库后的最终构建）；`pio run -e sim` SUCCESS；`pio run -e sim_heap` SUCCESS + `--heap-test` PASS；`pio test -e native_test` **30/30 PASS**；`--bench` **0.577 ms / 3173.7 fps / 0.004 ms** PASS（host 软渲染基线）；`--sleep-test` dim=1 sleep=1 wake_back_same_page=1 PASS；`--flow-test`（含 menu-focus/connect-focus）PASS；`--font-test` checked=2279 labels violations=0；`check_fonts.py` RESULT: PASS；`check_charset.py` **RESULT: PASS**（charset 1093 字、15 文件 958 非 ASCII、四档各 1093 字形）；`ui/tools/ui_probe.py` 11/11 + CLI 故障注入 PASS；`protocol_conformance.py --check --defaults` PASS（24 命令/56 key/28 status 字段/56 默认值+范围）；`--snapshot` 重出 40 张截图（33 + 7 离线）。
+
 ### 视觉稿 vs 实际截图对照表（33 张 mockup，前缀 `docs/local-ui/screenshots/`）
 
 | # | 视觉稿（mockups/） | 实际截图（screenshots/） | 说明 |
 | --- | --- | --- | --- |
-| 01 | `01-connect.png` | `w2-01-connect.png` | W1 沿用改名（发现列表/最近连接/手动入口） |
+| 01 | `01-connect.png` | `w2-01-connect.png` | 14px 中文标题/页脚（B-2）；页脚 4 行完整不裁切 |
 | 01b | `01b-connect-manual.png` | `w2-01b-connect-manual.png` | W1 沿用改名 |
 | 01c | `01c-connect-connecting.png` | `w2-01c-connect-connecting.png` | W1 沿用改名 |
 | 01d | `01d-connect-fail.png` | `w2-01d-connect-fail.png` | W1 沿用改名 |
-| 02 | `02-home.png` | `w2-02-home.png` | 标题改 `绕线控制`；胶囊无 servo/wifi；状态/数值为 canned running+battery |
+| 02 | `02-home.png` | `w2-02-home.png` | 卡片标签 14px + 20px 数值 38px 卡高（B-2）；胶囊无 servo/wifi；canned running+battery |
 | 02b | `02b-home-editing.png` | `w2-02b-home-editing.png` | W1 沿用改名；ValueEdit 提示中文 |
 | 02c | `02c-home-start-warning.png` | `w2-02c-home-start-warning.png` | 新补：注入舵机速度 0 参数 → 未标定启动确认框 |
 | 03 | `03-params-servo.png` | `w2-03-params-servo.png` | W2a 沿用改名（舵机电动第 1/2 页） |
@@ -74,17 +88,19 @@
 | 10 | `10-wifi-result.png` | `w2-10-wifi-result.png` | 新补：sim 200ms 假连接成功结果页 |
 | 10b | `10b-wifi-fail.png` | `w2-10b-wifi-fail.png` | 新补：假密码 `wrong` → 认证失败页 |
 | 11 | `11-winder-profiles.png` | `w2-11-winder-profiles.png` | 新补：2 条 profile（当前/切换）+ 保存/添加/删除 |
-| 12 | `12-home-unlicensed.png` | `w2-12-home-unlicensed.png` | W2b 沿用改名（注入未授权 status） |
-| 13 | `13-menu-running-locked.png` | `w2-13-menu-running-locked.png` | 新补：running 状态下菜单锁定行置灰、焦点落「关于」 |
-| 14 | `14-screen-dim.png` | `w2-14-screen-dim.png` | 新补：sim 用 70% 黑遮罩近似调暗（真机为背光 PWM 20%，内容不变） |
+| 12 | `12-home-unlicensed.png` | `w2-12-home-unlicensed.png` | 注入未授权 status；14px 标签（B-2） |
+| 13 | `13-menu-running-locked.png` | `w2-13-menu-running-locked.png` | running 锁定行置灰、焦点落「关于」；菜单 9 项焦点保持不重置（B-3） |
+| 14 | `14-screen-dim.png` | `w2-14-screen-dim.png` | sim 70% 黑遮罩近似；真机为 LEDC PWM ch6 背光 20%（内容不变，B-4） |
 | 15 | `15-screen-off.png` | `w2-15-screen-off.png` | 新补：全黑黑屏帧（视觉稿灰字标注不是设备 UI，按规格不绘制） |
 
 - 覆盖：**33/33 张 mockup 均有对应实拍截图（缺 0 张）**，另补 7 张断线/离线图 `w2-offline-*.png`。
 - sim 局限说明：真机 WiFi 射频扫描/认证握手、背光 PWM 调暗与实屏 12/14px 可读性无法在 sim 验证——10/10b/11 用假 AP/内存连接/内存 profile 模拟，14 用遮罩近似调暗；这些需 W4b/上板实物复核（已列入 README 待补清单）。
 
 
-## 下一步（W4b 只读复核）
-- W4a 已完成集成收尾并推 `feature/local-ui`；下一步 **W4b 只读复核**：按 UI-SPEC §10 验收清单与本文对照表逐项复核（重点：真机 WiFi/NVS profile 实测、背光调暗/黑屏、按键长按 1s/3s 时序、运行中锁定、断线重连、截图与视觉稿差异），只读不改代码；发现问题汇总回 W4a/后续修复。
+## 下一步（W4c 完成 → W4d 文档同步 → W4e 复检）
+- W4c 已完成并推 `origin/feature/local-ui`：B-1 LVGL CLIB+懒创建/销毁+原地更新+断言护栏+sim_heap 门禁；B-2 14px CJK+check_fonts 静态/运行时门禁+重出截图；B-3 菜单/连接页焦点保持+host 测试；B-4 LEDC PWM 背光 20%/0%；B-5 R_BL 文档统一；W4b §3 关键建议已按上面清单修复。
+- **W4d 文档同步**：根 `README.md` 增「UI 版本」一节、`.gitignore` 加 `ui/firmware/.pio/`、`ui/firmware/README.md` 重写/标过期、`docs/local-ui/CONFIG-KEYS.md` 范围与 `pinStepperEnable=255` 语义、README 剩余行为差异（§3-26/27/28/29/30/31 清单）逐条回写；补真机 pending 清单。
+- **W4e 复检**：按 W4b §2/§3/§5 复核 + 上板实测真机内存（`heap_caps_get_free_size` ≥40KB）、真 AP/真绕线器联调、背光 PWM 极性与亮度。
 - 等实物/打样后复核项见 `README.md` §13 待补清单。
 
 ## 附：W2 接手的接口（历史记录）
@@ -102,7 +118,7 @@
 - 避开 GPIO 0/2/12/15（strapping）、1/3（UART0）、6~11（Flash 不引出）；GPIO21 留空。
 - LVGL 中文必须开 `LV_USE_FONT_COMPRESSED 1`（字库 4bpp RLE）；否则全部豆腐块。
 - LVGL 内置 lodepng 被 LVGL 改了文件 IO（走 lv_fs），模拟器里直接 `lodepng_encode32()` 内存编码后 `fwrite`（不要用 `lodepng_encode32_file`）。
-- ESP32 无 PSRAM：LVGL 堆 32KB、显示缓冲 240×20 RGB565 单缓冲 9.6KB；`huge_app.csv` 分区（app 3MB）才能装下三套中文字库（1.35MB）。
+- ESP32 无 PSRAM：**W4c 起 LVGL 走 `LV_STDLIB_CLIB`（ESP32 堆，不再用 32KB 静态池）**；页面懒创建+离开销毁，`PageParams/PageSettings` 原地更新行；显示缓冲 240×20 RGB565 单缓冲 9.6KB；`huge_app.csv` 分区（app 3MB）才能装下中文字库。host 内存回归 `pio run -e sim_heap` + `.pio/build/sim_heap/program --heap-test`（48KB 固定池 ≈ ESP32 32KB）。
 - 主页内容区 240×244 很紧：页脚（目标速度/默认速度）按 UI-SPEC 省略；错误条出现时会挤压，W2 可再优化。
 - `platformio.ini` 的 sim `build_src_filter` 必须写 `+<*> -<...>`（只写负向会 "Nothing to build"）；ESP 过滤掉 `sim_main.cpp`/`platform/sim_hal.cpp`/`net/posix_transport.cpp`/`net/mock_transport.cpp`。
 - 截图必须在 `ui/firmware` 下用 `.pio/build/sim/program --snapshot ../../docs/local-ui/screenshots` 生成；文件名与 mockups 编号对齐（`w1-<编号>-<名>.png`）。

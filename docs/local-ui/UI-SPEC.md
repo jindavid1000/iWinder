@@ -109,8 +109,8 @@
 | 编码器**旋转加速** | 100ms 滑动窗口内累计：1 格 = 基础步进；2–3 格 = 10×；≥4 格 = 100×；停转 >400ms 回到基础步进。数值编辑时高亮位随当前步进左移（如 0.01 → 0.1 → 1）；数值夹紧在 UI 范围，不越界不绕回。列表滚动不加速 |
 | 编码器**按压**（<1s） | 进入 / 确认 / 执行当前选中项。数值编辑=提交；枚举/布尔=切换并提交；确认框=执行当前选项 |
 | **K1 短按** | 返回上一页；编辑态=取消本次编辑并恢复旧值；对话框/文本输入=取消退出；主页=无操作；**休眠中=唤醒**（见 §5.2） |
-| **K1 长按 ≥1s** | **急停**：任何页面/编辑态/对话框/休眠/运行中均优先。已连接立即发 `{"cmd":"stop"}`（`protocol.cpp` 的 `cmdStop` → `g_winder.stopTask()`，与 APP 停止按钮同一命令；不归零、不清错误、不改配置）。丢弃未提交编辑、关弹窗、回主页，Toast `common::kEmergencyStopped`；未连接 Toast `common::kEmergencyNotConnected` |
-| **K1 长按 ≥1s 并继续按住到 3s** | 在 1s 时已发 `stop`；若到 3s 时当前 `state` 属于非运动态（`idle`/`completed`/`error`/断线），松手前打开 **WiFi 设置向导**（§5.1；不额外发命令）；若仍处于运动态（`running`/`paused`/`homing`/`positioning`/`calibrating`/`servo_calib`）则不打开，只保持急停。也可从菜单/设置进入向导 |
+| **K1 长按约 0.8s** | **急停**（驱动阈值 800ms，旧写 ≥1s 统一为 0.8s）：任何页面/编辑态/对话框/休眠/运行中均优先；休眠时按下即唤醒，达到阈值仍执行急停。已连接立即发 `{"cmd":"stop"}`（`protocol.cpp` 的 `cmdStop` → `g_winder.stopTask()`，与 APP 停止按钮同一命令；不归零、不清错误、不改配置）。丢弃未提交编辑、关弹窗、回主页，Toast `common::kEmergencyStopped`；未连接 Toast `common::kEmergencyNotConnected` |
+| **K1 长按 3s 进 WiFi 向导** | **已取消（不做）**：K1 长按只触发急停，避免急停时误入向导/二次误触；WiFi 向导入口为首次上电自动进入、菜单第 7 项「WiFi 设置」、连接页/设置流程（运行中置灰 Toast `common::kStopFirst`） |
 | 10 秒无操作 | **可选**：`UI_IDLE_RETURN_MS=10000`（默认开启）。任意页 10s 无编码器/K1 事件 → 丢弃未提交编辑/弹窗、回主页；正在运行的标定/运行不受影响；休眠计时独立（§5.2）。可用编译开关关闭 |
 | 屏幕休眠中 | 第一次旋转/按压/K1 短按只唤醒（事件被消费，不移动光标/不触发操作）；K1 长按仍执行急停并唤醒；详见 §5.2 |
 
@@ -129,8 +129,8 @@
 
 ### 3.3 安全规则
 
-**A. 急停（K1 长按 ≥1s）**
-1. 长按到 1s 立即发 `{"cmd":"stop"}`（不先 pause、不弹确认）。`protocol.cpp` 的 `cmdStop()` 只调用 `g_winder.stopTask()` 并回 `{"type":"response","cmd":"stop","ok":true}`；与 APP 的「停止」完全同一条命令。UI 不等响应即回主页并 Toast `common::kEmergencyStopped`（未连接用 `common::kEmergencyNotConnected`）。
+**A. 急停（K1 长按约 0.8s）**
+1. 长按到 0.8s 立即发 `{"cmd":"stop"}`（不先 pause、不弹确认）。`protocol.cpp` 的 `cmdStop()` 只调用 `g_winder.stopTask()` 并回 `{"type":"response","cmd":"stop","ok":true}`；与 APP 的「停止」完全同一条命令。UI 不等响应即回主页并 Toast `common::kEmergencyStopped`（未连接用 `common::kEmergencyNotConnected`）。
 2. 收到 `status.state` 变为 `idle`（或 `error`）后刷新主页；若 3s 内未变化显示 `common::kOpTimeout` 红 Toast 并保留重试提示（不自动重发，避免反复冲停止）。
 3. 急停**不做**归零/清错/改参；`error` 态需要用户按 `home::kClearError`。
 
@@ -159,7 +159,7 @@
 ```
 上电
  ├─ 首次上电（无 WiFi 凭据/无绕线器 profile）─▶ ⑧ WiFi 设置向导（§5.1：扫描 AP → 密码 → 连接 → 保存/选择绕线器）
- └─ 有保存 WiFi：自动连 WiFi → 有上次绕线器？否→① 连接页；是→后台 TCP 重连（1s→2s→5s）
+ └─ 有保存 WiFi：自动连 WiFi → 有上次绕线器？否→① 连接页；是→后台自动 TCP 连接（失败退避 1s→2s→4s→8s→10s）
         │成功
         ▼
    ② 主页·绕线控制 ◀────────────────────────────┐
@@ -172,7 +172,7 @@
      │         ├─ ⑦ 关于（含 ota_check）
      │         ├─ ① 设备连接（含已保存绕线器切换）
      │         └─ ⑧ WiFi 设置向导
-     └─ K1 短按：子页逐级返回；K1 长按 ≥1s：急停；≥3s 且非运动态：⑧ WiFi 设置向导
+     └─ K1 短按：子页逐级返回；K1 长按约 0.8s：急停（无 3s 进向导入口）
 任何页 10s 无操作（可选）→ 丢弃编辑/弹窗回主页；任何页无操作 N 分钟 → 屏幕调暗/休眠（§5.2）
 ```
 
@@ -181,7 +181,7 @@
 
 ### 3.5 断开 / 重连 / 离线
 
-- 断线（socket 关闭/写失败）：状态栏连接图标变红；内容保留但数值灰显（TextDim）；主页顶部/页内显示 14px 横幅 `conn::kDisconnectedHint`；后台按 1s→2s→5s 退避重连上次绕线器 profile。
+- 断线（socket 关闭/写失败）：状态栏连接图标变红；内容保留但数值灰显（TextDim）；主页顶部/页内显示 14px 横幅 `conn::kDisconnectedHint`；后台按 1s→2s→4s→8s→10s 退避重连上次绕线器 profile；WiFi 掉线时停止旧 socket 并由 TCP 状态机推进断线显示。
 - 重连成功：Toast `conn::kReconnected`，重发 `get_params`/`list_presets`/`get_status`，清本地编辑态。
 - 离线页面（从未连上）：字段 `--`（ASCII 数据，不算文案）；标题右侧可用 14px `conn::kOffline`；需要下发的操作置灰，按压 Toast `common::kUnavailable`（或 `conn::kNoWifiHint` 如 UI 板无 WiFi）。
 - 建连成功但 3s 无 status：标题右侧 14px `common::kConnecting`；主页数据 `--`；不显示旧数据。
@@ -300,7 +300,7 @@
 | 按压回零 | 发 `home`；本地 `hasHomed=true`（收到 `homing` 也置 true） | `home` | 状态 `home::kStateHoming` → `idle` |
 | 按压停止 | 发 `stop` | `stop` | 状态 `idle`；同 K1 急停命令 |
 | 按压菜单 | 进入菜单页（16） | — | — |
-| K1 长按 ≥1s | 急停发 `stop`，丢弃编辑/弹窗，回主页 | `stop` | Toast `common::kEmergencyStopped` |
+| K1 长按约 0.8s | 急停发 `stop`，丢弃编辑/弹窗，回主页 | `stop` | Toast `common::kEmergencyStopped` |
 | 速度编辑确认 | 按 `edit` 规则提交；K1 取消恢复旧值 | `set_speed` / 本地 | Toast `common::kSavedToast` |
 
 **空 / 异常状态**
@@ -365,7 +365,7 @@
 | 改 `traverseLeftStart` | 单独 `set_param`（手动覆盖；之后改宽度/右终止仍会重算） | `set_param` | 同上 |
 | 改 `servoTraverseSpeed*` | 同普通数值；提示须到 ⑥ 标定（`param::kServoNotCalibrated` 不阻塞） | `set_param` | 同上 |
 | K1 短按 | 未编辑：返回上一页；编辑中：取消并恢复旧值 | — | — |
-| K1 长按 | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
+| K1 长按约 0.8s | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
 
 **空 / 异常状态**
 
@@ -415,7 +415,7 @@
 | 按压删除所选 | 确认框：`preset::kDeleteTitleFmt` + `preset::kDeleteHint`（`common::kCancel`/`preset::kDelete`） | `delete_preset {name}` | 成功收 `preset_list`，Toast `preset::kDeleteToast` |
 | 所有命令等待 | 对应行右侧显示 `…`（12px ASCII）；3s 超时 Toast `common::kOpTimeout` 并重同步 | — | — |
 | K1 短按 | 返回；在 04b 取消命名 | — | — |
-| K1 长按 | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
+| K1 长按约 0.8s | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
 
 **命名输入（04b）**
 - 标题：`preset::kNameLabel`；右 12px `common::kByteCountFmt`（当前字节/31）。
@@ -578,7 +578,7 @@
 | 按压设备 ID 行 | 切换完整显示/截断（可选） | — | — |
 | 按压检查更新 | 发送 `ota_check`；期间行右显示 `settings::kCheckNow`（或页脚 `settings::kOtaChecking`）；15s 超时 | `ota_check` | 见下「有新固件」 |
 | 按压「返回」/K1 短按 | 返回上一页 | — | — |
-| K1 长按 | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
+| K1 长按约 0.8s | 急停 `stop` 并回主页 | `stop` | `common::kEmergencyStopped` |
 | 其他按键 | 无操作 | — | — |
 
 **「有新固件」状态（`ota_check`，可选显示，07b/07c）**
@@ -603,10 +603,10 @@
 
 ## 5. 新增页面与状态
 
-### 5.1 ⑧ WiFi 设置向导（首次上电自动进入，或 K1 长按 3s / 菜单进入）
+### 5.1 ⑧ WiFi 设置向导（首次上电自动进入，或菜单第 7 项进入）
 
 > 作用域：**UI 板本机 WiFi**（ESP32 `WiFi.scanNetworks` 扫描、`WiFi.begin` 连接），不是给绕线器配网（绕线器配网仍是 APP/Web 的 `set_wifi`）。
-> 连接好 WiFi 后再查找/保存绕线器 endpoint，支持保存多个绕线器 profile 并切换（§5.6）。首次上电（无保存 WiFi 凭据，或无任何绕线器 profile）自动进入；K1 长按 3s（非运动态，§3.1）或菜单/设置进入。
+> 连接好 WiFi 后再查找/保存绕线器 endpoint，支持保存多个绕线器 profile 并切换（§5.6）。首次上电（无保存 WiFi 凭据，或无任何绕线器 profile）自动进入；也可从菜单第 7 项「WiFi 设置」进入（运行中置灰）。**不设 K1 长按 3s 入口**（已取消，避免急停路径误触）。
 
 **步骤条（5 步）**
 
@@ -633,13 +633,13 @@
 | 密码为空/超长 | `wifi::kEmptyPassword` / `wifi::kPasswordTooLong` | 不提交，留第 2 步 |
 | 无已保存绕线器 | `wifi::kNoSavedWinder` | 提示；仍可用发现/手动 IP/保存当前 |
 | 保存 profile 满（8） | `preset::kPresetsFull`? 不：用 `common::kFailed`? 需要也不会发生（复用覆盖/先删） | 覆盖同名或提示先删（用 `common::kUnavailable` 通用） |
-| 运动中进入 | K1 长按 3s 在运动态不打开向导；菜单/设置入口置灰 Toast `common::kStopFirst` | §3.3C |
+| 运动中进入 | 菜单/设置入口置灰 Toast `common::kStopFirst`（无 K1 长按入口） | §3.3C |
 | 界面锁定 | `common::kLockedRunning` 横幅 | WiFi 向导中若电机被远程启动 → 立即锁定（§3.3C）；输入无效，仅 K1 返回/长按急停 |
 
 **底部提示条**：第 1 步左 `hint::kK1Back`/右 `hint::kRotateSelectPressConnect`；第 2 步左 `hint::kK1Cancel`/右 `hint::kRotateSelectPressInput`；第 3 步左 `hint::kK1Cancel`/右 `hint::kPleaseWait`；第 4 步成功左 `hint::kK1Back`/右 `hint::kRotateSelectPressEnter`，失败左 `hint::kK1Back`/右 `hint::kRotateSelectPressOperate`；第 5 步左 `hint::kK1Back`/右 `hint::kRotateSelectPressAction`。
 
-**K1 长按 3s 入口的精确规则（§3.1 补充；底部提示可选 `hint::kK1Long3sWifi`）**
-- 按下 K1 开始计时；到 1s 立即执行急停（发 `stop`）；继续按住到 3s：若此时 `state` 非运动态（`idle`/`completed`/`error`/断线）→ 打开 ⑧ WiFi 设置向导（首次进入第 1 步自动扫描）；若运动态则不打开；松手在 1–3s 之间只完成急停；长按期间不得重复触发。
+**K1 长按入口（已取消，W4c 决策）**
+- 不实现「长按 3s 进 WiFi 向导」：K1 长按约 0.8s 仅触发急停 `stop`；向导从菜单第 7 项或首次上电进入（`hint::kK1Long3sWifi` 保留常量未使用）。
 - 首段引导：首次上电（UI 板 NVS 无 WiFi 凭据，或没有绕线器 profile）不显示主页，直接进入 ⑧ 第 1 步；完成后进入连接页/主页。
 
 ### 5.2 ⑨ 屏幕休眠 / 背光（视觉稿 `14-screen-dim.png`、`15-screen-off.png`）
@@ -648,17 +648,17 @@
 
 | 常量 | 默认 | 含义 |
 |---|---|---|
-| `UI_BL_DIM_MS` | `60000`（N=1 分钟无操作） | 调暗阈值 |
-| `UI_BL_OFF_MS` | `300000`（N=5 分钟无操作） | 关背光/黑屏阈值 |
-| `UI_BL_DIM_DUTY` | `20%`（有 BL：PWM 占空比 20%；无 BL：不适用） | 调暗亮度 |
-| `UI_BL_PIN` | `22`（PLAN §2.2，可选） | 背光控制引脚 |
+| `UI_BL_OFF_MS`（NVS `ui_cfg/sleep_ms`） | 默认 `60000`（1 分钟），菜单可切 30000 / 60000 / 180000 / 0（关闭） | 关背光/黑屏阈值 |
+| `UI_BL_DIM_MS` | 运行期 = `UI_BL_OFF_MS / 2`（默认 30 秒） | 调暗阈值 |
+| `UI_BL_DIM_DUTY` | `20%`（有 BL：LEDC PWM ch6 占空比 20%（避开蜂鸣器 ch4）；无 BL：不适用） | 调暗亮度 |
+| `UI_BL_PIN` | `22`（PLAN §2.2，经 R_BL 0Ω 默认必焊；7 pin 模块无 BL 脚） | 背光控制引脚（LEDC ch6，8bit，5kHz） |
 
 - 计时从最后一次任意输入（编码器旋转/按压、K1 短按；K1 长按的松开也算）开始；任何输入事件重置计时（休眠中第一次事件只唤醒，见下）。**不依赖** status 更新（网络数据不重置空闲计时）。
 - 状态机：`ACTIVE`（背光 100%）→ 无操作 `UI_BL_DIM_MS` → `DIM`（有 BL：PWM 20%；无 BL：屏幕显示内容不变）→ 再 `UI_BL_OFF_MS`（从最后一次输入起算，不是从 dim 起算）→ `SLEEP`。
-  - **有 BL 脚（GPIO22 接了屏 BL）**：`DIM` 设 PWM duty 20%；`SLEEP` 设 PWM duty 0（背光关），LVGL 暂停动画/降低刷新（`lv_timer_pause` 或只保留输入/网络轮询；屏幕内容保持/停止重绘）。
-  - **无 BL 脚（7 pin 模块 BL 自身上拉，无法关背光）**：`SLEEP` 时用部分缓冲画一帧全黑帧（0x0000）清屏（逐条 flush 黑条带，不分配整屏缓冲），随后 `lv_timer_pause()` 停止 UI 渲染/刷新（LVGL 休眠）；EC11/K1 中断/轮询和 TCP 收发仍运行。`DIM` 无背光可调时等同于继续显示（或可选择 10px 黑边？不做）；到 `UI_BL_OFF_MS` 直接黑屏帧。
+  - **有 BL 脚（GPIO22 接了屏 BL，经 R_BL 0Ω 默认必焊）**：`DIM` 设 PWM duty 20%（`UiApp::setDimCallback` → `St7789::setBacklightPercent(20)`）；`SLEEP` 设 PWM duty 0（`backlight(false)`，背光关）+ 全窗黑帧覆盖；内容保持不重绘。
+  - **无 BL 脚（7 pin 模块没有 BL 脚）**：`SLEEP` 时用全窗黑色覆盖层（`sleep_overlay_`，240×320 不透明黑）盖住内容，不调背光；`DIM` 无背光可调时等同于继续显示；到 `UI_BL_OFF_MS` 直接黑屏。
 - **唤醒**：`DIM`/`SLEEP` 下任意输入：恢复背光 100%（`SLEEP` 时 `lv_timer_resume()` + 恢复刷新；黑屏帧方案唤醒后标记全屏脏区重绘当前页），**第一次输入被消费**（不移动光标、不触发当前控件）；随后正常处理下一次输入。
-  - 例外：K1 长按：按下即唤醒；若在 1s 前松开只唤醒，不触发返回；按住到 1s 仍执行急停 `stop`（并 Toast `common::kEmergencyStopped`），按住到 3s 按 §5.1 规则。
+  - 例外：K1 长按：按下即唤醒；若在 0.8s 前松开只唤醒，不触发返回；按住到 0.8s 仍执行急停 `stop`（并 Toast `common::kEmergencyStopped`）。
 - **运行/标定中也可休眠**（省电）；若休眠期间收到 `state=error` 或 `type:error`：自动唤醒到 100% 亮度并显示主页错误态（不丢错误）。`servo_calib` 完成不自动唤醒（下次输入看到结果）。
 - 视觉稿说明：`14-screen-dim.png` 为主页内容按 ~28% 亮度叠加（屏幕实际只是背光 20%，内容不变）；`15-screen-off.png` 为黑屏帧（图中灰字是给评审看的标注，非设备 UI 文案，不需要 strings.h key）。实现不得在真实休眠界面绘制该标注。
 - 底部提示条/状态栏在休眠中不显示文字；唤醒后保持当前页（除非 10s 无操作规则已触发回主页）。
@@ -757,7 +757,7 @@
 |---|---|---|---|
 | **主页一次 status 刷新** | **≤ 100 ms** | 从 `status` 行解析完成（`type=status` JSON 解析完毕）到该帧影响的所有 label/进度条/flush 完成（下一帧可呈现）的总耗时；500ms 周期下不得排队累积 | 在 sim/真机加打点（`esp_timer_get_time()`/`std::chrono`）：解析起点→LVGL `lv_timer_handler` 完成→`flush_cb` 完成；连续 100 帧取 **P95** 与最大值，P95 ≤100ms；记录到 PROGRESS |
 | **列表滚动帧率** | **≥ 15 fps** | 编码器连续旋转（≥10 格/秒）滚动 7 行以上列表（设置分组/预设/其它）时，两次界面呈现间隔 ≤66.7ms（帧时间 P95 ≤66.7ms） | sim 录屏/打点统计重绘次数与时间戳；每次旋转到下一行绘制完成打点；连续 3s 取平均 fps ≥15、P95 帧时间 ≤66.7ms |
-| **按键到反馈** | **≤ 50 ms** | 从 EC11 旋转/按压或 K1 电平变化被检测到（GPIO 中断或轮询采样）到可见反馈（选中行移动/高亮变化/按下动画/命令已写入 TCP 缓冲）的时间 | 在输入驱动打点（GPIO 事件时间戳）+ UI 首次 `lv_obj_invalidate`/flush 完成/`send` 返回时间戳；各测 50 次，P95 ≤50ms；K1 长按 1s 急停的命令发出时刻也 ≤50ms（从达到 1s 阈值算） |
+| **按键到反馈** | **≤ 50 ms** | 从 EC11 旋转/按压或 K1 电平变化被检测到（GPIO 中断或轮询采样）到可见反馈（选中行移动/高亮变化/按下动画/命令已写入 TCP 缓冲）的时间 | 在输入驱动打点（GPIO 事件时间戳）+ UI 首次 `lv_obj_invalidate`/flush 完成/`send` 返回时间戳；各测 50 次，P95 ≤50ms；K1 长按 0.8s 急停的命令发出时刻也 ≤50ms（从达到 800ms 阈值算） |
 
 - W2 必须在 **macOS SDL 模拟器（`pio run -e sim`）** 中按上表实测这三项并把数值（P95/最大值/环境/commit）写入 `docs/local-ui/PROGRESS.md`（一行/追加，注明是 W2 实测）；真机到达后复测，若 sim 与真机差异大以真机为准并记录。指标未达标不得宣称 W2 完成。
 
@@ -788,12 +788,12 @@
 - [ ] ⑤ 设置：根页 7 组 + 变体感知（servo 50/56、stepper 48/56）、分组页、高级折叠/展开、56 个 key 全部可达、枚举/布尔/数值保存、恢复出厂；两套变体 + 两套分组视觉稿。
 - [ ] ⑥ 校准：按 §7 逐步流程（S0–S10）实现；只发 `calibrate_servo`；`servo_calib_result` 回写；`encMmPerRev` 同步；无独立编码器标定命令；`calib_countdown` 仅标定态；步进变体不适用提示。
 - [ ] ⑦ 关于：固件/硬件/授权/设备 ID/UI 版本/检查更新；离线/未授权/长 ID/检查中/有新固件（只读，不发 `ota_start`）。
-- [ ] ⑧ WiFi 向导：首次上电自动进入；扫描 AP → 密码字符网格（含大小写/符号/S=显示）→ 连接（15s 超时）→ 成功/失败 → 绕线器 profiles 保存/切换；K1 长按 3s 入口；多 WiFi/多绕线器（最多 8 profile）。
-- [ ] ⑨ 休眠/背光：无操作 1min 调暗（有 BL 20%）、5min 关背光（有 BL duty 0）；无 BL 脚黑屏帧 + LVGL 休眠；首次旋转/按压/K1 唤醒且事件被消费；K1 长按仍急停；error 自动唤醒；运行中可休眠。
-- [ ] 全局：状态栏/底部两槽提示条；选中反色；数值编辑高亮位；旋转加速；10s 回主页可开关；K1 长按 1s 急停发 `stop`；长按 3s 非运动态进 WiFi 向导；运行中菜单锁定/页面锁定（§3.3C/5.5）。
+- [ ] ⑧ WiFi 向导：首次上电自动进入；扫描 AP → 密码字符网格（含大小写/符号/空格与下划线区分显示）→ 连接（15s 超时）→ 成功/失败 → 绕线器 profiles 保存/切换；入口为首次上电/菜单第 7 项（K1 长按 3s 入口已取消）；多 WiFi/多绕线器（最多 8 profile）；首次保存 profile 必须用发现的真实 IP 或手动 IP（不写死 192.168.4.1）。
+- [ ] ⑨ 休眠/背光：默认 60s 熄屏（30s 调暗，菜单 30s/1m/3m/off）；有 BL 脚 LEDC PWM 降到 20% / 0%；无 BL 脚黑屏覆盖层；首次旋转/按压/K1 短按唤醒且事件被消费，K1 长按唤醒并急停；error 自动唤醒；运行中可休眠；休眠时状态机超时仍推进。
+- [ ] 全局：状态栏/底部两槽提示条；选中反色；数值编辑高亮位（step=50 高亮十位）；旋转加速；10s 回主页（固定开启）；K1 长按约 0.8s 急停发 `stop`（无 3s 进向导入口）；运行中菜单锁定/页面锁定（§3.3C/5.5）；菜单收到周期 status 时焦点不丢失。
 - [ ] 文案单一来源：`ui/firmware/src/ui/` 无自由中文/中文格式串；所有可见文字只引用 `ui/str/strings.h` key（已有 ∪ §11 NEW 全覆盖，脚本核对）；`strings.h` 补入 §11 全部 key 并 `gen_font.py --scan` 零缺字。
-- [ ] 字号：CJK 全部 ≥14px（20/16/14）；12px 仅 ASCII/数字/单位；脚本扫描零 12px 中文；`lv_font_cn_{14,16,20}` 与 `lv_font_cn_12` 绑定正确（含 CJK 的 label 禁用 12px）。
-- [ ] 性能：§9.1 三项指标在 sim 实测达标（status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms），数值/环境/commit 写入 PROGRESS；部分缓冲 ≤1/10 屏、无整屏双缓冲、无大面积动画、字体子集无缺字；启动 2s 内可操作。
+- [ ] 字号：CJK 全部 ≥14px（20/16/14）；12px 仅 ASCII/数字/单位；静态门禁 `ui/firmware/tools/check_fonts.py` 与运行时 `sim --font-test` 均零违规；`Theme::fontSmallCn()` = `lv_font_cn_14`，含 CJK 的 label 禁用 12px。
+- [ ] 性能：§9.1 三项指标在 sim 实测达标（status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms），数值/环境/commit 写入 PROGRESS；部分缓冲 ≤1/10 屏、无整屏双缓冲、无大面积动画、字体子集无缺字；ESP32 LVGL 走 CLIB 堆不占 32KB 静态池，页面懒创建，固定池 `sim_heap` 回归通过。
 - [ ] 安全：K1 长按急停与 APP 停止同命令 `stop`；未授权不发送 start/resume；舵机未标定/未回零启动弹确认且允许确认后启动；运行中禁止进入设置/校准/参数/预设/WiFi（Toast `common::kStopFirst`）；编辑页遇运行锁定（`common::kLockedRunning`）。
 
 ### 10.2 视觉稿 ↔ W2 截图对比清单（33 张，全部必须产出对应模拟器截图）
@@ -871,7 +871,7 @@
 | `hint::kK1Back` | `K1 返回` | — | 底部提示条左槽 |
 | `hint::kK1Cancel` | `K1 取消` | — | 底部提示条左槽（编辑/确认框/输入） |
 | `hint::kK1LongStop` | `K1 长按急停` | — | 主页底部提示条左槽（红色） |
-| `hint::kK1Long3sWifi` | `K1 长按3s WiFi` | — | 全局入口提示 |
+| `hint::kK1Long3sWifi` | `K1 长按3s WiFi` | — | 未使用（W4c 取消 K1 3s 入口，保留常量兼容字库） |
 | `hint::kK1DisconnectBack` | `K1 断开/返回` | — | 连接页底部提示条左槽 |
 | `hint::kRotateSelectPressEnter` | `旋 选择 · 按 进入` | — | 底部提示条右槽 |
 | `hint::kRotateSelectPressConnect` | `旋 选择 · 按 连接` | — | 底部提示条右槽（连接页/扫描） |
