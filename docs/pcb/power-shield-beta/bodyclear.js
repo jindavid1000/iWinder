@@ -203,7 +203,7 @@ const minGapMM = Object.fromEntries(kinds.map((k) => [k, minOf(pairs.filter((p) 
 const result = {
   mode: beta ? 'cap+beta-body-clearance' : 'cap-body-clearance', units: 'mil', thresholds: RULE, thresholdsMM: { SAME: mm(RULE.SAME), FACE: RULE.FACE / MM, BOARD: 0, PLUG: mm(RULE.PLUG) },
   plugLengthMM: cap.plugLength,
-  board: { mil: board, mm: { w: Number(mm(model.W).toFixed(2)), h: Number(mm(model.H).toFixed(2)) }, moduleX: [cap.left, Number((cap.left + mm(model.W)).toFixed(2))], moduleY: [cap.bottom, Number((cap.bottom + mm(model.H)).toFixed(2))] },
+  board: { mil: board, mm: { w: Number(mm(model.W).toFixed(2)), h: Number(mm(model.H).toFixed(2)) }, moduleX: [params.beta ? params.beta.leftMM : cap.left, Number(((params.beta ? params.beta.leftMM : cap.left) + mm(model.W)).toFixed(2))], moduleY: [params.beta ? params.beta.bottomMM : cap.bottom, Number(((params.beta ? params.beta.bottomMM : cap.bottom) + mm(model.H)).toFixed(2))] },
   boardSizeMM: { v2: [99.2, 86.0], v3: [27.03, 54.91], v31: [33.58, 54.91], v33: [Number(mm(model.W).toFixed(2)), Number(mm(model.H).toFixed(2))] },
   bodySource: { terminals: '厂商图纸塑料本体（module-geometry.json terminals.families，经 layout.js）', headersJack: '库封装 fullBBox（lib-geo.json）' },
   jack: { ref: jackRef, part: { ic: (design.parts.find((p) => p.id === jackRef) || {}).ic, lcsc: (design.parts.find((p) => p.id === jackRef) || {}).lcsc }, at: jack.at, bodyMM: { x1: Number((cap.left + jack.body.x1 / MM).toFixed(2)), x2: Number((cap.left + jack.body.x2 / MM).toFixed(2)), y1: Number((cap.bottom + jack.body.y1 / MM).toFixed(2)), y2: Number((cap.bottom + jack.body.y2 / MM).toFixed(2)), w: Number(((jack.body.x2 - jack.body.x1) / MM).toFixed(2)), h: Number(((jack.body.y2 - jack.body.y1) / MM).toFixed(2)) },

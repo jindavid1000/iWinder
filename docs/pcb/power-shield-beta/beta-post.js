@@ -159,7 +159,7 @@ function betaSilk(model, geo, capSilk) {
   // J8（BAT 端子，pin1=BAT+ 右 (635,315)，pin2=BAT− 左 (435,315)）
   T({ text: 'BAT−', x: 435, y: 185, size: 34 }); T({ text: 'BAT+', x: 635, y: 185, size: 34 });
   T({ text: '1', x: 710, y: 315, size: 28 });
-  T({ text: 'BAT 5S/6S Li-ion', x: 535, y: 120, size: 30 }); T({ text: '带BMS · 充电≤3A', x: 535, y: 85, size: 30 });
+  T({ text: 'BAT 5S/6S Li-ion', x: 665, y: 120, size: 30 }); T({ text: '带BMS · 充电≤3A', x: 665, y: 85, size: 30 });
   // F1（pin1=BAT+ (884,315)，pin2=VB (1486,315)）
   T({ text: 'BAT+', x: 884, y: 230, size: 28 }); T({ text: 'VB', x: 1486, y: 230, size: 28 });
   T({ text: '1', x: 820, y: 230, size: 24 });
@@ -179,9 +179,9 @@ function betaSilk(model, geo, capSilk) {
   // J10（CHG 6S IN：pin1=VA (180,650)，pin2=GND (180,850)；出线口朝左）
   T({ text: '1', x: 105, y: 560, size: 24 }); T({ text: 'VA', x: 180, y: 750, size: 28 }); T({ text: 'GND', x: 180, y: 930, size: 28 });
   T({ text: 'J10 CHG 6S IN', x: 405, y: 760, size: 30, angle: 90 });
-  T({ text: '6S 28~30V适配器', x: 450, y: 760, size: 30, angle: 90 });
+  T({ text: '6S 28~30V ≤3A', x: 450, y: 760, size: 30, angle: 90 });
   T({ text: '二选一 勿同时接', x: 495, y: 760, size: 30, angle: 90 });
-  T({ text: 'J1 24V适配器', x: 605, y: 760, size: 30, angle: 90 });
+  T({ text: 'J1 24V ≤4A', x: 605, y: 760, size: 30, angle: 90 });
   // ================= 底面（功率器件 + 两面都要有的每针网络名 / 控制件标注）
   Bt({ text: 'D_B → VSYS', x: parts.DB.at[0], y: 1470 });
   Bt({ text: 'D_A → VSYS', x: parts.DA.at[0], y: 1470 });
