@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-给 iWinder 绕线器做一个**自带屏幕的控制面板**：不拿手机也能设参数、启停、看进度。做成一个**独立的 UI 板**，像「硬件版 APP」一样工作——自带 ESP32-C3，用 WiFi 连上绕线器的 AP，走现有 TCP JSON 协议。
+给 iWinder 绕线器做一个**自带屏幕的控制面板**：不拿手机也能设参数、启停、看进度。做成一个**独立的 UI 板**，像「硬件版 APP」一样工作——自带一颗 ESP32 DevKit V1（和绕线器同款），用 WiFi 连上绕线器的 AP，走现有 TCP JSON 协议。
 
 **不做的事**：不改绕线器固件（`esp32/`）、不改手机 APP（`app/`）、不碰闭源核心和授权模块。手机 APP 和 UI 板可以同时连（绕线器 TCP 服务端允许多客户端）。
 
@@ -94,7 +94,7 @@ feature/local-ui
 |---|---|---|
 | W1 固件骨架 | PlatformIO 工程（`[env:esp32]` DevKit V1）+ LVGL 9 + ST7789 SPI 驱动 + EC11 驱动 + WiFi 客户端 + TCP JSON 协议客户端 + 屏幕框架（状态栏/列表/数值编辑）+ 2 个页面（连接、状态·控制）；`PROTOCOL.md` | `pio run -e esp32` 通过；`pio run -e sim` 通过并输出 ≥2 张截图到 `docs/local-ui/screenshots/`；协议 client host 测试通过；断线重连有测试 |
 | W2 全部页面 | 参数编辑、预设、设置、校准入口、关于；中文字库 | 每页模拟器截图；host 测试；对照 `PROTOCOL.md` 逐字段核对 |
-| W3 UI 板 PCB | `docs/pcb/ui-board/`：C3 SuperMini 座、屏幕 7/8 pin 座 + 4 孔、EC11、K1、蜂鸣器（可选）、5V 2P 端子、电源 LED | DRC 0、bodyclear、silkcheck、verify 全过；Gerber/BOM/坐标；README；两面丝印 |
+| W3 UI 板 PCB | `docs/pcb/ui-board/`：ESP32 DevKit V1 30pin 模块座（2×1×15 排母）、屏幕 7/8 pin 座 + 4 孔、EC11、K1、蜂鸣器（可选）、5V 2P 端子、电源 LED | DRC 0、bodyclear、silkcheck、verify 全过；Gerber/BOM/坐标；README；两面丝印 |
 | W4 复核 + 文档 + PR | 只读复核 W1~W3；`docs/local-ui/README.md`（装配 / 烧录 / 配对 / 使用）；主 README 加「UI 版本」一节；PR → main | 复核问题全修；PR 可合并 |
 
 W1 → W2 串行；W3 只依赖本文件第 2 节，可与 W1/W2 并行；W4 最后。
