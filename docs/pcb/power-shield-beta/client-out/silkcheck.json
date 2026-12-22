@@ -92,20 +92,13 @@
     "top": {
       "entry": "Gerber_TopSilkscreenLayer.GTO",
       "padsChecked": 96,
-      "strokesInPads": 2,
-      "ownFootprintStrokes": 4,
-      "padsWithInk": 1,
-      "pads": [
-        "D4.2"
-      ],
-      "bottomPartPadsWithInk": 1,
-      "bottomPartPads": [
-        "D4.2"
-      ],
-      "examples": [
-        "top Gerber_TopSilkscreenLayer.GTO: 丝印笔画进 D4.2(FB) 焊盘 @720,1232→720,1022",
-        "top Gerber_TopSilkscreenLayer.GTO: 丝印笔画进 D4.2(FB) 焊盘 @720,1022→340,1022"
-      ]
+      "strokesInPads": 0,
+      "ownFootprintStrokes": 0,
+      "padsWithInk": 0,
+      "pads": [],
+      "bottomPartPadsWithInk": 0,
+      "bottomPartPads": [],
+      "examples": []
     },
     "bottom": {
       "entry": "Gerber_BottomSilkscreenLayer.GBO",
@@ -119,8 +112,6 @@
       "examples": []
     }
   },
-  "ok": false,
-  "fail": [
-    "Gerber_TopSilkscreenLayer.GTO 有 2 段丝印笔画压在焊盘上（涉及 D4.2）"
-  ]
+  "ok": true,
+  "fail": []
 }
