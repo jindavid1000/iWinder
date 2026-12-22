@@ -26,6 +26,7 @@
 - 字号规则：CJK 最小 14px，12px 仅 ASCII/数字/单位（对齐 `font_cn_12/14/16/20`）；性能预算写死 §9.1（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms，W2 实测后写入本文件）；安全规则（K1 长按 1s 发 `stop`、运行中禁入设置/校准、未回零/未标定启动确认）。
 - §10 改为可勾选验收清单 + 33 张视觉稿↔W2 截图对比编号表；`docs/local-ui/mockups/` 重画并补齐为 **33 张** 720×960 PNG（01–15 含字母编号：01/01b/01c/01d、02/02b/02c、03/03b/03c/03d、04/04b、05/05b/05c/05d/05e、06/06b/06c、07/07b/07c、08/09/10/10b/11、12、13、14、15）。
 - 待办：附录 A 的 191 条新 key 需 WB 并入 `ui/firmware/src/ui/strings.h`（并入后 `gen_font.py --scan` + `check_charset.py`）；W2 页面按 §10.2 产出 `screenshots/w2-XX-*.png` 对比。
+- 2026-12-23 WB 续做：UI-SPEC §11 附录 A 的 **191 条 NEW 文案**已全部并入 `strings.h`（总 618 条 = `ui::str` 502 + `w1` 116；356 个 key 引用 100% 覆盖，NEW unused=0）；charset 1083 字重生成 12/14/16/20 四档字库并重出 `mockups/fonts-specimen.png`，`check_charset.py` PASS；`ui/firmware` 实测 `pio run -e sim` / `pio run -e esp32` SUCCESS（Flash 1,465,981 / 3,145,728 B = 46.6%，字库 12/16/20 链接合计 311,478 B ≈ 304.2 KiB，14px 未引用被 GC 0 B；strings 618 条全引用上限 14,978 B）、`pio test -e native_test` 17/17 PASS；`FONTS.md` 增加「实测」节。
 
 ## 下一步（W2 接手的接口）
 - 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。
