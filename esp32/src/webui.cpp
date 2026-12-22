@@ -100,6 +100,7 @@ font-style:normal;font-size:11px;color:#fff;text-shadow:0 1px 2px #000a}
 <div class="kv"><i>层数</i><b id="layer">0</b></div>
 </div>
 <div class="bar"><i id="posBar"></i><em id="posTxt"></em></div>
+<div id="batRow" style="display:none;margin-top:8px;font-size:13px;color:var(--dim)">电池 <b id="batTxt" style="color:var(--tx)">--</b></div>
 </div>
 
 <div class="card" id="speedCard">
@@ -319,6 +320,10 @@ const L=+$('p_traverseLeftStart').value||0,R=+$('p_traverseRightEnd').value||80;
 const p=Math.min(100,Math.max(0,(s.traverse_pos-L)/(R-L)*100));
 $('posBar').style.width=p.toFixed(1)+'%';
 $('posTxt').textContent=s.traverse_pos.toFixed(1)+' / '+(manualMode?'':'')+'mm '+(s.traverse_dir=='left'?'◀':s.traverse_dir=='right'?'▶':'·');
+const batRow=$('batRow');
+if(s.vbat!==undefined&&s.vbat!==null){batRow.style.display='';
+$('batTxt').textContent=(+s.vbat).toFixed(2)+' V'+(s.batteryPct!==undefined&&s.batteryPct!==null?(' · '+s.batteryPct+'%'):'');
+}else{batRow.style.display='none';}
 const eb=$('errbox');
 if(s.state=='error'){eb.style.display='block';$('errcode').textContent='['+s.error_code+']';
 $('errmsg').textContent=s.error_msg||'';}else eb.style.display='none';

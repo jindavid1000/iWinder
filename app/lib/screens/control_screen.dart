@@ -35,6 +35,16 @@ class ControlScreen extends StatelessWidget {
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ),
+          if (s.vbat != null || s.batteryPct != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(
+                '电池: '
+                '${s.vbat != null ? "${s.vbat!.toStringAsFixed(2)} V" : "--"}'
+                '${s.batteryPct != null ? " · ${s.batteryPct}%" : ""}',
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
           const SizedBox(height: 16),
           _MonitoringGrid(model: model),
           const SizedBox(height: 16),

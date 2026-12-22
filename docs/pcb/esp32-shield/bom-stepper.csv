@@ -9,6 +9,7 @@ J7	AS5600 磁编码器 4P 插拔端子 KF2EDGV-5.08-4P	C441356	CONN-TH_4P-P5.08_
 J9	备用 L298N 3P 插拔端子 KF2EDGV-5.08-3P	C441355	CONN-TH_3P-P5.08_KF2EDGV-5.08-3P	1	可选(步进版/舵机版)	背面(layer2)插装；1=12V 2=GND 3=PWM_IO4；两版均可不焊(DNP)
 J10	ESP32 DevKit V1 30pin 排母·左列 1x15 2.54	C54104	HDR-TH_15P-P2.54-V-F	1	通用	正面(layer1)插装；angle=180 pin1(EN)在右端 x=1700，pin15(VIN)在左端 x=300
 J11	ESP32 DevKit V1 30pin 排母·右列 1x15 2.54	C54104	HDR-TH_15P-P2.54-V-F	1	通用	正面(layer1)插装；angle=180 pin1(IO23)在右端 x=1700，pin15(3V3)在左端 x=300
+J13	电池电压检测 2P 排针 2.54 YXY-PZ2.54-1X2PIN-DIP	C56434579	HDR-TH_2P-P2.54-V-M	1	可选·电池版用	正面(layer1)插装；1=VBAT_S(接 J10.5/GPIO35，VBAT/11 最高 2.3V) 2=GND；默认不焊(DNP)，电池版才焊
 Q1	IRLB8721PBF N-MOS 30V 62A TO-220 直焊（Infineon 英飞凌）	C153222	TO-220-3_L10.0-W4.5-P2.54-L	1	通用	背面(layer2)直焊插装（v2.5 起不再用排母）；1=G 2=D 3=S（TO-220 标准脚序）；板底视角引脚左→右 G-D-S、方焊盘 1 号孔在最左，标签朝自己插、散热片朝板内；焊盘孔 ⌀1.6mm；离线库标「停产」(Extended)，下单以商城现货为准，同封装可互换：C52948633(-JSM) / C878813(IRLB8721P-VB) / C7429053(IRLB8721PBF-VB)
 D1	1N5822 续流二极管 DO-201AD	C2476	DO-201AD_BD5.3-L8.4-P12.50-D1.4-FD	1	通用	背面(layer2)插装；1=A(MOTOR_NEG) 2=K(12V)；高器件从背面插
 R_G	150Ω 1/4W ±5% 轴向电阻 CFR-25JB-52-150R	C1365790	RES-TH_BD2.4-L6.3-P10.30-D0.6	1	通用	正面(layer1)卧装；MOS 栅极串联电阻

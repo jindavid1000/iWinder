@@ -63,6 +63,25 @@
 #define ENDSTOP_DEBOUNCE_US       20000   // Endstop 去抖动 (us)
 
 //============================================================================
+//  4.3.1  电池电压检测（可选，默认关闭）
+//  硬件来源：电源 BETA 板 VBAT 经 100k/10k 分压 → VBAT_S = VBAT / 11
+//  （6S 满电 25.2V → 2.29V，在 3.3V ADC 量程内），经 ESP32 扩展板新排针
+//  J13 的信号针接到 GPIO35（ADC1_CH7，J10 第 13 针，输入专用脚），
+//  J13 另一针接 GND。BATTERY_SENSE_ENABLE=0 时不采样也不上报，
+//  对没有电池检测分压的老硬件零影响。
+//  标定：可用万用表实测 VBAT 对比上报值，微调 VBAT_DIVIDER_RATIO 或
+//  BATTERY_ADC_VREF 使读数一致。
+//============================================================================
+#define PIN_VBAT_SENSE            35      // ADC1_CH7（J13 信号针；另一针 GND）
+#define BATTERY_SENSE_ENABLE      0       // 1 = 启用电池电压采样/上报（BETA 板）
+#define BATTERY_CELLS_DEFAULT     5       // 电池串数（6S 改为 6）
+#define VBAT_DIVIDER_RATIO        11.0f   // 分压比 = (100k+10k)/10k = 11
+#define BATTERY_ADC_VREF          3.1f    // ADC 11dB 衰减满量程校准常量 (V)
+#define BATTERY_ADC_MAX           4095.0f // 12 位 ADC 满量程
+#define BATTERY_ADC_SAMPLES       16      // 每次上报前采样次数（取平均）
+#define BATTERY_SAMPLE_INTERVAL_MS 1000   // 采样/更新周期 (ms)
+
+//============================================================================
 //  4.4  料盘参数 — 拓竹 1kg 默认
 //============================================================================
 #define SPOOL_OUTER_DIAMETER          200.0f  // 料盘外径 (mm)
