@@ -17,7 +17,7 @@
 |---|---|---|
 | 2026-12-22 | 板型 id 用 `esp32doit-devkit-v1`（不是 `esp32-devkit-v1`）；`board_build.partitions = huge_app.csv` | PlatformIO espressif32@6.7.0 只有 `esp32doit-devkit-v1`（DOIT ESP32 DEVKIT V1）等于 ESP32 DevKit V1 30pin，任务书写 `esp32-devkit-v1` 无法解析；默认 1.31MB app 分区装不下 LVGL+三套中文字库（~1.35MB），4MB flash 用 huge_app(3MB) 后 Flash 43% / RAM 27.4% |
 | 2026-12-22 | 依赖 `lvgl/lvgl@^9.2` 实际解析到 **9.6.1**（`LV_COLOR_DEPTH` 改用 `LV_COLOR_FORMAT_DEFAULT RGB565`；`LV_USE_FONT_COMPRESSED 1`；`LV_MEM_SIZE 32KB`；显示缓冲 240×20 RGB565 单缓冲） | 满足 ^9.2；中文子集 4bpp RLE 必须开 FONT_COMPRESSED，否则全豆腐；无 PSRAM 按 UI-SPEC §9 控内存 |
-| 2026-12-22 | 12px 辅助位只用 ASCII（`lv_font_montserrat_12`）；中文辅助暂用 `font_cn_14`（12px 布局预留）；正文 `font_cn_16`、标题 `font_cn_20` | 协调者要求 + 现有字库只有 14/16/20；W2 补 `font_cn_12` 后替换；已把 strings.h 新文案补齐并重生成 14/16/20 字库（charset 682 字） |
+| 2026-12-22 | 正文 `font_cn_16`、标题 `font_cn_20`；12px 辅助用中文 `font_cn_12` / 纯 ASCII 用 montserrat_12 | rebase 到上游 5108901 后 WB 已提供 font_cn_12 与 1056 字 charset；`theme.h::fontSmallCn()` 指向 `lv_font_cn_12`，`check_charset.py` PASS |
 | 2026-12-22 | 协议解析/构造纯函数放 `protocol_core.*`（ArduinoJson 7），网络客户端注入 `Transport`（ESP=WiFiClient，sim=POSIX socket 或 mock） | host 单测 17 条全可跑；模拟器既支持 canned 脚本，也能 `--host` 真连 `mock_winder.py`（已验证 paused 场景 6 条 status） |
 | 2026-12-22 | 模拟器截图用 `lv_snapshot_take_to_buf(XRGB8888)` → 写 BMP → `lodepng_encode32()` 内存编码 + 自写文件（不用 `lodepng_encode32_file`） | LVGL 内置 lodepng 的文件 IO 被改成 `lv_fs`，无挂载文件系统时 fopen 失败；BMP 中间产物留 /tmp |
 | 2026-12-22 | 固件命令名以 protocol.cpp 为准：`get_params`/`set_param`/`set_params`；客户端方法仍叫 `buildGetConfig/buildSetConfig(s)` | 代码里没有 `get_config`/`set_config`（PLAN §3 写的是概称）；mock 的别名不可依赖 |

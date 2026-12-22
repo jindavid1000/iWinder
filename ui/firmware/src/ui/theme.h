@@ -31,7 +31,7 @@ struct Theme {
     static constexpr uint32_t kBorder = kDivider;
 
     static const lv_font_t *fontSmall() { return &lv_font_montserrat_12; }  // ASCII 12px
-    static const lv_font_t *fontSmallCn() { return &lv_font_cn_14; }        // 中文辅助（顶 12px）
+    static const lv_font_t *fontSmallCn() { return &lv_font_cn_12; }        // 中文辅助 12px（WB 已补 font_cn_12）
     static const lv_font_t *fontBase() { return &lv_font_cn_16; }
     static const lv_font_t *fontMed() { return &lv_font_cn_16; }
     static const lv_font_t *fontBig() { return &lv_font_cn_20; }

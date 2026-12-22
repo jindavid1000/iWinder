@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-/* 20px / 4bpp / 1038 字符子集（LVGL 9 lv_font_conv） */
+/* 20px / 4bpp / 1056 字符子集（LVGL 9 lv_font_conv） */
 extern const struct _lv_font_t lv_font_cn_20;
 
 #ifdef __cplusplus

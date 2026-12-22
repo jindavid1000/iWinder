@@ -12,7 +12,7 @@
   - 驱动：`drivers/display_st7789.*`（ST7789V2 240×320，序列参考 ino，RGB565，LVGL flush_cb，240×20 部分缓冲，背光 GPIO22）、`encoder.*` + `encoder_core.*`（EC11 四相状态机+消抖+按键短/长按，GPIO 中断）、`buzzer.*`。
   - 网络：`net/wifi_client.*`（连绕线器 AP「ESP-Winder」，断线重连状态机）、`device_discovery.*`（UDP 8888 收 `WINDER:ip:port` + 发 `DISCOVER_WINDER`）、`esp_tcp_transport.*`、`posix_transport.*`（sim 连本机 mock）、`mock_transport.*`。
   - 协议：`protocol/protocol_core.*` 纯函数解析/构造（host 可测）、`protocol/client.*`（按行收发、自动重连、报文分发）、`protocol/reconnect.*`（1s→2s→…→10s 退避）。
-  - UI：状态栏（连接图标 + 设备名 + 有才显示电池）、标题栏（20px 中文）、底部提示条（12px ASCII 两槽）、连接页（列表/手动 IP 01b/连接中 01c/失败 01d）、主页（状态胶囊/错误条/2×3 指标卡/排线块/4 动作芯片/焦点）、ValueEdit 数值编辑态（02b，逐位高亮+加速）、菜单页 + W2 TODO 占位页。**全部文案走 `src/ui/strings.h`**（新增 `namespace w1`），中文字体用 `src/ui/fonts/` 的 `font_cn_14/16/20`（默认 16、标题 20、中文辅助 14 顶 12；12px 辅助只用 ASCII 的 montserrat_12）。补了 9 个字（扫/拒/择/描/菜/被/留/读/钩）进 `charset.txt` 并重生成 14/16/20 三个字库（682 字符）。打卡补丁：`LV_USE_FONT_COMPRESSED 1`（否则中文全是方框）。
+  - UI：状态栏（连接图标 + 设备名 + 有才显示电池）、标题栏（20px 中文）、底部提示条（12px ASCII 两槽）、连接页（列表/手动 IP 01b/连接中 01c/失败 01d）、主页（状态胶囊/错误条/2×3 指标卡/排线块/4 动作芯片/焦点）、ValueEdit 数值编辑态（02b，逐位高亮+加速）、菜单页 + W2 TODO 占位页。**全部文案走 `src/ui/strings.h`**（新增 `namespace w1`），中文字体用 `src/ui/fonts/` 的 4 档 `font_cn_12/14/16/20`（正文 16、标题 20、中文辅助 12；12px 纯 ASCII 仍可用 montserrat_12）。rebase 到最新上游后已合并 WB 的 1056 字 charset + 补充字体（缺字补了扫/拒/择/描/菜/被/留/读/钩等），`check_charset.py` **PASS**。打卡补丁：`LV_USE_FONT_COMPRESSED 1`（否则中文全是方框）。
   - 钩子（`src/ui/ui_hooks.h`）：`ui_set_variant`、`ui_on_battery`、`ui_sleep_policy`、`ui_wifi_wizard`；K1 长按全局急停（任何页面/编辑态优先，发 stop 回主页 Toast「已急停」）；10s 无操作回主页；60s 无操作休眠（ESP 拉低背光 + 黑帧，任意键唤醒）。
   - 模拟器：`--snapshot DIR` 出 6 张图；`--bench` 输出三个性能数；`--host 127.0.0.1 --port 8080 [--auto-connect --run-ms N --headless]` 用 POSIX TCP 连 `ui/tools/mock_winder.py`（已实测：`--scenario paused --port 18080` 收到 6 条 status，state=paused speed=60）；SDL 窗口交互密钥见 README。
   - 截图（`docs/local-ui/screenshots/`，与 mockups 编号对应）：`w1-01-connect.png`、`w1-01b-connect-manual.png`、`w1-01c-connect-connecting.png`、`w1-01d-connect-fail.png`、`w1-02-home.png`、`w1-02b-home-editing.png`（共 6 张，240×320）。
@@ -23,7 +23,7 @@
 - 复用：`ui::ValueEditView`（`src/ui/value_edit.*`，逐位高亮/加速/onCommit/onCancel）、`ui::NumericEditor`（`numeric_edit_core.*` 纯逻辑）、`ui::ListView`（32px 行、选中反色、右侧值/单位，支持 danger/right_cn）、`ui::str::*`（strings.h；新增文案先加 constants 再跑 `python3 ui/firmware/tools/gen_font.py --scan` + `gen_font.py`）。
 - 协议：`proto::Client` 已封装全部命令与回调：`onStatus/onResponse/onError/onParams/onPresetList/onWifiStatus/onLicense/onLinkChanged/onLinkState`；`parseParams` 兼容字符串化 params 与对象；`sendGetConfig/sendSetConfig/sendSetConfigs` 构造的是 `get_params/set_param/set_params`。所有纯解析/构造在 `protocol_core.*`。
 - 奠定钩子：`ui_set_variant(driveMode, traverseDrive)`（W2 据其控舵机/步进页可见；主页手动模式已隐藏速度卡）、`ui_on_battery(vbat, pct)`（`vbat<0 && pct<0` 隐藏电池）、`ui_sleep_policy(idleMs)`、`ui_wifi_wizard()`。主页状态/焦点逻辑在 `PageControl`：`setVariant/onBattery/setLimits/focusDelta/activate`。
-- 字库：W2 补 `font_cn_12`（`python3 ui/firmware/tools/gen_font.py --sizes 12,16,20`，同一 charset），并把当前 14px 中文辅助替换为 12px；之后 UI 12px 可放中文（现在 12px 辅助位只允许 ASCII）。
+- 字库：WB 已补 `font_cn_12`（含 14/16/20，charset 1056 字，`check_charset.py` PASS）；`theme.h` 的 `fontSmallCn()` 已切到 `lv_font_cn_12`。新增文案加到 `strings.h` 后跑 `python3 ui/firmware/tools/gen_font.py --scan` 并 `check_charset.py` 验证。
 - 接口约定：`proto::Client` 连接成功由 `UiApp` 固定发 `get_status/get_params/list_presets`；W2 页面收到 `onParams` 后覆盖本地配置（不要用 APP 默认值覆盖设备配置，见 UI-SPEC 踩坑）。
 
 ## 坑 / 注意

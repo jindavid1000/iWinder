@@ -21,7 +21,7 @@ ui/firmware/
 │   ├── platform/sim_hal.*   LVGL 显示 + SDL 键盘 + 截图（BMP→lodepng PNG）
 │   └── ui/                  theme, status_bar, list_view, value_edit(+core), page_connect,
 │                            page_control, page_todo, ui_app, ui_hooks.h,
-│                            fonts/（font_cn_14/16/20）, strings.h（全部文案）
+│                            fonts/（font_cn_12/14/16/20）, strings.h（全部文案）
 ├── tools/                   gen_font.py, charset.txt（WB 产出，已补 6+3 个 W1 新字）
 └── test/test_core/          Unity host 单测（17 条）
 ```
@@ -129,13 +129,12 @@ UI 固件默认连它，配置在 `src/ui_config.h`：
   `onStatus / onResponse / onError / onParams / onPresetList / onWifiStatus / onLicense / onLinkChanged / onLinkState`。
   回调式，不轮询；`parseParams` 同时兼容字符串化 params 与对象。
 - `ui::str::*`（`src/ui/strings.h`）：全部页面文案；W2 新增文案请加到 strings.h 后跑
-  `python3 ui/firmware/tools/gen_font.py --scan` + `gen_font.py` 重生成字库。
+  `python3 ui/firmware/tools/gen_font.py --scan` 重生成字库并用 `check_charset.py` 校验。
 - `docs/local-ui/CONFIG-KEYS.md`：56 个配置键范围/默认/分组；`proto::allConfigKeys()` 已对齐。
 
 ## 已知限制 / 坑
 
-- 字库只有 14/16/20px；规格要求 12px 中文辅助档 → W2 用 `gen_font.py --sizes 12,16,20` 补 `font_cn_12`。
-  当前 12px 辅助位只放 ASCII（`lv_font_montserrat_12`），中文辅助暂用 `font_cn_14`。
+- 字库 12/14/16/20 四档已齐（charset 1056 字）；改文案后跑 `python3 ui/firmware/tools/gen_font.py --scan` + `python3 ui/firmware/tools/check_charset.py`。
 - 12px/14px 字体与 244px 内容区高度紧：主页页脚（目标速度/默认速度）按规格「空间不够省略」隐藏；
   错误条出现时内容会更挤，W2 可再压缩。
 - UDP 8888 发现只在 ESP32 上跑（WiFiUDP）；模拟器用 `--host` 直连或脚本注入设备。
