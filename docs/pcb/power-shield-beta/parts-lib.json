@@ -1,0 +1,389 @@
+{
+  "_about": [
+    "本板用的立创商城 / 嘉立创 EDA 专业版系统库标准件（design.json 的 parts 用 \"ic\" + \"lcsc\" 引用，客户端 4.1.128 解析并实例化官方符号和封装）。",
+    "选取口径（2026-12-20，客户端离线系统库 lib_Device.search / getByLcscIds 查得）：带 3D 模型、直插、同一系列；厂商字段按库记录原文填写（2026-12-20 已用 getByLcscIds 重新核对，端子厂商为 DORABO(地博电气)，旧记录 DEBO(得波) 有误已更正）。",
+    "v3.3（2026-12-20，重开）：J3 总线 5P → 6P，料号从 DB2EV-5.08-5P-GN（C395763）换成 KF2EDGV-5.08-6P（KEFA 科发，C441358，与 esp32-shield 的 J1/J2 同料号、同一插头 KF2EDGK-5.08-6P）；新增 3.3V 备用端子 J7 = KF2EDGV-5.08-2P（C441354，与 esp32-shield 的 J3 同料号）。J2/J4/J5/J6 沿用 DB2EV-5.08-2P-GN（C395733）——所以本板 2P 端子有两种系列（插头不同：DORABO DB2EV 用 DB2EK 系列，KEFA KF2EDGV 用 KF2EDGK 系列），见 TERM_2P.note。",
+    "v3.1（2026-12-20）：24V 输入 J1 由 5.08 端子改成 DC 5.5×2.5 母座。母座选型口径：内径 2.5mm、弯插（开口在端面，才能朝板右边外）、额定 ≥24V、带官方符号 + 封装 + 3D，并且**库封装孔距与厂商图纸逐个核对**——",
+    "  立创系统库的 DC-005 系列封装大多是「通用 6.0mm 针距」画法，和具体料号的图纸并不一致（例：C381115 XKB DC-005-5A-2.5 库封装针距 6.0mm，2025-04 A1 图纸是 10.6mm；C319098 DC-005-2.5A-2.5 库 6.0mm vs 图纸 7.1mm；C223903 / C5353839 / C7428654 / C18357600 / C720558 也都对不上），这些不采用。",
+    "  核对一致的只有：C2689704 XKB DC-005I-5A-2.5（弯插 5A/24V，库 6.6 / 3.55 / 5.0mm = 图纸 X-DC-005I-5A-2.5 A1，本板采用）、C22459639 HanElectricity DC-005-2.5（弯插 3A/20V，额定电压低于 24V，未采用）、C53133508 / C52125074（直立式，开口朝上，不符合「开口朝板右边外」，未采用）。",
+    "客户端离线库不提供实时库存，扩展库件库存以下单时立创商城页面为准（C2689704 在 2026-12-20 查得现货 171 只、单价约 $1.09；DC 母座在立创全是 Extended Part，没有 Basic）。",
+    "v3 帽板没有安装孔（帽子靠 8 个 1×4 排母固定在模块排针上；顶面被端子和必写的丝印占满，放不下 Ø3.2 孔），不再需要安装孔封装。"
+  ],
+  "client": "嘉立创EDA(专业版) 4.1.128",
+  "parts": {
+    "HDR_1X4": {
+      "use": "H1~H8 模块输出排母 1×4 2.54（4 组 × V+/GND 各一列），v3 起在底面（layer 2），扣在模块右边缘的排针上",
+      "ic": "HDR-F_2.54_1x4P",
+      "lcsc": "C2718488",
+      "symbol": "2.54-1*4P母",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "model3d": "有（HDR-TH_4P-P2.54-V-F）",
+      "class": "系统库标准件（库记录未标注扩展库）",
+      "manufacturer": "系统库 2.54-1*4P母（库记录未标注厂商）",
+      "note": "C2718488 为 1×4 直插排母，带 3D 模型；8 个 1×4 正好对插模块 4 组 2×4 排针。曾考虑用 C124378(1×4 针, Ckmtw) 拼，本设计需要母座故选 C2718488。"
+    },
+    "TERM_2P": {
+      "use": "J2/J4/J5/J6 5.08 插拔式螺丝端子 2P（v3 起在顶面内列竖排，出线口朝左；v3.3 起内列另有 J7 = KF2EDGV 2P）",
+      "ic": "DB2EV-5.08-2P-GN",
+      "lcsc": "C395733",
+      "symbol": "DB2EV-5.08-2P",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "model3d": "有",
+      "class": "Extended Part（扩展库）",
+      "manufacturer": "DORABO(地博电气) DB2EV-5.08-2P-GN 绿色直插插拔式接线端子",
+      "note": "与 v3.2 的 J3（DB2EV-5.08-5P）同系列；厂商字段 2026-12-20 按库记录更正为 DORABO(地博电气)。封装丝印的两个进线半圆在本地 +y 一侧，出线口按此判断（README 人工项）。v3.3：库封装丝印外框 11.56×8.5mm 比厂商图纸本体（N×5.08 × 7.80，深 3.90/3.90）大，post.js 把工程里这份封装的外框丝印改成图纸本体（post-lib.fitFootprintOutline），焊盘 / 孔 / 3D 不动；图纸张 C395733 datasheet（DB2EV-5.08-XXP-C，2025-07-10）。注意 J7 是 KEFA KF2EDGV-5.08-2P（TERM_2P_K），与本组不同系列、插头不同。"
+    },
+    "DC_JACK": {
+      "use": "J1 24V 输入 DC 电源母座 5.5×2.5mm（适配器输入），v3.1 起在顶面（layer 1）外列下方；v3.2 起 angle=180，插口朝板右边外（v3.1 的 angle=0 让插口朝板左）",
+      "ic": "DC-005I-5A-2.5",
+      "lcsc": "C2689704",
+      "symbol": "DC-005I-5A-2.5",
+      "footprint": "DC-IN-TH_DC-005I-5A-2.5",
+      "footprintUuid": "a424aa3d53a441bcb1f132a0304003ff",
+      "model3d": "有（DC-IN-TH_DC-005I-5A-2.5，uuid 41ec1058c9fc473cad9cddf1af618ebf）",
+      "class": "Extended Part（扩展库）",
+      "manufacturer": "XKB Connection（星坤）DC-005I-5A-2.5，弯插 DC 电源插座，触点内径 2.5mm，额定 5A / 24V，本体 15.2 × 9.0 × 11.0mm",
+      "note": [
+        "针序（厂商图纸 X-DC-005I-5A-2.5 A1 的电路图）：1 = 中心针（插头尖端），2 = 套筒（外壳），3 = 开关脚——未插插头时 3 与 2 闭合，插入后断开。所以 3 接 GND（与 2 同网）两种状态都安全，不悬空、不产生 ERC 错；**不能把 3 接到与 2 不同的网络**。",
+        "库封装孔距核对：三个 1.0×3.2mm 长孔，1↔2 = 6.6mm，3 在 2 右侧 3.55mm、下方 5.0mm（封装坐标 1 (3.30, 2.50) / 2 (−3.30, 2.50) / 3 (0.25, −2.50) mm），与图纸 PCB LAYOUT（7.90 / 11.45 / 14.50）一致；库 3D 模型同名。",
+        "插口方向（v3.2 核定）：库封装本地 -x 是插口、+x 是背面——库 3D 模型导出 OBJ 后沿轴线打射线，-x 面 ⌀5.85 腔体深 10mm、中心触点缩进 2mm，+x 面 0.28~0.85mm 就是实心；图纸 PCB LAYOUT 中心针 1 号脚离 +x 端 0.70mm、焊脚全在 body 后部。v3.1 把丝印 +x 侧的缺口当成开口、angle=0 放反了，v3.2 改 angle=180（module-geometry.json jack.openSide=-1）。库封装丝印在 +x 侧（背面）的缺口和 -x 侧（插口端）的整条线容易读反，post.js 的 orientFootprintSilk 在工程里把它改清楚（插口端按插孔矩形留缺口、背面补齐）；压到自身焊盘外接矩形的几段由 trimFootprintSilk 裁短，焊盘 / 孔一律不动。",
+        "库存：2026-12-20 立创商城现货 171 只（DC 母座没有 Basic 件）；其它 5.5×2.5 弯插 24V 件（C381115 / C319098 / C2880547 / C223903 …）的库封装孔距都与图纸不符，不能直接替换到本板。"
+      ]
+    },
+    "TERM_2P_K": {
+      "use": "J7 3.3V 备用端子 2P（v3.3 新增，顶面内列，出线口朝左，1 = 3V3 2 = GND）",
+      "ic": "KF2EDGV-5.08-2P",
+      "lcsc": "C441354",
+      "symbol": "KF2EDGV-5.08-2P",
+      "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+      "model3d": "有",
+      "class": "Extended Part（扩展库）",
+      "manufacturer": "KEFA(科发) KF2EDGV-5.08-2P 插拔式接线端子",
+      "note": "与 esp32-shield 的 J3 同料号，插头 KF2EDGK-5.08-2P。厂商图纸 KF2EDGV-5.08 Rev A（2021-03-15）：本体 P×5.08 × 8.40 mm，针列距进线侧 3.85 / 背面 4.55，300V/10A；库封装丝印外框与图纸一致。"
+    },
+    "TERM_6P": {
+      "use": "J3 →ESP32 扩展板 J1 的电源总线 6P（v3.3 起由 5P 改 6P，顶面外列，出线口朝右）：1 = 24V 2 = 12V 3 = 5V 4 = ADJ 5 = 3V3 6 = GND",
+      "ic": "KF2EDGV-5.08-6P",
+      "lcsc": "C441358",
+      "symbol": "KF2EDGV-5.08-6P",
+      "footprint": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+      "model3d": "有",
+      "class": "Extended Part（扩展库）",
+      "manufacturer": "KEFA(科发) KF2EDGV-5.08-6P 插拔式接线端子",
+      "note": "与 esp32-shield 的 J1/J2 同料号，插头 KF2EDGK-5.08-6P；针序两块板一致（1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND）。厂商图纸同 TERM_2P_K（本体 30.48 × 8.40 mm）。v3.2 的 DB2EV-5.08 没有 6P 料号可选，所以换成 KF2EDGV。"
+    }
+  },
+  "beta": {
+    "_about": [
+      "POWER-SHIELD BETA（2026-12-22）新增的电池管理 / 充电器件。全部在客户端 4.1.128 离线系统库里按 LCSC 查到，带官方符号 + 封装 + 3D（lib_Device.searchByProperties → lib_Symbol/lib_Footprint.getGeometry，见 t/ 过程文件）；库存 / 价格以下单时立创商城页面为准。",
+      "引脚号 / 极性按库符号的引脚名（parts[].pinoutSource 记录）；装配面：J8 / F1 / SW1 / RV1 / RV2 / LED1 / LED2 / J9 在顶面（用户操作），其余全部在底面（parts[].side）。",
+      "底面件的镜像：客户端对底层封装先按 y 镜像再旋转；TO-220 的 MBR1045-220 / MBR2045-220 是共阴对（1 = A、3 = A、2 = K），镜像只会把两只阳极对调，网络不变；LM358NG / XL4015E1 / MMBT3904 的焊盘镜像后位置由 layout.js 按同一规则算，本地 DRC 用 post-lib.js withMirroredBottoms 生成的镜像副本跑（见 README）。"
+    ],
+    "parts": {
+      "XL4015": {
+        "use": "U1 充电器降压 CC/CV（XLSEMI 芯龙 XL4015E1，TO-263-5，5A，Vin 8~36V，180kHz）",
+        "ic": "XL4015E1",
+        "lcsc": "C51661",
+        "symbol": "XL4015E1",
+        "footprint": "TO-263-5_L10.2-W8.9-P1.70-TL",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "XLSEMI(芯龙)",
+        "pins": {
+          "1": "GND",
+          "2": "FB",
+          "3": "SW",
+          "4": "VC（库符号名；XL4015 典型应用不接，本板留空 NC）",
+          "5": "VIN",
+          "6": "SW（散热片）"
+        },
+        "note": "封装焊盘：5/4/2/3/1 号脚排在封装本地 x = −5.01mm（y = −3.40 / −1.70 / +1.70 / 0 / +3.40），6 号为大焊盘 +8.13 × 10.92mm 在 +5.01mm；本体 15.7 × 10.9mm。"
+      },
+      "L_47UH": {
+        "use": "L1 储能电感（Bourns SRP1265A-470M，47µH ±20%，额定 6.5A / 饱和 9.5A，DCR 15.6mΩ，12.6 × 12.5 × 6.5mm 贴片）",
+        "ic": "SRP1265A-470M",
+        "lcsc": "C840530",
+        "symbol": "SRP1265A-470M",
+        "footprint": "IND-SMD_L12.6-W12.5-SRP1265A-220M",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "BOURNS(伯恩斯)",
+        "note": "规格 47~68µH ≥5A：离线库里 68µH 的插件 ⌀13 档（KEMET SBC8-680-322 C3350168 ⌀15 3.2A/4.3A）电流不够，选 47µH 的 12.6mm 方形贴片（6.5A）。"
+      },
+      "D_MBR1045": {
+        "use": "D1 续流肖特基（XL4015 SW 对地）",
+        "ic": "MBR1045-220",
+        "lcsc": "C272413",
+        "symbol": "MBR1045-220",
+        "footprint": "TO-220-3_L10.0-W4.5-P2.54-T",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "吉林华微",
+        "pins": {
+          "1": "A",
+          "2": "K",
+          "3": "A"
+        },
+        "note": "共阴极对（每臂 5A，Vf 520mV@5A），1 / 3 两只阳极在板上并在一起当单管用（10A）。"
+      },
+      "D_MBR2045": {
+        "use": "DA（VA → VSYS）/ DB（VB → VSYS）电源选择肖特基",
+        "ic": "MBR2045-220",
+        "lcsc": "C272442",
+        "symbol": "MBR2045-220",
+        "footprint": "TO-220-3_L10.0-W4.5-P2.54-T",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "吉林华微",
+        "pins": {
+          "1": "A",
+          "2": "K",
+          "3": "A"
+        },
+        "note": "20A / 45V 共阴极对，Vf 550mV@10A；两臂并联、系统峰值 4A 时每臂 2A，压降约 0.4V（约 1.6W），各留 10 × 10mm 小散热片位。"
+      },
+      "FUSE_HOLDER": {
+        "use": "F1 5 × 20mm 保险丝管座（通孔，针距 15.3mm，本体 20.26 × 9.46mm），配 5A 快断",
+        "ic": "5*20保险丝座BF013",
+        "lcsc": "C9900020280",
+        "symbol": "5*20保险丝座BF013",
+        "footprint": "FUSE-TH_BF013",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "库记录未标注厂商（立创扩展库）"
+      },
+      "SW_SS12D00": {
+        "use": "SW1 5S/6S 拨动开关（SS-12D00-G3，3 脚，脚距 2.5mm，2 脚为公共端）",
+        "ic": "SS-12D00-G3",
+        "lcsc": "C22355741",
+        "symbol": "SS-12D00-G3",
+        "footprint": "SW-TH_3P-L8.8-W3.9-P2.50_SS12D00G3",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "SOFNG(硕方)",
+        "note": "SS12D00 是 1 位 2 掷（无中间断开位）；库封装外框 y 方向 −1.94 ~ +6.22mm 含拨杆投影，bodyclear 按它算。"
+      },
+      "POT_3296W_10K": {
+        "use": "RV1（CV 微调）/ RV2（CC 设定）3296W 10k 多圈电位器（1 = CCW 端，2 = 滑臂，3 = CW 端）",
+        "ic": "3296W-1-103",
+        "lcsc": "C56237",
+        "symbol": "3296W-1-103_C56237",
+        "footprint": "RES-ADJ-TH_3296W",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "库记录未标注厂商"
+      },
+      "LED_RED": {
+        "use": "LED1 红 = CC（正在充电），3mm",
+        "ic": "WP710A10SRD/D",
+        "lcsc": "C6604512",
+        "symbol": "WP710A10SRD/D",
+        "footprint": "LED-TH_BD3.0-P2.54-FD",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "Kingbright(今台)",
+        "pins": {
+          "1": "A",
+          "2": "K"
+        },
+        "note": "Vf 1.85V @ 20mA，640nm"
+      },
+      "LED_GREEN": {
+        "use": "LED2 绿 = CV（恒压段，接近充满），3mm",
+        "ic": "WP710A10GT",
+        "lcsc": "C5831624",
+        "symbol": "WP710A10GT",
+        "footprint": "LED-TH_BD3.0-P2.54-FD",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "Kingbright(今台)",
+        "pins": {
+          "1": "A",
+          "2": "K"
+        },
+        "note": "Vf 2.2V @ 20mA，568nm"
+      },
+      "LM358": {
+        "use": "U2 LM358NG 双运放 DIP-8（A = 输出电流采样 ×10，B = 电流环误差放大 / 比较器）",
+        "ic": "LM358NG",
+        "lcsc": "C7552",
+        "symbol": "LM358NG_C7552",
+        "footprint": "DIP-8_L10.1-W6.3-P2.54-LS7.6-BL",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "库记录未标注厂商",
+        "pins": {
+          "1": "1OUT",
+          "2": "1IN−",
+          "3": "1IN+",
+          "4": "GND",
+          "5": "2IN+",
+          "6": "2IN−",
+          "7": "2OUT",
+          "8": "VCC+"
+        }
+      },
+      "TL431": {
+        "use": "U3 TL431AILPRMG 2.5V 基准（TO-92：1 = CATHODE，2 = ANODE，3 = REF，REF 与阴极短接）",
+        "ic": "TL431AILPRMG",
+        "lcsc": "C905426",
+        "symbol": "TL431AILPRMG",
+        "footprint": "TO-92-3_L4.8-W3.7-P2.54-L",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "onsemi(安森美)",
+        "pins": {
+          "1": "CATHODE",
+          "2": "ANODE",
+          "3": "REF"
+        }
+      },
+      "D_1N4148": {
+        "use": "D4 1N4148 电流环二极管 OR 到 FB（阳极 = LM358 2OUT，阴极 = FB）",
+        "ic": "1N4148",
+        "lcsc": "C7437620",
+        "symbol": "1N4148_C7437620",
+        "footprint": "DO-35_BD2.2-L4.0-D0.50_1N4148",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "XCH(旭昌辉)",
+        "pins": {
+          "1": "A",
+          "2": "C"
+        }
+      },
+      "R_0R05_3W": {
+        "use": "R4 输出回流采样电阻 0.05Ω 3W 2512（JER2512J3R050，±5%，50ppm/℃）",
+        "ic": "JER2512J3R050",
+        "lcsc": "C53120961",
+        "symbol": "JER2512J3R050",
+        "footprint": "R2512",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "JIERR(捷而瑞)"
+      },
+      "NPN_3904": {
+        "use": "Q1 / Q2 MMBT3904 NPN（SOT-23：1 = B，2 = E，3 = C）。LM358 2OUT 在限流时是线性区（≈1.25V + 1N4148 压降 ≈ 1.8V，不是满幅），直接带不动 LED：Q1 在 CC 时导通点亮红 LED，Q1 集电极经 R17 上拉、R16 驱动 Q2，CV 时 Q2 导通点亮绿 LED。",
+        "ic": "MMBT3904-13-01-F",
+        "lcsc": "C526674",
+        "symbol": "MMBT3904-13-01-F",
+        "footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "DIODES(美台)",
+        "pins": {
+          "1": "B",
+          "2": "E",
+          "3": "C"
+        }
+      },
+      "C_100N": {
+        "use": "C2 / C4（充电器输入 / 输出高频去耦）/ C5（LM358 供电去耦）/ C7（CC 设定滤波）/ C6（VBAT_S 滤波，可选）100nF 50V X7R 0805（与 esp32-shield 同料号）",
+        "ic": "CC0805KRX7R9BB104",
+        "lcsc": "C49678",
+        "symbol": "CC0805KRX7R9BB104",
+        "footprint": "C0805",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "YAGEO(国巨)"
+      },
+      "C_E100_50": {
+        "use": "C1 充电器输入电解 100µF / 50V（Econd 米朗，⌀8 × 12，脚距 3.5mm，1 脚为正）",
+        "ic": "100UF50VF120GF",
+        "lcsc": "C46867072",
+        "symbol": "100UF50VF120GF",
+        "footprint": "CAP-TH_BD8.0-P3.50-D0.5-FD",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "Econd(米朗电子)",
+        "note": "与 esp32-shield 的 C2 同料号；ESR 170mΩ，纹波 550mA@100kHz。"
+      },
+      "C_E220_35": {
+        "use": "C3 充电器输出电解 220µF / 35V（KNSCHA 科尼盛 KNH，⌀6.3 × 14.9，脚距 2.5mm，低 ESR，1 脚为正）",
+        "ic": "KNH2220UF35V149EC0020",
+        "lcsc": "C2944314",
+        "symbol": "KNH2220UF35V149EC0020",
+        "footprint": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "KNSCHA(科尼盛)",
+        "note": "与 esp32-shield 的 C6 同料号。"
+      },
+      "R0805": {
+        "100": {
+          "lcsc": "C105577",
+          "ic": "RC0805FR-07100RL",
+          "use": "R11（LM358 供电串联 100Ω）"
+        },
+        "_about": "0805 贴片电阻（底面控制件，1/4W 以内），YAGEO RC0805FR-07 系列 1%（100k / 47k 为 UNI-ROYAL 0805W8F 系列 1%，Basic）；键 = 阻值。每个键：use / lcsc / ic。全部带 3D。",
+        "10k": {
+          "lcsc": "C84376",
+          "ic": "RC0805FR-0710KL",
+          "use": "R1（CV 分压下臂）/ R15（VBAT_S 分压下臂，可选）"
+        },
+        "154k": {
+          "lcsc": "C137591",
+          "ic": "RC0805FR-07154KL",
+          "use": "R2（5S 档 CV 上臂）"
+        },
+        "187k": {
+          "lcsc": "C137584",
+          "ic": "RC0805FR-07187KL",
+          "use": "R3（6S 档 CV 上臂）"
+        },
+        "18k": {
+          "lcsc": "C114522",
+          "ic": "RC0805FR-0718KL",
+          "use": "R5（采样放大器反馈，×10）"
+        },
+        "2k": {
+          "lcsc": "C114572",
+          "ic": "RC0805FR-072KL",
+          "use": "R6（采样放大器增益电阻，×10）"
+        },
+        "1k": {
+          "lcsc": "C95781",
+          "ic": "RC0805FR-071KL",
+          "use": "R7（采样输入串联）"
+        },
+        "4.7k": {
+          "lcsc": "C60816",
+          "ic": "RC0805FR-074K7L",
+          "use": "R8（TL431 偏置，VA → 2.5V）"
+        },
+        "7.5k": {
+          "lcsc": "C114547",
+          "ic": "RC0805FR-077K5L",
+          "use": "R9（CC 设定上限 3.0A）"
+        },
+        "1.1k": {
+          "lcsc": "C185294",
+          "ic": "RC0805FR-071K1L",
+          "use": "R10（CC 设定下限 0.3A）"
+        },
+        "2.2k": {
+          "lcsc": "C114561",
+          "ic": "RC0805FR-072K2L",
+          "use": "R12（LED1 红限流）/ R13（LED2 绿限流）/ R14（Q1 基极）/ R17（Q1 集电极上拉）"
+        },
+        "100k": {
+          "lcsc": "C149504",
+          "ic": "0805W8F1003T5E",
+          "use": "R18（VBAT_S 分压上臂，可选）",
+          "note": "UNI-ROYAL 厚声 0805W8F1003T5E（Basic Part）"
+        },
+        "47k": {
+          "lcsc": "C17713",
+          "ic": "0805W8F4702T5E",
+          "use": "R16（Q2 基极）",
+          "note": "UNI-ROYAL 厚声（Basic Part）"
+        }
+      }
+    }
+  },
+  "removed": {
+    "CAP_100N": "C254067（100nF 50V）库记录标注「停产」，可选去耦电容 C1~C4 已整体删除，BOM 不再出现该料号。",
+    "J1_TERM_2P": "v3.1 起J1 不再用 DB2EV-5.08-2P-GN 端子（C395733 仍用于 J2/J4/J5/J6）。",
+    "TERM_5P": "v3.3 起 J3 不再用 DB2EV-5.08-5P-GN（C395763）：总线加 ADJ 后要 6P，改用 KF2EDGV-5.08-6P（C441358）。"
+  }
+}
