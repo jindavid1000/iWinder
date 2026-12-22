@@ -278,7 +278,7 @@
         }
       },
       "C_100N": {
-        "use": "C2 / C4（充电器输入 / 输出高频去耦）/ C5（LM358 供电去耦）/ C7（CC 设定滤波）/ C6（VBAT_S 滤波，可选）100nF 50V X7R 0805（与 esp32-shield 同料号）",
+        "use": "C2/C4（充电器去耦）/ C5（5V 去耦）/ C7 旧值 / C9（U2B 积分补偿 100nF，与 R20 100k 串联，零点 15.9Hz）/ C6（VBAT_S 可选）100nF 50V 0805",
         "ic": "CC0805KRX7R9BB104",
         "lcsc": "C49678",
         "symbol": "CC0805KRX7R9BB104",
@@ -319,7 +319,7 @@
         "10k": {
           "lcsc": "C84376",
           "ic": "RC0805FR-0710KL",
-          "use": "R1（CV 分压下臂）/ R14（Q1 基极，CC_OUT → 10k）/ R15（VBAT_S 分压下臂，可选）/ R19（CC_OUT → D4 限流 10k）"
+          "use": "R1（CV 分压下臂）/ R14（Q1 基极 10k）/ R15（VBAT_S 下臂可选）/ R19（CC_OUT→D4 10k）/ R22（CV_SEL↔FB fail-safe 10k，与 RV1 并联）"
         },
         "154k": {
           "lcsc": "C137591",
@@ -364,12 +364,12 @@
         "2.2k": {
           "lcsc": "C114561",
           "ic": "RC0805FR-072K2L",
-          "use": "R8（TL431 偏置，V5 → 2.5V，约 1.1mA）/ R12（LED1 红限流）/ R17（LED_K 上拉 / LED2 绿阳极拉高）"
+          "use": "R12（红 LED 限流 2.2k，≈1.4mA）/ R17（绿 LED 限流 2.2k，≈1.2mA）"
         },
         "100k": {
           "lcsc": "C149504",
           "ic": "0805W8F1003T5E",
-          "use": "R18（VBAT_S 分压上臂，可选）",
+          "use": "R16（Q2 基极 100k，从 LED_R_K）/ R18（VBAT_S 上臂可选）/ R20（U2B 积分补偿 100k）",
           "note": "UNI-ROYAL 厚声 0805W8F1003T5E（Basic Part）"
         },
         "47k": {
@@ -377,6 +377,11 @@
           "ic": "0805W8F4702T5E",
           "use": "R16（Q2 基极）",
           "note": "UNI-ROYAL 厚声（Basic Part）"
+        },
+        "1M": {
+          "lcsc": "C107700",
+          "ic": "RC0805FR-071ML",
+          "use": "R21（CC_SET 对地 1M 下拉，fail-safe；CC 上限约 2.97A）"
         }
       },
       "LDO_5V": {
@@ -466,6 +471,17 @@
         "class": "Basic Part（基础库）",
         "manufacturer": "TORCH(火炬)",
         "note": "0603 10nF 50V X7R（放顶层，避免与底面 0805 共封装文档）"
+      },
+      "C_22U_35": {
+        "use": "C13 VB 侧 bulk 电容（D6 阴极之后、电池侧；无电池校准/BMS 断开时稳定 VB）",
+        "ic": "CC1206MKX5R8BB226",
+        "lcsc": "C723460",
+        "symbol": "CC1206MKX5R8BB226",
+        "footprint": "C1206",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "YAGEO(国巨)",
+        "note": "1206 22µF 35V X5R；25V 直流偏压下有效容量会下降，属辅助 bulk（主要储能仍是电池/C3）"
       }
     }
   },

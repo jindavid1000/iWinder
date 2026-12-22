@@ -65,7 +65,7 @@ for (const ref of L.TERM_ORDER) {
   });
 }
 // ---------------------------------------------------------------- 电路：电池管理区（beta.js 电路表 → design parts）
-const VAL_TEXT = { '10k': '10kΩ 1% 0805', '154k': '154kΩ 1% 0805', '187k': '187kΩ 1% 0805', '18k': '18kΩ 1% 0805', '2k': '2kΩ 1% 0805', '1k': '1kΩ 1% 0805', '4.7k': '4.7kΩ 1% 0805', '7.5k': '7.5kΩ 1% 0805', '1.1k': '1.1kΩ 1% 0805', '100': '100Ω 1% 0805', '2.2k': '2.2kΩ 1% 0805', '100k': '100kΩ 1% 0805', '47k': '47kΩ 1% 0805' };
+const VAL_TEXT = { '10k': '10kΩ 1% 0805', '154k': '154kΩ 1% 0805', '187k': '187kΩ 1% 0805', '18k': '18kΩ 1% 0805', '2k': '2kΩ 1% 0805', '1k': '1kΩ 1% 0805', '4.7k': '4.7kΩ 1% 0805', '7.5k': '7.5kΩ 1% 0805', '1.1k': '1.1kΩ 1% 0805', '100': '100Ω 1% 0805', '2.2k': '2.2kΩ 1% 0805', '1M': '1MΩ 1% 0805', '100k': '100kΩ 1% 0805', '47k': '47kΩ 1% 0805' };
 for (const ref of B.BETA_ORDER) {
   const def = B.BETA_PARTS[ref];
   const lib = B.libOf(ref, PL);
@@ -86,7 +86,7 @@ const SCH = Object.assign(
     const row = (y, ids, x0, step) => { const o = {}; let x = x0; for (const id of ids) { o[id] = [x, y, 0]; x += (step && step[id]) || (step && step.$) || 110; } return o; };
     return Object.assign({},
       row(900, ['J8', 'F1', 'DA', 'DB', 'R4', 'D7'], 200),
-      row(720, ['U1', 'L1', 'D1', 'C1', 'C12', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'C11', 'D6'], 220, { U1: 300, SW1: 170, RV1: 170 }),
+      row(720, ['U1', 'L1', 'D1', 'C1', 'C12', 'C13', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'D6'], 220, { U1: 300, SW1: 170, RV1: 170 }),
       row(540, ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'], 220, { U2: 260, U3: 150, RV2: 170, Q1: 130, Q2: 130 }),
       row(360, ['R18', 'R15', 'C6', 'J9'], 220));
   })()
@@ -95,8 +95,8 @@ const blocks = [
   { title: 'DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4', parts: L.HEADERS },
   { title: 'ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES', parts: ['J4', 'J3', 'J1', 'J2', 'J6', 'J5', 'J7', 'J10'] },
   { title: 'BATTERY (5S/6S Li-ion WITH BMS) + FUSE F1 5A + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7', parts: ['J8', 'F1', 'DA', 'DB', 'R4', 'D7'] },
-  { title: 'CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, R21/C11', parts: ['U1', 'L1', 'D1', 'C1', 'C12', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'C11', 'D6'] },
-  { title: 'CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.3~3A (U2B) + R20 100k / C9 1nF COMP / R21 100k PULLDOWN / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (from V5, R12/R17 4.7k, R14 10k)', parts: ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'] },
+  { title: 'CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF', parts: ['U1', 'L1', 'D1', 'C1', 'C12', 'C13', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'D6'] },
+  { title: 'CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k / C9 100nF INTEGRATOR (0.016Hz zero? 15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k)', parts: ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'] },
   { title: 'VBAT_S (OPTIONAL): VB 100k/10k -> 2.29V @ 25.2V FOR ESP32 ADC', parts: ['R18', 'R15', 'C6', 'J9'] }
 ];
 // 图框：每块一行，x 范围按该块最右一个符号 + 150（短桩 15 + 旗标 + 符号半宽）算，保证符号连同引脚短桩 / 旗标都在框内（lint L002）

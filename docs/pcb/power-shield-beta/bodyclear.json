@@ -526,17 +526,17 @@
       "x2": 1418.575,
       "y2": 600.307
     },
-    "C11": {
-      "x1": 1082.043,
-      "y1": 720.279,
-      "x2": 1147.954,
-      "y2": 839.725
-    },
     "C12": {
       "x1": 19.020873106732864,
       "y1": 117.5,
       "x2": 343.9791268932671,
       "y2": 442.45514224769045
+    },
+    "C13": {
+      "x1": 1073.984,
+      "y1": 36.070999999999984,
+      "x2": 1166.016,
+      "y2": 243.92900000000003
     }
   },
   "fullBoxes": {
@@ -948,17 +948,17 @@
       "x2": 1418.575,
       "y2": 600.307
     },
-    "C11": {
-      "x1": 1082.043,
-      "y1": 720.279,
-      "x2": 1147.954,
-      "y2": 839.725
-    },
     "C12": {
       "x1": 19.020873106732864,
       "y1": 117.5,
       "x2": 343.9791268932671,
       "y2": 442.45514224769045
+    },
+    "C13": {
+      "x1": 1073.984,
+      "y1": 36.070999999999984,
+      "x2": 1166.016,
+      "y2": 243.92900000000003
     }
   },
   "bodyMM": {
@@ -1066,7 +1066,7 @@
     "parts": 70,
     "top": 7,
     "bottom": 8,
-    "pairs": 317,
+    "pairs": 298,
     "betaParts": 55,
     "betaPairs": 3
   },
@@ -1256,22 +1256,6 @@
           "y1": 13.84,
           "y2": 24.26
         }
-      },
-      {
-        "ref": "C11",
-        "at": [
-          1115,
-          780,
-          90
-        ],
-        "exit": null,
-        "bodyMM": {
-          "x1": 27.48,
-          "x2": 29.16,
-          "y1": 18.3,
-          "y2": 21.33
-        },
-        "plugMM": null
       }
     ],
     "bottomParts": [
@@ -1633,6 +1617,14 @@
           180,
           280,
           0
+        ]
+      },
+      {
+        "ref": "C13",
+        "at": [
+          1120,
+          140,
+          270
         ]
       }
     ],
@@ -2954,14 +2946,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "J8",
-      "b": "C11",
-      "gapMM": 10.343,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "F1",
       "b": "SW1",
       "gapMM": 14.036,
@@ -3018,14 +3002,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "F1",
-      "b": "C11",
-      "gapMM": 5.567,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "SW1",
       "b": "RV1",
       "gapMM": 12.51,
@@ -3074,14 +3050,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "SW1",
-      "b": "C11",
-      "gapMM": 10.302,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "RV1",
       "b": "RV2",
       "gapMM": 1.016,
@@ -3122,14 +3090,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "RV1",
-      "b": "C11",
-      "gapMM": 4.97,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "RV2",
       "b": "LED1",
       "gapMM": 16.353,
@@ -3162,14 +3122,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "RV2",
-      "b": "C11",
-      "gapMM": 4.512,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "LED1",
       "b": "LED2",
       "gapMM": 1.111,
@@ -3194,14 +3146,6 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "LED1",
-      "b": "C11",
-      "gapMM": 14.603,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "LED2",
       "b": "J9",
       "gapMM": 2.791,
@@ -3218,33 +3162,9 @@
     },
     {
       "kind": "beta-top-body",
-      "a": "LED2",
-      "b": "C11",
-      "gapMM": 19.287,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
       "a": "J9",
       "b": "J10",
       "gapMM": 44.656,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
-      "a": "J9",
-      "b": "C11",
-      "gapMM": 26.002,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-body",
-      "a": "J10",
-      "b": "C11",
-      "gapMM": 18.235,
       "minMM": 1.016,
       "ok": true
     },
@@ -3753,62 +3673,6 @@
       "ok": true
     },
     {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J1",
-      "gapMM": 28.656,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J2",
-      "gapMM": 22.306,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J3",
-      "gapMM": 51.972,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J4",
-      "gapMM": 68.378,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J5",
-      "gapMM": 33.344,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J6",
-      "gapMM": 44.884,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-top-to-cap-body",
-      "a": "C11",
-      "b": "J7",
-      "gapMM": 56.595,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
       "kind": "beta-plug-to-cap-body",
       "a": "J8",
       "b": "J1",
@@ -4058,14 +3922,6 @@
     },
     {
       "kind": "beta-plug-to-body",
-      "a": "J8",
-      "b": "C11",
-      "gapMM": 16.706,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-plug-to-body",
       "a": "J9",
       "b": "J8",
       "gapMM": 35.042,
@@ -4146,14 +4002,6 @@
     },
     {
       "kind": "beta-plug-to-body",
-      "a": "J9",
-      "b": "C11",
-      "gapMM": 29.98,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-plug-to-body",
       "a": "J10",
       "b": "J8",
       "gapMM": 7.871,
@@ -4229,14 +4077,6 @@
       "a": "J10",
       "b": "J9",
       "gapMM": 54.629,
-      "minMM": 1.016,
-      "ok": true
-    },
-    {
-      "kind": "beta-plug-to-body",
-      "a": "J10",
-      "b": "C11",
-      "gapMM": 26.889,
       "minMM": 1.016,
       "ok": true
     },

@@ -17,9 +17,8 @@
  *   CC_SET：TL431 2.5V → R9 7.5k / RV2 10k / R10 1.1k → 0.15 ~ 1.49V → 0.30 ~ 2.98A（默认 1A ≈ 滑臂 26%）
  *   CV：VB →（SW1 选 R2 154k（5S）/ R3 187k（6S））→ RV1 10k（0 ~ 10k 串入）→ FB → R1 10k → GND；
  *       Vout = 1.25 × (1 + (R2 + RV1) / 10k)：5S 20.50 ~ 21.75V（21.0V ≈ 4.0k，40% 圈），6S 24.63 ~ 25.88V（25.2V ≈ 4.6k，46% 圈）
- *   LED：Q1（B ← R14 2.2k ← CC_OUT，E = GND，C = LED_K，R17 2.2k 上拉到 VCC_A）：限流时 2OUT ≈ 1.25V + Vf(D4) ≈ 1.8V → Q1 导通 → 红灯
- *       （VCC_A → R12 2.2k → LED1 → LED_K）；Q1 截止（CV 段）时 LED_K 被拉高 → R16 47k 驱动 Q2 → 绿灯（VCC_A → R13 2.2k → LED2 → Q2.C）
- *   VCC_A = VA → R11 100Ω → LM358 V+（C5 100nF 去耦）；VREF = TL431（R8 4.7k 偏置）
+ *   LED（BETA v3，5V 供电）：红 V5→R12 2.2k→LED1→LED_R_K→Q1.C（Q1.B←R14 10k←CC_OUT）；绿 V5→R17 2.2k→LED2→LED_G_K→Q2.C；Q2.B←R16 100k←LED_R_K（Q1 截止时由 LED1+R12 支路给 ~24µA）。
+ *   V5 = U4 78L05 从 VA 取 5V（C8 10µF / C5 100nF）；VREF = TL431（R8 2.2k 从 V5 偏置）
  *   VBAT_S（可选）：VB → R18 100k / R15 10k 分压（25.2V → 2.29V，C6 100nF）→ J9（给 ESP32 ADC）
  *
  * 摆放 / 走线全部是给定值（module-geometry.json 的 beta.place / beta.tracks / beta.vias），这里只校验：
@@ -42,8 +41,8 @@ const BETA_PARTS = {
   SW1: { lib: 'SW_SS12D00', side: 'top', kind: 'switch', pins: { 1: 'CV_5S', 2: 'CV_SEL', 3: 'CV_6S' }, value: 'SS-12D00-G3', name: '5S/6S 拨动开关（2 = 公共端；1 → 5S 档，3 → 6S 档；换档前先断开输入 / 电池）' },
   RV1: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CV_SEL', 2: 'FB', 3: 'FB' }, value: '10kΩ', name: 'CV 微调 10kΩ 3296W 多圈（滑臂串入 FB 分压，约 ±0.6V）' },
   RV2: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CC_TOP', 2: 'CC_SET', 3: 'CC_BOT' }, value: '10kΩ', name: 'CC 电流设定 10kΩ 3296W 多圈（0.3 ~ 3.0A，默认 1A）' },
-  LED1: { lib: 'LED_RED', side: 'top', kind: 'led', pins: { 1: 'LED_R_A', 2: 'LED_K' }, polarity: { 1: '+', 2: '-' }, value: '红 3mm', name: '红灯 = CC 正在充电' },
-  LED2: { lib: 'LED_GREEN', side: 'top', kind: 'led', pins: { 1: 'LED_K', 2: 'LED_G_A' }, polarity: { 1: '+', 2: '-' }, value: '绿 3mm', name: '绿灯 = CV 恒压段（不等于满电）' },
+  LED1: { lib: 'LED_RED', side: 'top', kind: 'led', pins: { 1: 'LED_R_A', 2: 'LED_R_K' }, polarity: { 1: '+', 2: '-' }, value: '红 3mm', name: '红灯 = CC 正在充电（阴极 LED_R_K 只由 Q1 拉低，CV 无微亮回路）' },
+  LED2: { lib: 'LED_GREEN', side: 'top', kind: 'led', pins: { 1: 'LED_G_A', 2: 'LED_G_K' }, polarity: { 1: '+', 2: '-' }, value: '绿 3mm', name: '绿灯 = CV 恒压段（不等于满电）；阳极 LED_G_A 由 R17 上拉，阴极 LED_G_K → Q2.C' },
   J9: { lib: 'TERM_2P_K', side: 'top', kind: 'terminal', exit: 'down', optional: true, pins: { 1: 'VBAT_S', 2: 'GND' }, value: 'KF2EDGV-5.08-2P', name: 'VBAT_S 电池电压检测端子（可选，ESP32 ADC 用；出线口朝板下边外）' },
   J10: { lib: 'TERM_2P_K', side: 'top', kind: 'terminal', exit: 'left', pins: { 1: 'VA', 2: 'GND' }, value: 'KF2EDGV-5.08-2P', name: 'CHG 6S IN 端子（1 = VA，2 = GND；接 28~30V 适配器给 6S 充电，与 J1 二选一）' },
   // ---- 底面：充电器
@@ -54,11 +53,12 @@ const BETA_PARTS = {
   DB: { lib: 'D_MBR2045', side: 'bottom', hs: true, pins: { 1: 'VB', 2: 'VSYS', 3: 'VB' }, value: 'MBR2045-220', name: 'D_B 电源选择（VB → VSYS）' },
   C1: { lib: 'C_E100_50', side: 'bottom', pins: { 1: 'VA', 2: 'GND' }, polarity: { 1: '+' }, value: '100µF/50V', name: '充电器输入电解 1' },
   C12: { lib: 'C_E100_50', side: 'bottom', pins: { 1: 'VA', 2: 'GND' }, polarity: { 1: '+' }, value: '100µF/50V', name: '充电器输入电解 2（并联 C1，分担 buck 输入纹波）' },
+  C13: { lib: 'C_22U_35', side: 'bottom', smd: true, pins: { 1: 'VB', 2: 'GND' }, value: '22µF/35V 1206', name: 'VB 侧 bulk 电容（D6 之后、电池侧；无电池校准 / BMS 断开时稳定 VB；25V 偏压下有效容量下降，辅助用）' },
   C2: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'VA', 2: 'GND' }, value: '100nF', name: '输入高频去耦' },
   C3: { lib: 'C_E220_35', side: 'bottom', pins: { 1: 'VCHG', 2: 'GND' }, polarity: { 1: '+' }, value: '220µF/35V', name: '充电器输出电解（D6 阳极侧 VCHG）' },
   C4: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'VCHG', 2: 'GND' }, value: '100nF', name: '输出高频去耦（VCHG）' },
   C5: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'V5', 2: 'GND' }, value: '100nF', name: 'LM358 5V 供电去耦' },
-  C7: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'CC_SET', 2: 'GND' }, value: '100nF', name: 'CC 设定滤波' },
+  C7: { lib: 'C_1N_50', side: 'bottom', smd: true, pins: { 1: 'VREF', 2: 'GND' }, value: '1nF/50V', name: 'TL431 VREF / CC_TOP 参考旁路 1nF（从 U2B pin6 移走）' },
   U2: { lib: 'LM358', side: 'bottom', pins: { 1: 'SENS_OUT', 2: 'SENS_FB', 3: 'SENS_IN', 4: 'GND', 5: 'SENS_OUT', 6: 'CC_SET', 7: 'CC_OUT', 8: 'V5' }, value: 'LM358NG', name: 'LM358（A = 电流采样 ×10，B = 电流环误差放大；5V 供电）' },
   U3: { lib: 'TL431', side: 'bottom', pins: { 1: 'VREF', 2: 'GND', 3: 'VREF' }, value: 'TL431AILPRMG', name: 'TL431 2.5V 基准（REF 与阴极短接，由 V5 经 R8 偏置）' },
   U4: { lib: 'LDO_5V', side: 'bottom', pins: { 1: 'V5', 2: 'GND', 3: 'VA' }, value: 'L78L05ACZ', name: '78L05 5V 稳压（VA → 5V，给 LM358 / TL431 / LED 供电）' },
@@ -66,8 +66,8 @@ const BETA_PARTS = {
   D5: { lib: 'D_BZT52C5V1', side: 'bottom', smd: true, pins: { 1: 'FB', 2: 'GND' }, value: 'BZT52C5V1', name: 'FB 对地 5.1V 稳压钳位（阴极 FB、阳极 GND）' },
   D6: { lib: 'D_SS54', side: 'bottom', smd: true, pins: { 1: 'VCHG', 2: 'VB' }, value: 'SS54B 5A 40V', name: '充电器输出防倒灌肖特基（阳极 VCHG，阴极 VB）' },
   D7: { lib: 'D_B5819', side: 'bottom', smd: true, pins: { 1: 'BAT_GND', 2: 'GND' }, value: 'B5819W', name: 'R4 采样两端钳位（阳极 GND、阴极 BAT_GND，防 BAT_GND 低于 −0.3V）' },
-  Q1: { lib: 'NPN_3904', side: 'bottom', smd: true, pins: { 1: 'Q1_B', 2: 'GND', 3: 'LED_K' }, value: 'MMBT3904', name: 'CC 指示开关（限流时导通 → 红灯）' },
-  Q2: { lib: 'NPN_3904', side: 'bottom', smd: true, pins: { 1: 'Q2_B', 2: 'GND', 3: 'LED_G_A' }, value: 'MMBT3904', name: 'CV 指示开关（CV 段导通 → 绿灯）' },
+  Q1: { lib: 'NPN_3904', side: 'bottom', smd: true, pins: { 1: 'Q1_B', 2: 'GND', 3: 'LED_R_K' }, value: 'MMBT3904', name: 'CC 指示开关（限流时导通 → 红灯；只拉红 LED 阴极）' },
+  Q2: { lib: 'NPN_3904', side: 'bottom', smd: true, pins: { 1: 'Q2_B', 2: 'GND', 3: 'LED_G_K' }, value: 'MMBT3904', name: 'CV 指示开关（CV 段导通 → 拉低 LED_G_K 点绿灯）' },
   R1: R('10k', { 1: 'FB', 2: 'GND' }, 'CV 分压下臂'),
   R2: R('154k', { 1: 'VB', 2: 'CV_5S' }, 'CV 上臂 5S 档（采样点在 D6 之后的 VB）'),
   R3: R('187k', { 1: 'VB', 2: 'CV_6S' }, 'CV 上臂 6S 档（采样点在 D6 之后的 VB）'),
@@ -78,30 +78,29 @@ const BETA_PARTS = {
   R8: R('2.2k', { 1: 'V5', 2: 'VREF' }, 'TL431 偏置（V5 → 2.5V，约 1.14mA）'),
   R9: R('7.5k', { 1: 'VREF', 2: 'CC_TOP' }, 'CC 设定上限（3.0A）'),
   R10: R('1.1k', { 1: 'CC_BOT', 2: 'GND' }, 'CC 设定下限（0.3A）'),
-  R12: R('4.7k', { 1: 'V5', 2: 'LED_R_A' }, '红灯限流（V5 → 4.7k，约 0.67mA，2mW）'),
+  R12: R('2.2k', { 1: 'V5', 2: 'LED_R_A' }, '红灯限流（V5 → 2.2k，约 1.4mA，P≈4.2mW）'),
   R14: R('10k', { 1: 'CC_OUT', 2: 'Q1_B' }, 'Q1 基极（10k，≤0.2mA）'),
   R15: R('10k', { 1: 'VBAT_S', 2: 'GND' }, 'VBAT_S 分压下臂（可选）', { optional: true }),
-  R16: R('47k', { 1: 'LED_K', 2: 'Q2_B' }, 'Q2 基极'),
-  R17: R('4.7k', { 1: 'V5', 2: 'LED_K' }, 'LED_K 上拉 / LED2 绿阳极拉高（V5 → 4.7k）'),
+  R16: R('100k', { 1: 'LED_R_K', 2: 'Q2_B' }, 'Q2 基极（从红 LED 阴极节点 LED_R_K；CV 时经 LED1+R12 支路提供 ≈24µA 基极电流，红灯微亮 0.024mA）'),
+  R17: R('2.2k', { 1: 'V5', 2: 'LED_G_A' }, '绿灯限流 / LED2 阳极上拉（V5 → 2.2k，约 1.2mA，P≈3.3mW）'),
   R18: R('100k', { 1: 'VB', 2: 'VBAT_S' }, 'VBAT_S 分压上臂（可选）', { optional: true }),
   R19: R('10k', { 1: 'CC_OUT', 2: 'CC_D4' }, 'CC_OUT → D4 串联限流 10k（配合 D5 5.1V 钳位保护 FB）'),
   R20: R('100k', { 1: 'CC_OUT', 2: 'CC_COMP' }, 'U2B 本地 RC 补偿电阻 100k（与 C9 1nF 串联到 CC_SET）'),
-  R21: R('100k', { 1: 'CC_SET', 2: 'GND' }, 'RV2 滑臂对地 100k 下拉（滑臂开路 → CC_SET=0 → 无输出，fail-safe）'),
-  R22: R('100k', { 1: 'CV_SEL', 2: 'FB' }, 'RV1 两端 100k 并联（CV_SEL↔FB；CV 量程微调，见 README）'),
+  R21: R('1M', { 1: 'CC_SET', 2: 'GND' }, 'RV2 滑臂对地 1M 下拉（滑臂开路 → CC_SET=0 → 无输出，fail-safe；CC 上限 ≈2.97A）'),
+  R22: R('10k', { 1: 'CV_SEL', 2: 'FB' }, 'RV1 两端 10k 并联 fail-safe（RV1 整体开路时上臂 = Rtop+10k → 5S 21.75V / 6S 25.88V；RV1 在时 X=RV1‖10k = 0~5kΩ）'),
   C6: { lib: 'C_100N', side: 'bottom', smd: true, optional: true, pins: { 1: 'VBAT_S', 2: 'GND' }, value: '100nF', name: 'VBAT_S 滤波（可选）' },
   C8: { lib: 'C_10U_50', side: 'bottom', smd: true, pins: { 1: 'V5', 2: 'GND' }, value: '10µF/50V', name: '78L05 输出 10µF（5V 轨去耦）' },
-  C9: { lib: 'C_1N_50', side: 'bottom', smd: true, pins: { 1: 'CC_COMP', 2: 'CC_SET' }, value: '1nF/50V', name: 'U2B 本地补偿电容 1nF（R20 100k 串联）' },
+  C9: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'CC_COMP', 2: 'CC_SET' }, value: '100nF/50V', name: 'U2B 本地积分补偿电容 100nF（与 R20 100k 串联，零点 15.9Hz）' },
   C10: { lib: 'C_1U_50', side: 'bottom', smd: true, pins: { 1: 'VC', 2: 'GND' }, value: '1µF/50V', name: 'XL4015 VC（4 脚）对地 1µF 旁路' },
-  C11: { lib: 'C_10N_50', side: 'top', smd: true, pins: { 1: 'FB', 2: 'GND' }, value: '10nF/50V', name: 'FB 对地 10nF 滤波' }
 };
 const BETA_ORDER = ['J8', 'F1', 'SW1', 'RV1', 'RV2', 'LED1', 'LED2', 'J9', 'J10', 'U1', 'L1', 'D1', 'DA', 'DB', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'U2', 'U3', 'U4', 'D4', 'D5', 'D6', 'D7', 'Q1', 'Q2',
-  'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R12', 'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'C6', 'C8', 'C9', 'C10', 'C11', 'C12'];
+  'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R12', 'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'C6', 'C8', 'C9', 'C10', 'C12', 'C13'];
 const BETA_NETS = [...new Set(Object.values(BETA_PARTS).flatMap((p) => Object.values(p.pins)))].sort();
 /** 功率网络（线宽 ≥ 80mil，BAT 主干 ≥ 100）：全电流路径 */
 const POWER_NETS = ['VA', 'VB', 'VCHG', 'BAT+', 'VSYS', 'BAT_GND', 'SW'];
 /** 中等电流（≥ 20mil）：V5（LM358 + TL431 + LED ≈ 5~10mA）*/
 const MID_NETS = [];   // V5 仅给 LM358/TL431/LED 供电（<10mA），12mil 信号线宽即可
-const LED_NETS = ['LED_R_A', 'LED_G_A', 'LED_K', 'Q2_B', 'Q1_B'];
+const LED_NETS = ['LED_R_A', 'LED_R_K', 'LED_G_A', 'LED_G_K', 'Q2_B', 'Q1_B'];
 
 /** parts-lib.json 里某个位号用的器件（ic / lcsc） */
 function libOf(ref, partsLib) {
