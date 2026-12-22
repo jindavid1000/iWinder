@@ -53,7 +53,7 @@ pio run -e sim                   # 编译模拟器
 
 首次编译会自动安装 `lvgl/lvgl@^9.2`（当前锁定 9.6.1）与 `bblanchon/ArduinoJson@^7`。
 ESP32 侧使用 `huge_app.csv` 分区（4MB flash，app 3MB）以容纳三套中文字库；
-当前占用约 RAM 27% / Flash 43%（`pio run -e esp32` 输出）。
+当前占用约 RAM 27.4% / Flash 46.3%（`pio run -e esp32` 输出，含四档中文字库 1056 字）。
 
 ## 模拟器（macOS，SDL2）
 

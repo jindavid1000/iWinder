@@ -8,7 +8,7 @@
 ## 做到哪（W1，2026-12-22）
 - `docs/local-ui/PROTOCOL.md`：读完 `esp32/src/protocol.cpp` / `comms.cpp` / `config.h` / `state.cpp` / `storage.cpp` / `comm_manager.dart` / `app_model.dart` / screens，整理 TCP 8080 分行 JSON、UDP 8888 发现、24 条命令、status 28 字段（含可选 vbat/batteryPct）、56 配置键、10 组预设、错误/响应格式，每条标源码行号。**重要更正：固件没有 `get_config`/`set_config`，实际命令是 `get_params`/`set_param`/`set_params`。**
 - `ui/firmware/` PlatformIO 工程：
-  - `[env:esp32]`（`board = esp32doit-devkit-v1`，`huge_app.csv` 分区，Arduino，LVGL 9.6.1 + ArduinoJson 7.4.3）→ `pio run -e esp32` **SUCCESS**：RAM 27.4% / Flash 43.0%（3MB app 分区）。`[env:sim]` native + SDL2 + lodepng → **SUCCESS**。`[env:native_test]` Unity → **17/17 通过**。
+  - `[env:esp32]`（`board = esp32doit-devkit-v1`，`huge_app.csv` 分区，Arduino，LVGL 9.6.1 + ArduinoJson 7.4.3）→ `pio run -e esp32` **SUCCESS**：RAM 27.4% / Flash 46.3%（1,457,741 / 3,145,728 字节，huge_app 分区；含 12/14/16/20 四档中文字库）。`[env:sim]` native + SDL2 + lodepng → **SUCCESS**。`[env:native_test]` Unity → **17/17 通过**。
   - 驱动：`drivers/display_st7789.*`（ST7789V2 240×320，序列参考 ino，RGB565，LVGL flush_cb，240×20 部分缓冲，背光 GPIO22）、`encoder.*` + `encoder_core.*`（EC11 四相状态机+消抖+按键短/长按，GPIO 中断）、`buzzer.*`。
   - 网络：`net/wifi_client.*`（连绕线器 AP「ESP-Winder」，断线重连状态机）、`device_discovery.*`（UDP 8888 收 `WINDER:ip:port` + 发 `DISCOVER_WINDER`）、`esp_tcp_transport.*`、`posix_transport.*`（sim 连本机 mock）、`mock_transport.*`。
   - 协议：`protocol/protocol_core.*` 纯函数解析/构造（host 可测）、`protocol/client.*`（按行收发、自动重连、报文分发）、`protocol/reconnect.*`（1s→2s→…→10s 退避）。
@@ -16,7 +16,7 @@
   - 钩子（`src/ui/ui_hooks.h`）：`ui_set_variant`、`ui_on_battery`、`ui_sleep_policy`、`ui_wifi_wizard`；K1 长按全局急停（任何页面/编辑态优先，发 stop 回主页 Toast「已急停」）；10s 无操作回主页；60s 无操作休眠（ESP 拉低背光 + 黑帧，任意键唤醒）。
   - 模拟器：`--snapshot DIR` 出 6 张图；`--bench` 输出三个性能数；`--host 127.0.0.1 --port 8080 [--auto-connect --run-ms N --headless]` 用 POSIX TCP 连 `ui/tools/mock_winder.py`（已实测：`--scenario paused --port 18080` 收到 6 条 status，state=paused speed=60）；SDL 窗口交互密钥见 README。
   - 截图（`docs/local-ui/screenshots/`，与 mockups 编号对应）：`w1-01-connect.png`、`w1-01b-connect-manual.png`、`w1-01c-connect-connecting.png`、`w1-01d-connect-fail.png`、`w1-02-home.png`、`w1-02b-home-editing.png`（共 6 张，240×320）。
-  - 性能（`--bench`，macOS host headless，`lv_refr_now` 软渲染）：主页一次 status 刷新 **0.60 ms**（≤100ms）｜列表滚动 **~3000 fps**（≥15fps，30 项列表，无 vsync）｜按键到刷新 **0.005 ms**（≤50ms）。**注意：这是 host 基线，ESP32 真机需上板复测。**
+  - 性能（`--bench`，macOS host headless，`lv_refr_now` 软渲染）：主页一次 status 刷新 **0.66 ms**（≤100ms）｜列表滚动 **~2615 fps**（≥15fps，30 项列表，无 vsync）｜按键到刷新 **0.005 ms**（≤50ms）。**注意：这是 host 基线，ESP32 真机需上板复测。**
 
 ## 下一步（W2 接手的接口）
 - 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。
