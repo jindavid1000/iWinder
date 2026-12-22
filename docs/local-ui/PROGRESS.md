@@ -18,6 +18,15 @@
   - 截图（`docs/local-ui/screenshots/`，与 mockups 编号对应）：`w1-01-connect.png`、`w1-01b-connect-manual.png`、`w1-01c-connect-connecting.png`、`w1-01d-connect-fail.png`、`w1-02-home.png`、`w1-02b-home-editing.png`（共 6 张，240×320）。
   - 性能（`--bench`，macOS host headless，`lv_refr_now` 软渲染）：主页一次 status 刷新 **0.66 ms**（≤100ms）｜列表滚动 **~2615 fps**（≥15fps，30 项列表，无 vsync）｜按键到刷新 **0.005 ms**（≤50ms）。**注意：这是 host 基线，ESP32 真机需上板复测。**
 
+## 做到哪（W2-0 补课 / W2-0b，2026-12-22）
+- `UI-SPEC.md` 改为「文案单一来源」版（每页字段/操作表带 string key 列；附录 A 列出 191 条待 WB 并入 `strings.h` 的新 key；对照 `strings.h` 现有 311 条 + W1 `namespace w1`，本文 356 个 key 引用 100% 覆盖，ref missing=[] / new unused=[]）。
+- 主页去噪：状态栏只留连接图标 + ESP-Winder + 电池（有才显示）；去掉 `wifi·42s` / `servo·wifi`；`calib_countdown` 仅 `calibrating/servo_calib` 显示；排线范围用 `home::kTraverseRangeFmt`。
+- 新增：⑧ WiFi 设置向导（扫描 AP / 密码字符网格 / 保存多台绕线器）、⑨ 屏幕休眠/背光（无 BL 脚黑屏帧方案）、未授权横幅态、有新固件只读态（`ota_check`，不提供 `ota_start`）。
+- 变体感知（`drive_mode` / `traverse_drive`）规则 + 两套参数/设置视觉稿；校准入口对齐 APP 实际流程（只发 `calibrate_servo`，无独立编码器标定命令，`servo_calib_result` 回写）。
+- 字号规则：CJK 最小 14px，12px 仅 ASCII/数字/单位（对齐 `font_cn_12/14/16/20`）；性能预算写死 §9.1（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms，W2 实测后写入本文件）；安全规则（K1 长按 1s 发 `stop`、运行中禁入设置/校准、未回零/未标定启动确认）。
+- §10 改为可勾选验收清单 + 33 张视觉稿↔W2 截图对比编号表；`docs/local-ui/mockups/` 重画并补齐为 **33 张** 720×960 PNG（01–15 含字母编号：01/01b/01c/01d、02/02b/02c、03/03b/03c/03d、04/04b、05/05b/05c/05d/05e、06/06b/06c、07/07b/07c、08/09/10/10b/11、12、13、14、15）。
+- 待办：附录 A 的 191 条新 key 需 WB 并入 `ui/firmware/src/ui/strings.h`（并入后 `gen_font.py --scan` + `check_charset.py`）；W2 页面按 §10.2 产出 `screenshots/w2-XX-*.png` 对比。
+
 ## 下一步（W2 接手的接口）
 - 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。
 - 复用：`ui::ValueEditView`（`src/ui/value_edit.*`，逐位高亮/加速/onCommit/onCancel）、`ui::NumericEditor`（`numeric_edit_core.*` 纯逻辑）、`ui::ListView`（32px 行、选中反色、右侧值/单位，支持 danger/right_cn）、`ui::str::*`（strings.h；新增文案先加 constants 再跑 `python3 ui/firmware/tools/gen_font.py --scan` + `gen_font.py`）。
