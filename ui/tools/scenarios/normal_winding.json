@@ -1,0 +1,35 @@
+{
+  "name": "normal_winding",
+  "description": "正常绕线：待机起步，start 后 running，转速/圈数/长度/排线位置/层数随模拟推进；未启用电池字段。",
+  "device_id": "ESP-WINDER-MOCK01",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100,
+    "autoStopMode": 0
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "current_layer": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60,
+    "homing_duration_s": 1.0,
+    "calib_duration_s": 1.5,
+    "servo_speed_right": 20.0,
+    "servo_speed_left": 20.0
+  }
+}

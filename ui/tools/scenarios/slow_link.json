@@ -1,0 +1,30 @@
+{
+  "name": "slow_link",
+  "description": "慢响应链路：每条命令延迟 700ms 才回复，status 每 2s 才上报一次；用来测试 UI 的加载/超时/重连提示。",
+  "device_id": "ESP-WINDER-MOCK05",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 2000,
+    "motorDefaultSpeed": 100
+  },
+  "response_delay_ms": 700,
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

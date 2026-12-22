@@ -1,0 +1,39 @@
+{
+  "name": "battery_5s",
+  "description": "5S 电池：status 额外上报 vbat / batteryPct；每 5 秒电压降 0.05V、电量降 1%（方便看 UI 电池刷新）。",
+  "device_id": "ESP-WINDER-MOCK04",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "initial": {
+    "state": "idle",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 0,
+    "length": 0,
+    "traverse_pos": 2.0,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "battery": {
+    "enabled": true,
+    "cells": 5,
+    "vbat": 19.6,
+    "batteryPct": 65,
+    "drain_period_s": 5.0,
+    "drain_v": 0.05,
+    "drain_pct": 1,
+    "min_vbat": 15.0
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

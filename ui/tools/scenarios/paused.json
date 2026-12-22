@@ -1,0 +1,32 @@
+{
+  "name": "paused",
+  "description": "暂停态：初始已运行到一半后暂停（speed=60、rpm=0、有长度和排线位置），resume 继续走，deep 测试暂停/继续按钮。",
+  "device_id": "ESP-WINDER-MOCK02",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 60,
+    "autoStopMode": 0
+  },
+  "initial": {
+    "state": "paused",
+    "speed": 60,
+    "spool_rpm": 0,
+    "spool_turns": 12.5,
+    "length": 3.45,
+    "effective_diameter": 89.8,
+    "current_layer": 1,
+    "traverse_pos": 23.9,
+    "traverse_dir": "none",
+    "round_trips": 4,
+    "calib_countdown": 2,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}

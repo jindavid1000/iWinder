@@ -1,0 +1,38 @@
+{
+  "name": "error_state",
+  "description": "错误态：初始 state=error / error_code=jam，status 带 error_code/error_msg；clear_error 后回 idle；再 start 2 秒后再次注入缠料错误并广播 type=error。",
+  "device_id": "ESP-WINDER-MOCK03",
+  "fw_version": "mock-1.0.0",
+  "hw_variant": "servo",
+  "config": {
+    "statusReportIntervalMs": 500,
+    "motorDefaultSpeed": 100
+  },
+  "initial": {
+    "state": "error",
+    "speed": 0,
+    "spool_rpm": 0,
+    "spool_turns": 3.2,
+    "length": 0.88,
+    "traverse_pos": 8.6,
+    "traverse_dir": "none",
+    "round_trips": 0,
+    "calib_countdown": 3,
+    "licensed": true,
+    "expiry": "2099-12-31",
+    "srv_license": true
+  },
+  "error": {
+    "code": "jam",
+    "msg": "缠料/堵转：电机运转但料盘未转"
+  },
+  "error_on_start": {
+    "delay_s": 2.0,
+    "code": "jam",
+    "msg": "缠料/堵转：电机运转但料盘未转"
+  },
+  "simulate": {
+    "enabled": true,
+    "max_rpm": 60
+  }
+}
