@@ -24,27 +24,30 @@
 | 安装孔 | 4 × ⌀3.5，孔距 28.00(W) × 42.5(H) mm（图纸左上标注 4.5 / 右侧 9.3 为孔到板边） |
 | 点距 | 0.1275(W) × 0.1275(H) mm |
 
-### 2.2 主控：ESP32-C3 SuperMini 模块座（不是板载模组）
-- 座：2 × 8 pin 2.54 排母（SuperMini 是 2×8）；5 V 从板子 VIN 进，板上 LDO 出 3.3 V 给屏幕。
+### 2.2 主控：ESP32 DevKit V1 30pin（和绕线器同款，模块座）
+- 座：**2 × 1×15 2.54 排母，排距 25.40 mm**（和扩展板 J10/J11 相同的插法），DevKit 放 UI 板**背面**、屏幕在正面，两者上下叠；**USB（micro）口必须露在板边**。DevKit 模块尺寸约 51.5 × 28.3 mm（W3 以实物/资料为准）。
+- 供电：排母 VIN 接板上 5V，DevKit 自带 LDO 出 3V3，排母 3V3 脚接到屏幕座 VCC（屏幕 20 mA 以内）。
 - 引脚分配（**PLAN 定死，W3 画板照抄，W1 写固件照抄**）：
 
-| 功能 | C3 GPIO | 说明 |
-|---|---|---|
-| TFT SCK | GPIO 4 | SPI2 (FSPI) 默认 SCK |
-| TFT MOSI | GPIO 6 | SPI2 默认 MOSI |
-| TFT CS | GPIO 7 | |
-| TFT DC | GPIO 1 | |
-| TFT RST | GPIO 0 | |
-| TFT BL（可选） | GPIO 21 | 模块无 BL 脚则不接 |
-| EC11 A | GPIO 3 | 旋转 A 相（GPIO3 为 strapping 脚，上电时外部不要拉死低；EC11 空闲为高阻/上拉，OK） |
-| EC11 B | GPIO 10 | 旋转 B 相 |
-| EC11 按键 | GPIO 20 | 按下接地，内部上拉 |
-| 备用按键 K1（返回/停止） | GPIO 2 | 按下接地，内部上拉（GPIO2 为 strapping，上电时勿按住） |
-| 蜂鸣器（可选） | GPIO 8 | 无源，PWM |
+| 功能 | GPIO | DevKit V1 位置 | 说明 |
+|---|---|---|---|
+| TFT SCK | GPIO 18 | 右列 | VSPI SCK |
+| TFT MOSI | GPIO 23 | 右列 | VSPI MOSI |
+| TFT CS | GPIO 5 | 右列 | |
+| TFT DC | GPIO 17 | 右列（TX2） | |
+| TFT RST | GPIO 16 | 右列（RX2） | |
+| TFT BL（可选） | GPIO 22 | 右列 | 模块无 BL 脚则不接 |
+| EC11 A | GPIO 32 | 左列 | 内部上拉 |
+| EC11 B | GPIO 33 | 左列 | 内部上拉 |
+| EC11 按键 | GPIO 25 | 左列 | 按下接地，内部上拉 |
+| 备用按键 K1（返回/停止） | GPIO 26 | 左列 | 按下接地，内部上拉 |
+| 蜂鸣器（可选） | GPIO 27 | 左列 | 无源，PWM |
+| 预留 ADC 座（可选，电池检测） | GPIO 34 / 35 + GND | 左列 | 3P 2.54，输入专用脚 |
 
-> 避开：GPIO 9（BOOT，上电拉低进下载）、GPIO 18/19（USB D−/D+）。W1 若发现 LVGL/驱动库要求不同默认脚，在 `DECISIONS.md` 记一条并同步改此表。
+> 避开：GPIO 0（BOOT）、2、12、15（strapping）、1/3（UART0）、6~11（flash 不引出）、EN。GPIO 21 留空（I²C 备用）。W1 若发现 LVGL/驱动库要求不同默认脚，在 `DECISIONS.md` 记一条并同步改此表。
 
 ### 2.3 其它
+- UI 板尺寸目标 ~60×70 mm（屏幕 37.1×52 正面 + 旁边 EC11/K1；DevKit 在背面），≤100×100。
 - EC11 带按压旋转编码器（5 脚 + 2 固定脚），面板主输入。
 - 1 个备用轻触键（返回 / 急停）。
 - 供电：**5 V** 从电源帽板 `J5（5V SPARE）` 或 ESP32 扩展板 `J1.3（5V 备用针）`拉两根线到 UI 板的 2P 端子；板载电源 LED。
@@ -78,7 +81,7 @@
 ```
 feature/local-ui
 ├── ui/firmware/            PlatformIO 工程
-│   ├── platformio.ini      [env:esp32-c3] 目标板；[env:sim] macOS SDL 模拟器（sdl2-compat 已装）
+│   ├── platformio.ini      [env:esp32] DevKit V1 目标板；[env:sim] macOS SDL 模拟器（sdl2-compat 已装）
 │   ├── src/                main.cpp / ui/ / drivers/ / net/ / protocol/
 │   └── test/               host 单元测试（协议解析、状态机、页面逻辑）
 ├── docs/local-ui/          PLAN.md / PROGRESS.md / DECISIONS.md / PROTOCOL.md / README.md / screenshots/
@@ -89,7 +92,7 @@ feature/local-ui
 
 | # | 任务 | 验收（硬门槛） |
 |---|---|---|
-| W1 固件骨架 | PlatformIO 工程 + LVGL 9 + ST7789 SPI 驱动 + EC11 驱动 + WiFi 客户端 + TCP JSON 协议客户端 + 屏幕框架（状态栏/列表/数值编辑）+ 2 个页面（连接、状态·控制）；`PROTOCOL.md` | `pio run -e esp32-c3` 通过；`pio run -e sim` 通过并输出 ≥2 张截图到 `docs/local-ui/screenshots/`；协议 client host 测试通过；断线重连有测试 |
+| W1 固件骨架 | PlatformIO 工程（`[env:esp32]` DevKit V1）+ LVGL 9 + ST7789 SPI 驱动 + EC11 驱动 + WiFi 客户端 + TCP JSON 协议客户端 + 屏幕框架（状态栏/列表/数值编辑）+ 2 个页面（连接、状态·控制）；`PROTOCOL.md` | `pio run -e esp32` 通过；`pio run -e sim` 通过并输出 ≥2 张截图到 `docs/local-ui/screenshots/`；协议 client host 测试通过；断线重连有测试 |
 | W2 全部页面 | 参数编辑、预设、设置、校准入口、关于；中文字库 | 每页模拟器截图；host 测试；对照 `PROTOCOL.md` 逐字段核对 |
 | W3 UI 板 PCB | `docs/pcb/ui-board/`：C3 SuperMini 座、屏幕 7/8 pin 座 + 4 孔、EC11、K1、蜂鸣器（可选）、5V 2P 端子、电源 LED | DRC 0、bodyclear、silkcheck、verify 全过；Gerber/BOM/坐标；README；两面丝印 |
 | W4 复核 + 文档 + PR | 只读复核 W1~W3；`docs/local-ui/README.md`（装配 / 烧录 / 配对 / 使用）；主 README 加「UI 版本」一节；PR → main | 复核问题全修；PR 可合并 |
