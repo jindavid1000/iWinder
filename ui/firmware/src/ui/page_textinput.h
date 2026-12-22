@@ -61,6 +61,7 @@ private:
 class PageTextInput {
 public:
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
     bool visible() const { return visible_; }
 

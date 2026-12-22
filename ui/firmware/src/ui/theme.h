@@ -1,7 +1,7 @@
 #pragma once
 // theme.h — UI 配色与字体（依据 docs/local-ui/UI-SPEC.md §2）
 // 字体：正文/标签 lv_font_cn_16，标题/大数值 lv_font_cn_20，
-//       中文辅助 lv_font_cn_14（12px 档 W2 生成前的临时顶替），
+//       中文辅助 lv_font_cn_14（UI-SPEC §2.2：CJK 最小 14px），
 //       12px 辅助只用 ASCII（lv_font_montserrat_12）。
 #include <lvgl.h>
 
@@ -31,7 +31,7 @@ struct Theme {
     static constexpr uint32_t kBorder = kDivider;
 
     static const lv_font_t *fontSmall() { return &lv_font_montserrat_12; }  // ASCII 12px
-    static const lv_font_t *fontSmallCn() { return &lv_font_cn_12; }        // 中文辅助 12px（WB 已补 font_cn_12）
+    static const lv_font_t *fontSmallCn() { return &lv_font_cn_14; }        // 中文辅助 14px（12px 只给纯 ASCII）
     static const lv_font_t *fontBase() { return &lv_font_cn_16; }
     static const lv_font_t *fontMed() { return &lv_font_cn_16; }
     static const lv_font_t *fontBig() { return &lv_font_cn_20; }

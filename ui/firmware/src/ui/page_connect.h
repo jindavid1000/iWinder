@@ -15,6 +15,7 @@ public:
     enum class View { List, ManualIp, Connecting, Failed };
 
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁：离开页面释放对象（再进入 recreate）
     lv_obj_t *root() const { return root_; }
 
     View view() const { return view_; }
@@ -22,6 +23,7 @@ public:
     const std::string &lastIp() const { return last_ip_; }
     uint16_t lastPort() const { return last_port_; }
     bool scanBusy() const { return scanning_; }
+    int selectedId() const { return sel_id_; }
 
     // --- 列表状态 ---
     void setDevices(const std::vector<net::WinderDevice> &devices);
@@ -70,6 +72,9 @@ private:
         bool right_cn = false;
     };
     void rebuildList();
+    void buildManualView();
+    void buildConnectingView();
+    void buildFailedView();
     RowW addRow(lv_obj_t *parent, int id, const std::string &label, const std::string &right,
                 bool enabled = true, bool danger = false, bool right_cn = false,
                 bool left_ascii = false);

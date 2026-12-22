@@ -54,17 +54,24 @@ void StatusBar::setLink(bool connected, bool connecting) {
     lv_obj_set_style_bg_color(link_dot_, Theme::color(c), 0);
 }
 
-void StatusBar::setBattery(bool has, float /*vbat*/, int pct) {
+void StatusBar::setBattery(bool has, float vbat, int pct) {
     if (!batt_) return;
-    if (!has) {
+    if (!has || (pct < 0 && vbat < 0)) {
         lv_obj_add_flag(batt_, LV_OBJ_FLAG_HIDDEN);
         return;
     }
     lv_obj_remove_flag(batt_, LV_OBJ_FLAG_HIDDEN);
     char buf[16];
-    std::snprintf(buf, sizeof(buf), "%d%%", pct);
+    uint32_t c = Theme::kTextDim;
+    if (pct >= 0) {
+        std::snprintf(buf, sizeof(buf), "%d%%", pct);
+        c = pct >= 50 ? Theme::kGreen : (pct >= 20 ? Theme::kAmber : Theme::kRed);
+    } else {
+        // 只报 vbat 没报 batteryPct：显示电压，不能把缺省 0% 当真实电量
+        std::snprintf(buf, sizeof(buf), "%.1fV", vbat);
+        c = Theme::kTextDim;
+    }
     lv_label_set_text(batt_, buf);
-    uint32_t c = pct >= 50 ? Theme::kGreen : (pct >= 20 ? Theme::kAmber : Theme::kRed);
     lv_obj_set_style_text_color(batt_, Theme::color(c), 0);
 }
 

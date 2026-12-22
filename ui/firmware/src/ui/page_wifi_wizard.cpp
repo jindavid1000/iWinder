@@ -511,7 +511,12 @@ void PageWifiWizard::buildPassword() {
             lv_obj_set_style_radius(cell, 4, 0);
             lv_obj_clear_flag(cell, LV_OBJ_FLAG_SCROLLABLE);
             char cc = g.charAt(pos);
-            if (cc) {
+            if (cc == ' ') {
+                // 空格与下划线在网格里必须区分显示（格宽 32：14px「空格」28px 可放下）
+                lv_obj_t *cl = make_label(cell, str::wifi::kSpaceKey, font14(),
+                                          sel ? Theme::kBg : Theme::kText);
+                lv_obj_center(cl);
+            } else if (cc) {
                 char buf[2] = {cc, 0};
                 lv_obj_t *cl = make_label(cell, buf, Theme::fontBase(),
                                           sel ? Theme::kBg : Theme::kText);
@@ -851,6 +856,9 @@ bool PageWifiWizard::handle(InputEvent ev) {
                 flow_.winderRotate(dir);
             } else if (is_press) {
                 flow_.winderPress();
+                if (flow_.saveEndpointMissing() && onToast) {
+                    onToast(str::w1::kManualIpTitle, true);  // 引导：先发现或到连接页手动填绕线器 IP
+                }
             } else if (is_back) {
                 flow_.back();
             }
@@ -859,6 +867,12 @@ bool PageWifiWizard::handle(InputEvent ev) {
     syncDirty();
     refresh();
     return consumed;
+}
+
+void PageWifiWizard::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    confirm_layer_ = nullptr;
 }
 
 }  // namespace ui

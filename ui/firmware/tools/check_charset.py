@@ -40,6 +40,9 @@ def main():
     ap.add_argument("--fonts-dir", default=gf.DEFAULT_OUT, help="字库输出目录")
     ap.add_argument("--sizes", default="", help="要检查的字号（逗号分隔；默认自动发现 font_cn_*.c）")
     ap.add_argument("--root", default=gf.REPO_ROOT, help="仓库根目录（默认自动）")
+    ap.add_argument("--min-files", type=int, default=15,
+                    help="最少扫描文件数（仓库根应 15：6 个指定源文件 + app/lib 下 9 个 .dart）；"
+                         "副本缺文件时直接 FAIL，避免只扫到 1 个文件仍报 PASS 的假绿")
     args = ap.parse_args()
 
     root = os.path.abspath(args.root)
@@ -51,9 +54,18 @@ def main():
     print("[check] charset: %d chars (%s)" % (len(charset), args.chars))
 
     # 1) 源文件非 ASCII 字符 vs charset
+    texts = gf.source_texts(root)
+    missing_required = [rel for rel in gf.SOURCE_FILES
+                        if not os.path.isfile(os.path.join(root, rel))]
+    file_gate_fail = False
+    if missing_required or len(texts) < args.min_files:
+        file_gate_fail = True
+        print("FAIL: expected >= %d source file(s) under %s, got %d%s" % (
+            args.min_files, root, len(texts),
+            ("; missing: " + ", ".join(missing_required)) if missing_required else ""))
     per_file = {}
     all_src = set()
-    for rel, txt in gf.source_texts(root):
+    for rel, txt in texts:
         s = set()
         gf._scan_text(txt, s)
         all_src |= s
@@ -62,7 +74,7 @@ def main():
             per_file[rel] = miss
 
     missing_charset = sorted(all_src - charset, key=ord)
-    print("[check] sources: %d non-ASCII chars in %d file(s)" % (len(all_src), len(gf.source_texts(root))))
+    print("[check] sources: %d non-ASCII chars in %d file(s)" % (len(all_src), len(texts)))
     if missing_charset:
         print("FAIL: %d non-ASCII char(s) used in sources but NOT in charset.txt:" % len(missing_charset))
         for rel, miss in per_file.items():
@@ -101,8 +113,8 @@ def main():
         else:
             print("[check] font_cn_%d.c: %d glyphs, covers all charset chars: OK" % (size, len(cmap)))
 
-    if missing_charset or font_fail:
-        print("RESULT: FAIL (fix charset/strings then re-run gen_font.py; see docs/local-ui/FONTS.md §3)")
+    if missing_charset or font_fail or file_gate_fail:
+        print("RESULT: FAIL (fix charset/strings or run from full repo root; see docs/local-ui/FONTS.md §3)")
         return 1
     print("RESULT: PASS")
     return 0

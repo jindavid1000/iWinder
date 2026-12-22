@@ -176,11 +176,12 @@ public:
 
 private:
     static constexpr int kPerPage = 24;
+    // WPA2 常用标点补齐 " ~ `（原先缺这三个字符无法输入）；空格显示为「空格」与下划线 _ 区分
     static constexpr const char *kChars =
         "abcdefghijklmnopqrstuvwxyz"
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         "0123456789"
-        "!@#$%^&*()-_=+[]{};:',.<>/?\\| ";
+        "!@#$%^&*()-_=+[]{};:',.<>/?\\|`~\" ";
 
     void rebuildPage() {
         int total = (int)chars_.size();
@@ -266,9 +267,14 @@ public:
         profiles_dirty_ = false;
     }
     void setCurrentEndpoint(const std::string &ip, uint16_t port) {
-        if (!ip.empty()) endpoint_ip_ = ip;
+        if (!ip.empty()) {
+            endpoint_ip_ = ip;
+            save_endpoint_missing_ = false;
+        }
         if (port) endpoint_port_ = port;
     }
+    const std::string &endpointIp() const { return endpoint_ip_; }
+    bool saveEndpointMissing() const { return save_endpoint_missing_; }
 
     // ---- 输入 ----
     Action tick(uint32_t now_ms);
@@ -381,6 +387,7 @@ private:
     std::string last_saved_name_;
     std::string endpoint_ip_;
     uint16_t endpoint_port_ = 8080;
+    bool save_endpoint_missing_ = false;  // 「保存当前」时还没有绕线器 IP（不写死 192.168.4.1）
 
     bool confirm_open_ = false;
     int confirm_sel_ = 0;  // 0=取消 1=切换
@@ -596,8 +603,14 @@ inline WifiWizardFlow::Action WifiWizardFlow::winderPress() {
 }
 
 inline void WifiWizardFlow::addWinderProfile(bool force_new) {
+    // 首次向导在家庭 WiFi 下连接成功后还没有已知绕线器 IP：不能默认写 192.168.4.1，
+    // 由 UI 提示用户等待 UDP 发现或到连接页手动输入 IP（setCurrentEndpoint 后自动解除）。
+    if (endpoint_ip_.empty()) {
+        save_endpoint_missing_ = true;
+        return;
+    }
+    save_endpoint_missing_ = false;
     std::string ip = endpoint_ip_;
-    if (ip.empty()) ip = "192.168.4.1";
     uint16_t port = endpoint_port_ ? endpoint_port_ : 8080;
     std::string wifi = current_ssid_.empty() ? std::string(str::conn::kFirmwareTag) : current_ssid_;
 
@@ -688,6 +701,7 @@ inline WifiWizardFlow::Action WifiWizardFlow::back() {
 class PageWifiWizard {
 public:
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
     WifiWizardFlow &flow() { return flow_; }
 

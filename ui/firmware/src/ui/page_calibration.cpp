@@ -337,4 +337,26 @@ void PageCalibration::handle(InputEvent ev) {
     }
 }
 
+void PageCalibration::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    hint_card_ = nullptr;
+    main_row_ = nullptr;
+    main_lbl_ = nullptr;
+    main_right_ = nullptr;
+    speeds_lbl_ = nullptr;
+    section2_ = nullptr;
+    no_cmd_lbl_ = nullptr;
+    for (int i = 0; i < 4; i++) {
+        info_rows_[i] = nullptr;
+        info_lbls_[i] = nullptr;
+        info_vals_[i] = nullptr;
+    }
+    foot_lbl_ = nullptr;
+    confirm_ = nullptr;
+    confirm_rows_[0] = confirm_rows_[1] = nullptr;
+    confirm_lbls_[0] = confirm_lbls_[1] = nullptr;
+    confirm_body_ = nullptr;
+}
+
 }  // namespace ui

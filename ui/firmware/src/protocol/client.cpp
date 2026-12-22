@@ -12,9 +12,24 @@ void Client::configure(const std::string &host, uint16_t port, uint32_t connect_
 }
 
 void Client::begin(uint32_t now_ms) {
+    // 去重：同一 endpoint 已 active 且未回到 Disconnected 时不再 reset/重连
+    if (active_ && host_ == begin_host_ && port_ == begin_port_ &&
+        reconnect_.state() != net::LinkState::Disconnected) {
+        return;
+    }
+    begin_host_ = host_;
+    begin_port_ = port_;
     active_ = true;
     reconnect_.reset();
     startAttempt(now_ms);
+}
+
+void Client::handleTransportLost(uint32_t now_ms) {
+    if (!active_) return;
+    transport_.disconnect();
+    reconnect_.onDisconnected(now_ms);
+    setLink(false);
+    if (link_state_cb_) link_state_cb_(reconnect_.state());
 }
 
 void Client::stop() {
@@ -117,6 +132,9 @@ void Client::handleLine(const std::string &line) {
             if (parseStatus(line, st)) {
                 last_status_ = st;
                 if (status_cb_) status_cb_(st);
+                for (auto &cb : status_listeners_) {
+                    if (cb) cb(st);
+                }
             }
             break;
         }

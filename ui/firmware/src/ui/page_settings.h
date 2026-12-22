@@ -75,7 +75,7 @@ inline const std::vector<SettingField> &settingFields() {
         {"motorMaxSpeed", str::param::kMotorMaxSpeed, "%", SG_Motor, false,
          SettingType::Numeric, 0, 100, 1, 100, 0, nullptr, 0, SettingCond::Always, true, false},
         {"motorSoftStartMs", str::param::kMotorSoftStart, "ms", SG_Motor, true,
-         SettingType::Numeric, 0, 5000, 50, 1000, 0, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 60000, 50, 1000, 0, nullptr, 0, SettingCond::Always, false,
          false},
 
         // ---------------- 排线执行器（2）----------------
@@ -83,15 +83,15 @@ inline const std::vector<SettingField> &settingFields() {
          SettingType::Enum, 0, 1, 1, 0, 0, kTraverseDriveEnum, 2, SettingCond::Always, false,
          false},
         {"traverseGearRatio", str::param::kTraverseGearRatio, "", SG_Actuator, false,
-         SettingType::Numeric, 0.1, 20, 0.01, 3.0, 2, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0.01, 100, 0.01, 3.0, 2, nullptr, 0, SettingCond::Always, false,
          false},
 
         // ---------------- 舵机（8）----------------
         {"servoTraverseSpeedRight", str::param::kServoRightSpeed, "mm/s", SG_Servo, false,
-         SettingType::Numeric, 0, 200, 0.1, 0.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 500, 0.1, 0.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"servoTraverseSpeedLeft", str::param::kServoLeftSpeed, "mm/s", SG_Servo, false,
-         SettingType::Numeric, 0, 200, 0.1, 0.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 500, 0.1, 0.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"servoStopPulse", str::param::kServoStopPulse, "us", SG_Servo, true,
          SettingType::Numeric, 500, 2500, 10, 1500, 0, nullptr, 0, SettingCond::Always, false,
@@ -114,17 +114,17 @@ inline const std::vector<SettingField> &settingFields() {
 
         // ---------------- 步进（6）----------------
         {"stepperMaxSpeedMmS", str::param::kStepperMaxSpeed, "mm/s", SG_Stepper, false,
-         SettingType::Numeric, 1, 200, 0.1, 40.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0.1, 500, 0.1, 40.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"stepperAccelMmS2", str::param::kStepperAccel, "mm/s2", SG_Stepper, false,
-         SettingType::Numeric, 10, 20000, 10, 2000, 0, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 1, 100000, 10, 2000, 0, nullptr, 0, SettingCond::Always, false,
          false},
         {"stepperInvertDir", str::param::kInvertDir, "", SG_Stepper, true, SettingType::Bool, 0,
          1, 1, 0, 0, nullptr, 0, SettingCond::Always, false, false},
         {"stepperEnableActiveLow", str::param::kEnableLow, "", SG_Stepper, true,
          SettingType::Bool, 0, 1, 1, 1, 0, nullptr, 0, SettingCond::Always, false, false},
         {"stepperFullStepsPerRev", str::param::kFullStepsPerRev, "步/圈", SG_Stepper, true,
-         SettingType::Numeric, 1, 1000, 1, 200, 0, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 1, 2048, 1, 200, 0, nullptr, 0, SettingCond::Always, false,
          false},
         {"stepperMicrosteps", str::param::kMicrosteps, "", SG_Stepper, true,
          SettingType::Numeric, 1, 256, 1, 16, 0, nullptr, 0, SettingCond::Always, false, false},
@@ -138,9 +138,9 @@ inline const std::vector<SettingField> &settingFields() {
         {"pinEncScl", str::param::kPinEncScl, "GPIO", SG_Encoder, true, SettingType::Numeric, 0,
          39, 1, 22, 0, nullptr, 0, SettingCond::Always, false, true},
         {"encGearRatio", str::param::kEncGearRatio, "", SG_Encoder, true, SettingType::Numeric,
-         0.1, 10, 0.01, 1.0, 2, nullptr, 0, SettingCond::Always, false, false},
+         0.01, 100, 0.01, 1.0, 2, nullptr, 0, SettingCond::Always, false, false},
         {"encMmPerRev", str::param::kEncMmPerRev, "mm/圈", SG_Encoder, true,
-         SettingType::Numeric, 0, 50, 0.01, 0.0, 2, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 100, 0.01, 0.0, 2, nullptr, 0, SettingCond::Always, false,
          false},
 
         // ---------------- 引脚（8，全部高级）----------------
@@ -164,15 +164,15 @@ inline const std::vector<SettingField> &settingFields() {
         // ---------------- 其它（21）----------------
         // 基础（料盘/运动/任务）
         {"spoolOuterDiameter", str::param::kSpoolOuterDia, "mm", SG_Other, false,
-         SettingType::Numeric, 50, 400, 0.1, 200.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 10, 500, 0.1, 200.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
-        {"spoolWidth", str::param::kSpoolWidth, "mm", SG_Other, false, SettingType::Numeric, 10,
-         200, 0.1, 60.0, 1, nullptr, 0, SettingCond::Always, false, false},
+        {"spoolWidth", str::param::kSpoolWidth, "mm", SG_Other, false, SettingType::Numeric, 1,
+         500, 0.1, 60.0, 1, nullptr, 0, SettingCond::Always, false, false},
         {"spoolCoreDiaWithCard", str::param::kCoreWithCard, "mm", SG_Other, false,
-         SettingType::Numeric, 10, 300, 0.1, 87.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 1, 400, 0.1, 87.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"spoolCoreDiaNoCard", str::param::kCoreNoCard, "mm", SG_Other, false,
-         SettingType::Numeric, 10, 300, 0.1, 81.5, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 1, 400, 0.1, 81.5, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"spoolHasCardboard", str::param::kHasCardboard, "", SG_Other, false, SettingType::Bool,
          0, 1, 1, 1, 0, nullptr, 0, SettingCond::Always, false, false},
@@ -180,40 +180,40 @@ inline const std::vector<SettingField> &settingFields() {
          SettingType::Numeric, 0.5, 5.0, 0.01, 1.75, 2, nullptr, 0, SettingCond::Always, false,
          false},
         {"traverseLeftStart", str::param::kTraverseLeftStart, "mm", SG_Other, false,
-         SettingType::Numeric, 0, 200, 0.1, 2.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 500, 0.1, 2.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"traverseRightEnd", str::param::kTraverseRightEnd, "mm", SG_Other, false,
-         SettingType::Numeric, 0, 200, 0.1, 62.0, 1, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0, 500, 0.1, 62.0, 1, nullptr, 0, SettingCond::Always, false,
          false},
         {"traverseDistPerRev", str::param::kTraverseDistPerRev, "mm", SG_Other, false,
-         SettingType::Numeric, 0.1, 10, 0.01, 1.75, 2, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0.1, 50, 0.01, 1.75, 2, nullptr, 0, SettingCond::Always, false,
          false},
         {"calIntervalRounds", str::param::kCalInterval, "来回", SG_Other, false,
-         SettingType::Numeric, 1, 99, 1, 3, 0, nullptr, 0, SettingCond::Always, false, false},
+         SettingType::Numeric, 0, 255, 1, 3, 0, nullptr, 0, SettingCond::Always, false, false},
         {"autoStopMode", str::param::kAutoStopMode, "", SG_Other, false, SettingType::Enum, 0, 2,
          1, 0, 0, kAutoStopEnum, 3, SettingCond::Always, false, false},
         {"targetLengthM", str::param::kTargetLength, "m", SG_Other, false, SettingType::Numeric,
          0, 10000, 0.1, 0.0, 1, nullptr, 0, SettingCond::AutoStopLength, false, false},
         {"targetTurns", str::param::kTargetTurns, "圈", SG_Other, false, SettingType::Numeric, 0,
-         100000, 1, 0, 0, nullptr, 0, SettingCond::AutoStopTurns, false, false},
+         1000000, 1, 0, 0, nullptr, 0, SettingCond::AutoStopTurns, false, false},
         // 高级（传感器/运动/任务/通信）
         {"hallSpoolMagnets", str::param::kSpoolMagnets, "个", SG_Other, true,
-         SettingType::Numeric, 1, 32, 1, 8, 0, nullptr, 0, SettingCond::Always, false, false},
+         SettingType::Numeric, 1, 64, 1, 8, 0, nullptr, 0, SettingCond::Always, false, false},
         {"hallDebounceUs", str::param::kHallDebounce, "us", SG_Other, true,
-         SettingType::Numeric, 0, 1000000, 1000, 25000, 0, nullptr, 0, SettingCond::Always,
+         SettingType::Numeric, 0, 10000000, 1000, 25000, 0, nullptr, 0, SettingCond::Always,
          false, false},
         {"endstopDebounceUs", str::param::kEndstopDebounce, "us", SG_Other, true,
-         SettingType::Numeric, 0, 1000000, 1000, 20000, 0, nullptr, 0, SettingCond::Always,
+         SettingType::Numeric, 0, 10000000, 1000, 20000, 0, nullptr, 0, SettingCond::Always,
          false, false},
         {"leadScrewPitch", str::param::kLeadScrewPitch, "mm", SG_Other, true,
-         SettingType::Numeric, 1, 50, 0.01, 22.0, 2, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 0.5, 100, 0.01, 22.0, 2, nullptr, 0, SettingCond::Always, false,
          false},
         {"travelRangeMm", str::param::kTravelRange, "mm", SG_Other, true, SettingType::Numeric,
-         10, 200, 0.1, 62.0, 1, nullptr, 0, SettingCond::Always, false, false},
+         1, 500, 0.1, 62.0, 1, nullptr, 0, SettingCond::Always, false, false},
         {"fullLoadWarnPct", str::param::kFullLoadWarn, "%", SG_Other, true,
          SettingType::Numeric, 0, 100, 1, 95, 0, nullptr, 0, SettingCond::Always, false, false},
         {"statusReportIntervalMs", str::param::kStatusInterval, "ms", SG_Other, true,
-         SettingType::Numeric, 100, 10000, 50, 500, 0, nullptr, 0, SettingCond::Always, false,
+         SettingType::Numeric, 10, 60000, 50, 500, 0, nullptr, 0, SettingCond::Always, false,
          false},
         {"wifiDisconnectStop", str::param::kWifiDisconnectStop, "", SG_Other, true,
          SettingType::Bool, 0, 1, 1, 0, 0, nullptr, 0, SettingCond::Always, false, false},
@@ -342,6 +342,7 @@ public:
     };
 
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
 
     void openRoot();
@@ -362,12 +363,23 @@ public:
     int rowCount(const proto::ParamMap &cfg, int driveMode, int traverseDrive) const;
 
 private:
-    void buildRow(lv_obj_t *parent, const SettingField &f, const proto::ParamMap &cfg, bool offline,
-                  int driveMode, const std::string &inlineKey, int inlineCandidate, bool selected,
-                  int y);
-    void buildMessageRow(lv_obj_t *parent, const char *text, uint32_t color, int y);
+    struct RowWidgets {
+        lv_obj_t *row = nullptr;
+        lv_obj_t *label = nullptr;
+        lv_obj_t *value = nullptr;
+        lv_obj_t *unit = nullptr;
+    };
+    void buildSlot();
+    void updateSlot(RowWidgets &w, int kind, const SettingField *f, int idx, int y,
+                    const proto::ParamMap &cfg, bool offline, int driveMode, int traverseDrive,
+                    const std::string &inlineKey, int inlineCandidate, bool selected);
+    void setFooter(const char *text, uint32_t color);
 
     lv_obj_t *root_ = nullptr;
+    lv_obj_t *msg_lbl_ = nullptr;
+    lv_obj_t *footer_ = nullptr;
+    std::vector<RowWidgets> row_widgets_;  // 固定 7 个槽位，只更新文本/颜色（B-1）
+    std::string layout_sig_;
     View view_ = View::Root;
     int group_ = SG_Motor;
     int sel_ = 0;

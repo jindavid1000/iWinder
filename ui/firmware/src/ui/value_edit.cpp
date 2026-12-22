@@ -12,6 +12,14 @@
 
 namespace ui {
 
+namespace {
+bool isAsciiText(const std::string &s) {
+    for (unsigned char c : s)
+        if (c >= 0x80) return false;
+    return true;
+}
+}  // namespace
+
 lv_obj_t *ValueEditView::create(lv_obj_t *parent) {
     root_ = lv_obj_create(parent);
     lv_obj_remove_style_all(root_);
@@ -76,6 +84,7 @@ void ValueEditView::open(const char *field_label, double value, double min, doub
     hint_line_ = std::string(str::edit::kAccelHint) + "\n" + str::edit::kFineHint;
     editor_.configure(value, min, max, step, 10.0, 8, 400);
     lv_label_set_text(field_, label_.c_str());
+    lv_obj_set_style_text_font(field_, isAsciiText(label_) ? Theme::fontSmall() : Theme::fontSmallCn(), 0);
     char buf[96];
     char fixed[48];
     std::snprintf(fixed, sizeof(fixed), "%.*f", decimals_, editor_.value());
@@ -131,7 +140,8 @@ void ValueEditView::refresh() {
     // 编辑位：按最近一次步进量级选十进制位（10^exp；固定小数位字符串中从右数 D+exp 位）
     double eff_step = editor_.lastStep();
     if (eff_step <= 0) eff_step = editor_.stepSize();
-    int exp = (int)std::lround(std::log10(eff_step));
+    // 取步长最高影响的十进制位（step=50 → 十位，step=0.5 → 十分位），不能四舍五入到百位
+    int exp = (int)std::floor(std::log10(eff_step) + 1e-9);
     int offset = decimals_ + exp;
     // 固定小数位格式化（与字段 decimals 一致，不裁尾零）
     char fbuf[48];
@@ -177,10 +187,22 @@ void ValueEditView::refresh() {
     if (!unit_.empty()) {
         lv_obj_t *u = lv_label_create(value_row_);
         lv_label_set_text(u, unit_.c_str());
-        lv_obj_set_style_text_font(u, Theme::fontSmall(), 0);
+        lv_obj_set_style_text_font(u, isAsciiText(unit_) ? Theme::fontSmall() : Theme::fontSmallCn(), 0);
         lv_obj_set_style_text_color(u, Theme::color(Theme::kTextDim), 0);
     }
     highlight_ = target_digit_pos;
+}
+
+void ValueEditView::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    field_ = nullptr;
+    value_row_ = nullptr;
+    original_ = nullptr;
+    range_ = nullptr;
+    hint_ = nullptr;
+    error_ = nullptr;
+    visible_ = false;
 }
 
 }  // namespace ui

@@ -1194,13 +1194,13 @@ static void test_about_model_fields() {
     TEST_ASSERT_EQUAL_STRING("A1B2C3D4E5F6...", m.deviceIdText().c_str());
     m.toggleFullId();
     TEST_ASSERT_EQUAL_STRING("A1B2C3D4E5F6G7", m.deviceIdText().c_str());
-    TEST_ASSERT_EQUAL_STRING("v0.1.0", m.uiVersionText().c_str());
+    TEST_ASSERT_EQUAL_STRING("v0.2.0", m.uiVersionText().c_str());
 
     m.setConnection(true, "192.168.4.1", 8080);
     m.setRssi(true, -58);
     TEST_ASSERT_EQUAL_STRING("192.168.4.1:8080 -58dBm", m.linkText().c_str());
     char expect_title[32];
-    std::snprintf(expect_title, sizeof(expect_title), str::about::kUiVersionFmt, "0.1.0");
+    std::snprintf(expect_title, sizeof(expect_title), str::about::kUiVersionFmt, "0.2.0");
     TEST_ASSERT_EQUAL_STRING(expect_title, m.titleRight().c_str());
     TEST_ASSERT_TRUE(m.footerText().find("有效期至: 2027-01-01") != std::string::npos);
     TEST_ASSERT_TRUE(m.footerText().find("运行 2 分钟") != std::string::npos);

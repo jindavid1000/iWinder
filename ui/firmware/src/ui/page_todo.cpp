@@ -42,4 +42,11 @@ void PageTodo::set(const std::string &title, const std::string &desc) {
     lv_label_set_text(desc_, desc.c_str());
 }
 
+void PageTodo::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    title_ = nullptr;
+    desc_ = nullptr;
+}
+
 }  // namespace ui

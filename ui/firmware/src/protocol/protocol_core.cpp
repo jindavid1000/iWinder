@@ -71,6 +71,7 @@ bool parseStatus(const std::string &line, DeviceStatus &out, std::string *err) {
     out.link = strOr(doc["link"], "none");
     out.uptime = doc["uptime"] | 0u;
     out.device_id = strOr(doc["device_id"]);
+    out.has_licensed = !doc["licensed"].isNull();
     out.licensed = doc["licensed"] | false;
     out.expiry = strOr(doc["expiry"]);
     out.srv_license = strOr(doc["srv_license"]);

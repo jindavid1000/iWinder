@@ -9,7 +9,9 @@ class St7789 {
 public:
     // 初始化 SPI + GPIO + ST7789V2；显示缓冲由调用方通过 attachDisplay 提供
     bool begin();
+    // 背光走 LEDC PWM（channel 6，避开蜂鸣器 channel 4；8bit 占空比 0..255）
     void backlight(bool on);
+    void setBacklightPercent(uint8_t percent);  // 0=灭 20=休眠调暗 100=全亮
 
     // 创建 LVGL display 并注册 flush_cb（缓冲 240x40 RGB565 x1，由本类持有）
     lv_display_t *attachDisplay(int width = 240, int height = 320);

@@ -31,6 +31,7 @@ struct DeviceStatus {
     uint32_t uptime = 0;                 // s
     std::string device_id;
     bool licensed = false;
+    bool has_licensed = false;           // status 里是否真的带 licensed 字段（老固件缺失时不覆盖）
     std::string expiry;
     std::string srv_license;
     std::string fw_version;

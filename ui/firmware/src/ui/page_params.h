@@ -38,13 +38,13 @@ inline const std::vector<ParamField> &paramFields() {
     static const std::vector<ParamField> fields = {
         {"filamentDiameter", str::param::kFilamentDia, "mm", false, 0.50, 5.00, 0.01, 2, 1,
          ParamCond::All},
-        {"spoolOuterDiameter", str::param::kSpoolOuterDia, "mm", false, 50, 400, 0.1, 1, 1,
+        {"spoolOuterDiameter", str::param::kSpoolOuterDia, "mm", false, 10, 500, 0.1, 1, 1,
          ParamCond::All},
-        {"spoolWidth", str::param::kSpoolWidth, "mm", false, 10, 200, 0.1, 1, 1, ParamCond::All},
+        {"spoolWidth", str::param::kSpoolWidth, "mm", false, 1, 500, 0.1, 1, 1, ParamCond::All},
         {"spoolHasCardboard", str::param::kHasCardboard, "", true, 0, 1, 1, 0, 1, ParamCond::All},
-        {"spoolCoreDiaWithCard", str::param::kCoreWithCard, "mm", false, 10, 300, 0.1, 1, 1,
+        {"spoolCoreDiaWithCard", str::param::kCoreWithCard, "mm", false, 1, 400, 0.1, 1, 1,
          ParamCond::All},
-        {"spoolCoreDiaNoCard", str::param::kCoreNoCard, "mm", false, 10, 300, 0.1, 1, 1,
+        {"spoolCoreDiaNoCard", str::param::kCoreNoCard, "mm", false, 1, 400, 0.1, 1, 1,
          ParamCond::All},
         {"motorMinSpeed", str::param::kMotorMinSpeed, "%", false, 0, 100, 1, 0, 1,
          ParamCond::ElectricOnly},
@@ -52,19 +52,19 @@ inline const std::vector<ParamField> &paramFields() {
          ParamCond::ElectricOnly},
         {"motorMaxSpeed", str::param::kMotorMaxSpeed, "%", false, 0, 100, 1, 0, 2,
          ParamCond::ElectricOnly},
-        {"traverseLeftStart", str::param::kTraverseLeftStart, "mm", false, 0, 200, 0.1, 1, 2,
+        {"traverseLeftStart", str::param::kTraverseLeftStart, "mm", false, 0, 500, 0.1, 1, 2,
          ParamCond::All},
-        {"traverseRightEnd", str::param::kTraverseRightEnd, "mm", false, 0, 200, 0.1, 1, 2,
+        {"traverseRightEnd", str::param::kTraverseRightEnd, "mm", false, 0, 500, 0.1, 1, 2,
          ParamCond::All},
-        {"traverseDistPerRev", str::param::kTraverseDistPerRev, "mm", false, 0.1, 10, 0.01, 2, 2,
+        {"traverseDistPerRev", str::param::kTraverseDistPerRev, "mm", false, 0.1, 50, 0.01, 2, 2,
          ParamCond::All},
-        {"servoTraverseSpeedRight", str::param::kServoRightSpeed, "mm/s", false, 0, 200, 0.1, 1,
+        {"servoTraverseSpeedRight", str::param::kServoRightSpeed, "mm/s", false, 0, 500, 0.1, 1,
          2, ParamCond::ServoOnly},
-        {"servoTraverseSpeedLeft", str::param::kServoLeftSpeed, "mm/s", false, 0, 200, 0.1, 1, 2,
+        {"servoTraverseSpeedLeft", str::param::kServoLeftSpeed, "mm/s", false, 0, 500, 0.1, 1, 2,
          ParamCond::ServoOnly},
-        {"stepperMaxSpeedMmS", str::param::kStepperMaxSpeed, "mm/s", false, 1, 200, 0.1, 1, 2,
+        {"stepperMaxSpeedMmS", str::param::kStepperMaxSpeed, "mm/s", false, 0.1, 500, 0.1, 1, 2,
          ParamCond::StepperOnly},
-        {"stepperAccelMmS2", str::param::kStepperAccel, "mm/s2", false, 10, 20000, 10, 0, 2,
+        {"stepperAccelMmS2", str::param::kStepperAccel, "mm/s2", false, 1, 100000, 10, 0, 2,
          ParamCond::StepperOnly},
     };
     return fields;
@@ -138,6 +138,7 @@ inline double autoLeftStart(double rightEnd, double spoolWidth) {
 class PageParams {
 public:
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
     bool created() const { return root_ != nullptr; }
 
@@ -158,14 +159,26 @@ public:
     int rowsOnPage(int page, int driveMode, int traverseDrive) const;
 
 private:
+    struct RowWidgets {
+        lv_obj_t *row = nullptr;
+        lv_obj_t *label = nullptr;
+        lv_obj_t *value = nullptr;
+        lv_obj_t *unit = nullptr;
+        const ParamField *field = nullptr;
+        int visible_index = 0;
+    };
     void refreshVisible(int driveMode, int traverseDrive);
-    void buildRow(const ParamField &f, const proto::ParamMap &cfg, bool offline,
-                  const std::string &inlineKey, int inlineCandidate, bool selected);
+    void buildRow(const ParamField &f, int visibleIndex);
+    void updateRow(const RowWidgets &w, const proto::ParamMap &cfg, bool offline,
+                   const std::string &inlineKey, int inlineCandidate, bool selected);
 
     lv_obj_t *root_ = nullptr;
     lv_obj_t *rows_ = nullptr;
     lv_obj_t *footer_left_ = nullptr;
     lv_obj_t *footer_right_ = nullptr;
+    lv_obj_t *msg_lbl_ = nullptr;
+    std::vector<RowWidgets> row_widgets_;  // 行只创建一次，后续只更新文本/颜色（B-1）
+    std::string layout_sig_;
     std::vector<const ParamField *> visible_;
     int sel_ = 0;
 };

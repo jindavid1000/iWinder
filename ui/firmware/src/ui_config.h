@@ -1,6 +1,6 @@
 #pragma once
 // ui_config.h — UI 固件编译期配置（WiFi / 端口 / 版本）
-#define UI_VERSION "w1-0.1.0"
+#define UI_VERSION "0.2.0"
 
 // 绕线器默认 AP（esp32/src/comms.cpp: WiFi.softAP("ESP-Winder")，默认无密码）。
 // 如已通过 APP 改过设备 SSID/密码，在这里同步修改后重新烧录。

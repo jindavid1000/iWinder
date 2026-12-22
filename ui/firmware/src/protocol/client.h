@@ -31,9 +31,13 @@ public:
                    uint32_t backoff_max_ms = 10000);
 
     // 开始连接 / 重连（非阻塞；实际连接尝试在 loop 里发起）
+    // 同一 host:port 已 active 且未 Disconnected 时重复 begin 会被去重（不再重复握手/重置退避）
     void begin(uint32_t now_ms);
     // 主动断开并停止重连
     void stop();
+    bool isActive() const { return active_; }
+    // WiFi 掉线等传输层事件：断开 socket 并进入 Backoff（active_ 保持，loop 继续推进重连）
+    void handleTransportLost(uint32_t now_ms);
 
     // 主循环：驱动重连状态机 + 读取并分发所有已到达的行
     void loop(uint32_t now_ms);
@@ -66,6 +70,8 @@ public:
 
     // 回调注册
     void onStatus(StatusCb cb) { status_cb_ = std::move(cb); }
+    // 追加监听者（不覆盖 UiApp 的 onStatus；sim 计数/诊断用）
+    void addStatusListener(StatusCb cb) { status_listeners_.push_back(std::move(cb)); }
     void onResponse(ResponseCb cb) { response_cb_ = std::move(cb); }
     void onError(ErrorCb cb) { error_cb_ = std::move(cb); }
     void onParams(ParamsCb cb) { params_cb_ = std::move(cb); }
@@ -93,10 +99,13 @@ private:
     uint16_t port_ = 8080;
     bool active_ = false;
     bool link_reported_ = false;
+    std::string begin_host_;
+    uint16_t begin_port_ = 8080;
     DeviceStatus last_status_;
     std::string last_error_msg_;
 
     StatusCb status_cb_;
+    std::vector<StatusCb> status_listeners_;
     ResponseCb response_cb_;
     ErrorCb error_cb_;
     ParamsCb params_cb_;

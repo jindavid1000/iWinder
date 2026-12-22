@@ -69,7 +69,6 @@ public:
 
     // toast（1.5s 自动消失）
     void showToast(const char *msg, bool error = false);
-    void showToastFmt(const char *fmt, bool error, ...);
 
     // 连接页重新发现钩子（ESP main 接 UDP 发现；sim 可直接注入设备）
     std::function<void()> onRediscover;
@@ -109,6 +108,8 @@ public:
     };
     PageKind page() const { return page_; }
     bool menuOpen() const { return page_ == PageKind::Menu; }
+    int menuSelectedId() const { return menu_.selectedId(); }
+    int menuCount() const { return menu_.count(); }
 
 private:
     enum class EditTarget { None, Speed, Param, Setting };
@@ -126,6 +127,8 @@ private:
     };
 
     void switchPage(PageKind kind);
+    void ensurePage(PageKind kind);  // B-1 页面懒创建：首次进入才 create()
+    void destroyPage(PageKind kind);  // B-1 离开页面轻量销毁（把峰值压进 32KB 固定池）
     void refreshChrome();
     void wireConnect();
     void wirePages();
@@ -150,6 +153,7 @@ private:
     void closeDialog();
     void openParamEdit(const ParamField &f);
     void openSettingEdit(const SettingField &f);
+    void motorSpeedRange(const std::string &key, double &mn, double &mx) const;
     void commitNumericEdit(double v);
     void cancelNumericEdit();
     void startInlineEdit(const SettingField &f, bool from_params);
@@ -218,6 +222,7 @@ private:
     lv_obj_t *dialog_row_lbl_[2] = {};
 
     PageKind page_ = PageKind::Connect;
+    bool created_[13] = {};  // 按 PageKind 索引的懒创建标记
     PageKind wizard_return_ = PageKind::Connect;
     PageKind calib_return_ = PageKind::Menu;
     bool unlicensed_ = false;
@@ -230,6 +235,7 @@ private:
     std::string target_ip_ = "192.168.4.1";
     uint16_t target_port_ = 8080;
     std::string todo_title_;
+    std::string menu_sig_;  // 菜单项集合/置灰签名：不变则完全不重建，焦点保持
     int drive_mode_ = 0;
     int traverse_drive_ = 0;
     bool battery_override_ = false;

@@ -9,6 +9,10 @@
 namespace drivers {
 
 namespace {
+// 背光 LEDC：channel 6（timer 3），避开蜂鸣器 channel 4（timer 2，2.7kHz）
+const int kBlLedcChannel = 6;
+const int kBlLedcFreq = 5000;
+const int kBlLedcBits = 8;
 // 参考 ino 的 ST7789V2 初始化序列；像素格式改为 16bit RGB565 (0x55) 以配合 LVGL。
 void writeCmd(uint8_t cmd, uint8_t dc, uint8_t cs) {
     digitalWrite(dc, LOW);
@@ -37,8 +41,10 @@ bool St7789::begin() {
     pinMode(TFT_DC_PIN, OUTPUT);
     pinMode(TFT_RST_PIN, OUTPUT);
     if (TFT_BL_PIN >= 0) {
-        pinMode(TFT_BL_PIN, OUTPUT);
-        digitalWrite(TFT_BL_PIN, LOW);  // 先灭背光，初始化完再亮
+        // 先灭背光，初始化完再亮（PWM 0 = 灭，与 GPIO HIGH=亮 的板子电路一致）
+        ledcSetup(kBlLedcChannel, kBlLedcFreq, kBlLedcBits);
+        ledcAttachPin(TFT_BL_PIN, kBlLedcChannel);
+        ledcWrite(kBlLedcChannel, 0);
     }
     digitalWrite(TFT_CS_PIN, HIGH);
     digitalWrite(TFT_DC_PIN, HIGH);
@@ -137,9 +143,12 @@ void St7789::initPanel() {
     sendCmd(0x2C);  // Memory Write
 }
 
-void St7789::backlight(bool on) {
+void St7789::backlight(bool on) { setBacklightPercent(on ? 100 : 0); }
+
+void St7789::setBacklightPercent(uint8_t percent) {
     if (TFT_BL_PIN < 0) return;
-    digitalWrite(TFT_BL_PIN, on ? HIGH : LOW);
+    if (percent > 100) percent = 100;
+    ledcWrite(kBlLedcChannel, (uint32_t)percent * 255U / 100U);
 }
 
 lv_display_t *St7789::attachDisplay(int width, int height) {

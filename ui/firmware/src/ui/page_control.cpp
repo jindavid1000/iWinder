@@ -38,9 +38,9 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
     lv_obj_set_size(root_, 240, 244);
     lv_obj_set_style_bg_opa(root_, LV_OPA_TRANSP, 0);
     lv_obj_set_style_pad_hor(root_, 8, 0);
-    lv_obj_set_style_pad_top(root_, 4, 0);
+    lv_obj_set_style_pad_top(root_, 2, 0);
     lv_obj_set_style_pad_bottom(root_, 0, 0);
-    lv_obj_set_style_pad_row(root_, 4, 0);
+    lv_obj_set_style_pad_row(root_, 1, 0);
     lv_obj_set_flex_flow(root_, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(root_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
@@ -115,7 +115,8 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
         lv_obj_set_style_border_width(card, 0, 0);
         lv_obj_set_style_border_color(card, Theme::color(Theme::kAccent), 0);
         lv_obj_set_style_pad_hor(card, 6, 0);
-        lv_obj_set_style_pad_ver(card, 2, 0);
+        // 14px 标签（行高 16）+ 20px 数值（行高 22）= 38px，卡片内不留竖直内边距
+        lv_obj_set_style_pad_ver(card, 0, 0);
         lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_flex_align(card, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START,
                               LV_FLEX_ALIGN_START);
@@ -154,16 +155,16 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
     lv_obj_set_style_bg_opa(trav, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(trav, 6, 0);
     lv_obj_set_style_pad_hor(trav, 6, 0);
-    lv_obj_set_style_pad_ver(trav, 3, 0);
+    lv_obj_set_style_pad_ver(trav, 2, 0);
     lv_obj_set_flex_flow(trav, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(trav, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(trav, 2, 0);
+    lv_obj_set_style_pad_row(trav, 0, 0);
     lv_obj_clear_flag(trav, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *trow1 = lv_obj_create(trav);
     lv_obj_remove_style_all(trow1);
-    lv_obj_set_size(trow1, 212, 18);
+    lv_obj_set_size(trow1, 212, 16);
     lv_obj_set_flex_flow(trow1, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(trow1, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
@@ -197,7 +198,7 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
 
     lv_obj_t *trow3 = lv_obj_create(trav);
     lv_obj_remove_style_all(trow3);
-    lv_obj_set_size(trow3, 212, 12);
+    lv_obj_set_size(trow3, 212, 16);
     lv_obj_set_flex_flow(trow3, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(trow3, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
@@ -251,8 +252,9 @@ lv_obj_t *PageControl::create(lv_obj_t *parent) {
     lv_obj_set_style_text_color(footer_, Theme::color(Theme::kTextMuted), 0);
     lv_obj_add_flag(footer_, LV_OBJ_FLAG_HIDDEN);  // 244px 内容区放不下页脚，按规格省略
 
-    setVariant(0, 0);
-    update(proto::DeviceStatus{});
+    // 懒创建：保留进入页面之前已由 params/status 设置的变体与最后状态
+    setVariant(drive_mode_, traverse_drive_);
+    update(last_);
     return root_;
 }
 
@@ -592,6 +594,34 @@ void PageControl::setTargetSpeed(int v) {
     if (v < 0) v = 0;
     if (v > 100) v = 100;
     target_speed_ = v;
+}
+
+void PageControl::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    capsule_ = nullptr;
+    state_dot_ = nullptr;
+    state_lbl_ = nullptr;
+    tag_lbl_ = nullptr;
+    error_bar_ = nullptr;
+    error_lbl_ = nullptr;
+    for (int i = 0; i < 6; i++) {
+        cards_[i] = nullptr;
+        card_labels_[i] = nullptr;
+        card_vals_[i] = nullptr;
+        card_units_[i] = nullptr;
+    }
+    trav_dir_ = nullptr;
+    trav_pos_ = nullptr;
+    trav_bar_ = nullptr;
+    trav_left_ = nullptr;
+    trav_mid_ = nullptr;
+    trav_right_ = nullptr;
+    for (int i = 0; i < 4; i++) {
+        chips_[i] = nullptr;
+        chip_lbls_[i] = nullptr;
+    }
+    footer_ = nullptr;
 }
 
 }  // namespace ui

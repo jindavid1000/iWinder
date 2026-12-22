@@ -29,6 +29,7 @@ lv_obj_t *PageConnect::create(lv_obj_t *parent) {
     lv_obj_set_style_bg_opa(root_, LV_OPA_TRANSP, 0);
     lv_obj_clear_flag(root_, LV_OBJ_FLAG_SCROLLABLE);
 
+    // B-1 懒创建：初始化只建 List 视图；ManualIp/Connecting/Failed 首次进入时再建
     // ---------------- List view ----------------
     list_ = lv_obj_create(root_);
     lv_obj_remove_style_all(list_);
@@ -46,6 +47,13 @@ lv_obj_t *PageConnect::create(lv_obj_t *parent) {
     lv_obj_set_scrollbar_mode(list_box_, LV_SCROLLBAR_MODE_OFF);
     lv_obj_clear_flag(list_box_, LV_OBJ_FLAG_SCROLL_ELASTIC);
 
+    rebuildList();
+    showView(View::List);
+    return root_;
+}
+
+void PageConnect::buildManualView() {
+    if (manual_) return;
     // ---------------- Manual IP view ----------------
     manual_ = lv_obj_create(root_);
     lv_obj_remove_style_all(manual_);
@@ -116,6 +124,10 @@ lv_obj_t *PageConnect::create(lv_obj_t *parent) {
     lv_obj_set_style_text_font(confirm_lbl_, Theme::fontBase(), 0);
     lv_obj_set_style_text_color(confirm_lbl_, Theme::color(Theme::kText), 0);
 
+}
+
+void PageConnect::buildConnectingView() {
+    if (connecting_) return;
     // ---------------- Connecting view ----------------
     connecting_ = lv_obj_create(root_);
     lv_obj_remove_style_all(connecting_);
@@ -134,6 +146,10 @@ lv_obj_t *PageConnect::create(lv_obj_t *parent) {
     lv_obj_set_style_text_font(sub, Theme::fontSmallCn(), 0);
     lv_obj_set_style_text_color(sub, Theme::color(Theme::kTextDim), 0);
 
+}
+
+void PageConnect::buildFailedView() {
+    if (failed_) return;
     // ---------------- Failed view ----------------
     failed_ = lv_obj_create(root_);
     lv_obj_remove_style_all(failed_);
@@ -184,10 +200,37 @@ lv_obj_t *PageConnect::create(lv_obj_t *parent) {
         fail_rows_[i].lbl = lbl;
     }
 
-    rebuildList();
-    showView(View::List);
-    return root_;
 }
+
+void PageConnect::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    list_ = nullptr;
+    list_box_ = nullptr;
+    manual_ = nullptr;
+    connecting_ = nullptr;
+    failed_ = nullptr;
+    empty_box_ = nullptr;
+    manual_hint_ = nullptr;
+    for (int i = 0; i < 4; i++) {
+        octet_box_[i] = nullptr;
+        octet_lbl_[i] = nullptr;
+    }
+    port_box_ = nullptr;
+    port_lbl_ = nullptr;
+    confirm_row_ = nullptr;
+    confirm_lbl_ = nullptr;
+    target_lbl_ = nullptr;
+    fail_msg_ = nullptr;
+    fail_hint_ = nullptr;
+    for (int i = 0; i < 3; i++) {
+        fail_rows_[i].row = nullptr;
+        fail_rows_[i].lbl = nullptr;
+    }
+    rows_.clear();
+    focus_ids_.clear();
+}
+
 
 // ---------------------------------------------------------------------------
 // 列表
@@ -250,8 +293,8 @@ void PageConnect::rebuildList() {
     lv_obj_set_style_text_font(hdr, Theme::fontSmallCn(), 0);
     lv_obj_set_style_text_color(hdr, Theme::color(Theme::kTextDim), 0);
     lv_obj_set_style_pad_hor(hdr, 8, 0);
-    lv_obj_set_style_pad_top(hdr, 4, 0);
-    lv_obj_set_style_pad_bottom(hdr, 2, 0);
+    lv_obj_set_style_pad_top(hdr, 3, 0);
+    lv_obj_set_style_pad_bottom(hdr, 1, 0);
 
     if (devices_.empty()) {
         empty_box_ = makeBox(list_box_, 224, 76, Theme::kPanel);
@@ -293,8 +336,8 @@ void PageConnect::rebuildList() {
         lv_obj_set_style_text_font(hdr2, Theme::fontSmallCn(), 0);
         lv_obj_set_style_text_color(hdr2, Theme::color(Theme::kTextDim), 0);
         lv_obj_set_style_pad_hor(hdr2, 8, 0);
-        lv_obj_set_style_pad_top(hdr2, 6, 0);
-        lv_obj_set_style_pad_bottom(hdr2, 2, 0);
+        lv_obj_set_style_pad_top(hdr2, 4, 0);
+        lv_obj_set_style_pad_bottom(hdr2, 1, 0);
         char recent[48];
         std::snprintf(recent, sizeof(recent), "%s:%u", last_ip_.c_str(), last_port_);
         addRow(list_box_, 4, recent, str::w1::kLastSuccess, true, false, true);
@@ -306,8 +349,9 @@ void PageConnect::rebuildList() {
     lv_obj_set_style_text_font(foot, Theme::fontSmallCn(), 0);
     lv_obj_set_style_text_color(foot, Theme::color(Theme::kTextMuted), 0);
     lv_label_set_long_mode(foot, LV_LABEL_LONG_WRAP);
-    lv_obj_set_width(foot, 224);
-    lv_obj_set_style_pad_all(foot, 8, 0);
+    lv_obj_set_width(foot, 232);
+    lv_obj_set_style_pad_hor(foot, 4, 0);
+    lv_obj_set_style_pad_ver(foot, 2, 0);
 
     // 恢复选中 id
     if (sel_id_ != 0) {
@@ -350,9 +394,41 @@ void PageConnect::applyListSelection() {
 }
 
 void PageConnect::setDevices(const std::vector<net::WinderDevice> &devices) {
+    // B-3：新发现设备插到列表前面时，按 ip:port 保持当前选中的设备（不要跳回第一台）
+    std::string sel_ip;
+    uint16_t sel_port = 0;
+    if (sel_id_ >= 100) {
+        int idx = sel_id_ - 100;
+        if (idx >= 0 && idx < (int)devices_.size()) {
+            sel_ip = devices_[idx].ip;
+            sel_port = devices_[idx].port;
+        }
+    }
+    bool had_devices = !devices_.empty();
     devices_ = devices;
-    if (!devices_.empty()) {
-        sel_id_ = 100;  // 默认选中第一台发现的设备
+    if (!sel_ip.empty()) {
+        int found = -1;
+        for (int i = 0; i < (int)devices_.size(); i++) {
+            if (devices_[i].ip == sel_ip && devices_[i].port == sel_port) {
+                found = i;
+                break;
+            }
+        }
+        if (found >= 0) {
+            sel_id_ = 100 + found;
+            sel_index_ = found;
+        } else if (devices_.empty()) {
+            sel_id_ = 0;
+            sel_index_ = 0;
+        }
+        // 选中的设备消失而列表还有别的：rebuildList 会回退到第一台
+        else if (found < 0) {
+            sel_id_ = 100;
+            sel_index_ = 0;
+        }
+    } else if (!had_devices && !devices_.empty() && sel_id_ < 100) {
+        // 首次发现：默认选中第一台（之前空列表时焦点在功能行 id 1/2/4，不是设备）
+        sel_id_ = 100;
         sel_index_ = 0;
     }
     if (view_ == View::List) rebuildList();
@@ -389,11 +465,17 @@ void PageConnect::setLastIp(const std::string &ip, uint16_t port) {
 }
 
 void PageConnect::showView(View v) {
+    if (v == View::ManualIp) buildManualView();
+    else if (v == View::Connecting) buildConnectingView();
+    else if (v == View::Failed) buildFailedView();
     view_ = v;
-    lv_obj_add_flag(list_, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(manual_, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(connecting_, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(failed_, LV_OBJ_FLAG_HIDDEN);
+    auto hide = [](lv_obj_t *o) {
+        if (o) lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
+    };
+    hide(list_);
+    hide(manual_);
+    hide(connecting_);
+    hide(failed_);
     if (v == View::List) {
         lv_obj_remove_flag(list_, LV_OBJ_FLAG_HIDDEN);
         rebuildList();
@@ -410,6 +492,7 @@ void PageConnect::showView(View v) {
 }
 
 void PageConnect::showConnecting(const std::string &ip, uint16_t port) {
+    buildConnectingView();
     char buf[48];
     std::snprintf(buf, sizeof(buf), "%s:%u", ip.c_str(), port);
     lv_label_set_text(target_lbl_, buf);
@@ -417,6 +500,7 @@ void PageConnect::showConnecting(const std::string &ip, uint16_t port) {
 }
 
 void PageConnect::showFailed(const char *msg) {
+    buildFailedView();
     lv_label_set_text(fail_msg_, msg ? msg : str::w1::kTimeout);
     fail_sel_ = 0;
     showView(View::Failed);

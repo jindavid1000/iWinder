@@ -13,6 +13,7 @@ public:
     enum class Action { None, Start, Pause, Resume, Stop, Home, ClearError, Menu, SpeedEdit };
 
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
 
     void update(const proto::DeviceStatus &s);

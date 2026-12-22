@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -21,6 +22,7 @@
 #include "net/posix_transport.h"
 #include "platform/sim_hal.h"
 #include "protocol/client.h"
+#include "ui/fonts/fonts.h"
 #include "ui/list_view.h"
 #include "ui/strings.h"
 #include "ui/ui_app.h"
@@ -678,8 +680,53 @@ int runFlowTest() {
         std::fprintf(stderr, "[flow-test] estop failed sent=%s\n", sim.mock.lastSent().c_str());
         return 22;
     }
+    // B-3：菜单收到 5 次 status 后焦点保持（不能每 500ms 被重置）
+    sim.app.showControl();
+    sim.app.showMenu();
+    for (int i = 0; i < 7; i++) sim.app.handle(ui::InputEvent::RotateRight);  // 休眠项 id=109
+    int sel_before = sim.app.menuSelectedId();
+    if (sel_before != 109) {
+        std::fprintf(stderr, "[flow-test] menu focus setup failed id=%d\n", sel_before);
+        return 23;
+    }
+    for (int i = 0; i < 5; i++) {
+        sim.inject(kCannedStatus);  // running（置灰集合变化一次后不再变化）
+        if (sim.app.menuSelectedId() != sel_before) {
+            std::fprintf(stderr, "[flow-test] menu focus reset after status %d: %d -> %d\n", i,
+                         sel_before, sim.app.menuSelectedId());
+            return 24;
+        }
+    }
+    for (int i = 0; i < 5; i++) {
+        sim.inject(kCannedStatusIdle);  // 再切回 idle，焦点仍应保持
+        if (sim.app.menuSelectedId() != sel_before) {
+            std::fprintf(stderr, "[flow-test] menu focus reset after idle %d: %d -> %d\n", i,
+                         sim.app.menuSelectedId(), sel_before);
+            return 25;
+        }
+    }
+
+    // B-3：连接页 setDevices 新设备插到前面，焦点保持在同一台设备（按 ip:port）
+    sim.app.showConnect();  // 回到列表视图（连接成功后 view 仍是 Connecting）
+    std::vector<net::WinderDevice> dv;
+    dv.push_back({"A", "192.168.4.10", 8080});
+    dv.push_back({"B", "192.168.4.20", 8080});
+    sim.app.setDevices(dv);
+    sim.app.connectPage().select(+1);  // 选中 B（id=101）
+    std::vector<net::WinderDevice> dv2;
+    dv2.push_back({"C", "192.168.4.30", 8080});  // 新设备插到最前
+    dv2.push_back({"A", "192.168.4.10", 8080});
+    dv2.push_back({"B", "192.168.4.20", 8080});
+    sim.app.setDevices(dv2);
+    int cid = sim.app.connectPage().selectedId();
+    if (cid != 102 || cid - 100 >= (int)sim.app.connectPage().devices().size() ||
+        sim.app.connectPage().devices()[cid - 100].ip != "192.168.4.20") {
+        std::fprintf(stderr, "[flow-test] connect focus lost: id=%d\n", cid);
+        return 26;
+    }
+
     std::printf("[flow-test] connect/home/params/presets/settings/calibration/about/"
-                "wifi/sleep/estop PASS\n");
+                "wifi/sleep/estop/menu-focus/connect-focus PASS\n");
     return 0;
 }
 
@@ -791,6 +838,194 @@ int runBench() {
 }
 
 // ---------------------------------------------------------------------------
+// 字号门禁（--font-test）：遍历全部已创建 label，非 ASCII 文本不得绑定 12px 字体
+// ---------------------------------------------------------------------------
+int checkLabelFonts(const char *tag, int &checked) {
+    int bad = 0;
+    std::function<void(lv_obj_t *)> walk = [&](lv_obj_t *o) {
+        if (!o) return;
+        uint32_t n = lv_obj_get_child_count(o);
+        for (uint32_t i = 0; i < n; i++) {
+            lv_obj_t *c = lv_obj_get_child(o, i);
+            if (lv_obj_check_type(c, &lv_label_class)) {
+                const char *t = lv_label_get_text(c);
+                bool cjk = false;
+                if (t) {
+                    for (const unsigned char *p = (const unsigned char *)t; *p; ++p) {
+                        if (*p >= 0x80) {
+                            cjk = true;
+                            break;
+                        }
+                    }
+                }
+                checked++;
+                if (cjk) {
+                    const lv_font_t *f = lv_obj_get_style_text_font(c, LV_PART_MAIN);
+                    if (f == &lv_font_cn_12 || f == &lv_font_montserrat_12) {
+                        std::fprintf(stderr, "[font-test] %s: CJK label '%s' uses 12px font\n", tag, t);
+                        bad++;
+                    }
+                }
+            }
+            walk(c);
+        }
+    };
+    walk(lv_screen_active());
+    return bad;
+}
+
+int runFontTest() {
+    int checked = 0, bad = 0;
+    auto scan = [&](const char *tag) { bad += checkLabelFonts(tag, checked); };
+    SimRunner sim;
+    sim.setup(true);
+    scan("connect-list");
+    sim.app.connectPage().enterManualIp();
+    scan("connect-manual");
+    sim.app.connectPage().showConnecting("192.168.4.1", 8080);
+    scan("connect-connecting");
+    sim.app.connectPage().showFailed(ui::str::w1::kTimeout);
+    scan("connect-failed");
+    sim.app.connectPage().showView(ui::PageConnect::View::List);
+    sim.connectToMock();
+    sim.inject(kCannedParams);
+    sim.inject(kCannedPresetList);
+    sim.inject(kCannedStatus);  // running + battery
+    scan("home-running");
+    sim.app.showControl();
+    scan("home-running-visible");
+    sim.app.openSpeedEdit();
+    scan("value-edit");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.showParams();
+    scan("params-servo");
+    sim.app.handle(ui::InputEvent::Press);  // 线径 → ValueEdit
+    scan("params-editing");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.setVariant(0, 1);
+    sim.app.showParams();
+    for (int i = 0; i < 12; i++) sim.app.handle(ui::InputEvent::RotateRight);
+    scan("params-stepper");
+    sim.app.setVariant(1, 0);
+    sim.app.showParams();
+    scan("params-manual");
+    sim.app.setVariant(0, 0);
+    sim.app.showPresets();
+    scan("presets");
+    sim.app.presetsPage().model().setFocus(sim.app.presetsPage().model().actionSave());
+    sim.app.handle(ui::InputEvent::Press);
+    scan("textinput");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.showSettingsRoot();
+    scan("settings-root");
+    const int groups[] = {ui::SG_Motor, ui::SG_Actuator, ui::SG_Servo, ui::SG_Stepper,
+                          ui::SG_Encoder, ui::SG_Pins, ui::SG_Other};
+    for (int g : groups) {
+        sim.app.showSettingsGroup(g);
+        scan("settings-group");
+        // 尝试展开高级折叠
+        for (int k = 0; k < 8; k++) {
+            sim.app.handle(ui::InputEvent::RotateRight);
+            scan("settings-group-move");
+        }
+    }
+    sim.app.showCalibration();
+    scan("calibration");
+    sim.app.handle(ui::InputEvent::Press);  // 确认框
+    scan("calibration-confirm");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.showAbout();
+    sim.advance(10);
+    scan("about");
+    ui::wifiWizardClearStoreForSim();
+    sim.app.showWifiWizard();
+    sim.advance(50);
+    scan("wizard-aplist");
+    sim.app.handle(ui::InputEvent::Press);  // 第一台加密 AP → 密码页
+    scan("wizard-password");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.handle(ui::InputEvent::RotateRight);  // 开放热点
+    sim.app.handle(ui::InputEvent::Press);
+    scan("wizard-connecting");
+    sim.advance(300);
+    scan("wizard-result");
+    sim.app.handle(ui::InputEvent::Press);  // 下一步：绕线器列表
+    scan("wizard-winderlist");
+    sim.app.showMenu();
+    scan("menu-idle");
+    sim.inject(kCannedStatus);
+    scan("menu-running");
+    sim.app.showPlaceholder("占位", "测试描述");
+    scan("todo");
+    sim.inject(kCannedStatusUnlicensed);
+    sim.app.showControl();
+    scan("home-unlicensed");
+    std::printf("[font-test] checked=%d labels, violations=%d\n", checked, bad);
+    return bad == 0 ? 0 : 2;
+}
+
+// ---------------------------------------------------------------------------
+// B-1 内存回归（--heap-test）：固定池分配路径下 init + 走完所有页面不得失败
+// ---------------------------------------------------------------------------
+int runHeapTest() {
+    lv_mem_monitor_t m;
+    auto dump = [&](const char *tag) {
+        std::memset(&m, 0, sizeof(m));
+        lv_mem_monitor(&m);
+        std::printf("[heap-test] %-20s total=%u free=%u used_pct=%u max_used=%u frag=%u\n", tag,
+                    (unsigned)m.total_size, (unsigned)m.free_size, (unsigned)m.used_pct,
+                    (unsigned)m.max_used, (unsigned)m.frag_pct);
+        std::fflush(stdout);
+    };
+    SimRunner sim;
+    dump("before-init");
+    sim.setup(true);
+    dump("after-ui-init");
+    sim.connectToMock();
+    dump("after-connect");
+    sim.inject(kCannedParams);
+    sim.inject(kCannedPresetList);
+    sim.inject(kCannedStatusIdle);
+    dump("after-inject");
+    sim.app.showControl();
+    dump("home");
+    sim.app.showMenu();
+    dump("menu");
+    sim.app.showParams();
+    dump("params");
+    sim.app.showPresets();
+    dump("presets");
+    sim.app.showSettingsRoot();
+    dump("settings-root");
+    sim.app.showSettingsGroup(ui::SG_Motor);
+    dump("settings-motor");
+    sim.app.showSettingsGroup(ui::SG_Servo);
+    dump("settings-servo");
+    sim.app.showCalibration();
+    dump("calibration");
+    sim.app.showAbout();
+    dump("about");
+    sim.app.showWifiWizard();
+    sim.advance(50);
+    dump("wizard");
+    sim.app.showAbout();
+    dump("about-again");
+    sim.app.showControl();
+    sim.app.openSpeedEdit();
+    dump("value-edit");
+    sim.app.handle(ui::InputEvent::Back);
+    sim.app.showControl();
+    dump("final");
+    lv_mem_monitor(&m);
+    if (m.total_size > 0 && m.max_used > m.total_size) {
+        std::fprintf(stderr, "[heap-test] max_used > total\n");
+        return 2;
+    }
+    std::printf("[heap-test] PASS (init + all pages)\n");
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
 // 交互模式
 // ---------------------------------------------------------------------------
 int runInteractive(net::Transport &transport, const std::string &host, uint16_t port,
@@ -824,7 +1059,8 @@ int runInteractive(net::Transport &transport, const std::string &host, uint16_t 
     bool quit = false;
     int statuses = 0;
     bool linked = false;
-    client.onStatus([&](const proto::DeviceStatus &) { statuses++; });
+    // 不覆盖 UiApp 的 onStatus（原 bug：onStatus 唯一回调槽被计数覆盖 → 窗口主页永远不刷新）
+    client.addStatusListener([&](const proto::DeviceStatus &) { statuses++; });
     client.onLinkChanged([&](bool up) { linked = up; });
     while (!quit) {
         simhal::pollKeys(app, quit);
@@ -868,6 +1104,8 @@ int main(int argc, char **argv) {
     bool auto_connect = false;
     bool sleep_test = false;
     bool flow_test = false;
+    bool font_test = false;
+    bool heap_test = false;
     uint32_t run_ms = 0;
     for (int i = 1; i < argc; i++) {
         if (std::strcmp(argv[i], "--snapshot") == 0 && i + 1 < argc) {
@@ -883,6 +1121,12 @@ int main(int argc, char **argv) {
             headless = true;
         } else if (std::strcmp(argv[i], "--flow-test") == 0) {
             flow_test = true;
+            headless = true;
+        } else if (std::strcmp(argv[i], "--font-test") == 0) {
+            font_test = true;
+            headless = true;
+        } else if (std::strcmp(argv[i], "--heap-test") == 0) {
+            heap_test = true;
             headless = true;
         } else if (std::strcmp(argv[i], "--host") == 0 && i + 1 < argc) {
             host = argv[++i];
@@ -904,6 +1148,8 @@ int main(int argc, char **argv) {
     if (!snapshot_dir.empty()) return runSnapshot(snapshot_dir);
     if (sleep_test) return runSleepTest();
     if (flow_test) return runFlowTest();
+    if (font_test) return runFontTest();
+    if (heap_test) return runHeapTest();
     if (bench) return runBench();
     if (!host.empty()) {
         net::PosixTransport posix;

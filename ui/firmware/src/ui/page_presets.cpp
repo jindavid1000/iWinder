@@ -204,4 +204,9 @@ void PagePresets::render(const proto::ParamMap &cfg, bool offline, int pendingKi
     }
 }
 
+void PagePresets::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+}
+
 }  // namespace ui

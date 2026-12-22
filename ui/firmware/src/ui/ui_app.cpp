@@ -120,17 +120,8 @@ void UiApp::init(lv_obj_t *screen) {
     lv_obj_set_style_bg_opa(content_, LV_OPA_TRANSP, 0);
     lv_obj_clear_flag(content_, LV_OBJ_FLAG_SCROLLABLE);
 
-    connect_.create(content_);
-    control_.create(content_);
-    value_edit_.create(content_);
-    todo_.create(content_);
-    params_.create(content_);
-    presets_.create(content_);
-    settings_.create(content_);
-    text_input_.create(content_);
-    calib_.create(content_);
-    about_.create(content_);
-    wifi_wizard_.create(content_);
+    // B-1：页面不在这里一次性创建（11 页 234 个对象峰值 ≈88KB(host) / 62~70KB(ESP32)，
+    // 32KB 池必挂）；改为 switchPage 首次进入时 ensurePage() 懒创建。
 
     // ValueEdit 字段名的中文 14px 覆盖层（ValueEditView 内部字段名是 ASCII 12px）
     edit_field_overlay_ = lv_label_create(content_);
@@ -140,11 +131,7 @@ void UiApp::init(lv_obj_t *screen) {
     lv_obj_set_pos(edit_field_overlay_, 8, 8);
     lv_obj_add_flag(edit_field_overlay_, LV_OBJ_FLAG_HIDDEN);
 
-    // 菜单页（中间页）：ListView 占满 244（7 行 + 余量）
-    menu_.create(content_, 244);
-    menu_.onActivate = [this](int id) { onMenuActivate(id); };
-    lv_obj_add_flag(menu_.root(), LV_OBJ_FLAG_HIDDEN);
-    rebuildMenu();
+    // 菜单页（中间页）：ListView 占满 244（7 行 + 余量），首次 showMenu 时懒创建
 
     // 4) 底部提示条 24px（y=296..319）
     hint_bar_ = lv_obj_create(root_);
@@ -365,7 +352,7 @@ void UiApp::init(lv_obj_t *screen) {
     client_.onStatus([this](const proto::DeviceStatus &st) {
         ever_got_status_ = true;
         control_.update(st);
-        unlicensed_ = !st.licensed;
+        if (st.has_licensed) unlicensed_ = !st.licensed;  // 老固件缺 licensed 字段时不误报未授权
         auto ca = calib_.flow().setStatus(st);
         if (ca == CalibrationFlow::Action::RequestParams) client_.sendGetConfig();
         about_.model().updateStatus(st);
@@ -378,8 +365,14 @@ void UiApp::init(lv_obj_t *screen) {
         if (page_ == PageKind::About) about_.refresh();
         if (page_ == PageKind::Menu) rebuildMenu();
         updateBanner();
-        if (!battery_override_ && (st.has_vbat || st.has_battery_pct)) {
-            bar_.setBattery(true, st.vbat, st.battery_pct);
+        if (!battery_override_) {
+            if (st.has_vbat || st.has_battery_pct) {
+                // 缺 batteryPct 时传 -1：状态栏显示电压而不是假的 0%；后续无电池字段要隐藏
+                bar_.setBattery(true, st.has_vbat ? st.vbat : -1.0f,
+                                st.has_battery_pct ? st.battery_pct : -1);
+            } else {
+                bar_.setBattery(false, 0, 0);
+            }
         }
         if (!config_loaded_) {
             if (st.hw_variant == "stepper-t8") {
@@ -470,6 +463,7 @@ void UiApp::wireConnect() {
     connect_.onConnect = [this](const std::string &ip, uint16_t port) {
         target_ip_ = ip;
         target_port_ = port;
+        wifi_wizard_.flow().setCurrentEndpoint(ip, port);
         connecting_view_armed_ = true;
         bar_.setLink(false, true);
         connect_.showConnecting(ip, port);
@@ -503,12 +497,18 @@ void UiApp::setSavedEndpoint(const std::string &ip, uint16_t port) {
     target_ip_ = ip;
     target_port_ = port ? port : 8080;
     connect_.setLastIp(target_ip_, target_port_);
+    wifi_wizard_.flow().setCurrentEndpoint(target_ip_, target_port_);
     refreshChrome();
 }
 
 void UiApp::setDevices(const std::vector<net::WinderDevice> &devices) {
     connect_.setDevices(devices);
-    if (!devices.empty()) connect_.markScanDone();
+    if (!devices.empty()) {
+        connect_.markScanDone();
+        // WiFi 向导首次保存 profile 时用发现的真实绕线器 IP（不写死 192.168.4.1）
+        if (wifi_wizard_.flow().endpointIp().empty())
+            wifi_wizard_.flow().setCurrentEndpoint(devices[0].ip, devices[0].port);
+    }
     refreshChrome();
 }
 
@@ -518,20 +518,121 @@ void UiApp::wirePages() {
     text_input_.onDone = [this](const std::string &name) { handleTextDone(name); };
 }
 
+void UiApp::ensurePage(PageKind kind) {
+    int idx = (int)kind;
+    if (idx < 0 || idx >= 13 || created_[idx]) return;
+    created_[idx] = true;
+    switch (kind) {
+        case PageKind::Connect:
+            connect_.create(content_);
+            break;
+        case PageKind::Control:
+            control_.create(content_);
+            break;
+        case PageKind::ValueEdit:
+            value_edit_.create(content_);
+            break;
+        case PageKind::Todo:
+            todo_.create(content_);
+            break;
+        case PageKind::Menu:
+            menu_.create(content_, 244);
+            menu_.onActivate = [this](int id) { onMenuActivate(id); };
+            lv_obj_add_flag(menu_.root(), LV_OBJ_FLAG_HIDDEN);
+            menu_sig_.clear();  // 新 root 必须重绘
+            rebuildMenu();
+            break;
+        case PageKind::Params:
+            params_.create(content_);
+            break;
+        case PageKind::Presets:
+            presets_.create(content_);
+            break;
+        case PageKind::TextInput:
+            text_input_.create(content_);
+            break;
+        case PageKind::SettingsRoot:
+        case PageKind::SettingsGroup:
+            settings_.create(content_);
+            break;
+        case PageKind::Calibration:
+            calib_.create(content_);
+            break;
+        case PageKind::About:
+            about_.create(content_);
+            break;
+        case PageKind::WifiWizard:
+            wifi_wizard_.create(content_);
+            break;
+    }
+}
+
+void UiApp::destroyPage(PageKind kind) {
+    int idx = (int)kind;
+    if (idx < 0 || idx >= 13 || !created_[idx]) return;
+    created_[idx] = false;
+    switch (kind) {
+        case PageKind::Connect:
+            connect_.destroy();
+            break;
+        case PageKind::Control:
+            control_.destroy();
+            break;
+        case PageKind::ValueEdit:
+            value_edit_.destroy();
+            break;
+        case PageKind::Todo:
+            todo_.destroy();
+            break;
+        case PageKind::Menu:
+            menu_.destroy();
+            break;
+        case PageKind::Params:
+            params_.destroy();
+            break;
+        case PageKind::Presets:
+            presets_.destroy();
+            break;
+        case PageKind::TextInput:
+            text_input_.destroy();
+            break;
+        case PageKind::SettingsRoot:
+        case PageKind::SettingsGroup:
+            settings_.destroy();
+            break;
+        case PageKind::Calibration:
+            calib_.destroy();
+            break;
+        case PageKind::About:
+            about_.destroy();
+            break;
+        case PageKind::WifiWizard:
+            wifi_wizard_.destroy();
+            break;
+    }
+}
+
 void UiApp::switchPage(PageKind kind) {
+    // B-1：离开的页面轻量销毁（状态仍保存在各 PageX 的成员里，再次进入 create 重建），
+    // 这样任意时刻只有「chrome + 当前页」存活，32KB 固定池也足够。
+    if (kind != page_) destroyPage(page_);
+    ensurePage(kind);
     page_ = kind;
-    lv_obj_add_flag(connect_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(control_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(todo_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(menu_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(params_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(presets_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(settings_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(text_input_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(calib_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(about_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(wifi_wizard_.root(), LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(value_edit_.root(), LV_OBJ_FLAG_HIDDEN);
+    auto hide = [](lv_obj_t *r) {
+        if (r) lv_obj_add_flag(r, LV_OBJ_FLAG_HIDDEN);
+    };
+    hide(connect_.root());
+    hide(control_.root());
+    hide(todo_.root());
+    hide(menu_.root());
+    hide(params_.root());
+    hide(presets_.root());
+    hide(settings_.root());
+    hide(text_input_.root());
+    hide(calib_.root());
+    hide(about_.root());
+    hide(wifi_wizard_.root());
+    hide(value_edit_.root());
     if (kind != PageKind::ValueEdit) {
         if (value_edit_.visible()) value_edit_.close();
         edit_target_ = EditTarget::None;
@@ -773,8 +874,8 @@ void UiApp::showControl() {
 
 void UiApp::showPlaceholder(const std::string &title, const std::string &desc) {
     todo_title_ = title;
-    todo_.set(title, desc);
     switchPage(PageKind::Todo);
+    todo_.set(title, desc);
 }
 
 void UiApp::showMenu() {
@@ -848,14 +949,6 @@ void UiApp::showAbout() {
 
 void UiApp::rebuildMenu() {
     bool moving = isMoving();
-    menu_.clear();
-    menu_.addItem(str::nav::kParamEdit, 101, "", !moving);
-    menu_.addItem(str::preset::kTitle, 102, "", !moving);
-    menu_.addItem(str::settings::kTitle, 103, "", !moving);
-    menu_.addItem(str::nav::kCalibration, 104, ">", !moving);
-    menu_.addItem(str::about::kTitle, 105, ">");
-    menu_.addItem(str::conn::kTitle, 106, ">");
-    menu_.addItem(str::nav::kWifiSetup, 108, ">", !moving);
     const char *sleep_opts[] = {str::sleep::k30s, str::sleep::k1Min, str::sleep::k3Min,
                                 str::sleep::kOff};
     int sleep_idx = 1;
@@ -864,9 +957,58 @@ void UiApp::rebuildMenu() {
     else if (cur == 60000) sleep_idx = 1;
     else if (cur == 180000) sleep_idx = 2;
     else if (cur == 0) sleep_idx = 3;
-    menu_.addItem(sleep_opts[sleep_idx], 109, "");
-    menu_.addItem(str::w1::kMenuBackHome, 107);
-    menu_.setSelected(moving ? 4 : 0);
+
+    struct Item {
+        const char *label;
+        int id;
+        const char *right;
+        bool enabled;
+    };
+    const Item items[] = {
+        {str::nav::kParamEdit, 101, "", !moving},
+        {str::preset::kTitle, 102, "", !moving},
+        {str::settings::kTitle, 103, "", !moving},
+        {str::nav::kCalibration, 104, ">", !moving},
+        {str::about::kTitle, 105, ">", true},
+        {str::conn::kTitle, 106, ">", true},
+        {str::nav::kWifiSetup, 108, ">", !moving},
+        {sleep_opts[sleep_idx], 109, "", true},
+        {str::w1::kMenuBackHome, 107, "", true},
+    };
+    // 签名 = 标签 + 置灰状态 + 顺序；status 每 500ms 到来但置灰状态不变时直接返回，
+    // 避免 clear+重建把焦点弹回第 0/4 项（B-3）。
+    std::string sig;
+    sig.reserve(256);
+    for (const auto &it : items) {
+        sig += it.label;
+        sig += '|';
+        sig += it.enabled ? "1" : "0";
+        sig += '|';
+        sig += it.right;
+        sig += ';';
+    }
+    if (sig == menu_sig_ && menu_.count() == (int)(sizeof(items) / sizeof(items[0]))) return;
+    menu_sig_ = sig;
+
+    int keep_id = menu_.selectedId();
+    menu_.clear();
+    for (const auto &it : items) menu_.addItemDeferred(it.label, it.id, it.right, it.enabled);
+    menu_.renderNow();
+    bool keep_ok = false;
+    if (keep_id >= 0) {
+        for (const auto &it : items) {
+            if (it.id == keep_id && it.enabled) {
+                keep_ok = true;
+                break;
+            }
+        }
+    }
+    if (keep_ok) {
+        menu_.setSelectedById(keep_id);
+    } else {
+        // 首次构建，或原选中项变为置灰（idle→running）：落到可用项（运行中 = 关于）
+        menu_.setSelected(moving ? 4 : 0);
+    }
 }
 
 void UiApp::onMenuActivate(int id) {
@@ -912,6 +1054,7 @@ void UiApp::openSpeedEdit() {
     if (cur < control_.motorMin()) cur = control_.motorMin();
     if (cur > control_.motorMax()) cur = control_.motorMax();
     edit_target_ = EditTarget::Speed;
+    switchPage(PageKind::ValueEdit);
     value_edit_.open("", cur, control_.motorMin(), control_.motorMax(), 1, 0, str::w1::kUnitPct);
     if (edit_field_overlay_) {
         char field_buf[48];
@@ -936,14 +1079,14 @@ void UiApp::openSpeedEdit() {
         edit_target_ = EditTarget::None;
         showControl();
     };
-    switchPage(PageKind::ValueEdit);
 }
 
 void UiApp::handle(InputEvent ev) {
     last_activity_ms_ = (uint32_t)lv_tick_get();
     if (sleeping_ || dimmed_) {
         wake();
-        return;  // 任意键只唤醒，不执行动作
+        // 任意键只唤醒并消费；但 K1 长按（LongBack）唤醒后继续执行急停
+        if (ev != InputEvent::LongBack) return;
     }
 
     // 急停：K1 长按，全局最高优先级（任何页面/弹窗/编辑态）
@@ -1126,8 +1269,7 @@ void UiApp::handleControl(InputEvent ev) {
                 client_.sendStop();
                 break;
             case PageControl::Action::Home:
-                has_homed_ = true;
-                client_.sendHome();
+                if (client_.sendHome()) has_homed_ = true;  // 发送失败不回退已回零标记
                 break;
             case PageControl::Action::ClearError:
                 client_.sendClearError();
@@ -1310,39 +1452,64 @@ void UiApp::handleDialog(InputEvent ev) {
 void UiApp::openParamEdit(const ParamField &f) {
     edit_target_ = EditTarget::Param;
     edit_key_ = f.key;
-    edit_min_ = f.min;
-    edit_max_ = f.max;
+    double mn = f.min, mx = f.max;
+    motorSpeedRange(edit_key_, mn, mx);
+    edit_min_ = mn;
+    edit_max_ = mx;
     edit_step_ = f.step;
     edit_decimals_ = f.decimals;
     edit_restart_ = false;
     double cur = cfgVal(f.key, f.min);
-    if (cur < f.min) cur = f.min;
-    if (cur > f.max) cur = f.max;
+    if (cur < mn) cur = mn;
+    if (cur > mx) cur = mx;
     const char *unit = isAsciiCStr(f.unit) ? f.unit : "";
-    value_edit_.open("", cur, f.min, f.max, f.step, f.decimals, unit);
+    switchPage(PageKind::ValueEdit);
+    value_edit_.open("", cur, mn, mx, f.step, f.decimals, unit);
     if (edit_field_overlay_) lv_label_set_text(edit_field_overlay_, f.label);
     value_edit_.onCommit = [this](double v) { commitNumericEdit(v); };
     value_edit_.onCancel = [this]() { cancelNumericEdit(); };
-    switchPage(PageKind::ValueEdit);
 }
 
 void UiApp::openSettingEdit(const SettingField &f) {
     edit_target_ = EditTarget::Setting;
     edit_key_ = f.key;
-    edit_min_ = f.min;
-    edit_max_ = f.max;
+    double mn = f.min, mx = f.max;
+    motorSpeedRange(edit_key_, mn, mx);
+    edit_min_ = mn;
+    edit_max_ = mx;
     edit_step_ = f.step;
     edit_decimals_ = f.decimals;
     edit_restart_ = f.pin;
     double cur = settingValue(config_, f);
-    if (cur < f.min) cur = f.min;
-    if (cur > f.max) cur = f.max;
+    if (cur < mn) cur = mn;
+    if (cur > mx) cur = mx;
     const char *unit = isAsciiCStr(f.unit) ? f.unit : "";
-    value_edit_.open("", cur, f.min, f.max, f.step, f.decimals, unit);
+    switchPage(PageKind::ValueEdit);
+    value_edit_.open("", cur, mn, mx, f.step, f.decimals, unit);
     if (edit_field_overlay_) lv_label_set_text(edit_field_overlay_, f.label);
     value_edit_.onCommit = [this](double v) { commitNumericEdit(v); };
     value_edit_.onCancel = [this]() { cancelNumericEdit(); };
-    switchPage(PageKind::ValueEdit);
+}
+
+// 电机速度三键交叉校验：motorMinSpeed <= motorDefaultSpeed <= motorMaxSpeed
+void UiApp::motorSpeedRange(const std::string &key, double &mn, double &mx) const {
+    if (key == "motorMinSpeed") {
+        double def = cfgVal("motorDefaultSpeed", 100.0);
+        double maxs = cfgVal("motorMaxSpeed", 100.0);
+        if (def < mx) mx = def;
+        if (maxs < mx) mx = maxs;
+    } else if (key == "motorDefaultSpeed") {
+        double mins = cfgVal("motorMinSpeed", 20.0);
+        double maxs = cfgVal("motorMaxSpeed", 100.0);
+        if (mins > mn) mn = mins;
+        if (maxs < mx) mx = maxs;
+    } else if (key == "motorMaxSpeed") {
+        double mins = cfgVal("motorMinSpeed", 20.0);
+        double def = cfgVal("motorDefaultSpeed", 100.0);
+        if (mins > mn) mn = mins;
+        if (def > mn) mn = def;
+    }
+    if (mn > mx) mn = mx;
 }
 
 void UiApp::cancelNumericEdit() {
@@ -1390,9 +1557,8 @@ void UiApp::commitNumericEdit(double v) {
 }
 
 void UiApp::startInlineEdit(const SettingField &f, bool from_params) {
-    (void)from_params;
     inline_active_ = true;
-    inline_from_params_ = false;
+    inline_from_params_ = from_params;
     inline_key_ = f.key;
     if (f.type == SettingType::Bool) {
         inline_candidate_ = settingValue(config_, f) >= 0.5 ? 1 : 0;
@@ -1722,8 +1888,8 @@ void UiApp::handlePresets(InputEvent ev) {
         if (action == 0) {
             text_mode_ = TextMode::Save;
             text_old_name_.clear();
-            text_input_.open("");
             switchPage(PageKind::TextInput);
+            text_input_.open("");
             refreshChrome();
         } else if (action == 1) {
             if (!m.hasSelectedPreset()) {
@@ -1733,8 +1899,8 @@ void UiApp::handlePresets(InputEvent ev) {
             std::string old = m.names()[m.selectedPreset()];
             text_mode_ = TextMode::Rename;
             text_old_name_ = old;
-            text_input_.open(old);
             switchPage(PageKind::TextInput);
+            text_input_.open(old);
             refreshChrome();
         } else if (action == 2) {
             if (!m.hasSelectedPreset()) {
@@ -1900,7 +2066,6 @@ void UiApp::handleResponse(const proto::Response &r) {
 // 休眠 / 无操作回主页
 // ---------------------------------------------------------------------------
 void UiApp::tickIdle(uint32_t now_ms) {
-    if (sleeping_) return;
     uint32_t now = (uint32_t)lv_tick_get();
 
     // 加载配置超时 1.5s
@@ -1929,6 +2094,16 @@ void UiApp::tickIdle(uint32_t now_ms) {
         refreshChrome();
     }
 
+    // ---- 页面/协议状态机：休眠时也要推进（只跳过页面渲染刷新与空闲计时）----
+    if (page_ == PageKind::Calibration) calib_.tick(now_ms);
+    if (page_ == PageKind::About) about_.tick(now_ms);
+    if (page_ == PageKind::WifiWizard) {
+        wifi_wizard_.tick(now_ms);
+        if (!sleeping_) refreshChrome();
+    }
+
+    if (sleeping_) return;  // 休眠中不再触发回主页/调暗；等待唤醒（dimmed 仍继续走到点熄屏）
+
     // 10s 无操作：丢弃未提交编辑/弹窗，回主页（标定/运行不受影响）
     if (idle_return_ms_ > 0 && page_ != PageKind::Control &&
         page_ != PageKind::WifiWizard && (now_ms - last_activity_ms_) >= idle_return_ms_) {
@@ -1937,7 +2112,7 @@ void UiApp::tickIdle(uint32_t now_ms) {
         switchPage(PageKind::Control);
         last_activity_ms_ = now_ms;
     }
-    // 调暗（阈值=休眠时间的一半；无 BL 脚时不改变画面）→ 关背光/黑屏
+    // 调暗（阈值=休眠时间的一半）→ 关背光/黑屏
     SleepSchedule sched;
     sched.configure(idle_sleep_ms_);
     SleepSchedule::State phase = sched.eval(now_ms - last_activity_ms_);
@@ -1945,13 +2120,6 @@ void UiApp::tickIdle(uint32_t now_ms) {
         if (!sleeping_) enterSleep();
     } else if (phase == SleepSchedule::State::Dim) {
         if (!sleeping_ && !dimmed_) enterDim();
-    }
-    // 页面定时推进
-    if (page_ == PageKind::Calibration) calib_.tick(now_ms);
-    if (page_ == PageKind::About) about_.tick(now_ms);
-    if (page_ == PageKind::WifiWizard) {
-        wifi_wizard_.tick(now_ms);
-        refreshChrome();
     }
 }
 
@@ -2005,7 +2173,7 @@ void UiApp::setBatteryOverride(float vbat, int pct) {
     batt_v_ = vbat;
     batt_pct_ = pct;
     if (has) {
-        bar_.setBattery(true, vbat < 0 ? 0 : vbat, pct < 0 ? 0 : pct);
+        bar_.setBattery(true, vbat, pct);
         control_.onBattery(true, vbat < 0 ? 0 : vbat, pct < 0 ? 0 : pct);
     } else {
         bar_.setBattery(false, 0, 0);
@@ -2103,6 +2271,11 @@ void UiApp::showToast(const char *msg, bool error) {
     if (!toast_ || !toast_lbl_) return;
     lv_label_set_text(toast_lbl_, msg ? msg : "");
     lv_obj_set_style_text_color(toast_lbl_, Theme::color(error ? Theme::kRed : Theme::kAccent), 0);
+    if (sleeping_) {
+        // 休眠中不把 Toast 抬到黑屏覆盖层之上（保持黑屏），唤醒后按原计时消失
+        lv_obj_add_flag(toast_, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
     lv_obj_remove_flag(toast_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(toast_);
     if (toast_timer_) {

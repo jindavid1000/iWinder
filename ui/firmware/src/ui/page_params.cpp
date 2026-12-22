@@ -111,15 +111,15 @@ int PageParams::rowsOnPage(int page, int driveMode, int traverseDrive) const {
     return n;
 }
 
-void PageParams::buildRow(const ParamField &f, const proto::ParamMap &cfg, bool offline,
-                          const std::string &inlineKey, int inlineCandidate, bool selected) {
+void PageParams::buildRow(const ParamField &f, int visibleIndex) {
+    RowWidgets w;
+    w.field = &f;
+    w.visible_index = visibleIndex;
     lv_obj_t *row = lv_obj_create(rows_);
     lv_obj_remove_style_all(row);
     lv_obj_set_size(row, 240, 32);
-    lv_obj_set_style_bg_color(row, Theme::color(selected ? Theme::kAccent : Theme::kBg), 0);
     lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
     lv_obj_set_style_border_side(row, LV_BORDER_SIDE_BOTTOM, 0);
-    lv_obj_set_style_border_width(row, selected ? 0 : 1, 0);
     lv_obj_set_style_border_color(row, Theme::color(Theme::kDivider), 0);
     lv_obj_set_style_pad_hor(row, 8, 0);
     lv_obj_set_style_pad_ver(row, 0, 0);
@@ -127,14 +127,14 @@ void PageParams::buildRow(const ParamField &f, const proto::ParamMap &cfg, bool 
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    w.row = row;
 
-    uint32_t label_color = selected ? Theme::kBg : (offline ? Theme::kTextMuted : Theme::kText);
     lv_obj_t *lbl = lv_label_create(row);
     lv_label_set_text(lbl, f.label);
     lv_obj_set_style_text_font(lbl, Theme::fontBase(), 0);
-    lv_obj_set_style_text_color(lbl, Theme::color(label_color), 0);
     lv_label_set_long_mode(lbl, LV_LABEL_LONG_DOT);
     lv_obj_set_flex_grow(lbl, 1);
+    w.label = lbl;
 
     lv_obj_t *right = lv_obj_create(row);
     lv_obj_remove_style_all(right);
@@ -145,30 +145,44 @@ void PageParams::buildRow(const ParamField &f, const proto::ParamMap &cfg, bool 
     lv_obj_set_style_pad_column(right, 3, 0);
     lv_obj_clear_flag(right, LV_OBJ_FLAG_SCROLLABLE);
 
+    lv_obj_t *v = lv_label_create(right);
+    lv_label_set_text(v, "");
+    lv_obj_set_style_text_font(v, Theme::fontBase(), 0);
+    w.value = v;
+
+    if (!f.is_bool && f.unit && f.unit[0]) {
+        lv_obj_t *u = lv_label_create(right);
+        lv_label_set_text(u, f.unit);
+        lv_obj_set_style_text_font(u, unitFont(f.unit), 0);
+        w.unit = u;
+    }
+    row_widgets_.push_back(w);
+}
+
+void PageParams::updateRow(const RowWidgets &w, const proto::ParamMap &cfg, bool offline,
+                           const std::string &inlineKey, int inlineCandidate, bool selected) {
+    const ParamField &f = *w.field;
+    lv_obj_set_style_bg_color(w.row, Theme::color(selected ? Theme::kAccent : Theme::kBg), 0);
+    lv_obj_set_style_border_width(w.row, selected ? 0 : 1, 0);
+    uint32_t label_color = selected ? Theme::kBg : (offline ? Theme::kTextMuted : Theme::kText);
+    lv_obj_set_style_text_color(w.label, Theme::color(label_color), 0);
+
     bool hi = (inlineKey == f.key);
-    char val_buf[40];
     if (f.is_bool) {
-        bool on = hi ? (inlineCandidate != 0)
-                     : (cfgValue(cfg, f.key, 0.0) >= 0.5);
-        lv_obj_t *v = lv_label_create(right);
-        lv_label_set_text(v, on ? str::common::kOn : str::common::kOff);
-        lv_obj_set_style_text_font(v, Theme::fontBase(), 0);
-        lv_obj_set_style_text_color(v, Theme::color(selected ? Theme::kBg : Theme::kAccent), 0);
+        bool on = hi ? (inlineCandidate != 0) : (cfgValue(cfg, f.key, 0.0) >= 0.5);
+        lv_label_set_text(w.value, on ? str::common::kOn : str::common::kOff);
+        lv_obj_set_style_text_color(w.value, Theme::color(selected ? Theme::kBg : Theme::kAccent),
+                                    0);
     } else {
-        double num = cfgValue(cfg, f.key, f.min);
-        std::snprintf(val_buf, sizeof(val_buf), "%.*f", f.decimals, num);
-        lv_obj_t *v = lv_label_create(right);
-        lv_label_set_text(v, val_buf);
-        lv_obj_set_style_text_font(v, Theme::fontBase(), 0);
+        char val_buf[40];
+        std::snprintf(val_buf, sizeof(val_buf), "%.*f", f.decimals, cfgValue(cfg, f.key, f.min));
+        lv_label_set_text(w.value, val_buf);
         lv_obj_set_style_text_color(
-            v, Theme::color(selected ? Theme::kBg : (offline ? Theme::kTextMuted : Theme::kAccent)),
-            0);
-        if (f.unit && f.unit[0]) {
-            lv_obj_t *u = lv_label_create(right);
-            lv_label_set_text(u, f.unit);
-            lv_obj_set_style_text_font(u, unitFont(f.unit), 0);
+            w.value,
+            Theme::color(selected ? Theme::kBg : (offline ? Theme::kTextMuted : Theme::kAccent)), 0);
+        if (w.unit) {
             lv_obj_set_style_text_color(
-                u, Theme::color(selected ? Theme::kBg : Theme::kTextDim), 0);
+                w.unit, Theme::color(selected ? Theme::kBg : Theme::kTextDim), 0);
         }
     }
 }
@@ -177,25 +191,43 @@ void PageParams::render(const proto::ParamMap &cfg, bool loaded, bool loadFailed
                         int driveMode, int traverseDrive, const std::string &inlineKey,
                         int inlineCandidate) {
     if (!root_) return;
-    lv_obj_clean(rows_);
     if (!loaded || loadFailed) {
-        lv_obj_t *msg = lv_label_create(rows_);
-        lv_label_set_text(msg, loadFailed ? str::common::kLoadConfigFail
-                                          : str::common::kLoadingConfig);
-        lv_obj_set_style_text_font(msg, Theme::fontBase(), 0);
-        lv_obj_set_style_text_color(
-            msg, Theme::color(loadFailed ? Theme::kRed : Theme::kTextDim), 0);
-        lv_obj_center(msg);
+        std::string msg_sig = loadFailed ? "fail" : "load";
+        if (layout_sig_ != msg_sig) {
+            lv_obj_clean(rows_);
+            row_widgets_.clear();
+            msg_lbl_ = lv_label_create(rows_);
+            lv_obj_set_style_text_font(msg_lbl_, Theme::fontBase(), 0);
+            lv_label_set_text(msg_lbl_, loadFailed ? str::common::kLoadConfigFail
+                                                   : str::common::kLoadingConfig);
+            lv_obj_set_style_text_color(
+                msg_lbl_, Theme::color(loadFailed ? Theme::kRed : Theme::kTextDim), 0);
+            lv_obj_center(msg_lbl_);
+            layout_sig_ = msg_sig;
+        }
         lv_label_set_text(footer_left_, loadFailed ? str::common::kRetry : "");
         lv_label_set_text(footer_right_, "");
         return;
     }
     refreshVisible(driveMode, traverseDrive);
     int page = currentPage(driveMode, traverseDrive);
-    for (int i = 0; i < (int)visible_.size(); i++) {
-        const ParamField &f = *visible_[i];
-        if (f.page != page) continue;
-        buildRow(f, cfg, offline, inlineKey, inlineCandidate, i == sel_);
+    std::string sig = "p|" + std::to_string(page) + "|" + std::to_string(driveMode) + "|" +
+                      std::to_string(traverseDrive) + "|" + std::to_string(visible_.size());
+    if (sig != layout_sig_ || row_widgets_.empty()) {
+        // 只有结构变化（加载完成/翻页/变体切换）才重建整页行
+        lv_obj_clean(rows_);
+        row_widgets_.clear();
+        msg_lbl_ = nullptr;
+        for (int i = 0; i < (int)visible_.size(); i++) {
+            const ParamField &f = *visible_[i];
+            if (f.page != page) continue;
+            buildRow(f, i);
+        }
+        layout_sig_ = sig;
+    }
+    // 选择移动/数值变化：原地更新已有行，不 clean+重建
+    for (const auto &w : row_widgets_) {
+        updateRow(w, cfg, offline, inlineKey, inlineCandidate, w.visible_index == sel_);
     }
     // 页脚：页码/总数 + 宽度校验（或手动模式提示）
     int total = (int)visible_.size();
@@ -218,6 +250,18 @@ void PageParams::render(const proto::ParamMap &cfg, bool loaded, bool loadFailed
             lv_obj_set_style_text_color(footer_right_, Theme::color(Theme::kGreen), 0);
         }
     }
+}
+
+void PageParams::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    rows_ = nullptr;
+    footer_left_ = nullptr;
+    footer_right_ = nullptr;
+    msg_lbl_ = nullptr;
+    row_widgets_.clear();
+    layout_sig_.clear();
+    visible_.clear();
 }
 
 }  // namespace ui

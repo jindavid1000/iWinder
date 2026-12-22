@@ -21,14 +21,20 @@ struct ListItem {
 class ListView {
 public:
     lv_obj_t *create(lv_obj_t *parent, int height);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
 
     void clear();
     void addItem(const std::string &label, int id, const std::string &right = "",
                  bool enabled = true, bool danger = false, bool right_cn = false);
+    // 批量添加：只入队不重绘，最后调用一次 renderNow()（避免 10 次全量重建）
+    void addItemDeferred(const std::string &label, int id, const std::string &right = "",
+                         bool enabled = true, bool danger = false, bool right_cn = false);
+    void renderNow();
     int count() const { return (int)items_.size(); }
     int selected() const { return sel_; }
     void setSelected(int idx);
+    void setSelectedById(int id);
     void moveSelection(int delta);
     int selectedId() const;
 

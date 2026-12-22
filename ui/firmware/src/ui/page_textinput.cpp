@@ -223,4 +223,15 @@ void PageTextInput::render() {
     lv_obj_set_pos(footer_, 8, 190);
 }
 
+void PageTextInput::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    preview_ = nullptr;
+    preview_text_ = nullptr;
+    grid_ = nullptr;
+    for (int i = 0; i < 3; i++) action_[i] = nullptr;
+    footer_ = nullptr;
+    visible_ = false;
+}
+
 }  // namespace ui

@@ -223,4 +223,10 @@ bool PageAbout::handle(InputEvent ev) {
     return false;
 }
 
+void PageAbout::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    canvas_ = nullptr;
+}
+
 }  // namespace ui

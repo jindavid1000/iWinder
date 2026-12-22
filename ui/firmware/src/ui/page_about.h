@@ -13,6 +13,7 @@
 #include <string>
 
 #include "protocol/protocol_core.h"
+#include "../ui_config.h"
 #include "ui/strings.h"
 
 namespace ui {
@@ -44,7 +45,7 @@ class AboutModel {
 public:
     enum class OtaState { Idle, Checking, UpdateAvailable, Latest, Failed };
 
-    static constexpr const char *kUiVersion = "0.1.0";
+    static constexpr const char *kUiVersion = UI_VERSION;  // 与 ui_config.h 单一来源
 
     void reset() {
         st_ = proto::DeviceStatus();
@@ -229,6 +230,7 @@ private:
 class PageAbout {
 public:
     lv_obj_t *create(lv_obj_t *parent);
+    void destroy();  // B-1 轻量销毁
     lv_obj_t *root() const { return root_; }
 
     AboutModel &model() { return model_; }

@@ -49,6 +49,20 @@ void ListView::addItem(const std::string &label, int id, const std::string &righ
     render();
 }
 
+void ListView::addItemDeferred(const std::string &label, int id, const std::string &right,
+                               bool enabled, bool danger, bool right_cn) {
+    ListItem it;
+    it.label = label;
+    it.right = right;
+    it.id = id;
+    it.enabled = enabled;
+    it.danger = danger;
+    it.right_cn = right_cn;
+    items_.push_back(it);
+}
+
+void ListView::renderNow() { render(); }
+
 void ListView::render() {
     if (!root_) return;
     lv_obj_clean(root_);
@@ -95,6 +109,15 @@ void ListView::render() {
     if (sel_ >= 0 && sel_ < (int)rows_.size()) lv_obj_scroll_to_view(rows_[sel_], LV_ANIM_OFF);
 }
 
+void ListView::setSelectedById(int id) {
+    for (int i = 0; i < (int)items_.size(); i++) {
+        if (items_[i].id == id) {
+            setSelected(i);
+            return;
+        }
+    }
+}
+
 void ListView::setSelected(int idx) {
     if (items_.empty()) {
         sel_ = 0;
@@ -133,6 +156,14 @@ void ListView::activateSelected() {
     if (sel_ < 0 || sel_ >= (int)items_.size()) return;
     if (!items_[sel_].enabled) return;
     if (onActivate) onActivate(items_[sel_].id);
+}
+
+void ListView::destroy() {
+    if (root_) lv_obj_delete(root_);
+    root_ = nullptr;
+    items_.clear();
+    rows_.clear();
+    sel_ = 0;
 }
 
 }  // namespace ui

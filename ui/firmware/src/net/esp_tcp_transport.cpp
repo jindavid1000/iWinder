@@ -6,8 +6,8 @@ bool EspTcpTransport::connect(const char *host, uint16_t port) {
     if (!host || !*host) return false;
     client_.stop();
     rx_buf_.clear();
-    // 3000ms 建连超时（与 Reconnect 的超时配合）
-    if (!client_.connect(host, port, 3000)) return false;
+    // 800ms 建连超时：同步 connect 会冻结 UI 轮询，原来 3s 最坏每次退避重连卡死 3s
+    if (!client_.connect(host, port, 800)) return false;
     client_.setNoDelay(true);
     return true;
 }
@@ -45,10 +45,6 @@ int EspTcpTransport::readLine(std::string &out) {
         } else if (c != '\r') {
             rx_buf_ += (char)c;
             if (rx_buf_.size() > 1024) rx_buf_.clear();  // 固件侧同样保护
-        }
-        while ((pos = rx_buf_.find('\n')) != std::string::npos) {
-            // 一次读到多行时把剩余行留在缓存（上面的循环下一轮取）
-            break;
         }
     }
     if (!client_.connected() && !client_.available()) {

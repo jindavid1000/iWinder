@@ -633,6 +633,7 @@ constexpr const char *kScanTitle = "扫描 WiFi";
 constexpr const char *kRescan = "重新扫描";
 constexpr const char *kEncrypted = "加密";
 constexpr const char *kOpen = "开放";
+constexpr const char *kSpaceKey = "空格";  // 密码字符网格里的空格键（与 _ 区分显示）
 constexpr const char *kNoAp = "未发现 WiFi，按压重新扫描";
 constexpr const char *kStepFmt = "%d/5";
 constexpr const char *kConnectToFmt = "连接到 %s";
