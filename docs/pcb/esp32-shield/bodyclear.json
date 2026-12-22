@@ -204,13 +204,19 @@
       "y1": 2620,
       "x2": 3915,
       "y2": 2780
+    },
+    "J13": {
+      "x1": 3046,
+      "y1": 2311,
+      "x2": 3254,
+      "y2": 2419
     }
   },
   "counts": {
-    "parts": 29,
+    "parts": 30,
     "bottom": 15,
-    "top": 14,
-    "pairs": 304
+    "top": 15,
+    "pairs": 323
   },
   "violations": [],
   "offBoard": [],
@@ -1346,6 +1352,15 @@
     },
     {
       "side": "top",
+      "a": "J10",
+      "b": "J13",
+      "gapMM": 32.563,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "J11",
       "b": "R_G",
       "gapMM": 16.958,
@@ -1454,6 +1469,15 @@
     },
     {
       "side": "top",
+      "a": "J11",
+      "b": "J13",
+      "gapMM": 40.787,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "R_G",
       "b": "R_PD",
       "gapMM": 1.41,
@@ -1553,6 +1577,15 @@
     },
     {
       "side": "top",
+      "a": "R_G",
+      "b": "J13",
+      "gapMM": 24.178,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "R_PD",
       "b": "R_SER",
       "gapMM": 24.329,
@@ -1643,6 +1676,15 @@
     },
     {
       "side": "top",
+      "a": "R_PD",
+      "b": "J13",
+      "gapMM": 20.182,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "R_SER",
       "b": "C_SER",
       "gapMM": 2.723,
@@ -1724,6 +1766,15 @@
     },
     {
       "side": "top",
+      "a": "R_SER",
+      "b": "J13",
+      "gapMM": 22.929,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "C_SER",
       "b": "C1",
       "gapMM": 51.865,
@@ -1796,6 +1847,15 @@
     },
     {
       "side": "top",
+      "a": "C_SER",
+      "b": "J13",
+      "gapMM": 27.76,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "C1",
       "b": "C3",
       "gapMM": 4.942,
@@ -1859,6 +1919,15 @@
     },
     {
       "side": "top",
+      "a": "C1",
+      "b": "J13",
+      "gapMM": 65.556,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "C3",
       "b": "C5",
       "gapMM": 4.048,
@@ -1913,6 +1982,15 @@
     },
     {
       "side": "top",
+      "a": "C3",
+      "b": "J13",
+      "gapMM": 58.429,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "C5",
       "b": "C7",
       "gapMM": 3.921,
@@ -1958,6 +2036,15 @@
     },
     {
       "side": "top",
+      "a": "C5",
+      "b": "J13",
+      "gapMM": 52.509,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "C7",
       "b": "H1",
       "gapMM": 40.383,
@@ -1994,6 +2081,15 @@
     },
     {
       "side": "top",
+      "a": "C7",
+      "b": "J13",
+      "gapMM": 47.326,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "H1",
       "b": "H2",
       "gapMM": 91.344,
@@ -2021,6 +2117,15 @@
     },
     {
       "side": "top",
+      "a": "H1",
+      "b": "J13",
+      "gapMM": 80.917,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "H2",
       "b": "H3",
       "gapMM": 107.292,
@@ -2039,9 +2144,36 @@
     },
     {
       "side": "top",
+      "a": "H2",
+      "b": "J13",
+      "gapMM": 50.917,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
       "a": "H3",
       "b": "H4",
       "gapMM": 90.805,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "H3",
+      "b": "J13",
+      "gapMM": 72.975,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "H4",
+      "b": "J13",
+      "gapMM": 13.711,
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "ok": true
@@ -2150,6 +2282,15 @@
       "a": "MODULE",
       "b": "H4",
       "gapMM": 39.847,
+      "minMM": 1.016,
+      "rule": "module-envelope 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "MODULE",
+      "b": "J13",
+      "gapMM": 21.248,
       "minMM": 1.016,
       "rule": "module-envelope 1.0mm",
       "ok": true
@@ -2357,6 +2498,15 @@
       "a": "H1",
       "b": "C7",
       "gapMM": 39.415,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H1",
+      "b": "J13",
+      "gapMM": 79.625,
       "minMM": 1.016,
       "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
       "ok": true
@@ -2580,6 +2730,15 @@
     {
       "side": "top/bottom",
       "a": "H2",
+      "b": "J13",
+      "gapMM": 49.743,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H2",
       "b": "MODULE",
       "gapMM": 43.598,
       "minMM": 1.016,
@@ -2796,6 +2955,15 @@
     {
       "side": "top/bottom",
       "a": "H3",
+      "b": "J13",
+      "gapMM": 71.947,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H3",
       "b": "MODULE",
       "gapMM": 5.864,
       "minMM": 1.016,
@@ -3005,6 +3173,15 @@
       "a": "H4",
       "b": "C7",
       "gapMM": 63.756,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H4",
+      "b": "J13",
+      "gapMM": 12.464,
       "minMM": 1.016,
       "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
       "ok": true

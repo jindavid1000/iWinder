@@ -1,0 +1,77 @@
+{
+  "mode": "routed",
+  "skipped": [],
+  "findings": [],
+  "errors": 0,
+  "warnings": 0,
+  "score": 100,
+  "counts": {
+    "pads": 156,
+    "tracks": 336,
+    "vias": 10,
+    "pours": 2
+  },
+  "slotRingReeval": {
+    "rule": "D010 对长孔焊盘按两轴环宽重算（≥ minRing 4 mil 即真实环宽达标，去掉工具链按圆孔估算的误报）",
+    "minRing": 4,
+    "pads": [
+      {
+        "ref": "J1",
+        "num": "1",
+        "padMil": [
+          78.7,
+          165.4
+        ],
+        "slotMil": [
+          39.4,
+          126
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      },
+      {
+        "ref": "J1",
+        "num": "2",
+        "padMil": [
+          78.7,
+          165.4
+        ],
+        "slotMil": [
+          39.4,
+          126
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      },
+      {
+        "ref": "J1",
+        "num": "3",
+        "padMil": [
+          165.4,
+          78.7
+        ],
+        "slotMil": [
+          126,
+          39.4
+        ],
+        "ringMil": [
+          19.7,
+          19.7
+        ],
+        "kept": false
+      }
+    ]
+  },
+  "crossSideBodyOverlap": {
+    "rule": "D013 对装配面不同的两个元件（一顶一底）不计：本体投影重叠不是干涉（BETA 电池区底面件在顶面操作件正下方）",
+    "pairs": [
+      "C1/F1"
+    ]
+  }
+}

@@ -1,0 +1,2223 @@
+{
+  "dir": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/design.json",
+  "name": "power-shield-beta",
+  "schematic": {
+    "parts": 58,
+    "blocks": [
+      "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
+      "ADAPTER IN (DC 5.5x2.5 JACK J1 = VA) / VSYS OUT (= 24V, FROM D_A/D_B), POWER BUS J3 -> ESP32-SHIELD J1 + SPARES (TOP SIDE)",
+      "BATTERY (5S/6S Li-ion WITH BMS) + FUSE F1 5A + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R",
+      "CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, SW -> L1 47uH -> VB, CV = SW1 5S/6S + RV1 + R1, CC OR-DIODE D4 -> FB",
+      "CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.3~3A (U2B) / CC-CV LED DRIVER Q1 Q2",
+      "VBAT_S (OPTIONAL): VB 100k/10k -> 2.29V @ 25.2V FOR ESP32 ADC"
+    ],
+    "wiring": "ai-authored",
+    "segments": 155,
+    "flags": 155,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 58,
+    "mode": "routed",
+    "source": "client-update",
+    "layout": "ai-authored",
+    "tracks": 336,
+    "vias": 10,
+    "board": {
+      "width": 2361,
+      "height": 3937
+    },
+    "rats": 22
+  },
+  "bom": [
+    {
+      "ref": "H1",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H2",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H3",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H4",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H5",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H6",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H7",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 V+",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "H8",
+      "device": "HDR-F_2.54_1x4P",
+      "value": "HDR-F-1x4 2.54 GND",
+      "footprint": "HDR-TH_4P-P2.54-V-F",
+      "lcsc": "C2718488"
+    },
+    {
+      "ref": "J1",
+      "device": "DC-005I-5A-2.5",
+      "value": "DC-005I-5A-2.5",
+      "footprint": "DC-IN-TH_DC-005I-5A-2.5",
+      "lcsc": "C2689704"
+    },
+    {
+      "ref": "J2",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J3",
+      "device": "KF2EDGV-5.08-6P",
+      "value": "KF2EDGV-5.08-6P",
+      "footprint": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+      "lcsc": "C441358"
+    },
+    {
+      "ref": "J4",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J5",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J6",
+      "device": "DB2EV-5.08-2P-GN",
+      "value": "DB2EV-5.08-2P-GN",
+      "footprint": "CONN-TH_2P-P5.08_DB2EV-5.08-2P",
+      "lcsc": "C395733"
+    },
+    {
+      "ref": "J7",
+      "device": "KF2EDGV-5.08-2P",
+      "value": "KF2EDGV-5.08-2P",
+      "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+      "lcsc": "C441354"
+    },
+    {
+      "ref": "J8",
+      "device": "KF2EDGV-5.08-2P",
+      "value": "KF2EDGV-5.08-2P",
+      "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+      "lcsc": "C441354"
+    },
+    {
+      "ref": "F1",
+      "device": "5*20保险丝座BF013",
+      "value": "5×20 保险丝座 5A 快断",
+      "footprint": "FUSE-TH_BF013",
+      "lcsc": "C9900020280"
+    },
+    {
+      "ref": "SW1",
+      "device": "SS-12D00-G3",
+      "value": "SS-12D00-G3",
+      "footprint": "SW-TH_3P-L8.8-W3.9-P2.50_SS12D00G3",
+      "lcsc": "C22355741"
+    },
+    {
+      "ref": "RV1",
+      "device": "3296W-1-103_C56237",
+      "value": "3296W 10k",
+      "footprint": "RES-ADJ-TH_3296W",
+      "lcsc": "C56237"
+    },
+    {
+      "ref": "RV2",
+      "device": "3296W-1-103_C56237",
+      "value": "3296W 10k",
+      "footprint": "RES-ADJ-TH_3296W",
+      "lcsc": "C56237"
+    },
+    {
+      "ref": "LED1",
+      "device": "WP710A10SRD/D",
+      "value": "红 3mm",
+      "footprint": "LED-TH_BD3.0-P2.54-FD",
+      "lcsc": "C6604512"
+    },
+    {
+      "ref": "LED2",
+      "device": "WP710A10GT",
+      "value": "绿 3mm",
+      "footprint": "LED-TH_BD3.0-P2.54-FD",
+      "lcsc": "C5831624"
+    },
+    {
+      "ref": "J9",
+      "device": "KF2EDGV-5.08-2P",
+      "value": "KF2EDGV-5.08-2P",
+      "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+      "lcsc": "C441354"
+    },
+    {
+      "ref": "U1",
+      "device": "XL4015E1",
+      "value": "XL4015E1",
+      "footprint": "TO-263-5_L10.2-W8.9-P1.70-TL",
+      "lcsc": "C51661"
+    },
+    {
+      "ref": "L1",
+      "device": "SRP1265A-470M",
+      "value": "47µH 6.5A",
+      "footprint": "IND-SMD_L12.6-W12.5-SRP1265A-220M",
+      "lcsc": "C840530"
+    },
+    {
+      "ref": "D1",
+      "device": "MBR1045-220",
+      "value": "MBR1045-220",
+      "footprint": "TO-220-3_L10.0-W4.5-P2.54-T",
+      "lcsc": "C272413"
+    },
+    {
+      "ref": "DA",
+      "device": "MBR2045-220",
+      "value": "MBR2045-220",
+      "footprint": "TO-220-3_L10.0-W4.5-P2.54-T",
+      "lcsc": "C272442"
+    },
+    {
+      "ref": "DB",
+      "device": "MBR2045-220",
+      "value": "MBR2045-220",
+      "footprint": "TO-220-3_L10.0-W4.5-P2.54-T",
+      "lcsc": "C272442"
+    },
+    {
+      "ref": "C1",
+      "device": "100UF50VF120GF",
+      "value": "100µF/50V",
+      "footprint": "CAP-TH_BD8.0-P3.50-D0.5-FD",
+      "lcsc": "C46867072"
+    },
+    {
+      "ref": "C2",
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    },
+    {
+      "ref": "C3",
+      "device": "KNH2220UF35V149EC0020",
+      "value": "220µF/35V",
+      "footprint": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+      "lcsc": "C2944314"
+    },
+    {
+      "ref": "C4",
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    },
+    {
+      "ref": "C5",
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    },
+    {
+      "ref": "C7",
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    },
+    {
+      "ref": "U2",
+      "device": "LM358NG",
+      "value": "LM358NG",
+      "footprint": "DIP-8_L10.1-W6.3-P2.54-LS7.6-BL",
+      "lcsc": "C7552"
+    },
+    {
+      "ref": "U3",
+      "device": "TL431AILPRMG",
+      "value": "TL431AILPRMG",
+      "footprint": "TO-92-3_L4.8-W3.7-P2.54-L",
+      "lcsc": "C905426"
+    },
+    {
+      "ref": "D4",
+      "device": "1N4148_C7437620",
+      "value": "1N4148",
+      "footprint": "DO-35_BD2.2-L4.0-D0.50_1N4148",
+      "lcsc": "C7437620"
+    },
+    {
+      "ref": "Q1",
+      "device": "MMBT3904-13-01-F",
+      "value": "MMBT3904",
+      "footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+      "lcsc": "C526674"
+    },
+    {
+      "ref": "Q2",
+      "device": "MMBT3904-13-01-F",
+      "value": "MMBT3904",
+      "footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+      "lcsc": "C526674"
+    },
+    {
+      "ref": "R1",
+      "device": "RC0805FR-0710KL",
+      "value": "10kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C84376"
+    },
+    {
+      "ref": "R2",
+      "device": "RC0805FR-07154KL",
+      "value": "154kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C137591"
+    },
+    {
+      "ref": "R3",
+      "device": "RC0805FR-07187KL",
+      "value": "187kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C137584"
+    },
+    {
+      "ref": "R4",
+      "device": "JER2512J3R050",
+      "value": "0.05Ω 3W",
+      "footprint": "R2512",
+      "lcsc": "C53120961"
+    },
+    {
+      "ref": "R5",
+      "device": "RC0805FR-0718KL",
+      "value": "18kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114522"
+    },
+    {
+      "ref": "R6",
+      "device": "RC0805FR-072KL",
+      "value": "2kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114572"
+    },
+    {
+      "ref": "R7",
+      "device": "RC0805FR-071KL",
+      "value": "1kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C95781"
+    },
+    {
+      "ref": "R8",
+      "device": "RC0805FR-074K7L",
+      "value": "4.7kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C60816"
+    },
+    {
+      "ref": "R9",
+      "device": "RC0805FR-077K5L",
+      "value": "7.5kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114547"
+    },
+    {
+      "ref": "R10",
+      "device": "RC0805FR-071K1L",
+      "value": "1.1kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C185294"
+    },
+    {
+      "ref": "R11",
+      "device": "RC0805FR-07100RL",
+      "value": "100Ω 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C105577"
+    },
+    {
+      "ref": "R12",
+      "device": "RC0805FR-072K2L",
+      "value": "2.2kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114561"
+    },
+    {
+      "ref": "R13",
+      "device": "RC0805FR-072K2L",
+      "value": "2.2kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114561"
+    },
+    {
+      "ref": "R14",
+      "device": "RC0805FR-072K2L",
+      "value": "2.2kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114561"
+    },
+    {
+      "ref": "R15",
+      "device": "RC0805FR-0710KL",
+      "value": "10kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C84376"
+    },
+    {
+      "ref": "R16",
+      "device": "0805W8F4702T5E",
+      "value": "47kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C17713"
+    },
+    {
+      "ref": "R17",
+      "device": "RC0805FR-072K2L",
+      "value": "2.2kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C114561"
+    },
+    {
+      "ref": "R18",
+      "device": "0805W8F1003T5E",
+      "value": "100kΩ 1% 0805",
+      "footprint": "R0805",
+      "lcsc": "C149504"
+    },
+    {
+      "ref": "C6",
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    }
+  ],
+  "elapsed_ms": 75781,
+  "generatedAt": "2026-12-22T17:14:28.938Z",
+  "issues": [],
+  "schDrc": {
+    "passed": true,
+    "counts": {
+      "fatalError": 0,
+      "error": 0,
+      "warn": 1
+    },
+    "total": 1,
+    "violations": [
+      {
+        "type": "warn",
+        "rule": "ATTRMATCHCODE",
+        "net": null,
+        "primitives": [
+          {
+            "name": "H1($1I2)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "e9a88172b9749b54"
+          },
+          {
+            "name": "H2($1I3)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "2850dd75d8a723bf"
+          },
+          {
+            "name": "H3($1I4)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "202b4590c6d445ae"
+          },
+          {
+            "name": "H4($1I5)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "9275746e81e262a6"
+          },
+          {
+            "name": "H5($1I6)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "1ac65f45ca183871"
+          },
+          {
+            "name": "H6($1I7)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "bd5017e3a21d42ad"
+          },
+          {
+            "name": "H7($1I8)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "7354cff225da9c44"
+          },
+          {
+            "name": "H8($1I9)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "e43b4d01deceeb38"
+          },
+          {
+            "name": "D4($1I38)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "50acd830f54d966b"
+          },
+          {
+            "name": "R4($1I44)",
+            "designator": null,
+            "sheet": "b40f4e19e0301173",
+            "id": "70990c35ec5283bd"
+          }
+        ]
+      }
+    ]
+  },
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 214,
+          "pins": 311,
+          "nets": 30,
+          "unconnected": 1
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 156,
+          "nets": 30
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 155,
+        "nets": 30,
+        "parts": 58
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 156
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 155,
+          "nets": 30,
+          "parts": 58
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 156
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": [
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "12V",
+        "pins": [
+          "H3.1",
+          "H3.2",
+          "H3.3",
+          "H3.4"
+        ],
+        "msg": "every mapped pin of H3 sits on \"12V\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "3V3",
+        "pins": [
+          "H7.1",
+          "H7.2",
+          "H7.3",
+          "H7.4"
+        ],
+        "msg": "every mapped pin of H7 sits on \"3V3\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "5V",
+        "pins": [
+          "H5.1",
+          "H5.2",
+          "H5.3",
+          "H5.4"
+        ],
+        "msg": "every mapped pin of H5 sits on \"5V\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "ADJ",
+        "pins": [
+          "H1.1",
+          "H1.2",
+          "H1.3",
+          "H1.4"
+        ],
+        "msg": "every mapped pin of H1 sits on \"ADJ\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H2.1",
+          "H2.2",
+          "H2.3",
+          "H2.4"
+        ],
+        "msg": "every mapped pin of H2 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H4.1",
+          "H4.2",
+          "H4.3",
+          "H4.4"
+        ],
+        "msg": "every mapped pin of H4 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H6.1",
+          "H6.2",
+          "H6.3",
+          "H6.4"
+        ],
+        "msg": "every mapped pin of H6 sits on \"GND\" — the part is shorted"
+      },
+      {
+        "severity": "warn",
+        "code": "SHORT",
+        "net": "GND",
+        "pins": [
+          "H8.1",
+          "H8.2",
+          "H8.3",
+          "H8.4"
+        ],
+        "msg": "every mapped pin of H8 sits on \"GND\" — the part is shorted"
+      }
+    ]
+  },
+  "intent": {
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "polarity",
+        "parts": 4
+      }
+    ],
+    "stats": {
+      "rules": 8,
+      "ran": 1
+    }
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/proj/sch/Schematic1/P1.esch2",
+        "findings": [],
+        "score": 100,
+        "counts": {
+          "parts": 58,
+          "wires": 155
+        }
+      }
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (BAT+) is 0.0 mil from pad C5.1 (VCC_A) at [495,315] — min 10",
+        "a": "BAT+",
+        "b": "VCC_A",
+        "at": [
+          495,
+          315
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (BAT+) is 0.0 mil from pad R11.1 (VA) at [495,315] — min 10",
+        "a": "BAT+",
+        "b": "VA",
+        "at": [
+          495,
+          315
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (BAT_GND) is 0.0 mil from pad R6.2 (GND) at [115,533] — min 10",
+        "a": "BAT_GND",
+        "b": "GND",
+        "at": [
+          115,
+          533
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (BAT_GND) is 0.0 mil from pad R6.1 (SENS_FB) at [115,533] — min 10",
+        "a": "BAT_GND",
+        "b": "SENS_FB",
+        "at": [
+          115,
+          533
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (VCC_A) is 0.0 mil from pad U2.1 (SENS_OUT) at [445,520] — min 10",
+        "a": "VCC_A",
+        "b": "SENS_OUT",
+        "at": [
+          445,
+          520
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (VCC_A) is 0.0 mil from pad U2.1 (SENS_OUT) at [568,520] — min 10",
+        "a": "VCC_A",
+        "b": "SENS_OUT",
+        "at": [
+          568,
+          520
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (VCC_A) is 0.0 mil from pad U2.1 (SENS_OUT) at [580,533] — min 10",
+        "a": "VCC_A",
+        "b": "SENS_OUT",
+        "at": [
+          580,
+          533
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_IN) is 0.0 mil from pad U2.6 (CC_SET) at [230,720] — min 10",
+        "a": "SENS_IN",
+        "b": "CC_SET",
+        "at": [
+          230,
+          720
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_IN) is 0.0 mil from pad U2.6 (CC_SET) at [268,720] — min 10",
+        "a": "SENS_IN",
+        "b": "CC_SET",
+        "at": [
+          268,
+          720
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_IN) is 0.0 mil from pad U2.6 (CC_SET) at [280,733] — min 10",
+        "a": "SENS_IN",
+        "b": "CC_SET",
+        "at": [
+          280,
+          733
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_FB) is 0.0 mil from pad U2.7 (CC_OUT) at [243,620] — min 10",
+        "a": "SENS_FB",
+        "b": "CC_OUT",
+        "at": [
+          243,
+          620
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_FB) is 0.0 mil from pad U2.7 (CC_OUT) at [268,620] — min 10",
+        "a": "SENS_FB",
+        "b": "CC_OUT",
+        "at": [
+          268,
+          620
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_FB) is 0.0 mil from pad U2.7 (CC_OUT) at [280,633] — min 10",
+        "a": "SENS_FB",
+        "b": "CC_OUT",
+        "at": [
+          280,
+          633
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.4 (GND) at [443,820] — min 10",
+        "a": "SENS_OUT",
+        "b": "GND",
+        "at": [
+          443,
+          820
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [318,570] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          318,
+          570
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.4 (GND) at [568,820] — min 10",
+        "a": "SENS_OUT",
+        "b": "GND",
+        "at": [
+          568,
+          820
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.4 (GND) at [580,833] — min 10",
+        "a": "SENS_OUT",
+        "b": "GND",
+        "at": [
+          580,
+          833
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [293,570] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          293,
+          570
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [280,558] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          280,
+          558
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 9.5 mil from pad U2.8 (VCC_A) at [230,500] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          230,
+          500
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [255,510] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          255,
+          510
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [268,520] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          268,
+          520
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SENS_OUT) is 0.0 mil from pad U2.8 (VCC_A) at [280,533] — min 10",
+        "a": "SENS_OUT",
+        "b": "VCC_A",
+        "at": [
+          280,
+          533
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (FB) is 0.0 mil from pad U1.5 (VA) at [965,810] — min 10",
+        "a": "FB",
+        "b": "VA",
+        "at": [
+          965,
+          810
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (FB) is 0.0 mil from pad U1.4 () at [965,810] — min 10",
+        "a": "FB",
+        "b": "",
+        "at": [
+          965,
+          810
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (FB) is 0.0 mil from pad U1.3 (SW) at [965,810] — min 10",
+        "a": "FB",
+        "b": "SW",
+        "at": [
+          965,
+          810
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (FB) is 0.0 mil from pad U1.1 (GND) at [965,810] — min 10",
+        "a": "FB",
+        "b": "GND",
+        "at": [
+          965,
+          810
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (FB) is 0.0 mil from pad U1.1 (GND) at [845,1010] — min 10",
+        "a": "FB",
+        "b": "GND",
+        "at": [
+          845,
+          1010
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [628,770] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          628,
+          770
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [593,770] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          593,
+          770
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_SET) is 0.0 mil from pad U2.3 (SENS_IN) at [580,758] — min 10",
+        "a": "CC_SET",
+        "b": "SENS_IN",
+        "at": [
+          580,
+          758
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_OUT) is 0.0 mil from pad U2.2 (SENS_FB) at [640,670] — min 10",
+        "a": "CC_OUT",
+        "b": "SENS_FB",
+        "at": [
+          640,
+          670
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_OUT) is 0.0 mil from pad U2.2 (SENS_FB) at [593,670] — min 10",
+        "a": "CC_OUT",
+        "b": "SENS_FB",
+        "at": [
+          593,
+          670
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (CC_OUT) is 0.0 mil from pad U2.2 (SENS_FB) at [580,658] — min 10",
+        "a": "CC_OUT",
+        "b": "SENS_FB",
+        "at": [
+          580,
+          658
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D013",
+        "level": "error",
+        "msg": "footprints C1 and F1 overlap",
+        "refs": [
+          "C1",
+          "F1"
+        ],
+        "at": [
+          860,
+          347
+        ],
+        "fix": "move one of them in pcb.place — parts[].footprint outlines must not intersect"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VA\" is not fully routed (8 pads in 5 disconnected groups)",
+        "net": "VA",
+        "pads": 8,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"GND\" is not fully routed (44 pads in 44 disconnected groups)",
+        "net": "GND",
+        "pads": 44,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VB\" is not fully routed (9 pads in 6 disconnected groups)",
+        "net": "VB",
+        "pads": 9,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VCC_A\" is not fully routed (6 pads in 6 disconnected groups)",
+        "net": "VCC_A",
+        "pads": 6,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VBAT_S\" is not fully routed (4 pads in 4 disconnected groups)",
+        "net": "VBAT_S",
+        "pads": 4,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"CC_SET\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "CC_SET",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SW\" is not fully routed (4 pads in 4 disconnected groups)",
+        "net": "SW",
+        "pads": 4,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"FB\" is not fully routed (5 pads in 3 disconnected groups)",
+        "net": "FB",
+        "pads": 5,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"CC_OUT\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "CC_OUT",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"BAT_GND\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "BAT_GND",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_R_A\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "LED_R_A",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_K\" is not fully routed (5 pads in 4 disconnected groups)",
+        "net": "LED_K",
+        "pads": 5,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_G_A\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "LED_G_A",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"Q1_B\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "Q1_B",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"Q2_B\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "Q2_B",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"CV_5S\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "CV_5S",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SENS_OUT\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "SENS_OUT",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SENS_FB\" is not fully routed (3 pads in 3 disconnected groups)",
+        "net": "SENS_FB",
+        "pads": 3,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SENS_IN\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "SENS_IN",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VREF\" is not fully routed (4 pads in 3 disconnected groups)",
+        "net": "VREF",
+        "pads": 4,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"CC_TOP\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "CC_TOP",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"CC_BOT\" is not fully routed (2 pads in 2 disconnected groups)",
+        "net": "CC_BOT",
+        "pads": 2,
+        "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
+      },
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.1 has a -23.6 mil annular ring (copper 78.74, drill 125.985) — min 4",
+        "net": "VA",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.2 has a -23.6 mil annular ring (copper 78.74, drill 125.985) — min 4",
+        "net": "GND",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
+      },
+      {
+        "code": "D010",
+        "level": "warn",
+        "msg": "pad J1.3 has a -23.6 mil annular ring (copper 78.74, drill 125.984) — min 4",
+        "net": "GND",
+        "ref": "J1",
+        "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
+      }
+    ],
+    "errors": 57,
+    "warnings": 4,
+    "score": 0,
+    "counts": {
+      "pads": 156,
+      "tracks": 336,
+      "vias": 10,
+      "pours": 0
+    }
+  },
+  "post": {
+    "appliedAt": "2026-12-22T17:14:29.899Z",
+    "flippedToBottom": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8",
+      "U1",
+      "L1",
+      "D1",
+      "DA",
+      "DB",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C7",
+      "U2",
+      "U3",
+      "D4",
+      "Q1",
+      "Q2",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R17",
+      "R18",
+      "C6"
+    ],
+    "designatorsHidden": 58,
+    "attrRelayered": 147,
+    "recordsAdded": 110,
+    "beta": {
+      "trackRuleWidened": 1,
+      "topPour": 1,
+      "silk": {
+        "top": 16,
+        "bottom": 6,
+        "bottomPolys": 16
+      },
+      "footprintSilkTrimmed": [
+        {
+          "refs": [
+            "F1"
+          ],
+          "side": "top",
+          "lines": 3
+        },
+        {
+          "refs": [
+            "RV1",
+            "RV2"
+          ],
+          "side": "top",
+          "lines": 2
+        },
+        {
+          "refs": [
+            "D1",
+            "DA",
+            "DB"
+          ],
+          "side": "bottom",
+          "lines": 3
+        }
+      ]
+    },
+    "silk": {
+      "topStrings": 51,
+      "bottomStrings": 13,
+      "topPolys": 2,
+      "bottomPolys": 4,
+      "pour": 2,
+      "jackFootprintSilkTrimmed": 3,
+      "jackFootprintSilkOriented": {
+        "openSide": -1,
+        "front": [
+          {
+            "before": [
+              -440.945,
+              -81.575,
+              "L",
+              -440.945,
+              278.425
+            ],
+            "after": [
+              -440.945,
+              -81.575,
+              "L",
+              -440.945,
+              -1.575
+            ]
+          }
+        ],
+        "back": {
+          "from": [
+            [
+              169.055,
+              166.324,
+              "L",
+              169.055,
+              278.425
+            ],
+            [
+              169.055,
+              -81.575,
+              "L",
+              169.055,
+              30.526
+            ]
+          ],
+          "to": [
+            182.055,
+            -81.575,
+            "L",
+            182.055,
+            278.425
+          ],
+          "shift": 13
+        },
+        "bore": [
+          -1.575,
+          197.807
+        ],
+        "boreFrom": "library bore rectangle",
+        "added": [
+          {
+            "ticket": 3056,
+            "id": "d0d97aabb691a8cd",
+            "path": [
+              -440.945,
+              197.807,
+              "L",
+              -440.945,
+              278.425
+            ]
+          }
+        ]
+      },
+      "terminalOutlinesFitted": [
+        {
+          "ref": "J2",
+          "changes": 6,
+          "outline": {
+            "minX": -227.559,
+            "maxX": 227.559,
+            "minY": -187.007,
+            "maxY": 147.639
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J3",
+          "changes": 0,
+          "outline": {
+            "minX": -599.999,
+            "maxX": 600,
+            "minY": -179.138,
+            "maxY": 151.57
+          },
+          "target": {
+            "halfLen": 600,
+            "back": -179.133955,
+            "entry": 151.574885
+          }
+        },
+        {
+          "ref": "J4",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J5",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J6",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -153.54339,
+            "maxY": 153.54339
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -153.54339,
+            "entry": 153.54339
+          }
+        },
+        {
+          "ref": "J7",
+          "changes": 0,
+          "outline": {
+            "minX": -200,
+            "maxX": 200,
+            "minY": -179.138,
+            "maxY": 151.57
+          },
+          "target": {
+            "halfLen": 200,
+            "back": -179.133955,
+            "entry": 151.574885
+          }
+        }
+      ]
+    },
+    "boardMM": {
+      "w": 59.97,
+      "h": 100
+    },
+    "silkTop": [
+      {
+        "text": "24V",
+        "x": 1265,
+        "y": 1715,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1265,
+        "y": 1915,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1265,
+        "y": 1658,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "5V",
+        "x": 1265,
+        "y": 2186,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1265,
+        "y": 2386,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1265,
+        "y": 2141,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "12V",
+        "x": 1265,
+        "y": 2658,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1265,
+        "y": 2858,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1265,
+        "y": 2601,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "3V3",
+        "x": 1265,
+        "y": 3129,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1265,
+        "y": 3329,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1265,
+        "y": 3072,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "ADJ",
+        "x": 1265,
+        "y": 3600,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1265,
+        "y": 3800,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1265,
+        "y": 3543,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "J2 24V OUT",
+        "x": 1613,
+        "y": 1815,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J5 5V SPARE",
+        "x": 1613,
+        "y": 2286,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J6 12V SPARE",
+        "x": 1613,
+        "y": 2758,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J7 3.3V SPARE",
+        "x": 1639,
+        "y": 3229,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "J4 ADJ OUT",
+        "x": 1613,
+        "y": 3700,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "24V",
+        "x": 1715,
+        "y": 3795,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "12V",
+        "x": 1715,
+        "y": 3595,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "5V",
+        "x": 1715,
+        "y": 3395,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "ADJ",
+        "x": 1715,
+        "y": 3195,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "3V3",
+        "x": 1715,
+        "y": 2995,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "GND",
+        "x": 1715,
+        "y": 2795,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1",
+        "x": 1715,
+        "y": 3852,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "+",
+        "x": 2294,
+        "y": 2102,
+        "size": 30,
+        "angle": 0
+      },
+      {
+        "text": "-",
+        "x": 2294,
+        "y": 2064,
+        "size": 30,
+        "angle": 0
+      },
+      {
+        "text": "J1 24V IN",
+        "x": 1844,
+        "y": 2083,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "DC 5.5×2.5",
+        "x": 2075,
+        "y": 2083,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "内+外-",
+        "x": 2245,
+        "y": 2140,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "J3 ->ESP32 J1",
+        "x": 1998,
+        "y": 2673,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "iWinder",
+        "x": 1998,
+        "y": 2524,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "POWER-SHIELD BETA",
+        "x": 1998,
+        "y": 2480,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "DCP3512 + Battery v1",
+        "x": 1998,
+        "y": 2436,
+        "size": 40,
+        "angle": 0
+      },
+      {
+        "text": "此板扣在",
+        "x": 1998,
+        "y": 2390,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "模块右侧排针上",
+        "x": 1998,
+        "y": 2342,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "底面朝下",
+        "x": 1998,
+        "y": 2294,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H1 +ADJ V+  H2 +ADJ GND",
+        "x": 1487,
+        "y": 3465,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1112,
+        "y": 3606,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1212,
+        "y": 3606,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H3 12V V+  H4 12V GND",
+        "x": 1466,
+        "y": 2994,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1112,
+        "y": 3114,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1212,
+        "y": 3114,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H5 5V V+  H6 5V GND",
+        "x": 1446,
+        "y": 2522,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1112,
+        "y": 2631,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1212,
+        "y": 2631,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "H7 3.3V V+  H8 3.3V GND",
+        "x": 1487,
+        "y": 2051,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1112,
+        "y": 2149,
+        "size": 32,
+        "angle": 0
+      },
+      {
+        "text": "1^",
+        "x": 1212,
+        "y": 2149,
+        "size": 32,
+        "angle": 0
+      }
+    ],
+    "silkBottom": [
+      {
+        "text": "H1 +ADJ V+ 1^",
+        "x": 1677,
+        "y": 3477,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H2 +ADJ GND 1^",
+        "x": 1677,
+        "y": 3340,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H3 12V V+ 1^",
+        "x": 1677,
+        "y": 2985,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H4 12V GND 1^",
+        "x": 1677,
+        "y": 2848,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H5 5V V+ 1^",
+        "x": 1677,
+        "y": 2502,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H6 5V GND 1^",
+        "x": 1677,
+        "y": 2365,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H7 3.3V V+ 1^",
+        "x": 1655,
+        "y": 2063,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "H8 3.3V GND 1^",
+        "x": 1666,
+        "y": 1926,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "此面朝下扣在 DCP3512 右侧排针",
+        "x": 1291,
+        "y": 2678,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "1号针(方)在每组最上",
+        "x": 1337,
+        "y": 2678,
+        "size": 36,
+        "angle": 90
+      },
+      {
+        "text": "24V IN DC 5.5×2.5 内+ 外-",
+        "x": 2003,
+        "y": 2101,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "+",
+        "x": 1676,
+        "y": 1800,
+        "size": 36,
+        "angle": 0
+      },
+      {
+        "text": "-",
+        "x": 2058,
+        "y": 1800,
+        "size": 36,
+        "angle": 0
+      }
+    ],
+    "jack": {
+      "ref": "J1",
+      "at": [
+        1867,
+        1898,
+        180
+      ],
+      "angle": 180,
+      "openSide": -1,
+      "bodyMil": {
+        "w": 620,
+        "h": 421.22
+      },
+      "bodyMM": {
+        "w": 15.75,
+        "h": 10.7
+      },
+      "face": 2312.945,
+      "plugEnvelopeMM": {
+        "d": 11,
+        "len": 30
+      },
+      "pins": [
+        {
+          "num": "1",
+          "net": "VA",
+          "x": 1737,
+          "y": 1800
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "x": 1997,
+          "y": 1800
+        },
+        {
+          "num": "3",
+          "net": "GND",
+          "x": 1857,
+          "y": 1996
+        }
+      ]
+    },
+    "drc": {
+      "mode": "routed",
+      "skipped": [],
+      "findings": [],
+      "errors": 0,
+      "warnings": 0,
+      "score": 100,
+      "counts": {
+        "pads": 156,
+        "tracks": 336,
+        "vias": 10,
+        "pours": 2
+      },
+      "slotRingReeval": {
+        "rule": "D010 对长孔焊盘按两轴环宽重算（≥ minRing 4 mil 即真实环宽达标，去掉工具链按圆孔估算的误报）",
+        "minRing": 4,
+        "pads": [
+          {
+            "ref": "J1",
+            "num": "1",
+            "padMil": [
+              78.7,
+              165.4
+            ],
+            "slotMil": [
+              39.4,
+              126
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          },
+          {
+            "ref": "J1",
+            "num": "2",
+            "padMil": [
+              78.7,
+              165.4
+            ],
+            "slotMil": [
+              39.4,
+              126
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          },
+          {
+            "ref": "J1",
+            "num": "3",
+            "padMil": [
+              165.4,
+              78.7
+            ],
+            "slotMil": [
+              126,
+              39.4
+            ],
+            "ringMil": [
+              19.7,
+              19.7
+            ],
+            "kept": false
+          }
+        ]
+      },
+      "crossSideBodyOverlap": {
+        "rule": "D013 对装配面不同的两个元件（一顶一底）不计：本体投影重叠不是干涉（BETA 电池区底面件在顶面操作件正下方）",
+        "pairs": [
+          "C1/F1"
+        ]
+      }
+    },
+    "validate": {
+      "errors": [],
+      "warnings": []
+    },
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 155,
+          "nets": 30,
+          "parts": 58
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 156
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    }
+  }
+}

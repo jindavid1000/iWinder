@@ -60,7 +60,7 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.5';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.7';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
@@ -113,6 +113,8 @@ for (let i = 1; i <= 15; i += 1) {
     const label = (row === 2290 && i === 1) ? 'EN' : (net === 'NC' ? `${name} NC` : (name === net ? net : `${name} ${shortNet(net)}`));
     // J10（y=2290）标签在排上方，从 y=2350 向上；J11（y=1290）标签在排下方，顶端贴 y=1230 向下
     T(row === 2290 ? column(x, yAnchor, label) : column(x, yAnchor - textW(label, FS), label));
+    // v2.7：J10.5 (GPIO35) 是 VBAT_S，电池电压检测信号两面都要能看到针名/网络（底层 mirror=false，用 CENTER 锚点）
+    if (row === 2290 && i === 5) B({ text: label, x, y: yAnchor + textW(label, FS) / 2, size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 90 });
   }
 }
 T(center(1930, 2290, 'J10 ESP32 LEFT'));
@@ -185,6 +187,10 @@ const j8y = padX('J8', 2)[1];
 for (const [k, t] of j8Labels.entries()) TB(center(padX('J8', k + 1)[0], j8y + 65, t, FS, 'CENTER_BOTTOM'));
 TB(center(2400, j8y + 120, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
 TB(center(padX('J8', 1)[0], j8y - 60, '1', 36, 'CENTER_TOP'));
+// v2.7：J13 电池电压检测 2P 排针（正面，放在 J7 下方 / J10 右侧空位）：两面标注标题、针名、分压/耐压上限。
+// 文字放在 J13 下方空档（x=3140，x 2972..3308，y 2203..2299；J13 焊盘下沿 2326、Q1 丝印右缘 2809/上沿 2158、J6 焊盘左缘 3595 都在框外）。
+const J13_LINES = ['J13 VBAT_S', '1=IO35 2=GND', 'VBAT/11 ≤2.3V'];
+for (const [k, t] of J13_LINES.entries()) TB(center(3140, 2285 - k * 34, t));
 
 // ---------- 两面同位：Q1（IRLB8721 TO-220 直焊，v2.5）/ D1（已从正面移到背面）----------
 // Q1 angle=180：板底视角（-bottom-view.png，x 镜像、y 不变）引脚左→右 G-D-S，方焊盘（1 号孔 = G）在最左。
@@ -295,7 +301,7 @@ TB(center(placeX('C_SER'), 2636, `C_SER ${mainToken(valueOf('C_SER'))}${DNP.has(
 // ---------- 位号 ATTR 整理 ----------
 // 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；v2.4 起 R_G/R_PD/R_SER/C_SER 的位号也隐藏
 // （「位号 参数」一条丝印代替）；正面 0805 位号保留（每颗旁边认位号，参数看那一行总标注）
-const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'Q1', 'D1',
+const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'J13', 'Q1', 'D1',
   'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4', 'R_G', 'R_PD', 'R_SER', 'C_SER'];
 // 0805 位号在焊盘下方 y=725，x 避开同一高度的 GND 过孔（v2.1 起；v2.4：R_G/R_PD/R_SER/C_SER 已隐藏，不再移位）
 const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空位，避开焊盘/过孔）

@@ -1,0 +1,117 @@
+{
+  "mode": "silk-readability",
+  "clientVersion": "4.1.128",
+  "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
+  "file": {
+    "bottomStrings": 19,
+    "topStrings": 67,
+    "bottomAttrs": 43,
+    "badMirror": 0
+  },
+  "gerber": {
+    "bottom": {
+      "text": "H1 +ADJ V+ 1^",
+      "anchor": [
+        1677,
+        3477
+      ],
+      "origin": "CENTER_MIDDLE",
+      "fontSize": 36,
+      "entry": "Gerber_BottomSilkscreenLayer.GBO",
+      "expectedBox": {
+        "x1": 1537,
+        "x2": 1817,
+        "y1": 3464,
+        "y2": 3490,
+        "cx": 1677,
+        "cy": 3477
+      },
+      "glyphsInBox": 14,
+      "leftGlyph": {
+        "width": 15,
+        "height": 13.1,
+        "segments": 2,
+        "classes": [
+          "^"
+        ]
+      },
+      "rightGlyph": {
+        "width": 13.1,
+        "height": 19.6,
+        "segments": 3,
+        "classes": [
+          "W"
+        ]
+      },
+      "mirrored": true,
+      "normal": false,
+      "expectMirrored": true,
+      "ok": true
+    },
+    "top": {
+      "text": "J1 24V IN",
+      "anchor": [
+        1844,
+        2083
+      ],
+      "origin": "CENTER_MIDDLE",
+      "fontSize": 36,
+      "entry": "Gerber_TopSilkscreenLayer.GTO",
+      "expectedBox": {
+        "x1": 1747,
+        "x2": 1941,
+        "y1": 2070,
+        "y2": 2096,
+        "cx": 1844,
+        "cy": 2083
+      },
+      "glyphsInBox": 10,
+      "leftGlyph": {
+        "width": 9.4,
+        "height": 19.6,
+        "segments": 9,
+        "classes": [
+          "J"
+        ]
+      },
+      "rightGlyph": {
+        "width": 13.1,
+        "height": 19.6,
+        "segments": 3,
+        "classes": [
+          "W"
+        ]
+      },
+      "mirrored": false,
+      "normal": true,
+      "expectMirrored": false,
+      "ok": true
+    }
+  },
+  "padInk": {
+    "top": {
+      "entry": "Gerber_TopSilkscreenLayer.GTO",
+      "padsChecked": 96,
+      "strokesInPads": 0,
+      "ownFootprintStrokes": 0,
+      "padsWithInk": 0,
+      "pads": [],
+      "bottomPartPadsWithInk": 0,
+      "bottomPartPads": [],
+      "examples": []
+    },
+    "bottom": {
+      "entry": "Gerber_BottomSilkscreenLayer.GBO",
+      "padsChecked": 156,
+      "strokesInPads": 0,
+      "ownFootprintStrokes": 9,
+      "padsWithInk": 0,
+      "pads": [],
+      "bottomPartPadsWithInk": 0,
+      "bottomPartPads": [],
+      "examples": []
+    }
+  },
+  "ok": true,
+  "fail": []
+}

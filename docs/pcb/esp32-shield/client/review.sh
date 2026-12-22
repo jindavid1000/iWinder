@@ -127,13 +127,13 @@ if (body && body.minGapMM) console.log("本体间隙（bodyclear）: 违例 "+bo
 if (silk && silk.gerber) console.log("丝印可读性（silkcheck）: 工程 mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"不是镜像字 ✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"不是正向字 ✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");
-if (!imp || imp.imported!==true || imp.saved!==true || imp.componentsAfter!==29) bad.push("02-import-drc 失败或元件数≠29");
+if (!imp || imp.imported!==true || imp.saved!==true || imp.componentsAfter!==30) bad.push("02-import-drc 失败或元件数≠30");
 if (!imp || imp.drc.some((l)=>!(l.type==="Connection Error" && /GND/.test(String(l.msg)+String(l.obj1))))) bad.push("02 客户端 DRC 有非 GND 未连线的错误");
-if (!pour || pour.pouredCount!==1 || pour.gndPads!==21 || pour.drcCount!==0) bad.push("03 铺铜重建后 DRC 未归零 / 铺铜或 GND 焊盘数不符");
-if (!nc || nc.failed.length || nc.marked.length+nc.skipped.length!==21) bad.push("04 NC 标记数量不符或有失败");
+if (!pour || pour.pouredCount!==1 || pour.gndPads!==22 || pour.drcCount!==0) bad.push("03 铺铜重建后 DRC 未归零 / 铺铜或 GND 焊盘数不符");
+if (!nc || nc.failed.length || nc.marked.length+nc.skipped.length!==20) bad.push("04 NC 标记数量不符或有失败");
 if (!body || body.violations.length || (body.offBoard||[]).length) bad.push("bodyclear 本体间隙违例 "+(body?body.violations.length+" 对":"结果缺失"));
 if (!silk || !silk.ok) bad.push("silkcheck 丝印可读性未通过（底层字必须是从板底可读的镜像字）");
 if (bad.length) { console.log("GATE FAIL: "+bad.join("; ")); process.exit(1); }
-console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 21 焊盘全部连通；本体间隙 0 违例（含 J8 插头包络、安装孔 ⌀6mm 螺钉头）；底层丝印从板底可读；Q1 TO-220 ⌀1.6 孔已从 DRL 核对");
+console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 22 焊盘全部连通；本体间隙 0 违例（含 J8 插头包络、安装孔 ⌀6mm 螺钉头）；底层丝印从板底可读；Q1 TO-220 ⌀1.6 孔已从 DRL 核对");
 ' "$LC_OUT" || status=1
 exit $status

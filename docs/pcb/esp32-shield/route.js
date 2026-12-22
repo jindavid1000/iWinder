@@ -72,7 +72,7 @@ const VIA = { diameter: 24, drill: 12 };
 const BOTTOM_SIDE = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
 // nets 里的 width 是本地 D002 的线宽下限；GND 主干 80mil、0805 短段 20mil，所以 GND 下限取 20；
 // ADJ 主干 80、C5.1→C6.1 短段 60，下限 60。5V 自 v2.3 起没有走线（J1.3 纯过针），不设下限。
-const NET_W = { '24V': W.pwr, '12V': W.pwr, MOTOR_NEG: W.pwr, GND: W.gndStub, ADJ: W.adjStub, '3V3': W.mid };
+const NET_W = { '24V': W.pwr, '12V': W.pwr, MOTOR_NEG: W.pwr, GND: W.gndStub, ADJ: W.adjStub, '3V3': W.mid, VBAT_S: W.sig };
 const SMD_REFS = ['C1', 'C3', 'C5', 'C7', 'C_SER'];       // 0805，只在顶层
 
 const TOP = 1;
@@ -103,6 +103,8 @@ const P = {
   // v2.5：Q1 是 TO-220 直焊（angle=180：1=G 在 x=2700、2=D 2600、3=S 2500）
   q1_1x: px('Q1', 1), q1_1y: py('Q1', 1), q1_2x: px('Q1', 2), q1_2y: py('Q1', 2),
   j8_1x: px('J8', 1), j8_1y: py('J8', 1), j8_2y: py('J8', 2), j8_3x: px('J8', 3), j8_3y: py('J8', 3),
+  // v2.7：J13 2P 排针（angle=0：1=VBAT_S 在左 x=3100、2=GND 在右 x=3200，y=2365）
+  j13_1x: px('J13', 1), j13_1y: py('J13', 1), j10_5x: px('J10', 5), j10_5y: py('J10', 5),
   // 端子焊盘（v2.3 位置随 gen.js：J1 660 / J2 1930 / J3 2790 / J9 3370，J4~J6 列 x=3650 y 760/1420/2080）
   yTerm: py('J1', 1),
   j1_1: px('J1', 1), j1_2: px('J1', 2), j1_4: px('J1', 4), j1_5: px('J1', 5), j1_6: px('J1', 6),
@@ -235,6 +237,15 @@ T('HALL_SIG', TOP, W.sig, [[750, LANE.HALL], [3390, LANE.HALL], [3390, P.j6_2y],
 T('LIM_L', BOT, W.sig, [[700, 2290], [700, 2190], [650, 2140], [650, LANE.LIM_L]]);
 V('LIM_L', 650, LANE.LIM_L);
 T('LIM_L', TOP, W.sig, [[650, LANE.LIM_L], [3500, LANE.LIM_L], [3500, LANE.LIM_Ldetour], [3730, LANE.LIM_Ldetour], [3730, P.j4_2y], [JX, P.j4_2y]]);
+
+// ---------- v2.7：VBAT_S（电池电压检测分压输入，GPIO35 = J10.5）→ J13.1 ----------
+// J10.5 在 (1300,2290)；顶层从焊盘正下到 y=2170（避开 MOS_GATE 顶层横线 y=2200），沿 y=2170 向右到 x=2300
+// （ADJ 顶层立柱 x=2378 挡在右边，所以在 x=2300 打过孔换底层），底层 y=2170→2365 再沿 y=2365 向右进 J13.1 (3100,2365)：
+// 底层 x=2300 在 STEP_PULSE 落柱 x=2260 右侧 34mil、J8.1 焊盘下沿 2528 下方；y=2365 在 Q1 焊盘上沿 2335 上方 30mil，
+// 从 MOTOR_NEG 立柱 x=2600（止于 Q1.2 焊盘 y=2280）上方绕过，不碰任何底层走线。
+T('VBAT_S', TOP, W.sig, [[P.j10_5x, P.j10_5y], [P.j10_5x, 2170], [2300, 2170]]);
+V('VBAT_S', 2300, 2170);
+T('VBAT_S', BOT, W.sig, [[2300, 2170], [2300, P.j13_1y], [P.j13_1x, P.j13_1y]]);
 
 // ---------- PWM（IO4）：翻转后 J11.11 在 x=700，下到车道；分支 R_G.1（过孔 2457.24 + 底层立柱）和 J9.3 ----------
 // v2.3：PWM 车道 980（原 1020，与 LIM_L 对调），一直延到 x=3570 顶层竖下 J9.3（3570,250）——J4 列焊盘左缘 3595 留 19mil，
