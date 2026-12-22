@@ -26,7 +26,7 @@
     "source": "client-update",
     "layout": "ai-authored",
     "tracks": 421,
-    "vias": 19,
+    "vias": 21,
     "board": {
       "width": 2636,
       "height": 3937
@@ -163,14 +163,14 @@
     {
       "ref": "RV1",
       "device": "3296W-1-103_C56237",
-      "value": "3296W 10k",
+      "value": "10kΩ",
       "footprint": "RES-ADJ-TH_3296W",
       "lcsc": "C56237"
     },
     {
       "ref": "RV2",
       "device": "3296W-1-103_C56237",
-      "value": "3296W 10k",
+      "value": "10kΩ",
       "footprint": "RES-ADJ-TH_3296W",
       "lcsc": "C56237"
     },
@@ -525,8 +525,8 @@
       "lcsc": "C46867072"
     }
   ],
-  "elapsed_ms": 76188,
-  "generatedAt": "2026-12-22T18:37:18.052Z",
+  "elapsed_ms": 77547,
+  "generatedAt": "2026-12-22T18:45:19.883Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -545,68 +545,68 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "dbc1b3d873970fa3"
+            "sheet": "316cbd036596ee19",
+            "id": "60d77f0461d54824"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "f7c2e3df52aef6f6"
+            "sheet": "316cbd036596ee19",
+            "id": "f857cb4215a07566"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "189cb58a5ea9f24f"
+            "sheet": "316cbd036596ee19",
+            "id": "fab015c7a2559749"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "bf21443760113107"
+            "sheet": "316cbd036596ee19",
+            "id": "6d5eb6e542f89a21"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "4ab813d3106a854c"
+            "sheet": "316cbd036596ee19",
+            "id": "6d21a3c9412a8780"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "a984f2540abc1b93"
+            "sheet": "316cbd036596ee19",
+            "id": "08c1722fd064af99"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "d9035944934591bf"
+            "sheet": "316cbd036596ee19",
+            "id": "d5ec4d623fc9a683"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "4ef81f51dfbebdfa"
+            "sheet": "316cbd036596ee19",
+            "id": "e4e656971e5e4dee"
           },
           {
             "name": "D4($1I40)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "8103d100bc0c7f8a"
+            "sheet": "316cbd036596ee19",
+            "id": "632cf3ed45f3019d"
           },
           {
             "name": "R4($1I49)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "be005fbbfb8be047"
+            "sheet": "316cbd036596ee19",
+            "id": "96a28fdbd8820530"
           },
           {
             "name": "C8($1I67)",
             "designator": null,
-            "sheet": "1ddb78e98dba153f",
-            "id": "be9ed01e02c9ad7a"
+            "sheet": "316cbd036596ee19",
+            "id": "bb7d8be3c5bb656f"
           }
         ]
       }
@@ -1737,12 +1737,12 @@
     "counts": {
       "pads": 181,
       "tracks": 421,
-      "vias": 19,
+      "vias": 21,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-22T18:37:19.060Z",
+    "appliedAt": "2026-12-22T18:45:20.837Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -1836,6 +1836,36 @@
         }
       ]
     },
+    "boardOutline": {
+      "replaced": 1,
+      "vertices": 6,
+      "path": [
+        [
+          0,
+          0
+        ],
+        [
+          2636,
+          0
+        ],
+        [
+          2636,
+          3937
+        ],
+        [
+          1314,
+          3937
+        ],
+        [
+          1314,
+          1575
+        ],
+        [
+          0,
+          1575
+        ]
+      ]
+    },
     "silk": {
       "topStrings": 51,
       "bottomStrings": 29,
@@ -1896,8 +1926,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 3407,
-            "id": "68fab2ca5899aa74",
+            "ticket": 3409,
+            "id": "60c6e2ead84ea4eb",
             "path": [
               -440.945,
               197.807,
@@ -2623,7 +2653,7 @@
       "counts": {
         "pads": 181,
         "tracks": 421,
-        "vias": 19,
+        "vias": 21,
         "pours": 2
       },
       "slotRingReeval": {

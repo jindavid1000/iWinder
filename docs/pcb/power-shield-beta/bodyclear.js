@@ -151,6 +151,47 @@ if (beta) {
     if (b.side === 'bottom' && b.body.y2 > beta.stripY1 + 0.5) betaPairs.push({ kind: 'beta-bottom-in-strip', a: r, b: `module strip y>${beta.stripY1}`, gap: 0, min: 1, ok: false, box: b.body });
   }
 }
+// ===== B-1 防回归：真实工程 proj/pcb/PCB1.epcb2 的 BOARD_OUTLINE ↔ layout 模型 outline（L 形 6 顶点）=====
+const boardOutlineCheck = { ok: false, source: 'proj/pcb/PCB1.epcb2', actual: null, expected: model.outline, msg: '' };
+try {
+  const TOOL = path.join(dir, '..', 'tools', 'easyeda-eprj3-skill', 'scripts');
+  const E = require(path.join(TOOL, 'lib', 'eprj3'));
+  const P = require(path.join(TOOL, 'lib', 'parts'));
+  const lines = E.readLines(path.join(dir, 'proj', 'pcb', 'PCB1.epcb2'));
+  let start = -1; lines.forEach((l, i) => { if (E.isDocHeadLine(l) && /"docType":"PCB"/.test(l)) start = i; });
+  let pts = [];
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const r = E.parseRecord(lines[i]);
+    if (!r || r.type !== 'POLY' || !r.body || r.body.polyType !== 'BOARD_OUTLINE') continue;
+    const raw = Array.isArray(r.body.path) && Array.isArray(r.body.path[0]) ? r.body.path[0] : r.body.path;
+    pts = P.pathToPoints(raw).map((q) => [q.x, q.y]);
+  }
+  const uniq = [];
+  for (const q of pts) { if (!uniq.length || Math.hypot(q[0] - uniq[uniq.length - 1][0], q[1] - uniq[uniq.length - 1][1]) > 0.01) uniq.push(q); }
+  if (uniq.length > 1 && Math.hypot(uniq[0][0] - uniq[uniq.length - 1][0], uniq[0][1] - uniq[uniq.length - 1][1]) < 0.01) uniq.pop();
+  const exp = model.outline;
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= 1.0;
+  // 允许顶点循环移位 / 反向
+  let same = uniq.length === exp.length && exp.length >= 3;
+  if (same) {
+    let found = false;
+    for (const rev of [false, true]) {
+      const u = rev ? uniq.slice().reverse() : uniq;
+      for (let k = 0; k < u.length && !found; k += 1) {
+        if (exp.every((e, j) => near(e, u[(j + k) % u.length]))) found = true;
+      }
+    }
+    same = found;
+  }
+  boardOutlineCheck.ok = same;
+  boardOutlineCheck.actual = uniq;
+  boardOutlineCheck.msg = same ? `工程 BOARD_OUTLINE = layout 模型 outline（${uniq.length} 顶点，误差 ≤1mil）` : `工程 BOARD_OUTLINE（${uniq.length} 点 ${JSON.stringify(uniq)}）≠ layout 模型 outline（${exp.length} 点 ${JSON.stringify(exp)}）`;
+  if (!same) betaPairs.push({ kind: 'board-outline-mismatch', a: 'BOARD_OUTLINE', b: 'layout.outline', gap: 0, min: 1, ok: false });
+} catch (e) {
+  boardOutlineCheck.msg = `读取工程 BOARD_OUTLINE 失败：${e.message}`;
+  betaPairs.push({ kind: 'board-outline-mismatch', a: 'BOARD_OUTLINE', b: 'layout.outline', gap: 0, min: 1, ok: false });
+}
+
 const all = pairs.concat(betaPairs);
 const violations = all.filter((p) => !p.ok).sort((x, y) => (x.gap / Math.max(x.min, 1)) - (y.gap / Math.max(y.min, 1)));
 const mm = (mil) => mil / MM;
@@ -174,6 +215,7 @@ const result = {
   boxes,
   fullBoxes,
   bodyMM: Object.fromEntries(L.TERM_ORDER.map((ref) => [ref, { x1: Number((cap.left + boxes[ref].x1 / MM).toFixed(2)), x2: Number((cap.left + boxes[ref].x2 / MM).toFixed(2)), y1: Number((cap.bottom + boxes[ref].y1 / MM).toFixed(2)), y2: Number((cap.bottom + boxes[ref].y2 / MM).toFixed(2)), family: cap.terminalFamily[ref] }])),   // 端子图纸本体（模块坐标 mm）
+  boardOutline: boardOutlineCheck,
   counts: { parts: Object.keys(boxes).length, top: top.length, bottom: bottom.length, pairs: all.length, betaParts: beta ? beta.order.length : 0, betaPairs: betaPairs.length },
   minGapMM,
   beta: beta ? {
@@ -203,9 +245,11 @@ if (jsonOnly) {
     out(`内列包络（出线口朝左）：${innerPlug.map((p) => `${p.ref} x ${p.envelopeMM.x1}..${p.envelopeMM.x2}`).join('；')}；外列包络（朝右）：${outerPlug.map((p) => `${p.ref} x ${p.envelopeMM.x1}..${p.envelopeMM.x2}`).join('；')}`);
     out(`母座 ${jackRef}（${result.jack.part.ic} / ${result.jack.part.lcsc}）：摆放 [${jack.at.join(', ')}]（angle=${jack.at[2]}，插口朝板右边外），本体 x ${result.jack.bodyMM.x1}..${result.jack.bodyMM.x2} y ${result.jack.bodyMM.y1}..${result.jack.bodyMM.y2} mm（模块坐标），离内列本体 ${result.jack.gapToInnerMM} mm、离 J3 本体 ${result.jack.gapToJ3MM} mm；插头包络 ${result.jack.plugEnvelopeMM.shape} x ${result.jack.plugEnvelopeMM.x1}..${result.jack.plugEnvelopeMM.x2} y ${result.jack.plugEnvelopeMM.y1}..${result.jack.plugEnvelopeMM.y2}（轴线 y=${result.jack.plugEnvelopeMM.centerlineMM}），开口平面离板右边 ${result.jack.faceToEdgeMM} mm`);
     out(`底层排母本体：${hdrPairs.filter((h) => h.group).map((h) => `${h.a}↔${h.b} ${h.gapMM}mm`).join('；')}（同组并排相接，设计使然）`);
+    out(`工程 BOARD_OUTLINE（B-1）：${boardOutlineCheck.ok ? 'OK' : 'FAIL'}——${boardOutlineCheck.msg}`);
   }
   for (const p of violations) out(`  ✗ ${p.kind} ${p.a} ↔ ${p.b}：${f2(mm(p.gap))} mm < ${f2(mm(Math.max(p.min, 0)))} mm`);
   for (const o of offBoard) out(`  ✗ ${o.ref} 本体出板框: ${JSON.stringify(o.box)}（板 ${model.W}×${model.H}）`);
+  if (!boardOutlineCheck.ok) out(`  ✗ BOARD_OUTLINE 与 L 形模型不一致：${boardOutlineCheck.msg}`);
   for (const p of violations.filter((q) => /in-outline|in-strip/.test(q.kind))) out(`  ✗ ${p.a} ${p.kind === 'beta-body-in-outline' ? '本体出 L 形板框' : p.kind === 'beta-heatsink-in-outline' ? '散热片位出 L 形板框' : '底面本体进模块上方条带'}`);
   if (!quiet && beta) {
     const bt = result.beta.topParts;

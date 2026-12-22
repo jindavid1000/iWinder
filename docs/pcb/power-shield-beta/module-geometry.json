@@ -4718,6 +4718,24 @@
         "diameter": 28,
         "drill": 14,
         "auto": true
+      },
+      {
+        "net": "GND",
+        "at": [
+          775,
+          161
+        ],
+        "diameter": 28,
+        "drill": 14
+      },
+      {
+        "net": "GND",
+        "at": [
+          998,
+          140
+        ],
+        "diameter": 28,
+        "drill": 14
       }
     ],
     "silk": {

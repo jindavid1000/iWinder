@@ -89,12 +89,27 @@ function silkPoly(o) {
 }
 
 /** 底层 GND 铺铜 POUR 记录体（真实记录形状见 format-reference.md；path = [[rect]]，rect 锚点为 min-x/max-y 角）。 */
-function gndPour(W, H, inset) {
+function gndPour(W, H, inset, outline) {
   const w = W - 2 * inset; const h = H - 2 * inset;
+  let path;
+  if (Array.isArray(outline) && outline.length >= 4) {
+    // BETA L 形板：outline = [[0,0],[W,0],[W,H],[DX,H],[DX,DY],[0,DY]]（CCW）；内缩 inset 后按 CW 输出（POUR 外环顺时针）
+    const DX = outline.length >= 6 ? Math.max(...outline.map((q) => q[0]).filter((x) => x < W - 1)) : 0;
+    const DY = outline.length >= 6 ? Math.min(...outline.map((q) => q[1]).filter((y) => y > 1)) : 0;
+    const pts = outline.length >= 6
+      ? [[inset, inset], [inset, DY - inset], [DX + inset, DY - inset], [DX + inset, H - inset], [W - inset, H - inset], [W - inset, inset]]
+      : [[inset, inset], [W - inset, inset], [W - inset, H - inset], [inset, H - inset]];
+    const ring = [pts[0][0], pts[0][1], 'L'];
+    for (let i = 1; i < pts.length; i += 1) ring.push(pts[i][0], pts[i][1]);
+    ring.push(pts[0][0], pts[0][1]);
+    path = [ring];
+  } else {
+    path = [['R', inset, inset + h, w, h, 0, 0]];
+  }
   return {
     partitionId: '', groupId: 0, netName: 'GND', layerId: 2, width: 0.2,
     name: 'POUR_GND_BOTTOM', order: 0,
-    path: [['R', inset, inset + h, w, h, 0, 0]],
+    path,
     pourType: { pourType: 'SOLID', fineness: 8 }, keepIsland: false, locked: false, zIndex: -1
   };
 }

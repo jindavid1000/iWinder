@@ -58,6 +58,30 @@ for (const r of badBot) fail.push(`底层 STRING "${r.body.text}" mirror=${r.bod
 for (const r of badTop) fail.push(`顶层 STRING "${r.body.text}" mirror=${r.body.mirror}（应为 false）`);
 for (const r of badAttr) fail.push(`底层位号 ${r.body.value} mirror=${r.body.mirror}（应为 false）`);
 
+// ---------- 1b) 每个端子每针在两面都有对应网络名 STRING（B-6，防回归） ----------
+let perPin = { checked: 0, missing: [] };
+{
+  const L = require('../layout.js');
+  const model = L.buildModel(L.loadParams(), L.loadLibGeo());
+  const labelsOf = (net) => net === 'VSYS' ? ['24V', 'VSYS'] : net === 'BAT_GND' ? ['BAT−', 'BAT-', 'BAT_GND'] : [String(net)];
+  const want = [];
+  for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y });
+  if (model.beta) for (const ref of ['J8', 'J9', 'J10']) {
+    const t = model.beta.parts[ref]; if (!t) continue;
+    for (const q of t.pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y });
+  }
+  const PROX = 300;   // 网络名 STRING 中心离该针焊盘中心 ≤ 300mil（顶面内列/外列竖排字离孔 ~170~205mil）
+  for (const w of want) {
+    perPin.checked += 1;
+    const labs = labelsOf(w.net);
+    for (const [layer, side] of [[3, '顶面'], [4, '底面']]) {
+      const ok = strings.some((r) => r.body.layerId === layer && labs.includes(String(r.body.text || '').trim()) && Math.hypot(r.body.x - w.x, r.body.y - w.y) <= PROX);
+      if (!ok) { perPin.missing.push(`${w.ref}.${w.num}(${w.net}) ${side}`); fail.push(`端子每针丝印缺失：${w.ref}.${w.num}(${w.net}) ${side} layer ${layer} 附近找不到 ${labs.join('/')}`); }
+    }
+  }
+  info(`每端子每针丝印（两面）：${perPin.checked} 针 × 2 面，缺失 ${perPin.missing.length} 个${perPin.missing.length ? '：' + perPin.missing.slice(0, 12).join('、') : ''}`);
+}
+
 // ---------- 2) Gerber 字形 ----------
 function gerberStrokes(entry, all) {
   const text = execFileSync('unzip', ['-p', GERBER, entry], { encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -186,7 +210,7 @@ if (fs.existsSync(GERBER)) {
   }
 }
 
-const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, gerber, padInk, ok: fail.length === 0, fail };
+const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, perPin, gerber, padInk, ok: fail.length === 0, fail };
 fs.writeFileSync(OUT, `${JSON.stringify(result, null, 2)}\n`);
 if (fail.length) {
   console.error(`silkcheck: FAIL（${fail.length} 项）`);

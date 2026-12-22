@@ -18,6 +18,7 @@ echo "== 1/7 电路（gen.js --stage circuit）";     node gen.js --stage circui
 echo "== 2/7 客户端解析库封装几何（build.js --geometry）"; node "$BUILD" --design design.json --dir t --geometry > lib-geo.json
 echo "== 3/7 摆放 + 原理图（gen.js --stage full）"; node gen.js --stage full --lib-geo lib-geo.json "$@" > design.json
 echo "== 4/7 走线（route.js）";                   node route.js "$@"
+echo "== 4b/7 BOM 清单（gen-bom.js）";               node gen-bom.js
 echo "== 5/7 客户端构建（build.js，含原理图→PCB 导入）"
 rm -rf proj
 # BETA：工具链 lint/DRC 读 PCB 文档时不做底面镜像（客户端对 layerId=2 的元件按「封装局部 y 镜像 → 旋转」摆放），而 post.js 翻面之前文档里底面件还在顶面、

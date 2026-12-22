@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { TextDecoder } = require('util');
+const { execFileSync } = require('child_process');
 const L = require('../layout.js');
 
 const dir = path.join(__dirname, '..');
@@ -147,6 +148,77 @@ else {
   }
 }
 info(`BOM 核对：UTF-8，${bomRows} 行，带 LCSC 编号 ${bomLcsc} 行，无 LCSC 的行 ${bomNoLcsc} 行`);
+
+// 5) BOM 交付物（B-5）：bom-master / bom-beta-required / bom-beta-optional / bom-buy
+{
+  const dirD = dir;
+  const needFiles = ['bom-master.csv', 'bom-beta-required.csv', 'bom-beta-optional.csv', 'bom-buy.csv'];
+  for (const f of needFiles) if (!fs.existsSync(path.join(dirD, f))) fail.push(`缺少 BOM 交付物 ${f}`);
+  const readCsvRefs = (f) => { const t = fs.readFileSync(path.join(dirD, f), 'utf8').split(/\r?\n/).filter(Boolean); const out = new Set(); for (const line of t.slice(1)) { const first = line.split(',')[0].replace(/^"|"$/g, '').trim(); if (first) out.add(first); } return out; };
+  if (fs.existsSync(path.join(dirD, 'bom-master.csv'))) {
+    const refs = readCsvRefs('bom-master.csv');
+    for (const p of design.parts) if (!refs.has(p.id)) fail.push(`bom-master.csv 缺少 ${p.id}`);
+    info(`BOM 交付物：bom-master.csv ${refs.size} 件（design ${design.parts.length} 件）`);
+  }
+  const betaOrder = model.beta ? model.beta.order : [];
+  const optRefs = betaOrder.filter((r) => design.parts.find((p) => p.id === r && p.optional));
+  const reqRefs = betaOrder.filter((r) => !optRefs.includes(r));
+  if (fs.existsSync(path.join(dirD, 'bom-beta-required.csv'))) {
+    const refs = readCsvRefs('bom-beta-required.csv');
+    for (const r of reqRefs) if (!refs.has(r)) fail.push(`bom-beta-required.csv 缺少 ${r}`);
+    for (const r of optRefs) if (refs.has(r)) fail.push(`bom-beta-required.csv 不应包含可选件 ${r}`);
+    info(`bom-beta-required.csv ${refs.size} 件（期望 ${reqRefs.length} 必焊）`);
+  }
+  if (fs.existsSync(path.join(dirD, 'bom-beta-optional.csv'))) {
+    const refs = readCsvRefs('bom-beta-optional.csv');
+    for (const r of optRefs) if (!refs.has(r)) fail.push(`bom-beta-optional.csv 缺少可选件 ${r}`);
+    const txt = fs.readFileSync(path.join(dirD, 'bom-beta-optional.csv'), 'utf8');
+    if (!/DNP/.test(txt)) fail.push('bom-beta-optional.csv 未标注 DNP');
+    info(`bom-beta-optional.csv ${refs.size} 件（${optRefs.join('/')}，DNP）`);
+  }
+}
+
+// 6) 导出 Gerber 直接核对（B-1）：GKO 为 L 形 6 顶点（含缺口内凹）、GBL 铜不落缺口、板 ≤100×100mm
+{
+  const zip = path.join(outDir, 'power-shield-beta-gerber.zip');
+  if (!fs.existsSync(zip)) fail.push('缺少 Gerber zip（power-shield-beta-gerber.zip）');
+  else {
+    const Wmm = model.W / 39.3701, Hmm = model.H / 39.3701, DXmm = model.DX / 39.3701, DYmm = model.DY / 39.3701;
+    const ptsOf = (entry) => {
+      const text = execFileSync('unzip', ['-p', zip, entry], { encoding: 'utf8', maxBuffer: 64 << 20 });
+      const pts = [];
+      for (const raw of text.split('\n')) {
+        const t = raw.trim();
+        const m = /^(?:G0?[123])?X(-?\d+)Y(-?\d+)D0?[123]\*?$/.exec(t); // 抓直线/圆弧端点（含 D01/D02/D03 坐标）
+        if (m) pts.push([Number(m[1]) / 1e5, Number(m[2]) / 1e5]);
+      }
+      return pts;
+    };
+    // GKO
+    let gko = [];
+    for (const e of ['Gerber_BoardOutlineLayer.GKO']) { try { gko = ptsOf(e); } catch (err) { fail.push(`读取 ${e} 失败：${err.message}`); } }
+    const uniq = []; const keyOf = (p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`;
+    const seen = new Set();
+    for (const p of gko) { const k = keyOf(p); if (!seen.has(k)) { seen.add(k); uniq.push(p); } }
+    const exp = [[0, 0], [Wmm, 0], [Wmm, Hmm], [DXmm, Hmm], [DXmm, DYmm], [0, DYmm]];
+    const missing = exp.filter((e) => !uniq.some((p) => Math.hypot(p[0] - e[0], p[1] - e[1]) <= 0.05));
+    const xs = gko.map((p) => p[0]), ys = gko.map((p) => p[1]);
+    const gw = Math.max(...xs) - Math.min(...xs), gh = Math.max(...ys) - Math.min(...ys);
+    if (!gko.length) fail.push('GKO 板框为空');
+    if (missing.length) fail.push(`GKO 不是 L 形 6 顶点：缺顶点 ${JSON.stringify(missing.map((m) => m.map((v) => +v.toFixed(2))))}（读到 ${uniq.length} 个顶点 ${JSON.stringify(uniq.map((p) => p.map((v) => +v.toFixed(2))).slice(0, 12))}）`);
+    if (uniq.length !== 6) fail.push(`GKO 顶点数 ${uniq.length} ≠ 6（应为 L 形 6 边）`);
+    if (gw > 100.05 || gh > 100.05) fail.push(`板尺寸 ${gw.toFixed(2)}×${gh.toFixed(2)}mm 超过 100×100`);
+    if (Math.abs(gw - Wmm) > 0.05 || Math.abs(gh - Hmm) > 0.05) fail.push(`GKO 尺寸 ${gw.toFixed(2)}×${gh.toFixed(2)} ≠ 模型 ${Wmm.toFixed(2)}×${Hmm.toFixed(2)}`);
+    info(`GKO 直接核对：${uniq.length} 顶点，外廓 ${gw.toFixed(2)}×${gh.toFixed(2)} mm（≤100×100），L 形缺口内凹 (${DXmm.toFixed(2)},${DYmm.toFixed(2)}) ${missing.length ? '缺失 ✗' : '命中 ✓'}`);
+    // GBL 铜区
+    let gbl = [];
+    try { gbl = ptsOf('Gerber_BottomLayer.GBL'); } catch (err) { fail.push(`读取 GBL 失败：${err.message}`); }
+    const inNotch = gbl.filter((p) => p[0] > 0.2 && p[0] < DXmm - 0.2 && p[1] > DYmm + 0.2 && p[1] < Hmm - 0.2);
+    if (inNotch.length) fail.push(`GBL 铜区有 ${inNotch.length} 个点落在缺口区（x<${DXmm.toFixed(2)}, y>${DYmm.toFixed(2)}）：${JSON.stringify(inNotch.slice(0, 3).map((p) => p.map((v) => +v.toFixed(2))))}`);
+    const bx1 = Math.min(...gbl.map((p) => p[0])), bx2 = Math.max(...gbl.map((p) => p[0])), by1 = Math.min(...gbl.map((p) => p[1])), by2 = Math.max(...gbl.map((p) => p[1]));
+    info(`GBL 直接核对：${gbl.length} 坐标点，铜区 bbox ${bx1.toFixed(2)}..${bx2.toFixed(2)} × ${by1.toFixed(2)}..${by2.toFixed(2)} mm，缺口区点数 ${inNotch.length}`);
+  }
+}
 
 if (fail.length) {
   console.error(`verify: FAIL（${fail.length} 项）`);

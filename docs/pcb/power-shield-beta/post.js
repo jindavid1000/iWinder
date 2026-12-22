@@ -365,6 +365,16 @@ function main() {
     console.error('post.js: 丝印已经追加过（找到板名 STRING）——先 build.js --force 重建再跑。');
     process.exit(1);
   }
+  // B-1：把 build.js 生成的矩形 BOARD_OUTLINE 改成 L 形多边形（layout.js 模型 outline，板坐标 mil；6 顶点，平铺 'L' 路径，闭合回起点）
+  let outlineReplaced = 0;
+  {
+    const pts = model.outline; // [[0,0],[W,0],[W,H],[DX,H],[DX,DY],[0,DY]]
+    const path = [pts[0][0], pts[0][1], 'L'];
+    for (let i = 1; i < pts.length; i += 1) path.push(pts[i][0], pts[i][1]);
+    path.push(pts[0][0], pts[0][1]);
+    outlineReplaced = doc.replace((r) => r.type === 'POLY' && r.body && r.body.polyType === 'BOARD_OUTLINE', (b) => Object.assign(b, { path }));
+    if (outlineReplaced !== 1) { console.error(`post.js: BOARD_OUTLINE 记录数 ${outlineReplaced} ≠ 1`); process.exit(1); }
+  }
   const geo = pcbGeometry(doc.file);
   const problems = selfCheck(geo);
   if (problems.length) { for (const p of problems) console.error(`  ✗ ${p}`); process.exit(1); }
@@ -383,7 +393,7 @@ function main() {
   for (const p of topPoly) doc.add('POLY', silkPoly({ layer: 3, width: p.width, path: p.path }));
   for (const p of botPoly) doc.add('POLY', silkPoly({ layer: 4, width: p.width, path: p.path }));
   let poured = 0;
-  if (!argv.includes('--no-pour')) { doc.add('POUR', gndPour(W, H, 20)); poured = 1; }
+  if (!argv.includes('--no-pour')) { doc.add('POUR', gndPour(W, H, 20, model.outline)); poured = 1; }
   // ---- BETA 电池区：线宽规则 / 顶层 GND 铺铜 / 丝印标注（beta-post.js）
   const BP = require('./beta-post');
   let betaPost = null;
@@ -435,7 +445,7 @@ function main() {
   const report = JSON.parse(fs.readFileSync(bf, 'utf8'));
   report.post = {
     appliedAt: new Date().toISOString(),
-    flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost,
+    flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost, boardOutline: { replaced: outlineReplaced, vertices: model.outline.length, path: model.outline },
     silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented,
       terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })), u4PadWidened },
     boardMM: { w: Number((W / L.MIL_PER_MM).toFixed(2)), h: Number((H / L.MIL_PER_MM).toFixed(2)) },
