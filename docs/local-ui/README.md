@@ -1,8 +1,8 @@
 # iWinder 自带 UI 版本 · 用户手册（群友版）
 
-> 适用分支：`feature/local-ui`。UI 固件工程在 `ui/firmware/`；协议/测试见 `docs/local-ui/CONFIG-KEYS.md`、`TESTING.md`；页面规格见 `UI-SPEC.md`；视觉稿在 `docs/local-ui/mockups/`；UI 板在 `docs/pcb/ui-board/`（W3 产出中）。
+> 适用分支：`feature/local-ui`。UI 固件工程在 `ui/firmware/`；协议/测试见 `docs/local-ui/CONFIG-KEYS.md`、`TESTING.md`；页面规格见 `UI-SPEC.md`；视觉稿在 `docs/local-ui/mockups/`；UI 板 Gerber 在 `docs/pcb/ui-board/client-out/ui-board-gerber.zip`（板子/BOM 文档在 `docs/pcb/ui-board/`）。
 >
-> 本文引脚/针脚照 `docs/local-ui/PLAN.md` §2.1 / §2.2 与 `docs/local-ui/display/2.0寸-机械图与引脚.png` 抄录；仍未落地的只在正文保留少量占位标记，逐条列在文末「待补清单」（写明等哪个 worker）。
+> 本文引脚/针脚照 `docs/local-ui/PLAN.md` §2.1 / §2.2 与 `docs/local-ui/display/2.0寸-机械图与引脚.png` 抄录；固件与页面行为对照 W4a 实际实现，只剩等实物/打样复核项列在文末「待补清单」。
 
 ---
 
@@ -36,7 +36,7 @@
 | 轻触按键 | 6×6×5.5 轻触开关（K1：返回 / 长按急停） | 1 | 按下接地，内部上拉 |
 | 蜂鸣器（可选） | 无源蜂鸣器 + 3P 2.54 座 | 0~1 | GPIO27 / PWM；不装也能用 |
 | 预留 ADC 座（可选） | 3P 2.54 排针/插座（电池检测分压） | 0~1 | GPIO34 / GPIO35 / GND；没有电池可以空着 |
-| UI 板 PCB | Gerber 在 `docs/pcb/ui-board/` | 1 | `【待 W3】` 文件名/下单参数/板框以 W3 产出为准 |
+| UI 板 PCB | Gerber：`docs/pcb/ui-board/client-out/ui-board-gerber.zip` | 1 | 板框尺寸/下单参数/BOM 以 W3 的 `docs/pcb/ui-board/README.md` 为准（打样后按实物复核） |
 
 ### 2.2 UI 板上的座子、端子和辅料
 
@@ -65,7 +65,7 @@ UI 板自己**不带电源**，从绕线器现有 5V 取电，拉两根线到 UI
 
 ## 3. 装配
 
-> 全程**断电操作**。UI 板具体位号、装配面、丝印以 `docs/pcb/ui-board/README.md` 和 BOM 为准（W3 产出后以其为准）；下面这些硬性尺寸/接线现在就能照做。
+> 全程**断电操作**。UI 板具体位号、装配面、丝印以 `docs/pcb/ui-board/README.md` 和 BOM 为准（打样后按实物复核）；下面这些硬性尺寸/接线现在就能照做。
 
 ### 3.1 装配顺序
 
@@ -158,7 +158,7 @@ UI 板自己**不带电源**，从绕线器现有 5V 取电，拉两根线到 UI
 
 ### 4.1 编译与 USB 烧录
 
-UI 固件是 PlatformIO 工程，位于 **`ui/firmware/`**（W1 骨架，ESP32 DevKit V1；`platformio.ini` 目标板 `esp32doit-devkit-v1`，平台 `espressif32@6.7.0`，Arduino 框架，LVGL 9 + ArduinoJson 7）：
+UI 固件是 PlatformIO 工程，位于 **`ui/firmware/`**（ESP32 DevKit V1；`platformio.ini` 目标板 `esp32doit-devkit-v1`，平台 `espressif32@6.7.0`，Arduino 框架，LVGL 9 + ArduinoJson 7）：
 
 ```sh
 cd ui/firmware
@@ -176,31 +176,15 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 > 首次烧录/调试建议**只插 USB**，先不接绕线器 5V（USB 与外部 5V 同时接的安全性见 §11「USB+5V」）。
 
-### 4.2 怎么改 WiFi 配置（烧录期默认值）
+### 4.2 怎么改 WiFi 配置（运行时向导 + NVS）
 
-绕线器默认热点是 **`ESP-Winder`**，**默认无密码**（`esp32/src/comms.cpp` 的 `WiFi.softAP("ESP-Winder")`）。UI 固件编译期默认值在 **`ui/firmware/src/ui_config.h`**：
+绕线器默认热点是 **`ESP-Winder`**，**默认无密码**（`esp32/src/comms.cpp` 的 `WiFi.softAP("ESP-Winder")`）。UI 板不靠重新编译改 WiFi：
 
-```c
-// ui/firmware/src/ui_config.h
-#define UI_VERSION "w1-0.1.0"
+1. 首次上电（UI 板 NVS 里没有已保存的绕线器 profile/凭据）会自动进入 **WiFi 设置向导**（§7）：选 AP → 字符网格输密码 → 连接（15s 超时）→ 保存 WiFi 凭据与绕线器 profile（`ip:port`）。
+2. 以后改 WiFi/切绕线器：菜单「WiFi 设置」重进向导；切换/删除 profile 后固件调用 `WifiClient::reconfigure()` 立即重连新 WiFi 并同步新的绕线器 `ip:port`。
+3. 已保存配置存在 UI 板自己的 NVS（Preferences 命名空间 `uiwifi`：`creds` 最多 5 条、`profiles` 最多 8 条）；启动时 `main.cpp` 读取**活动 profile** 的 SSID/密码/ip/port，没有就自动进向导。
 
-#define WINDER_AP_SSID "ESP-Winder"        // 绕线器 AP 的 SSID（或你要连的 WiFi 名）
-#define WINDER_AP_PASSWORD ""              // 绕线器 AP 默认无密码；有密码填这里
-#define WINDER_DEFAULT_HOST "192.168.4.1"  // AP 模式默认 IP
-#define WINDER_TCP_PORT 8080               // 绕线器 TCP 端口（同 esp32/include/config.h 的 WIFI_TCP_PORT）
-
-#define UI_WIFI_CONNECT_TIMEOUT_MS 15000   // WiFi 连接超时
-#define UI_WIFI_BACKOFF_MIN_MS 2000        // 重连最小退避
-#define UI_WIFI_BACKOFF_MAX_MS 30000       // 重连最大退避
-```
-
-改法：
-
-1. 用编辑器打开 `ui/firmware/src/ui_config.h`。
-2. 把 `WINDER_AP_SSID` / `WINDER_AP_PASSWORD` 改成你的绕线器热点名/密码（没改过绕线器就保持 `ESP-Winder` + 空密码）。如果让 UI 板连家庭路由器，则填家庭 WiFi 的 SSID/密码（绕线器也要在同一 WiFi 下）。
-3. 重新执行 `cd ui/firmware && pio run -e esp32 -t upload`。
-
-> 以上是 W1 当前的**编译期默认**；W2 的运行时「WiFi 设置向导」会把用户配置存到 UI 板自己的 NVS，并支持保存多台绕线器，详见 §7。
+> `ui/firmware/src/ui_config.h` 里的 `WINDER_AP_SSID` / `WINDER_AP_PASSWORD` / `WINDER_DEFAULT_HOST` / 超时与退避宏仍保留作默认值/文档参考（`UI_VERSION` 也在这里）；**启动连接以 NVS 中选中的 profile 为准，不再用编译期 SSID/密码硬连**。模拟器仍用 `--host/--port` 连接本机 mock、用假 AP 跑向导。
 
 ---
 
@@ -212,11 +196,11 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | --- | --- | --- | --- |
 | 1 | **不插 DevKit，断电查短路** | 万用表通断/电阻档：量 UI 板 J1 的 5V（pin1）对 GND（pin2）；量 3V3 网络对 GND；量屏幕座 1(GND) 对 2(3V3)、相邻针；量 5V–3V3 不短路 | 都应**不通/高阻**；任意一组短路先查焊接桥连、排母错位，不要上电 |
 | 2 | **插 DevKit，只接 USB 量 3V3** | 断电插好 DevKit（USB 朝板左边、别错位一排）；只插 USB，不接帽板/扩展板 5V；万用表直流档量排母 VIN（5V 脚）≈5V、3V3≈3.3V，电源 LED 亮 | 3V3 应在 3.2~3.4V；没有 3V3 查 USB/线/DevKit；发烫立即拔 USB |
-| 3 | **烧最小固件点屏** | 电脑识别串口后：`cd ui/firmware && pio run -e esp32 -t upload`；串口 115200 看启动日志（`[UI] iWinder local UI firmware ...`） | 烧录成功、串口有启动日志；屏幕背光点亮并显示连接页/状态（W1 最小界面） |
+| 3 | **烧固件点屏** | 电脑识别串口后：`cd ui/firmware && pio run -e esp32 -t upload`；串口 115200 看启动日志（`[UI] iWinder local UI firmware ...`） | 烧录成功、串口有启动日志；首次上电无 WiFi 凭据时屏幕显示 **WiFi 设置向导**（已有保存配置则从连接页/主页开始） |
 | 4 | **屏幕点亮测试** | 看屏幕是否纯黑/白屏/花屏/条纹；必要时断电复插屏幕排针，确认 8 pin 顺序和 1 脚方向、屏幕 VCC=3.3V、R_BL 是否焊 | 应显示深色背景 + 青绿主色的界面，文字清晰无花屏；异常见 §11 |
 | 5 | **EC11 旋转/按压测试** | 转 EC11（上下移动选中行），按压（进入/确认）；短按 K1（返回/取消）；长按 K1 ≥1s（急停，未连接时 Toast「未连接，无法急停」） | 选中行随旋转移动、方向正确；按压有动作；K1 短按返回、长按触发急停提示；无反应查 §3.3 接线 / 串口日志 |
 | 6 | **连 `mock_winder` 跑协议** | 电脑：`python3 ui/tools/mock_winder.py --scenario normal_winding --advertise-ip <电脑LAN_IP>`（见 `TESTING.md` §3）；UI 板连同一 WiFi，连接页「手动 IP」填 `<电脑LAN_IP>:8080`（或 UDP 发现）；点启动/停止，观察状态变化 | 连上后收到 `connect` 响应，随后约每 500ms 刷新状态；启动后速度/长度/圈数/排线位置变化；停止后回待机；可再试 `paused`/`error_state`/`battery_5s` 场景（`TESTING.md` §4） |
-| 7 | **连真机** | 绕线器上电开热点 `ESP-Winder`（或连同一家庭 WiFi）；UI 板用 §7 向导或 §4.2 编译期配置连 WiFi；连接页自动发现，或手动输入 `192.168.4.1:8080`；确认手机 APP 也能同时连上 | 状态栏显示已连接；主页显示待机/运行等状态；启动/暂停/继续/停止/回零可用；手机 APP 与 UI 板同时在线；长按 K1 能急停；未授权时启动被拒绝并提示（见 §9） |
+| 7 | **连真机** | 绕线器上电开热点 `ESP-Winder`（或连同一家庭 WiFi）；首次上电按屏幕进入 §7 WiFi 向导选 WiFi/密码并保存绕线器 profile；连接页自动发现，或手动输入 `192.168.4.1:8080`；确认手机 APP 也能同时连上 | 状态栏显示已连接；主页显示待机/运行等状态；启动/暂停/继续/停止/回零可用；手机 APP 与 UI 板同时在线；长按 K1 能急停；未授权时启动被拒绝并提示（见 §9） |
 
 > 连 `mock_winder` 时不要同时占电脑的 8080 跑真绕线器；真机 UI 连的是**电脑 LAN IP**，不是 `127.0.0.1`。完整场景与 `nc`/Python 自测见 `docs/local-ui/TESTING.md`。
 
@@ -230,7 +214,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | --- | --- | --- |
 | **自动发现**（UDP 8888） | 绕线器已连上**家庭 WiFi（STA）**，UI 板也在**同一局域网** | 进「连接设备」页自动发现：UI 向 `255.255.255.255:8888` 发 `DISCOVER_WINDER`（连发 3 次、间隔 600ms、总超时 4s），绕线器回 `WINDER:<ip>:<port>`；选中设备按压连接 |
 | **手动 IP** | 绕线器只开 AP、没连家庭 WiFi；或自动发现找不到 | 连接页选「手动输入 IP…」：4 段 IP 地址（默认 `192.168.4.1`）+ 端口（默认 `8080`），旋转改每段/端口，按压进入下一段，最后选「确认连接」 |
-| **最近连接 / 多台绕线器** | 连过一次之后 / 多台绕线器 | 成功连接的 IP 会被保存（最近连接）；W2 的 WiFi 向导支持保存多台绕线器，细节见 §7 |
+| **最近连接 / 多台绕线器** | 连过一次之后 / 多台绕线器 | UI 板 NVS 保存绕线器 profile（最多 8 条，含 WiFi SSID/密码 + ip:port）；在 WiFi 向导第 5 步切换/保存/删除，活动 profile 变化时自动重配 `WifiClient` 与 TCP 目标，详见 §7 |
 
 **重要**：绕线器在 **AP-only 模式（还没连家庭 WiFi）时不回复主动发现、也不周期广播**（`comms.cpp` 条件 `WiFi.status() == WL_CONNECTED`）。所以直接连绕线器热点 `ESP-Winder` 时，请用**手动 IP `192.168.4.1:8080`**；或者先让绕线器和 UI 板都连同一个路由器再用自动发现。
 
@@ -253,6 +237,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | **K1 短按** | 返回上一页；编辑态=取消并恢复旧值；对话框/命名输入=取消退出；主页=无操作（不退出） |
 | **K1 长按 ≥1s** | **急停**：任何页面、任何编辑态/对话框都优先；已连接立即发 `{"cmd":"stop"}`，丢弃未提交编辑、关闭弹窗、回主页，Toast「已急停」；未连接 Toast「未连接，无法急停」 |
 | 10 秒无操作 | 可选 `UI_IDLE_RETURN_MS=10000`（默认开启）：任意页 10s 无操作 → 丢弃未提交编辑/弹窗、回主页；正在标定/运行不受影响；可用编译开关关闭 |
+| 休眠菜单 | 菜单页第 9 行「休眠 30 秒 / 休眠 1 分钟 / 休眠 3 分钟 / 休眠 关闭」（旋转档位即保存到 NVS），详见 §8 |
 
 > 断线时所有需要下发的操作（启动/停止/改参/预设/标定）置灰或按压 Toast「未连接」，不乐观改界面。
 
@@ -279,6 +264,8 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 ### 6.4 各页面怎么操作
 
+> 页面细则以 `docs/local-ui/UI-SPEC.md`（v2）为准；下面是对照实际固件（W4a）的使用说明。
+
 #### ① 连接设备
 
 | 项 | 说明 |
@@ -303,7 +290,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 > 启动命令：`{"cmd":"start","speed":目标速度}`；其它 `pause`/`resume`/`stop`/`home`/`clear_error` 均按按压确认发送。
 
-#### ③ 参数编辑（13 项，分 2 页）
+#### ③ 参数编辑（变体感知：舵机/步进电动 14 项，手动 11 项，分 2 页）
 
 | 页 | 项（key） | 显示/范围 |
 | --- | --- | --- |
@@ -320,8 +307,12 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 2 | 右终止位置 `traverseRightEnd` | `62.0 mm`，步 0.1，0–200 |
 | 2 | 单圈移动距离 `traverseDistPerRev` | `1.75 mm`，步 0.01，0.1–10 |
 | 2 | 校准间隔 `calIntervalRounds` | `3 来回`，步 1，1–99 |
+| 2 | 舵机左右行速度（仅舵机变体） | `servoTraverseSpeedRight/Left`，`mm/s`，步 0.1，0–200 |
+| 2 | 步进满速/加减速（仅步进变体） | `stepperMaxSpeedMmS` / `stepperAccelMmS2`，`mm/s` / `mm/s2` |
 
-操作：旋转选行 → 按压进入编辑 → 旋转改值（编辑当前高亮位）→ 按压确认发 `set_param`；K1 取消/返回。改料盘宽度或右终止位置时自动重算左起始位置（`spoolWidth` 联动），页脚显示宽度是否一致警告；保存 3 秒超时回滚并 Toast。
+> 手动模式（`driveMode=1`）隐藏电机速度 3 项（`motorMinSpeed/DefaultSpeed/MaxSpeed`），共 11 项。
+
+操作：旋转选行 → 按压进入编辑（ValueEdit 中文提示：原值/范围/步进/快转 ×10·×100·停 0.4s 回细步）→ 旋转改值（编辑当前高亮位）→ 按压确认发 `set_param`；K1 取消/返回。改料盘宽度或右终止位置时自动重算左起始位置（`spoolWidth` 联动），页脚显示宽度是否一致警告；保存 3 秒超时回滚并 Toast。
 
 #### ④ 预设方案（10 组）
 
@@ -333,26 +324,29 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 重命名所选 | 需先选中一个预设 → 输入新名 → 依次 `load_preset(旧)` → `save_preset(新)` → `delete_preset(旧)`；任一步失败中止并重同步 |
 | 删除所选 | 确认框 → `delete_preset`；成功后刷新列表 |
 
-> 命名输入：6 列 × 4 行字符网格（`A–Z`、`0–9`、`-`、`_`、`.`、空格、删除、完成、上下页），旋转移动光标、按压输入/执行；**只支持 ASCII，不支持中文名**。
+> 命名输入：6 列 × 4 行字符网格，共 2 页（第 1 页 `A–X`；第 2 页 `Y–Z 0–9 - _ . 空格`，另加删除/完成/上下页），页脚显示「第 1/2 页」；旋转移动光标、按压输入/执行；**只支持 ASCII，最多 31 字节，不支持中文名**。
 
-#### ⑤ 设置（56 个配置键）
+#### ⑤ 设置（56 个配置键，7 行根页）
+
+根页 7 行：电机 / 排线执行器 / 舵机或步进（按变体显示其一）/ 编码器 / 引脚 / 其它 / **校准…**；舵机变体共 50/56 项可见，步进变体 48/56 项可见（另一变体组隐藏）。
 
 | 分组 | 键数 | 内容 | 默认显示 vs 高级折叠 |
 | --- | ---: | --- | --- |
 | 电机 | 6 | `driveMode`、`motorDriver`、`motorMinSpeed`、`motorDefaultSpeed`、`motorMaxSpeed`、`motorSoftStartMs` | 前 5 项直接显示；`motorSoftStartMs` 高级折叠 |
-| 舵机 | 8 | 左右行速度 + 6 项 PWM 脉宽 | 左右行速度直接显示；6 项 PWM 高级折叠 |
-| 步进 | 8 | `traverseDrive`、`traverseGearRatio` + 6 项步进参数 | 前 2 项直接显示；其余高级折叠 |
+| 排线执行器 | 2 | `traverseDrive`、`traverseGearRatio` | 始终直接显示（用于切换舵机/步进，改后立即变体刷新并提示重启生效） |
+| 舵机 | 8 | 左右行速度 + 6 项 PWM 脉宽 | 左右行速度直接显示；6 项 PWM 高级折叠（步进变体隐藏本组） |
+| 步进 | 6 | 满速/加减速 + 反向/使能/每圈步数/细分 | 前 2 项直接显示；其余高级折叠（舵机变体隐藏本组） |
 | 编码器 | 5 | `traverseEncoder` + SDA/SCL/齿比/每圈位移 | `traverseEncoder` 直接显示；其余高级折叠 |
-| 引脚 | 8 | 电机/舵机/左右限位/霍尔/步进 STEP、DIR、EN 引脚 | 全部高级折叠 |
-| 其它 | 21 | 料盘、运动、任务、传感器、通信参数 + **恢复出厂设置…** | 常用项直接显示；传感器/通信等高级折叠 |
+| 引脚 | 8 | 电机/舵机/左右限位/霍尔/步进 STEP、DIR、EN 引脚 | 全部高级折叠（改引脚保存前确认、保存后提示重启生效） |
+| 其它 | 21 | 料盘、运动、任务、传感器、通信参数 + **恢复出厂设置…** | 常用项直接显示；传感器/运动/通信等高级折叠 |
 
-操作：选分组按压进入 → 旋转选行 → 按压编辑（数值走通用编辑，枚举/布尔旋转切换）→ 按压提交发 `set_param`；高级项前有「高级（N 项）展开/收起」行；改引脚/驱动方式保存后提示「重启后生效」。恢复出厂设置需确认框，发 `factory_reset` 后设备重启。完整 56 个 key 的默认值/范围/中文名见 `docs/local-ui/CONFIG-KEYS.md`。
+操作：选分组按压进入 → 旋转选行 → 按压编辑（数值走 ValueEdit，枚举/布尔旋转切换）→ 按压提交发 `set_param`；高级项前有「高级（N 项）展开/收起」行；改引脚/驱动方式保存后提示「重启后生效」。根页最后一行 **校准…** 进入 ⑥ 校准页（**电机运动/暂停/标定中禁止进入，Toast「请先停止电机」**；从设置进入后 K1 返回设置根页）。恢复出厂设置需确认框，发 `factory_reset` 后设备重启。完整 56 个 key 的默认值/范围/中文名见 `docs/local-ui/CONFIG-KEYS.md`。
 
 #### ⑥ 校准
 
 | 项 | 说明 |
 | --- | --- |
-| 舵机速度标定 | 仅 `state=idle` 且排线执行器为舵机时可用；确认框提示「排线将满速左右运动 3 个来回」→ 发 `calibrate_servo`；完成收到 `servo_calib_result` 更新左右行速度，随后同步 `get_params`；步进排线不适用 |
+| 舵机速度标定 | 仅 `state=idle` 且排线执行器为舵机时可用；确认框提示「排线满速左右运动 3 个来回 / 仅待机状态可开始」→ 发 `calibrate_servo`；监听 `servo_calib_result` 回写左右行速度并同步 `get_params`；步进排线不适用；**UI 只发 `calibrate_servo`，没有独立编码器标定命令** |
 | 编码器标定 | **自动、无命令**：`traverseEncoder=1`（AS5600 闭环）时每 `calIntervalRounds` 个来回自动校准并写入 `encMmPerRev`；页面只读显示位置反馈、每圈位移、校准间隔、距下次校准 `calib_countdown` |
 | 异常 | 设备非待机/异常时主操作行置灰并提示先回主页清除错误；标定进行中 K1 返回不会停止标定，长按 K1 仍急停 |
 
@@ -367,38 +361,41 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | UI 版本 | 编译常量 `UI_VERSION`（当前 `w1-0.1.0`） |
 | 协议 | `TCP JSON · 8080`；按压发 `get_status` 刷新一帧 |
 
-> 以上页面行为以 `docs/local-ui/UI-SPEC.md` 为准；W2 正在按规格实现全部页面，模拟器每页截图见 §12.4。
+> 以上页面行为以 `docs/local-ui/UI-SPEC.md` 为准；全部页面已在固件实现，模拟器每页截图见 §12.4。
 
 ---
 
 ## 7. WiFi 设置向导
 
-> W2-0 正在补充本节规格；下面按已定方向写，**按键流转/扫描列表/密码规则等细节见本节末尾待补项**。
+入口：首次上电（NVS 中没有「有效 profile + 对应 WiFi 凭据」）自动进入；也可从菜单「WiFi 设置」进入（运行时菜单入口在电机运动中禁止，提示先停止）。
 
-- **首次上电进入向导**：UI 板第一次上电（或还没有保存过 WiFi/绕线器配置）时，自动进入 WiFi 设置向导，而不是直接停在空白主页；已配过网的板子下次上电走正常连接流程（可在设置里重新进入向导改 WiFi）。
-- **输入 WiFi**：在向导里选择/输入要连的 WiFi 名称（SSID），再用**字符网格**输入密码——和预设命名复用同一套网格交互：6 列 × 4 行，旋转移动光标、按压输入字符，提供 `删除` / `完成` / 上一页 / 下一页（细节见本节末）。
-- **可保存多台绕线器**：向导/连接配置可保存多组绕线器（SSID/密码或地址配置），在连接页或向导里选择切换、删除、重新编辑；具体可保存数量、命名方式、切换/删除流程见本节末。
-- **保存并连接**：完成后把配置保存到 UI 板本地 NVS，随后进入连接页发起 WiFi 连接；连上后自动发现（UDP 8888）或手动输入 IP。失败时留在向导/连接页给出原因并可重试。
-- **和编译期配置的关系**：W1 的 `ui/firmware/src/ui_config.h` 里 `WINDER_AP_SSID` / `WINDER_AP_PASSWORD` 是默认值，可作为向导的初始预填/兜底；运行时向导保存的配置优先。
+5 步流程（标题右显示 `1/5`…`5/5`）：
 
-> 本节待补（细节）`【待 UI-SPEC】`：首次上电判定条件、字符网格字符集/大小写/密码掩码、可保存多台绕线器的数量与切换/删除流程、失败重试提示。
+| 步 | 页面 | 操作 |
+| --- | --- | --- |
+| 1 | 扫描 WiFi | 列出扫描到的 AP（按信号强弱排序，显示加密/开放）＋末行「重新扫描」；旋转选择、按压进入 |
+| 2 | 密码输入 | 6 列 × 4 行 ASCII 字符网格多页（a–z/A–Z/0–9/标点符号/空格，每页 24 格，含 删除/完成/上页/下页/显示）；密码用 `*` 掩码，可按「显示」切换明文；上限 63 字节，不能为空；按压「完成」提交 |
+| 3 | 连接中 | `WiFi.begin` 连接，最多等 15 秒；K1 取消返回密码页 |
+| 4 | 结果 | 成功：显示已连接 SSID + 本机 IP，自动把该 WiFi 凭据存到 NVS（`uiwifi/creds`，最多 5 条），按压「下一步：查找绕线器」进第 5 步；失败：显示原因（密码错误/认证失败、找不到 WiFi、15s 超时），可选「重试 / 重输密码 / 重新扫描」 |
+| 5 | 选择绕线器 | 列出已保存的绕线器 profile（`uiwifi/profiles`，最多 8 条，显示「当前/切换」）；按「切换」弹确认框，确认后保存活动 profile 并回主页（Toast「已保存绕线器」）；底部动作行：保存为绕线器… / 添加绕线器… / 删除；删除活动 profile 后自动选剩余第一台，列表空则清空活动项 |
+
+- **NVS profile 实际行为（W4a 接通）**：ESP 启动时 `main.cpp` 调 `ui::wifiWizardActiveProfile()` 从 `Preferences("uiwifi")` 读活动绕线器 profile，得到 `{wifi_ssid, wifi_password, ip, port}`；有则 `WifiClient::configure()` + `begin()` 连该 WiFi，并把 `ip:port` 带入连接页「最近连接」；**没有就保持未连并由 UiApp 自动进入向导**。
+- **向导选/切换/删除 profile 后**：`WifiClient::reconfigure(ssid, password)` 按新凭据立即重连（不直接 `WiFi.begin` 与状态机竞争）；活动 endpoint 变化时同步重配 TCP 客户端目标。
+- **ESP 与模拟器差异**：ESP 用 `WiFi.scanNetworks()` + 真实 AP 扫描 / `WiFi.begin` 连接（经 `WifiClient`）；SDL 模拟器用假 AP 列表、200ms 内存假连接（密码 `wrong` 模拟认证失败）和内存 profile 存储。
+- **和编译期配置的关系**：`ui_config.h` 的 `WINDER_AP_SSID` / `WINDER_AP_PASSWORD` 仅作默认值/文档参考；运行时以 NVS 里选中的 profile 为准。
 
 ---
 
 ## 8. 屏幕休眠 / 背光
 
-> 休眠策略细节 W2-0 正在补，超时时间/亮度/唤醒后的页面见本节末尾。
-
 | 项 | 说明 |
 | --- | --- |
 | 背光硬件 | 屏幕第 8 脚 BL 经可选 `R_BL` 0Ω 接到 **GPIO 22**；固件 `display().backlight(true/false)` 控制该脚 |
-| 不焊 R_BL / 7 pin 模块 | 不焊 R_BL 时 BL 由屏幕模块自身上拉，背光常亮或由模块自身控制，软件无法开关；这是硬件限制 |
-| 休眠（规划） | 无操作达到阈值后屏幕休眠/关闭背光；按 EC11 或 K1 任意键唤醒，先亮屏不执行原按键动作（避免误触发）；阈值与是否分级调光见本节末 |
-| 与 10s 回主页的关系 | `UI_IDLE_RETURN_MS=10000` 是「无操作回主页」（UI-SPEC），不等于休眠；休眠可另设更长超时，或在回主页之后再进入休眠 |
-| 运行/标定/错误时 | 运行、回零、定位、标定、错误提示期间是否禁止休眠、保持常亮（细节见本节末） |
+| 不焊 R_BL / 7 pin 模块 | 不焊 R_BL 时 BL 由屏幕模块自身上拉，背光常亮或由模块自身控制，软件无法开关；这是硬件限制（固件仍会在休眠时画黑屏帧兜底） |
+| 休眠时间菜单 | 菜单页第 9 行循环切换并保存到 NVS：**休眠 30 秒 / 休眠 1 分钟 / 休眠 3 分钟 / 休眠 关闭**（默认 1 分钟） |
+| 两段休眠 | 无操作到阈值的一半先**调暗**（有 BL 脚：背光降到 20%；无 BL 脚：画面不变），到阈值全暗/关背光（有 BL：熄灭；无 BL：画黑屏帧覆盖）；任意输入（EC11/K1）唤醒并消费该次事件（不执行动作、不回主页）；error 状态/error 消息自动唤醒回主页错误态；运行/标定中也可休眠 |
+| 与 10s 回主页的关系 | `UI_IDLE_RETURN_MS=10000` 是「无操作回主页」（UI-SPEC），不等于休眠；休眠计时独立于回主页，按任意键唤醒后保持当前页（10s 无操作规则触发则已回主页） |
 | 背光常亮/不亮排查 | 见 §11 故障排查表「背光不亮」 |
-
-> 本节待补（细节）`【待 UI-SPEC】`：休眠超时、是否分级调光、唤醒按键与唤醒后是否先回主页、运行/标定/错误时是否保持常亮。
 
 ---
 
@@ -407,7 +404,7 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 | 项 | 说明 |
 | --- | --- |
 | **K1 长按急停** | 任意页面、任意编辑态/对话框，**长按 K1 ≥1s** 都优先触发急停：已连接立即发 `{"cmd":"stop"}`，丢弃未提交编辑、关闭弹窗、回主页，Toast「已急停」；未连接时 Toast「未连接，无法急停」（不会假装已停）。急停是软件命令，不能替代断电；若电机仍转或异常，立刻断开 5V/24V 电源 |
-| **电机运行中禁止进设置** | 运行中（`running`/`homing`/`positioning`/`calibrating`/`servo_calib`）不要进入设置/参数修改；需要改参数先停止/暂停并回主页。UI 侧对设置的强制拦截/提示以 W2 实现和 UI-SPEC 为准；校准/回零/定位过程中主页仅「停止」可用（长按 K1 也可急停） |
+| **电机运行中禁止进设置** | 运行中（`running`/`paused`/`homing`/`positioning`/`calibrating`/`servo_calib`）菜单里的参数编辑/预设/设置/校准/WiFi 设置行置灰，按压 Toast「请先停止电机」；设置页「校准…」同样禁止进入；已停留在子页/编辑/弹窗时输入被锁定，只允许 K1 返回与 K1 长按急停；校准/回零/定位过程中主页仅「停止」可用 |
 | **未授权提示** | `licensed=false` 时：关于页显示黄色「未授权」+ 提示；主页可显示黄色细条「设备未授权，无法启动」；按压启动/继续会被固件拒绝，Toast 显示固件原文（如 `设备未授权…`）；仍可查看状态，授权请在 APP/Web 完成 |
 | **strapping 脚** | GPIO **0 / 2 / 12 / 15** 是 strapping 脚，**上电时不能被外部按住/拉死**；本设计已避开它们，EC11/K1 接在 GPIO 32/33/25/26。GPIO 0 是 BOOT，只在烧录时按；GPIO 21 留空（I²C 备用）；不要接 GPIO 1/3（UART0）、6~11（flash 不引出）、EN |
 | **屏幕/供电** | 屏幕 VCC 只能 **3.3V**；5V 只进 DevKit VIN，5V 端子 J1 正负不能接反；首次上电只插 USB，确认后再接外部 5V；带电不要用金属工具拨板或热插拔排线 |
@@ -437,11 +434,11 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 | 现象 | 可能原因 | 怎么查 |
 | --- | --- | --- |
-| **连不上**（发现 0 台 / 连接失败 / 一直重连） | 绕线器 AP-only 不回复发现；UI 板没连上 WiFi 或 SSID/密码不对；IP/端口填错；TCP 8080 被防火墙/别的程序占用；绕线器没开机；连的是 mock 时 `--advertise-ip` 没填电脑 LAN IP | 先看绕线器热点 `ESP-Winder` 是否开着、手机能否连上；串口 115200 看 WiFi 连接日志和 IP；连绕线器 AP 时手动填 `192.168.4.1:8080`；连 mock 时确认电脑 `listening on 0.0.0.0:8080`、防火墙放行 TCP 8080/UDP 8888、UI 填 `<电脑LAN_IP>:8080`；确认 `ui_config.h` 的 `WINDER_AP_SSID`/`WINDER_AP_PASSWORD` 与热点一致 |
+| **连不上**（发现 0 台 / 连接失败 / 一直重连） | 绕线器 AP-only 不回复发现；UI 板没连上 WiFi 或 SSID/密码不对；IP/端口填错；TCP 8080 被防火墙/别的程序占用；绕线器没开机；连的是 mock 时 `--advertise-ip` 没填电脑 LAN IP | 先看绕线器热点 `ESP-Winder` 是否开着、手机能否连上；串口 115200 看 WiFi 连接日志和 IP；连绕线器 AP 时手动填 `192.168.4.1:8080`；连 mock 时确认电脑 `listening on 0.0.0.0:8080`、防火墙放行 TCP 8080/UDP 8888、UI 填 `<电脑LAN_IP>:8080`；确认 WiFi 向导里选中的 AP/密码正确（NVS 保存的 profile 可在向导第 5 步删除重配） |
 | **花屏 / 白屏 / 黑屏 / 颜色错乱** | 屏幕排针顺序或 1 脚方向错；VCC 不是 3.3V；SPI 线（SCK/MOSI/CS/DC/RST）接错/虚焊；BL 未接（黑屏但可能有内容）；SPI 速度过高；GND 接触不良 | 断电按 §3.3 逐针核对 1→8；量屏幕座 2 脚=3.3V、1 脚=GND；检查 RST=GPIO16、DC=GPIO17、CS=GPIO5、SCK=GPIO18、MOSI=GPIO23 的焊点；8 pin 模块查第 8 脚 BL/R_BL；先降 SPI 频率试；重新插紧屏幕排针/排母 |
 | **编码器反向 / 跳格 / 没反应** | A/B 接反；A/B/C 脚认错；公共端 C 没接地；EC11 按压脚接错；内部上拉没生效/虚焊；编码器本身坏 | 万用表量 EC11 旋转时 A-B-C 通断：A=GPIO32、B=GPIO33、C=GND、D=GPIO25、E=GND；方向反就对调 A/B（或看固件是否可调）；按压没反应量 D-E 按下是否导通到 GND；串口看是否有编码事件；EC11 轴转动一格应只有一个方向计数 |
 | **背光不亮** | 屏幕 VCC 没 3.3V；`R_BL` 没焊导致 GPIO22 控不到背光；8 pin 模块第 8 脚 BL 虚焊/接错；7 pin 模块本身背光电路问题；固件休眠关背光；FPC/排针接触不良 | 量屏幕座 2 脚=3.3V、1 脚=GND；8 pin 模块量 BL（第 8 脚）到 R_BL/GPIO22；确认 `R_BL` 是否焊（不焊则 BL 由模块自身上拉，应常亮/由模块控制）；按任意键唤醒看是否休眠；串口看 `display().begin()`/`backlight(true)` 是否执行；换一块屏幕对比 |
-| **重启 / 反复重启 / 用一会儿重启** | 5V 供电不足或线太细/接触不良（电机/舵机启动瞬间掉压）；USB 与外部 5V 同时接异常；3V3 短路/过载；strapping 脚被拉低；固件阻塞/WiFi 没连上反复重试；排母/端子虚焊 | 串口 115200 看重启原因/brownout 日志；量 5V（J1）和 3V3 在启动/电机动作瞬间是否明显跌落；查 5V 线径和端子压接；断开外部 5V 只插 USB 对比；查 GPIO0/2/12/15 上电电平；查 `WINDER_AP_SSID` 是否配错导致 WiFi 一直重连；摸稳压/DevKit 是否发烫 |
+| **重启 / 反复重启 / 用一会儿重启** | 5V 供电不足或线太细/接触不良（电机/舵机启动瞬间掉压）；USB 与外部 5V 同时接异常；3V3 短路/过载；strapping 脚被拉低；固件阻塞/WiFi 没连上反复重试；排母/端子虚焊 | 串口 115200 看重启原因/brownout 日志；量 5V（J1）和 3V3 在启动/电机动作瞬间是否明显跌落；查 5V 线径和端子压接；断开外部 5V 只插 USB 对比；查 GPIO0/2/12/15 上电电平；检查 WiFi 向导保存的 SSID/密码（或删掉 profile 重进向导）；摸稳压/DevKit 是否发烫 |
 | **无法启动 / 提示未授权** | `licensed=false`；授权过期；设备不在 `idle`（如 `error`/标定中） | 关于页看「授权状态」和 `expiry`；主页看状态胶囊/错误条，先「清除错误」回待机；到手机 APP/Web 完成授权；启动/继续被拒时看 Toast 的固件原文 |
 | **屏幕不亮/无响应但背光亮** | 固件没跑起来/卡死；屏幕 SPI 线接错；LVGL 缓冲/初始化失败；串口有报错 | 串口 115200 看启动日志是否停在某一步；确认烧的是 `-e esp32`；量 SPI 各脚/重焊；按复位键看是否重新启动；不要只看背光判断固件正常 |
 
@@ -453,25 +450,25 @@ pio run -e esp32 -t upload  # 通过 USB 烧录到 DevKit V1
 
 ```text
 feature/local-ui
-├── ui/firmware/                 PlatformIO 工程（W1 骨架，W2 继续实现）
+├── ui/firmware/                 PlatformIO 工程（W4a 完成：全部页面 + 向导 + 休眠/OTA 横幅）
 │   ├── platformio.ini           [env:esp32] 真机 / [env:sim] SDL 模拟器 / [env:native_test] host 测试
 │   ├── include/lv_conf.h        LVGL 9 配置
 │   ├── src/
-│   │   ├── main.cpp             入口：屏幕/LVGL、EC11/K1、WiFi、UDP 发现、TCP 客户端
+│   │   ├── main.cpp             入口：屏幕/LVGL、EC11/K1、NVS 读活动 profile→WiFi、UDP 发现、TCP 客户端
 │   │   ├── ui_config.h          WiFi 默认宏/端口/版本（见 §4.2）
 │   │   ├── drivers/             board_pins.h、display_st7789、encoder、buzzer
 │   │   ├── net/                 wifi_client、device_discovery、esp_tcp_transport、mock_transport
 │   │   ├── protocol/            client、reconnect、protocol_core
-│   │   ├── ui/                  ui_app、page_connect、page_control、list_view、numeric_edit、status_bar、theme、strings.h、fonts/
+│   │   ├── ui/                  ui_app、page_connect/control/params/presets/settings/textinput/calibration/about/wifi_wizard、list_view、value_edit、numeric_edit_core、status_bar、theme、strings.h、fonts/
 │   │   └── platform/            sim_hal（模拟器）
-│   ├── test/test_core/          host 单元测试
-│   └── tools/                   gen_font.py、charset.txt（中文字库生成）
-├── ui/tools/                    mock_winder.py、scenarios/*.json、protocol_conformance.py
+│   ├── test/test_core/          host 单元测试（30 用例）
+│   └── tools/                   gen_font.py、check_charset.py、charset.txt（中文字库生成/校验）
+├── ui/tools/                    mock_winder.py、ui_probe.py、scenarios/*.json、protocol_conformance.py
 ├── docs/local-ui/               PLAN/DECISIONS/PROGRESS/UI-SPEC/CONFIG-KEYS/TESTING/FONTS/README
 │   ├── display/                 屏幕厂商资料、机械图与引脚
-│   ├── mockups/                 14 张 720×960 页面视觉稿（W2-0 已完成）
-│   └── screenshots/             模拟器截图（W1/W2 产出后入库）
-└── docs/pcb/ui-board/           W3：UI 板原理图脚本、布局、门禁、Gerber、BOM、README（产出中）
+│   ├── mockups/                 33 张 720×960 页面视觉稿 + fonts-specimen.png
+│   └── screenshots/             模拟器截图 w2-*（33 张页面 + 7 张断线/离线）
+└── docs/pcb/ui-board/           W3：UI 板原理图脚本、布局、门禁、Gerber（client-out/ui-board-gerber.zip）、BOM、README
 ```
 
 | 文档/目录 | 内容 |
@@ -482,9 +479,9 @@ feature/local-ui
 | `docs/local-ui/UI-SPEC.md` | 7 页逐页规格、导航/视觉/数值编辑/性能 |
 | `docs/local-ui/CONFIG-KEYS.md` | 56 个配置 key 分组表 + 命令/status/预设/发现协议 |
 | `docs/local-ui/TESTING.md` | mock_winder 用法、场景、自测过程、协议一致性 |
-| `docs/local-ui/FONTS.md` | 中文字库子集（14/16/20px，4bpp）与生成脚本 |
-| `docs/local-ui/mockups/` | 14 张页面视觉稿（720×960 PNG） |
-| `docs/local-ui/screenshots/` | 模拟器每页截图（W1/W2 产出后入库） |
+| `docs/local-ui/FONTS.md` | 中文字库子集（12/14/16/20px，4bpp）与生成脚本 |
+| `docs/local-ui/mockups/` | 33 张页面视觉稿（720×960 PNG）+ 字样张 |
+| `docs/local-ui/screenshots/` | 模拟器截图 w2-*（33 张页面 + 7 张断线/离线，240×320） |
 
 ### 12.2 常用命令
 
@@ -528,21 +525,26 @@ python3 ui/tools/protocol_conformance.py --check
 
 ### 12.4 视觉稿与截图
 
-- **视觉稿已入库**：`docs/local-ui/mockups/` 14 张（连接页 4 张、主页 2 张、参数 2 张、预设 2 张、设置 2 张、校准 1 张、关于 1 张，均 720×960）。
-- **模拟器截图**：`docs/local-ui/screenshots/` `【待截图】`；W1 产出连接/状态/菜单等骨架截图，W2 产出每页最终截图；截图运行参数/文件名待 W1/W2 落地后回填（以实际文件为准）。
+- **视觉稿已入库**：`docs/local-ui/mockups/` 共 33 张 720×960 PNG（01–15 含字母编号：01/01b/01c/01d、02/02b/02c、03/03b/03c/03d、04/04b、05/05b/05c/05d/05e、06/06b/06c、07/07b/07c、08/09/10/10b/11、12、13、14、15）+ `fonts-specimen.png`。
+- **模拟器截图**：`docs/local-ui/screenshots/` 按视觉稿编号命名为 `w2-<编号>-<名>.png`（33 张，240×320），另补 7 张断线/离线状态 `w2-offline-{connect,home,params,presets,settings,calibration,about}.png`；视觉稿逐张对照见 `PROGRESS.md`「视觉稿 vs 实际截图对照表」。
+- **重新产出截图**：
+  ```sh
+  cd ui/firmware
+  pio run -e sim
+  .pio/build/sim/program --snapshot ../../docs/local-ui/screenshots
+  .pio/build/sim/program --flow-test   # 全流程可达/K1 返回/休眠/急停自检
+  .pio/build/sim/program --sleep-test  # 调暗→黑屏→任意键唤醒回原页
+  .pio/build/sim/program --bench       # 性能三指标
+  ```
 
 ---
 
 ## 13. 待补清单
 
-> 只列真正还没落地的项，每一项都写明「等哪个 worker」。回填后把对应正文的占位标记去掉即可。
+> 只剩「等实物 / 等 UI 板打样后」才能补的项；其余页面、文案、截图、文档已落地。
 
-| # | 待补内容 | 等哪个 worker | 回填位置 |
+| # | 待补内容 | 等什么 | 回填位置 |
 | --- | --- | --- | --- |
-| 1 | UI 板 Gerber zip 文件名/路径、板框尺寸、下单参数、BOM/位号/坐标文件最终版 | **W3** | §2.1、§2.2、§3、§12.1 |
-| 2 | UI 板最终丝印/位号/座子朝向（含 R_BL 默认焊/不焊、可选件位号） | **W3** | §2.2、§3.1~§3.3 |
-| 3 | `docs/local-ui/screenshots/` 模拟器截图（W1 骨架 + W2 每页最终截图）与截图命令/文件名 | **W1 / W2** | §6.4、§12.1、§12.2、§12.4 |
-| 4 | WiFi 设置向导细节：首次上电判定、字符网格字符集/密码掩码、可保存多台绕线器的数量/切换/删除、失败重试 | **W2-0（UI-SPEC）/ W2 实现** | §6.1、§7 |
-| 5 | 屏幕休眠/背光细节：休眠超时、是否分级调光、唤醒按键与是否先回主页、运行/标定/错误时是否保持常亮 | **W2-0（UI-SPEC）/ W2 实现** | §8 |
-| 6 | W2 全部页面实现定稿/文案（参数编辑、预设、设置、校准、关于）与最终页面截图 | **W2** | §6.4、§12.4 |
-| 7 | W1 固件工程完全合入 `feature/local-ui` 及 `PROTOCOL.md`（若 W1 另行产出协议文档） | **W1** | §4、§12.1 |
+| 1 | ESP32 真机性能复测（`--bench` 三指标、LVGL 刷新/按键延迟）与实屏 12px/14px 可读性终判 | 等实物上板 | §12.2、`PROGRESS.md` |
+| 2 | UI 板 Gerber / BOM / 板框 / 丝印最终核对（`docs/pcb/ui-board/README.md`，Gerber 位于 `docs/pcb/ui-board/client-out/ui-board-gerber.zip`） | 等 UI 板打样后按实物复核 | §2.1、§2.2、§3 |
+| 3 | 屏幕 8 pin/7 pin、背光 R_BL 焊法、EC11 手感与 5V 取电实测 | 等 UI 板打样/装板实物 | §3、§5、§11 |

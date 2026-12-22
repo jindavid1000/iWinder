@@ -2,7 +2,7 @@
 
 ## 当前状态
 - 分支：`feature/local-ui`（固件/文档）；`feature/local-ui-pcb`（W3 板子，最后合回）
-- 阶段：W0 规格冻结 ✅ → **W1 固件骨架 ✅（2026-12-22，已推 feature/local-ui）** → W2 全部页面（待开工） → W3 UI 板 PCB → W4 复核 + 文档 + PR
+- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → **W4a 集成收尾 ✅（2026-12-24，已推 feature/local-ui）** → W4b 只读复核 → W3 UI 板 PCB
 - 主控：**ESP32 DevKit V1 30pin（不是 ESP32-C3）**，引脚按 PLAN §2.2（VSPI：SCK 18 / MOSI 23 / CS 5 / DC 17 / RST 16 / BL 22；EC11 32/33/25；K1 26；蜂鸣器 27；预留 34/35）。
 
 ## 做到哪（W1，2026-12-22）
@@ -30,7 +30,64 @@
 - 2026-12-23 WB 续做：UI-SPEC §11 附录 A 的 **191 条 NEW 文案**已全部并入 `strings.h`（总 618 条 = `ui::str` 502 + `w1` 116；356 个 key 引用 100% 覆盖，NEW unused=0）；charset 1083 字重生成 12/14/16/20 四档字库并重出 `mockups/fonts-specimen.png`，`check_charset.py` PASS；`ui/firmware` 实测 `pio run -e sim` / `pio run -e esp32` SUCCESS（Flash 1,465,981 / 3,145,728 B = 46.6%，字库 12/16/20 链接合计 311,478 B ≈ 304.2 KiB，14px 未引用被 GC 0 B；strings 618 条全引用上限 14,978 B）、`pio test -e native_test` 17/17 PASS；`FONTS.md` 增加「实测」节。
 - 2026-12-23 W2b（feature/local-ui）：新增 `page_calibration.*`（只发 `calibrate_servo`，确认框/超时/失败重试/`servo_calib_result` 回写/get_params 兜底；编码器标定无独立命令，只读展示 `encMmPerRev`/`calIntervalRounds`/标定中 `calib_countdown`；运行中/步进变体/离线禁用）、`page_about.*`（固件/硬件变体 servo·stepper/授权/设备 ID/UI 版本/检查更新 `ota_check` 15s 超时/连接 IP+端口+RSSI/未授权页脚）、`page_wifi_wizard.*`（5 步：扫描 AP→密码 6×4 字符网格→WiFi.begin 连接 15s→结果重试→绕线器 profile 保存/切换/删除；ESP 用 WiFi.scanNetworks+Preferences NVS，sim 假 AP+内存；首次上电无凭据自动进入）；`ui_app` 接入未授权横幅（`license::kUnlicensedBanner`，按压 start/resume 预检 Toast）、OTA 横幅、菜单 WiFi/休眠项、K1 长按急停键、运行中锁菜单、休眠两段（off/2 调暗→off 黑屏，任意键唤醒回原页）、`--sleep-test`；截图 `docs/local-ui/screenshots/w2b-02c-unlicensed.png · w2b-06-calibration.png · w2b-06b-calib-confirm.png · w2b-06c-calib-running.png · w2b-07-about.png · w2b-07b-about-update.png · w2b-07c-about-checking.png · w2b-08-wifi-wizard.png · w2b-08b-wifi-password.png`；门禁：`pio run -e esp32` SUCCESS **RAM 27.5%（90,048 B）/ Flash 52.5%（1,649,973 / 3,145,728 B）**，`pio run -e sim` SUCCESS，`--bench` 0.629ms / 2833fps / 0.005ms PASS，`pio test -e native_test` **29/29 PASS**（W2a 22 + W2b 7 校准/WiFi/关于/休眠单测），`check_charset.py` PASS；**遗留**：`main.cpp` 不在 W2b 允许改动范围，ESP 启动时 g_wifi 仍用 `ui_config.h` 常量且可能与向导里直接 `WiFi.begin` 竞争，需后续在 main 把 NVS 选中凭据交给 WifiClient；休眠时间菜单项暂用 ASCII「Sleep 30s/1min/3min/off」（strings.h 缺 `sleep::kSleepTime/kOff` 等 key）。
 
-## 下一步（W2 接手的接口）
+## 做到哪（W4a 集成收尾，2026-12-24）
+- **WiFi 凭据真正接通（W2b 遗留）**：`src/main.cpp` 启动时改为调 `ui::wifiWizardActiveProfile()` 从 NVS（Preferences `uiwifi`：`creds`+`profiles`）解析活动绕线器 profile 的 `{wifi_ssid,wifi_password,ip,port}` → `WifiClient::configure()+begin()`，并把 `ip:port` 带入连接页最近连接；无有效 profile/凭据保持未连，UiApp 自动进 WiFi 向导（不再用 `ui_config.h` 常量硬连）。`net/wifi_client.*` 新增 `reconfigure(ssid,pass,now)`（已 begin 则断开立即重连，未 begin 顺带 begin）；`page_wifi_wizard.h` 新增纯逻辑 `ActiveWinder` / `resolveActiveWinder()` / `wifiWizardActiveProfile()`，向导选网络通过 `onWifiConnect` 交给主程序 `WifiClient`（避免直接 `WiFi.begin` 与重连状态机竞争），切换/新增/删除 profile 后 `onActiveProfile` 同步重配 WiFi/TCP（仅凭据/endpoint 变化时）。sim 继续用 `--host/--port` / 假 AP。host 单测新增 `test_w4a_active_winder_resolution`（active/切换/删除回退/无凭据/空 IP）。
+- **校准入口接上**：设置根页「校准…」行不再进 W2a 占位页，直接 `showCalibration()`；运行态（`MOVING`）下设置校准行与菜单入口都提示 `common::kStopFirst` 不进入，`showCalibration()` 自身也拦一道；`calib_return_` 记录来源页，从设置进入后 K1 返回设置根页，从菜单进入返回菜单。校准页只发 `calibrate_servo` 并监听 `servo_calib_result`（W2b 已有）。
+- **休眠菜单中文化**：`strings.h` 新增 `ui::str::sleep` 5 条（`kSleepTime/kOff/k30s/k1Min/k3Min`：休眠 30 秒 / 1 分钟 / 3 分钟 / 关闭）；`rebuildMenu()` 改引用；显示为「休眠 1 分钟」等。
+- **ValueEdit 提示中文化**：`value_edit.cpp` 改用 `edit::kOldValueFmt` / `kRangeFmt` / `kIntRangeFmt` / `kAccelHint` / `kFineHint`（14px 中文字体，两行提示），主页速度编辑标题用 `edit::kPercentTitleFmt`+`home::kSpeedTitle` 覆盖层；参数/设置编辑文案不再出现 W1 英文小字。
+- **文字网格分页核对**：按 UI-SPEC 字符集 A–Z(26)+0–9(10)+`-_.`+空格=40 字符、6×4=24/页 → **2 页（24+16）**即可，无需第 3 页；已把 UI-SPEC 该条写明「共 2 页」、视觉稿 `04b-preset-name.png` 的「1/3」改为「1/2」，截图页脚显示「第 1/2 页」，三处一致；并修正页脚两行行距重叠。
+- **全流程走查 + 离线状态**：sim 新增 `--flow-test`：连接→主页→菜单→参数（K1 回菜单）→预设（K1 回菜单）→设置根（K1 回菜单）→电机组（K1 回设置根）→设置「校准…」（运行中拦截）→校准（K1 回设置根/菜单）→关于（K1 回菜单）→WiFi 向导（K1 回菜单）→调暗/黑屏/唤醒→K1 长按急停发 `stop` 全部 PASS。同步补齐 UI-SPEC v2 细节：运行态锁定 ③④⑤⑧/校准/命名页（仅 K1 返回，其余输入 Toast `common::kLockedRunning`）；主页标题用 `home::kTitle`、标题栏右侧留空、状态胶囊去掉 servo/wifi 标签；启动前确认（舵机未标定 `calib::kUncalibratedStartWarn` → 未回零 `home::kHomingWarn`，默认取消，手动模式 start speed=0）；断线主页保留最后数值灰显 + 琥珀色 `conn::kDisconnectedHint` 横幅。`ui/tools/ui_probe.py` 11 场景 + CLI 故障注入全部 PASS。断线/离线 7 张截图：`w2-offline-{connect,home,params,presets,settings,calibration,about}.png`。
+- **截图补齐**：`docs/local-ui/screenshots/` 统一改名/补齐为 `w2-<编号>-<名>.png` 33 张（覆盖全部 33 张 mockup）+ 7 张离线图，旧 `w1-*`/`w2a-*`/`w2b-*` 已清理；`--snapshot` 一次产出全部（含 02c/03b/03c/05b/05c/05d/10/10b/11/13/14/15 新补）。逐张对照见下表。
+- **用户手册写实**：`docs/local-ui/README.md` 回填 Gerber 路径（`docs/pcb/ui-board/client-out/ui-board-gerber.zip`）、截图路径/命令、UI-SPEC v2 细节（参数 14/11 项、设置 7 行根页/50·48 可见项、命名网格 2 页）、烧录 `pio run -e esp32 -t upload`、WiFi 向导实际 5 步/NVS profile 行为、休眠菜单名与两段休眠、校准只发 `calibrate_servo`；「待补清单」只剩等实物/等 UI 板打样复核 3 项。
+- **门禁（最终实测）**：`pio run -e esp32` SUCCESS **RAM 27.5%（90,056 / 327,680 B）/ Flash 52.6%（1,655,749 / 3,145,728 B）**；`pio run -e sim` SUCCESS；`pio test -e native_test` **30/30 PASS**；`--bench` 0.577 ms / 3041.4 fps / 0.004 ms PASS；`--sleep-test` dim=1 sleep=1 wake_back_same_page=1 PASS；`--flow-test` PASS；`gen_font.py --scan`（charset 1083→**1088** 字，四档字库重生成）+ `check_charset.py` **RESULT: PASS**（953 非 ASCII 字符 / 四档各 1088 字形）；`ui/tools/ui_probe.py` 11/11 + CLI 注入 PASS；`protocol_conformance.py --check` PASS。`FONTS.md` 同步更新到 623 条文案 / 1088 字 / 四档链接（含 14px）/ 新 Flash。
+
+### 视觉稿 vs 实际截图对照表（33 张 mockup，前缀 `docs/local-ui/screenshots/`）
+
+| # | 视觉稿（mockups/） | 实际截图（screenshots/） | 说明 |
+| --- | --- | --- | --- |
+| 01 | `01-connect.png` | `w2-01-connect.png` | W1 沿用改名（发现列表/最近连接/手动入口） |
+| 01b | `01b-connect-manual.png` | `w2-01b-connect-manual.png` | W1 沿用改名 |
+| 01c | `01c-connect-connecting.png` | `w2-01c-connect-connecting.png` | W1 沿用改名 |
+| 01d | `01d-connect-fail.png` | `w2-01d-connect-fail.png` | W1 沿用改名 |
+| 02 | `02-home.png` | `w2-02-home.png` | 标题改 `绕线控制`；胶囊无 servo/wifi；状态/数值为 canned running+battery |
+| 02b | `02b-home-editing.png` | `w2-02b-home-editing.png` | W1 沿用改名；ValueEdit 提示中文 |
+| 02c | `02c-home-start-warning.png` | `w2-02c-home-start-warning.png` | 新补：注入舵机速度 0 参数 → 未标定启动确认框 |
+| 03 | `03-params-servo.png` | `w2-03-params-servo.png` | W2a 沿用改名（舵机电动第 1/2 页） |
+| 03b | `03b-params-stepper.png` | `w2-03b-params-stepper.png` | 新补：步进变体第 2/2 页选中满速 |
+| 03c | `03c-params-manual.png` | `w2-03c-params-manual.png` | 新补：手动模式 11 项（页脚「手动模式」） |
+| 03d | `03d-params-editing.png` | `w2-03d-params-editing.png` | W2a 沿用改名 + ValueEdit 中文提示 |
+| 04 | `04-presets.png` | `w2-04-presets.png` | W2a 沿用改名 |
+| 04b | `04b-preset-name.png` | `w2-04b-preset-name.png` | 新补：页脚「第 1/2 页」（视觉稿同步由 1/3 改 1/2） |
+| 05 | `05-settings-servo.png` | `w2-05-settings-servo.png` | W2a 沿用改名（舵机根页 50/56 项） |
+| 05b | `05b-settings-stepper.png` | `w2-05b-settings-stepper.png` | 新补：步进根页 48/56 项 |
+| 05c | `05c-settings-servo-group.png` | `w2-05c-settings-servo-group.png` | 新补：舵机参数组（左右速度 + 高级折叠） |
+| 05d | `05d-settings-stepper-group.png` | `w2-05d-settings-stepper-group.png` | 新补：步进参数组（满速/加减速 + 高级折叠 + 步/mm 换算） |
+| 05e | `05e-settings-motor.png` | `w2-05e-settings-motor.png` | W2a 沿用改名（电机参数组） |
+| 06 | `06-calibration.png` | `w2-06-calibration.png` | W2b 沿用改名 |
+| 06b | `06b-calib-confirm.png` | `w2-06b-calib-confirm.png` | W2b 沿用改名 |
+| 06c | `06c-calib-running.png` | `w2-06c-calib-running.png` | W2b 沿用改名（注入 `servo_calib` status） |
+| 07 | `07-about.png` | `w2-07-about.png` | W2b 沿用改名 |
+| 07b | `07b-about-update.png` | `w2-07b-about-update.png` | W2b 沿用改名（注入 `ota_check` 有更新） |
+| 07c | `07c-about-checking.png` | `w2-07c-about-checking.png` | W2b 沿用改名 |
+| 08 | `08-wifi-scan.png` | `w2-08-wifi-scan.png` | W2b 沿用改名（sim 假 AP 4 台） |
+| 09 | `09-wifi-password.png` | `w2-09-wifi-password.png` | W2b 沿用改名（sim 假字符网格） |
+| 10 | `10-wifi-result.png` | `w2-10-wifi-result.png` | 新补：sim 200ms 假连接成功结果页 |
+| 10b | `10b-wifi-fail.png` | `w2-10b-wifi-fail.png` | 新补：假密码 `wrong` → 认证失败页 |
+| 11 | `11-winder-profiles.png` | `w2-11-winder-profiles.png` | 新补：2 条 profile（当前/切换）+ 保存/添加/删除 |
+| 12 | `12-home-unlicensed.png` | `w2-12-home-unlicensed.png` | W2b 沿用改名（注入未授权 status） |
+| 13 | `13-menu-running-locked.png` | `w2-13-menu-running-locked.png` | 新补：running 状态下菜单锁定行置灰、焦点落「关于」 |
+| 14 | `14-screen-dim.png` | `w2-14-screen-dim.png` | 新补：sim 用 70% 黑遮罩近似调暗（真机为背光 PWM 20%，内容不变） |
+| 15 | `15-screen-off.png` | `w2-15-screen-off.png` | 新补：全黑黑屏帧（视觉稿灰字标注不是设备 UI，按规格不绘制） |
+
+- 覆盖：**33/33 张 mockup 均有对应实拍截图（缺 0 张）**，另补 7 张断线/离线图 `w2-offline-*.png`。
+- sim 局限说明：真机 WiFi 射频扫描/认证握手、背光 PWM 调暗与实屏 12/14px 可读性无法在 sim 验证——10/10b/11 用假 AP/内存连接/内存 profile 模拟，14 用遮罩近似调暗；这些需 W4b/上板实物复核（已列入 README 待补清单）。
+
+
+## 下一步（W4b 只读复核）
+- W4a 已完成集成收尾并推 `feature/local-ui`；下一步 **W4b 只读复核**：按 UI-SPEC §10 验收清单与本文对照表逐项复核（重点：真机 WiFi/NVS profile 实测、背光调暗/黑屏、按键长按 1s/3s 时序、运行中锁定、断线重连、截图与视觉稿差异），只读不改代码；发现问题汇总回 W4a/后续修复。
+- 等实物/打样后复核项见 `README.md` §13 待补清单。
+
+## 附：W2 接手的接口（历史记录）
 - 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。
 - 复用：`ui::ValueEditView`（`src/ui/value_edit.*`，逐位高亮/加速/onCommit/onCancel）、`ui::NumericEditor`（`numeric_edit_core.*` 纯逻辑）、`ui::ListView`（32px 行、选中反色、右侧值/单位，支持 danger/right_cn）、`ui::str::*`（strings.h；新增文案先加 constants 再跑 `python3 ui/firmware/tools/gen_font.py --scan` + `gen_font.py`）。
 - 协议：`proto::Client` 已封装全部命令与回调：`onStatus/onResponse/onError/onParams/onPresetList/onWifiStatus/onLicense/onLinkChanged/onLinkState`；`parseParams` 兼容字符串化 params 与对象；`sendGetConfig/sendSetConfig/sendSetConfigs` 构造的是 `get_params/set_param/set_params`。所有纯解析/构造在 `protocol_core.*`。

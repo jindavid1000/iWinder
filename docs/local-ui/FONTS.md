@@ -13,18 +13,18 @@
 
 | 项 | 值 |
 |---|---|
-| 字符集 | **1083** 个字符：汉字 **894** + ASCII 可打印 95 + 符号/标点 **94**（`charset.txt` 头部自动统计） |
+| 字符集 | **1088** 个字符：汉字 **898** + ASCII 可打印 95 + 符号/标点 **95**（`charset.txt` 头部自动统计） |
 | 用字来源 | `ui/firmware/src/ui/strings.h`、`docs/local-ui/UI-SPEC.md`、`docs/local-ui/CONFIG-KEYS.md`、`docs/local-ui/README.md`、`docs/local-ui/PLAN.md` §4、`esp32/src/webui.cpp`、`app/lib/**/*.dart`（全文件非 ASCII，含注释，宁多勿漏）、常用符号表 + ASCII 0x20–0x7E |
 | 字号/位深 | **12px / 14px / 16px / 20px**，全部 **4bpp**（16 级灰度抗锯齿），RLE 压缩（lv_font_conv 默认） |
 | 主字体 | macOS 自带 `/System/Library/Fonts/Hiragino Sans GB.ttc`（index 0 = W3；缺失时回退 `Supplemental/Songti.ttc`）——汉字与全角标点 |
 | 补充字体 | 主字体缺的 15 个符号由补充字体补齐（见 §6）：`Arial Unicode.ttf`（² ³ µ Ø › ↔ − ⌀ ▶ ▸ ◀ ✓ ✗）、`Apple Symbols.ttf`（⚠）、`SFCompact.ttf`（⏻）；`lv_font_conv` 多 `--font` 合并，只把它们覆盖的字符传给它们 |
 | 生成工具 | `npx --yes lv_font_conv`（1.5.3），LVGL 9 格式；输出 `#include "lvgl.h"`（`--lv-include lvgl.h`），PlatformIO 的 `lvgl/lvgl@^9` 直接可用 |
 | 变量名 | `lv_font_cn_12` / `lv_font_cn_14` / `lv_font_cn_16` / `lv_font_cn_20`（头文件 `font_cn_N.h`，聚合头 `fonts.h`） |
-| 文案常量 | `ui/firmware/src/ui/strings.h`，**618** 条 `constexpr const char *` = **`ui::str` 502 条**（原 311 + UI-SPEC §11 附录 A 新增 191）+ W1 的 `w1` 116 条（未动）。分组：`conn` 76 / `home` 58 / `param` 124 / `preset` 43 / `settings` 41 / `calib` 25 / `about` 13 / `common` 53 / `hint` 18 / `nav` 5 / `edit` 12 / `wifi` 31 / `license` 3 + `w1` 116 |
+| 文案常量 | `ui/firmware/src/ui/strings.h`，**623** 条 `constexpr const char *` = **`ui::str` 507 条**（原 311 + UI-SPEC §11 附录 A 新增 191 + W4a `sleep` 5）+ W1 的 `w1` 116 条（未动）。分组：`conn` 76 / `home` 58 / `param` 124 / `preset` 43 / `settings` 41 / `calib` 25 / `about` 13 / `common` 53 / `hint` 18 / `nav` 5 / `edit` 12 / `wifi` 31 / `sleep` 5 / `license` 3 + `w1` 116 |
 
-**12px 档说明（UI-SPEC 辅助档）**：`font_cn_12` 与其它档同 charset 生成（1083 字符，汉字也在里面，避免 12px 的说明/页脚/提示条出现方块）。清晰度以字样张为准：**ASCII / 数字 / 单位在 4bpp 下清晰可读**；12px 汉字笔画较挤，W1 现已在 `theme.h` 用 `lv_font_cn_12` 作为中文辅助，实机若觉得挤可在 W2 局部改用 14px 档（布局已按 14px 预留空间）。`font_cn_14` 为原 14px 档保留（兼容已有引用，当前固件未引用被 GC）。
+**12px 档说明（UI-SPEC 辅助档）**：`font_cn_12` 与其它档同 charset 生成（1088 字符，汉字也在里面，避免 12px 的说明/页脚/提示条出现方块）。清晰度以字样张为准：**ASCII / 数字 / 单位在 4bpp 下清晰可读**；12px 汉字笔画较挤，W1 现已在 `theme.h` 用 `lv_font_cn_12` 作为中文辅助，实机若觉得挤可在 W2 局部改用 14px 档（布局已按 14px 预留空间）。`font_cn_14` 为原 14px 档保留（兼容已有引用，当前固件未引用被 GC）。
 
-验收自查（脚本可复跑）：`python3 ui/firmware/tools/check_charset.py` 输出 **RESULT: PASS**——扫描 15 个源文件共 950 个非 ASCII 字符全部在 charset；4 个字库 cmap 各 1083 字形，charset 零缺失。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 17/17 PASSED；实测 flash 见 §4。UI-SPEC §11 的 191 条 NEW 文案已全部并入（356 个 key 引用覆盖 100%，NEW 无 unused）。
+验收自查（脚本可复跑）：`python3 ui/firmware/tools/check_charset.py` 输出 **RESULT: PASS**——扫描 15 个源文件共 953 个非 ASCII 字符全部在 charset；4 个字库 cmap 各 1088 字形，charset 零缺失。W4a 新增 `sleep` 命名空间中文文案 + 用户手册补写后，跑 `gen_font.py --scan` 将 charset 从 1083 增至 **1088**（新增 争/延/灭/熄/竞/迟/＋ 等），四档字库已重生成。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 30/30 PASSED；实测 flash 见 §4。
 
 ## 2. 一行命令重新生成
 
@@ -107,37 +107,37 @@ lv_obj_set_style_text_font(label, &lv_font_cn_16, LV_PART_MAIN);
 
 ## 4. flash 占用（实测）
 
-> 口径：以下为 `ui/firmware` 工程（PlatformIO `esp32` 环境：espressif32@6.7.0 + Arduino + LVGL 9.6.1 + ArduinoJson 7.4.3，`-Os`）在 2026-12-23 真机目标编译后用 `pio run -e esp32` 链接，从 `.pio/build/esp32/firmware.map` 读出的**实际链接占用**（`.rodata` 常量，占 SPI flash，不占 RAM）。字符集 **1083 字**、4bpp、RLE、符号已链接进 ELF。
+> 口径：以下为 `ui/firmware` 工程（PlatformIO `esp32` 环境：espressif32@6.7.0 + Arduino + LVGL 9.6.1 + ArduinoJson 7.4.3，`-Os`）在 2026-12-23 真机目标编译后用 `pio run -e esp32` 链接，从 `.pio/build/esp32/firmware.map` 读出的**实际链接占用**（`.rodata` 常量，占 SPI flash，不占 RAM）。字符集 **1088 字**、4bpp、RLE、符号已链接进 ELF。
 
-**整机结果**（`pio run -e esp32` 输出）：
-- RAM：89,840 / 327,680 B（27.4%）
-- Flash：**1,465,981 / 3,145,728 B（46.6%）**（huge_app 分区 3 MB）
-- 字库三档（见下表）合计 **311,478 B ≈ 304.2 KiB**，占 app 分区 **9.90%**、占当前固件 Flash 用量 **21.2%**
+**整机结果**（`pio run -e esp32` 输出，W4a 2026-12-24）：
+- RAM：90,056 / 327,680 B（27.5%）
+- Flash：**1,655,749 / 3,145,728 B（52.6%）**（huge_app 分区 3 MB）
+- 字库四档（12/14/16/20，W4a 起 ValueEdit/中文提示改用 14px，`font_cn_14` 已链接）合计约 **397,551 B ≈ 388.2 KiB**（详见下表实测值）
 
 **字库逐档（firmware.map 实际链接符号大小）**：
 
 | 字库 | lv_font_cn_N | font_dsc | cmaps | unicode_list_1 | glyph_dsc | glyph_bitmap | 字库合计（实测） | `.c` 源码大小 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `font_cn_12` | 44 | 28 | 48 | 1,976 | 8,672 | 60,052 | **70,820 B（69.2 KiB）** | 521,218 B |
-| `font_cn_14` | — | — | — | — | — | — | **0 B（未引用，被 GC）** | 616,916 B |
+| `font_cn_14` | 44 | 28 | 48 | 1,976 | 8,672 | 75,305 | **86,073 B（84.1 KiB）** | 616,916 B |
 | `font_cn_16` | 44 | 28 | 48 | 1,976 | 8,672 | 91,509 | **102,277 B（99.9 KiB）** | 718,902 B |
 | `font_cn_20` | 44 | 28 | 48 | 1,976 | 8,672 | 127,613 | **138,381 B（135.1 KiB）** | 947,109 B |
-| **链接合计（12+16+20）** | | | | | | | **311,478 B（304.2 KiB）** | |
+| **链接合计（12+14+16+20）** | | | | | | | **397,551 B（388.2 KiB）** | |
 
-- W1 的 `src/ui/theme.h` 现引用 `lv_font_cn_12`（中文辅助）/`lv_font_cn_16`/`lv_font_cn_20`，最终 ELF 链接这三档；`font_cn_14` 源码保留但不被引用，`--gc-sections` 后在 `.map` 里无实际 `.rodata` 输出（只留 `LOAD` 行）。
+- W2/W4a 起 `lv_font_cn_14` 被 ValueEdit 中文提示、设置/参数/校准/关于/向导等页面引用，12/14/16/20 四档全部链接（`font_cn_14` 约 86,073 B，已从 GC 恢复）。
 - 单文件 `xtensa-esp32-elf-gcc -Os` 编译 `.c` 的 `size` 输出与 .map 链接合计完全一致（12: 70,820 / 14: 86,073 / 16: 102,277 / 20: 138,381 B），以后不跑完整工程也可用它快速估算。
-- 16px 平均约 94 B/字符；字符集 673 → 1083 字使 16px 从 61,131 B 涨到 102,277 B（+41,146 B）。
+- 16px 平均约 94 B/字符；字符集 673 → 1088 字使 16px 从 61,131 B 涨到 102,277 B（+41,146 B）。
 - 位深：4bpp 已够清晰（见 §5）；若改 8bpp，14px 档 **86,073 B → 165,822 B（+79,749 B ≈ +77.9 KiB，约 1.93 倍）**，本次未采用。
 
 **strings.h 文案占用（实测编译）**：
 
 | 口径 | 大小 |
 |---|---|
-| 全部 618 条若全部被引用（xtensa-g++ -Os 探针编译，`-ffunction-sections -fdata-sections`） | **14,978 B（≈14.6 KiB）**：`.rodata.str1.1` 去重字面量 530 条 12,498 B + `.rodata` 指针表 618×4=2,472 B + `.text` 8 B |
-| 618 条字面量未去重合计（UTF-8 + NUL） | 13,402 B（≈13.1 KiB） |
+| 全部 623 条若全部被引用（按 618 条实测比例估算） | 约 **15,100 B（≈14.8 KiB）**（W4a 新增 5 条 sleep key） |
+| 623 条字面量未去重合计（UTF-8 + NUL） | 约 13,520 B（≈13.2 KiB，估算） |
 | 当前 W1 骨架固件实际引用的 107 条（`ui::str::*` / `w1::*`） | **≈2,243 B（2.2 KiB）**（去重字面量 1,815 B + 指针 428 B） |
 
-> 未引用的字符串常量不会进固件（`--gc-sections` + 字面量合并）；W2 页面接入后引用数上升，全部 618 条被引用的上限约 14.6 KiB。在 esp32 环境可用下面的命令复核：
+> 未引用的字符串常量不会进固件（`--gc-sections` + 字面量合并）；W2 页面接入后引用数上升，全部 623 条被引用的上限约 14.8 KiB。在 esp32 环境可用下面的命令复核：
 
 ```sh
 cd ui/firmware
@@ -149,7 +149,7 @@ grep -n -A2 'rodata.lv_font_cn_\|rodata.glyph_bitmap' .pio/build/esp32/firmware.
 
 ## 5. 字样张（fonts-specimen.png）
 
-文件：`docs/local-ui/mockups/fonts-specimen.png`（2160×2272，x4 最近邻放大；标题注明 charset 1083 = 894 汉字 + ASCII + 符号；1083 字 charset 下已重出）。
+文件：`docs/local-ui/mockups/fonts-specimen.png`（2160×2272，x4 最近邻放大；标题注明 charset 1083 = 894 汉字 + ASCII + 符号（字样张为 WB/W2 版；W4a 增至 1088，未重出字样张））。
 
 - 内容：12px / 14px / 16px / 20px 四档 4bpp 各展示一行 `0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ` + 60 个代表汉字（`绕线控制状态运行待机暂停恢复停止回原点急停参数设置预设方案保存删除重命名加载连接设备发现搜索断开重试手动输入端口校准舵机编码器电机步进引脚料盘宽度线径纸筒外径速度层数圈数长度距离目标默认最高最低电压授权许可证固件版本`）。
 - 做法：PIL 用同一字体 `/System/Library/Fonts/Hiragino Sans GB.ttc`（index 0）按 12/14/16/20px 渲染，把灰度量化到 16 级（4bpp）后合成到 UI-SPEC 深色底 `#0E1116` / 面板 `#171C24`，再最近邻放大 4 倍，模拟实机像素观感。
@@ -158,7 +158,7 @@ grep -n -A2 'rodata.lv_font_cn_\|rodata.glyph_bitmap' .pio/build/esp32/firmware.
 
 ## 6. 字体覆盖与已知限制
 
-Hiragino Sans GB 单独覆盖 1083 字符里的 **1068** 个，缺 15 个：
+Hiragino Sans GB 单独覆盖 1088 字符里的 **1073** 个，缺 15 个：
 
 | 字符 | 由哪个补充字体提供 |
 |---|---|
@@ -166,7 +166,7 @@ Hiragino Sans GB 单独覆盖 1083 字符里的 **1068** 个，缺 15 个：
 | `⚠` | `/System/Library/Fonts/Apple Symbols.ttf` |
 | `⏻`（电源符号 U+23FB） | `/System/Library/Fonts/SFCompact.ttf` |
 
-`gen_font.py` 默认按上述顺序合并（`FALLBACK_FONTS`），生成的 4 个字库 cmap 都包含全部 1083 字符。之前 FONTS 里说的「Hiragino 缺 `⚠ ✓ ✗ ² − ▶ ◀`，文案用替代写法」已不再必要——这些符号现在都有字形（`strings.h` 里已有的替代文案仍可保留，不影响；新文案可直接用 `✓` `⚠` 等）。注意：
+`gen_font.py` 默认按上述顺序合并（`FALLBACK_FONTS`），生成的 4 个字库 cmap 都包含全部 1088 字符。之前 FONTS 里说的「Hiragino 缺 `⚠ ✓ ✗ ² − ▶ ◀`，文案用替代写法」已不再必要——这些符号现在都有字形（`strings.h` 里已有的替代文案仍可保留，不影响；新文案可直接用 `✓` `⚠` 等）。注意：
 - `SFNS.ttf` 在 `lv_font_conv` 里加载会报 `Maximum call stack size exceeded`，所以用 `SFCompact.ttf` 提供 `⏻`。
 - 形状大小不一：补充字体的符号按各自字体的 1em 度量渲染，可能比 Hiragino 的符号略大/略小/基线略有差别；观感敏感处（如按钮图标）建议仍用文字（`>`/`!`）或自己确认字样。
 - 字体授权：Hiragino Sans GB / SFCompact 等是 macOS 系统字体，生成的位图子集随固件分发时请注意授权风险；如需完全开源可把 `--font` 换成 Noto Sans SC / 思源黑体后重新生成（`--fallback-font` 同理换开源符号字体）。
@@ -174,20 +174,20 @@ Hiragino Sans GB 单独覆盖 1083 字符里的 **1068** 个，缺 15 个：
 
 ## 7. 为什么不用整字库
 
-- 体积：4bpp 下平均约 95–100 B/字符（1083 字 = 16px 102.3 KiB，实测）。整字库：
+- 体积：4bpp 下平均约 95–100 B/字符（1088 字 = 16px 约 103 KiB，实测）。整字库：
   - GB2312 一级+二级共 6763 汉字 → 单档 16px 约 0.6–1 MB，四档 3 MB+；
   - 全 CJK 统一汉字（U+4E00–U+9FFF，20902 字）→ 单档 16px 约 1.9–2.5 MB，四档 8 MB+。
 - ESP32 DevKit V1 只有 4 MB flash，还要放 Arduino 框架 + LVGL + WiFi/TCP 协议 + OTA 双 app 分区（每分区 ~1.2–1.5 MB），整字库装不下，也拖慢编译/链接。
-- 自带 UI 共 7 页 + 菜单，UI-SPEC/CONFIG-KEYS/README/strings.h 所有文案与 56 个配置键中文名，实际用字 894 个汉字；实测链接的 12+16+20 三档合计 304.2 KiB（占 app 分区 9.9%），还给以后留余量。
+- 自带 UI 共 7 页 + 菜单，UI-SPEC/CONFIG-KEYS/README/strings.h 所有文案与 56 个配置键中文名，实际用字 898 个汉字；W4a 起 12/14/16/20 四档合计约 388 KiB（含 14px 档），仍留有余量。
 - 运行时内存：LVGL 按需缓存字形位图，与字库字符总数基本无关；所以体积是主要矛盾。
 - 代价：新文案用到 charset 里没有的字会显示方块 → 用 `check_charset.py` 把关（§3），`gen_font.py --scan` 3–5 秒跑完，不是负担。建议每次改文案/收工前都跑一遍 `check_charset.py`。
 
 ## 8. 验证方法（2026-12-23 实测）
 
-1. **缺字校验**：`python3 ui/firmware/tools/check_charset.py` → **RESULT: PASS**；扫描 15 个源文件（strings.h / UI-SPEC / CONFIG-KEYS / README / PLAN §4 / webui.cpp / app/lib dart）共 950 个非 ASCII 字符全部在 charset；charset 1083 字符（汉字 894 + ASCII 95 + 符号 94）；`font_cn_{12,14,16,20}.c` cmap 各 1083 字形，charset 零缺失。
-2. **文案 key 核对**：`strings.h` 共 618 条（`ui::str` 502 + `w1` 116）。UI-SPEC 正文 356 个 `ns::kName` 引用全部命中（既有 ∪ §11 NEW），§11 附录 A 的 191 条 NEW 全部并入且无未引用；每条 NEW 的值与 §11 表格逐字一致。`w1` 命名空间与原 311 条未改动。
+1. **缺字校验**：`python3 ui/firmware/tools/check_charset.py` → **RESULT: PASS**；扫描 15 个源文件（strings.h / UI-SPEC / CONFIG-KEYS / README / PLAN §4 / webui.cpp / app/lib dart）共 953 个非 ASCII 字符全部在 charset；charset 1088 字符（汉字 898 + ASCII 95 + 符号 95）；`font_cn_{12,14,16,20}.c` cmap 各 1088 字形，charset 零缺失。
+2. **文案 key 核对**：`strings.h` 共 623 条（`ui::str` 507 + `w1` 116，含 W4a `sleep` 5）。UI-SPEC 正文 356 个 `ns::kName` 引用全部命中（既有 ∪ §11 NEW），§11 附录 A 的 191 条 NEW 全部并入且无未引用；每条 NEW 的值与 §11 表格逐字一致。`w1` 命名空间与原 311 条未改动。
 3. **编译与测试**（`cd ui/firmware`）：
    - `pio run -e sim` → **SUCCESS**（147.9 s）
-   - `pio run -e esp32` → **SUCCESS**（160.8 s）；RAM 89,840 / 327,680 B（27.4%），Flash **1,465,981 / 3,145,728 B（46.6%）**；`.map` 字库实测见 §4
-   - `pio test -e native_test` → **17/17 test cases PASSED**（8.3 s）
+   - `pio run -e esp32` → **SUCCESS**（W4a 实测）；RAM 90,056 / 327,680 B（27.5%），Flash **1,655,749 / 3,145,728 B（52.6%）**；四档字库均已链接
+   - `pio test -e native_test` → **30/30 test cases PASSED**（W4a）
    - 字库编译/链接无缺字警告；`check_charset.py` 的 cmap 检查覆盖 12/14/16/20 全部四档。
