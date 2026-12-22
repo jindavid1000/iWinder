@@ -74,6 +74,8 @@ public:
     std::function<void()> onRediscover;
     // WiFi 向导选定/切换网络后通知主程序重配 WifiClient（ESP main 接 WifiClient::reconfigure）
     std::function<void(const std::string &ssid, const std::string &password)> onWifiReconfigure;
+    // 向导切换/新增/删除活动绕线器 profile 后通知主程序同步已保存 endpoint
+    std::function<void()> onSavedEndpointChanged;
 
     PageConnect &connectPage() { return connect_; }
     PageControl &controlPage() { return control_; }

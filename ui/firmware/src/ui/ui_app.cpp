@@ -297,6 +297,7 @@ void UiApp::init(lv_obj_t *screen) {
             client_.begin((uint32_t)lv_tick_get());
             connecting_view_armed_ = false;
         }
+        if (onSavedEndpointChanged) onSavedEndpointChanged();
     };
     wifi_wizard_.onToast = [this](const char *m, bool err) { showToast(m, err); };
 

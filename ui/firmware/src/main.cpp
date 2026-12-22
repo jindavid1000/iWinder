@@ -125,10 +125,26 @@ void setup() {
     } else {
         Serial.println("[UI] no saved WiFi profile -> WiFi wizard");
     }
+    // 向导切换/新增/删除活动 profile 后，main 的 saved endpoint 要跟 NVS 保持一致
+    // （否则 WiFi 掉线再连/手动断开后会按 boot 时的旧值自动重连）
+    auto syncSavedEndpoint = []() {
+        ui::ActiveWinder cur;
+        if (ui::wifiWizardActiveProfile(cur)) {
+            g_has_saved_ep = true;
+            g_saved_ip = cur.ip;
+            g_saved_port = cur.port ? cur.port : 8080;
+        } else {
+            g_has_saved_ep = false;
+            g_saved_ip.clear();
+            g_saved_port = 8080;
+        }
+    };
+    g_app->onSavedEndpointChanged = syncSavedEndpoint;
     // 向导里选网络/切换或删除绕线器 profile 后，让 WifiClient 按新凭据重连；
     // 换 WiFi 时先停掉旧 TCP socket（避免旧连接残留）
-    g_app->onWifiReconfigure = [](const std::string &ssid, const std::string &pass) {
+    g_app->onWifiReconfigure = [syncSavedEndpoint](const std::string &ssid, const std::string &pass) {
         Serial.printf("[UI] reconfigure WiFi -> %s\n", ssid.c_str());
+        syncSavedEndpoint();
         g_client.stop();
         g_wifi.reconfigure(ssid.c_str(), pass.c_str(), millis());
     };

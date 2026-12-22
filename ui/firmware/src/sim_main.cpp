@@ -645,8 +645,17 @@ int runFlowTest() {
     // 关于 → K1 回菜单；连接 → 返回
     sim.app.showAbout();
     if (!expect_page(ui::UiApp::PageKind::About, "about")) return 17;
+    // A-1：检查更新得到结果后离开再进，OTA 状态仍在（懒创建不重置模型）
+    sim.app.handle(ui::InputEvent::Press);
+    sim.settle();
+    sim.inject(kCannedOta);
+    if (!sim.app.aboutPage().model().otaUpdateAvailable()) return 27;
     sim.app.handle(ui::InputEvent::Back);
     if (!expect_page(ui::UiApp::PageKind::Menu, "about back")) return 18;
+    sim.app.showAbout();
+    if (!expect_page(ui::UiApp::PageKind::About, "about again")) return 28;
+    if (!sim.app.aboutPage().model().otaUpdateAvailable()) return 29;
+    sim.app.handle(ui::InputEvent::Back);
 
     // WiFi 向导 → K1 回菜单（保持已保存 profile，仅模拟进入）
     sim.app.showWifiWizard();
@@ -1052,16 +1061,17 @@ int runInteractive(net::Transport &transport, const std::string &host, uint16_t 
     devs.push_back(d);
     app.setDevices(devs);
 
-    if (auto_connect) {
-        app.connectPage().clickId(100);  // 等同按压选中的设备行（连 mock/真设备）
-    }
-    uint32_t start = (uint32_t)lv_tick_get();
     bool quit = false;
     int statuses = 0;
     bool linked = false;
     // 不覆盖 UiApp 的 onStatus（原 bug：onStatus 唯一回调槽被计数覆盖 → 窗口主页永远不刷新）
     client.addStatusListener([&](const proto::DeviceStatus &) { statuses++; });
+    // 链路回调必须在 auto-connect 之前注册：connect 是同步 setLink(true)，之后再挂会永远收不到
     client.onLinkChanged([&](bool up) { linked = up; });
+    if (auto_connect) {
+        app.connectPage().clickId(100);  // 等同按压选中的设备行（连 mock/真设备）
+    }
+    uint32_t start = (uint32_t)lv_tick_get();
     while (!quit) {
         simhal::pollKeys(app, quit);
         uint32_t now = (uint32_t)lv_tick_get();
@@ -1088,7 +1098,7 @@ int runInteractive(net::Transport &transport, const std::string &host, uint16_t 
             }
         }
     }
-    return (run_ms > 0 && !linked) ? 3 : 0;
+    return (run_ms > 0 && !linked && !client.connected()) ? 3 : 0;
 }
 
 }  // namespace

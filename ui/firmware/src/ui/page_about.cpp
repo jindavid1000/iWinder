@@ -27,7 +27,7 @@ lv_obj_t *PageAbout::create(lv_obj_t *parent) {
     lv_obj_set_style_bg_opa(canvas_, LV_OPA_TRANSP, 0);
     lv_obj_clear_flag(canvas_, LV_OBJ_FLAG_SCROLLABLE);
 
-    model_.reset();
+    // 不在这里 reset：页面懒创建/销毁，关于页的 OTA 结果/状态应跨离开再进入保留
     rebuild();
     return root_;
 }

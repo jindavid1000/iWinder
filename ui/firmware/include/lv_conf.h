@@ -60,12 +60,9 @@
 #define LV_USE_OS LV_OS_NONE
 /* LVGL 断言/OOM 护栏：打印文件行号并重启，不再 while(1) 卡死（钩子实现在 main.cpp） */
 #ifdef __cplusplus
-extern "C" {
+extern "C"
 #endif
 void lvgl_assert_hook(const char *file, int line);
-#ifdef __cplusplus
-}
-#endif
 #define LV_ASSERT_HANDLER do { lvgl_assert_hook(__FILE__, __LINE__); } while (0);
 #endif
 
