@@ -19,7 +19,7 @@
   - 性能（`--bench`，macOS host headless，`lv_refr_now` 软渲染）：主页一次 status 刷新 **0.66 ms**（≤100ms）｜列表滚动 **~2615 fps**（≥15fps，30 项列表，无 vsync）｜按键到刷新 **0.005 ms**（≤50ms）。**注意：这是 host 基线，ESP32 真机需上板复测。**
 
 ## 做到哪（W2-0 补课 / W2-0b，2026-12-22）
-- `UI-SPEC.md` 改为「文案单一来源」版（每页字段/操作表带 string key 列；附录 A 列出 191 条待 WB 并入 `strings.h` 的新 key；对照 `strings.h` 现有 311 条 + W1 `namespace w1`，本文 356 个 key 引用 100% 覆盖，ref missing=[] / new unused=[]）。
+- `UI-SPEC.md` 改为「文案单一来源」版（每页字段/操作表带 string key 列；附录 A 列出 191 条待 WB 并入 `strings.h` 的新 key；对照 `strings.h` 现有 427 条（`ui::str` 311 + W1 `w1` 116），本文 356 个 key 引用 100% 覆盖：165 已有 + 191 待新增，ref missing=[] / new unused=[]）。charset 由 1056 补到 1083 字并重生成四档字库，`check_charset.py` PASS。
 - 主页去噪：状态栏只留连接图标 + ESP-Winder + 电池（有才显示）；去掉 `wifi·42s` / `servo·wifi`；`calib_countdown` 仅 `calibrating/servo_calib` 显示；排线范围用 `home::kTraverseRangeFmt`。
 - 新增：⑧ WiFi 设置向导（扫描 AP / 密码字符网格 / 保存多台绕线器）、⑨ 屏幕休眠/背光（无 BL 脚黑屏帧方案）、未授权横幅态、有新固件只读态（`ota_check`，不提供 `ota_start`）。
 - 变体感知（`drive_mode` / `traverse_drive`）规则 + 两套参数/设置视觉稿；校准入口对齐 APP 实际流程（只发 `calibrate_servo`，无独立编码器标定命令，`servo_calib_result` 回写）。

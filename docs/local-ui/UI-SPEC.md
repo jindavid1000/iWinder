@@ -66,9 +66,9 @@
 | 微型 | **12 px** | **禁止**（零 CJK、零中文标点） | **仅 ASCII 字母/数字/单位/符号**（`%` `mm` `m` `RPM` `us` `V` `1234` `1/2` `192.168.4.1:8080`） | 单位（ASCII）、页码/计数、字节计数、IP/端口、状态栏电量百分比、数值单位 |
 
 - 禁止出现 12px 的中文辅助文字（旧版「12px 辅助」作废）。W2 实现时用脚本扫描每个 label 的字体档：凡含 `U+4E00–U+9FFF`/全角标点/中文引号的字符串不得绑定 12px 字体；验收见 §10。
-- 现有字库资产（WB 已更新，见 `FONTS.md`）：`ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（12/14/16/20px、**1038** 字符子集、4bpp，变量名 `lv_font_cn_12/14/16/20`）正好覆盖 4 档，**16/20 不变**。12px 档（`lv_font_cn_12`）虽包含全部字符，但按本规则**只允许绑定到纯 ASCII/数字/单位文本**，**不得用 12px 渲染任何中文**；含 CJK 的文本绑定 `lv_font_cn_14` 及以上。
+- 现有字库资产（WB 已更新，见 `FONTS.md`）：`ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（12/14/16/20px、**1083** 字符子集、4bpp，变量名 `lv_font_cn_12/14/16/20`；本轮把 UI-SPEC 新增中文字补进 charset 并重生成）正好覆盖 4 档，**16/20 不变**。12px 档（`lv_font_cn_12`）虽包含全部字符，但按本规则**只允许绑定到纯 ASCII/数字/单位文本**，**不得用 12px 渲染任何中文**；含 CJK 的文本绑定 `lv_font_cn_14` 及以上。
 - 20px 标题粗体：优先 W6 子集（可另生成，见 `FONTS.md`「可选字重」）；暂缺时可用 `font_cn_20` W3，不阻塞功能。
-- 新文案流程：先改 `ui/firmware/src/ui/strings.h`（由 WB 执行；本文件 §11 是待补清单）→ `python3 ui/firmware/tools/gen_font.py --scan` 更新 `charset.txt`/字库 → `python3 ui/firmware/tools/check_charset.py` 必须 PASS。WB 已通过补充字体把 `⚠ ✓ ✗ ² − › ▶ ◀ ⌀ ⏻` 等符号补进 1038 字库（见 `FONTS.md` §6），本文 key 值继续使用 ASCII 替代写法只是为了与 APP 文案/旧 strings.h 一致，不表示字库缺字。
+- 新文案流程：先改 `ui/firmware/src/ui/strings.h`（由 WB 执行；本文件 §11 是待补清单）→ `python3 ui/firmware/tools/gen_font.py --scan` 更新 `charset.txt`/字库 → `python3 ui/firmware/tools/check_charset.py` 必须 PASS。WB 已通过补充字体把 `⚠ ✓ ✗ ² − › ▶ ◀ ⌀ ⏻` 等符号补进字库（见 `FONTS.md` §6；当前 1083 字，`check_charset.py` PASS），本文 key 值继续使用 ASCII 替代写法只是为了与 APP 文案/旧 strings.h 一致，不表示字库缺字。
 
 ### 2.3 尺寸与组件
 
@@ -770,7 +770,7 @@
    - `LV_DISP_DEF_REFR_PERIOD = 30ms`；`LV_INDEV_DEF_READ_PERIOD = 20ms`；
    - flush 走 SPI DMA，SPI 先 40MHz 起测，稳定后可 80MHz；flush 内不做格式化/JSON 解析/网络读取。
 3. **不做大面积动画**：页面切换直接切 screen（不滑动/不淡入淡出）；禁止全屏透明/模糊/阴影/渐变/大圆角遮罩；唯一允许：12–16px 小 spinner（≤10fps，连接/标定中）与进度条数值更新（status 500ms 一次直接 set_value，不加 lv_anim）；列表滚动无惯性动画，编码器一格一行；黑色休眠帧用条带部分缓冲逐条刷，不分配整屏。
-4. **字体子集**：现有 `ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（4 档、1038 字符、4bpp，WB 已生成）全部保留；**CJK 最小 14px**（§2.2），`lv_font_cn_12` 只绑定纯 ASCII/数字/单位 label。禁止完整 GB2312/全量 CJK（一档 1.5–2MB，4MB flash + OTA 双分区不现实）。W2 收工用 `python3 ui/firmware/tools/check_charset.py` 对照零缺字，并用脚本扫描无 12px 中文；新增 key 通过 `gen_font.py --scan` 重生成。
+4. **字体子集**：现有 `ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（4 档、1083 字符、4bpp，WB 已生成）全部保留；**CJK 最小 14px**（§2.2），`lv_font_cn_12` 只绑定纯 ASCII/数字/单位 label。禁止完整 GB2312/全量 CJK（一档 1.5–2MB，4MB flash + OTA 双分区不现实）。W2 收工用 `python3 ui/firmware/tools/check_charset.py` 对照零缺字，并用脚本扫描无 12px 中文；新增 key 通过 `gen_font.py --scan` 重生成。
 5. **刷新范围**：status 帧只更新变化的 label（数值/状态胶囊/进度条/横幅显隐），`lv_obj_invalidate` 局部刷新；不每帧重建页面/不全屏 `lv_refr_now`；列表内容变化才重建列表项；选中行移动只 invalidate 旧行+新行。
 6. **启动**：上电 500ms 内点亮并显示状态栏/启动画面，**2 秒内可操作**；字体/图标在 flash（不展开到 RAM）；WiFi/连接在 UI 初始化后异步启动，不阻塞 `lv_timer_handler`。
 7. **循环与网络**：`loop()` 每轮 `lv_timer_handler()` + 非阻塞 TCP/UDP 处理，禁止 >10ms 忙等；TCP connect 5s 超时用异步状态机推进（不 watchdog 卡死）；每行 JSON ≤1024 字节（与固件 TCP 缓冲一致），解析用静态 JsonDocument（容量按最大 status/params 估算 ~4KB，避免反复堆分配）；`WiFi.scanNetworks` 在向导步骤 1 异步/分步执行（每轮只处理一个结果或 `scanNetworksAsync`），不阻塞输入。
@@ -841,7 +841,7 @@
 ## 11. 附录 A：需新增文案清单（strings.h 当前没有，WB 补入）
 
 > 约定同 `ui/firmware/src/ui/strings.h`：`constexpr const char *<key> = "<值>";`，放在对应 namespace（`common`/`hint`/`nav`/`edit`/`conn`/`wifi`/`home`/`param`/`preset`/`settings`/`license`/`calib`/`about`）。`hint`/`nav`/`edit`/`wifi`/`license` 为新增 namespace。值中 `%s/%d/%.1f/%d%%` 是 printf 格式；本文所有中文均 ≥14px 使用，12px 只用于纯 ASCII key 值。
-> 对照最新 `origin/feature/local-ui` 的 `strings.h`（311 条，`conn 50 / home 49 / param 98 / preset 23 / settings 40 / calib 11 / about 10 / common 30`）核对：下表的 191 条确实都不在其中；WB 侧的 1038 字/12px 字库已就绪，但**尚未把这 191 条并入 strings.h**（本轮由 WB 或后续任务补入，未补前 W2 不可写死中文，见 §2.4）。
+> 对照最新 `origin/feature/local-ui` 的 `strings.h`（427 条 = `ui::str` 311 条（`conn 50 / home 49 / param 98 / preset 23 / settings 40 / calib 11 / about 10 / common 30`）+ W1 新增 `ui::str::w1` 116 条）核对：下表的 191 条确实都不在其中；12px/1083 字库已就绪（本轮把 UI-SPEC 新增字补进 charset/字库），但**尚未把这 191 条并入 `ui::str` 既有命名空间**（并入前 W2 不可写死中文，见 §2.4）。
 
 | string key | 建议值（UTF-8 / 格式串） | 参数 | 用在 |
 |---|---|---|---|
@@ -1061,4 +1061,4 @@ print('new unused :', sorted(new - refs))
 PY
 ```
 
-核对结果（本版，对照 `origin/feature/local-ui` 最新 `strings.h`）：existing=311，new=191，refs=356（去重 key 引用），ref missing=[]，new unused=[]，existing∩new=[]。即本文出现的 356 个 key 中 **165 个已有 + 191 个待新增 = 100% 覆盖**；待新增 191 条须由 WB 并入 `strings.h` 并重生成 charset（脚本复跑见上；若那时 strings.h 已更新，new 的条目会自动进入 existing，脚本应输出 ref missing=[] 且 new unused 只含尚未实际存在的项）。
+核对结果（本版，rebase 到 `origin/feature/local-ui` 最新 `strings.h` 后复跑）：existing=427（`ui::str` 311 + W1 `w1` 116），new=191，refs=356（去重 key 引用），ref missing=[]，new unused=[]，existing∩new=[]。即本文出现的 356 个 key 中 **165 个已有 + 191 个待新增 = 100% 覆盖**；charset 1083 字 + 4 档字库重生成后 `check_charset.py` PASS；待新增 191 条须由 WB 并入 `strings.h` 并重生成 charset（脚本复跑见上；若那时 strings.h 已更新，new 的条目会自动进入 existing，脚本应输出 ref missing=[] 且 new unused 只含尚未实际存在的项）。
