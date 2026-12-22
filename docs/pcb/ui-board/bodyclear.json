@@ -1,0 +1,623 @@
+{
+  "mode": "body-clearance",
+  "units": "mm",
+  "screenModule": {
+    "boxMM": {
+      "x1": 4,
+      "x2": 41.1,
+      "y1": 9,
+      "y2": 71
+    },
+    "pcbW": 37.1,
+    "pcbH": 62,
+    "holeDx": 28,
+    "holeDy": 58,
+    "holeDrill": 2.7,
+    "pin1Offset": 2.8,
+    "pinRowFromTop": 5.4,
+    "moduleLeft": 4,
+    "moduleTop": 9
+  },
+  "devkitModule": {
+    "boxMM": {
+      "x1": 0,
+      "x2": 53.5,
+      "y1": 25.85,
+      "y2": 54.15
+    }
+  },
+  "ec11": {
+    "body": {
+      "x1": 1876.8949999999998,
+      "y1": 935.0349999999999,
+      "x2": 2373.116,
+      "y2": 1584.645
+    },
+    "knob": {
+      "x1": 1929.1394999999998,
+      "y1": 1062.9895,
+      "x2": 2322.8405,
+      "y2": 1456.6905
+    },
+    "envelope": {
+      "x1": 1876.8949999999998,
+      "y1": 935.0349999999999,
+      "x2": 2373.116,
+      "y2": 1584.645
+    }
+  },
+  "j1Plug": {
+    "box": {
+      "x1": 2550.81,
+      "x2": 2961.0099999999998,
+      "y1": -420.3592,
+      "y2": 52.081999999999994
+    },
+    "outward": true
+  },
+  "counts": {
+    "parts": 18,
+    "top": 10,
+    "bottom": 4,
+    "pairs": 61
+  },
+  "violations": [],
+  "offBoard": [],
+  "minGapMM": {
+    "screenToFront": 2.86,
+    "topSameSide": 2.746,
+    "bottomSameSide": 4.206,
+    "devkitToBack": 18.209
+  },
+  "pairs": [
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "U1",
+      "gapMM": 6.573,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "K1",
+      "gapMM": 18.75,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "J1",
+      "gapMM": 23.691,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C1",
+      "gapMM": 25.623,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C2",
+      "gapMM": 8.86,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "C3",
+      "gapMM": 2.86,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "R_PWR",
+      "gapMM": 3.413,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "D1",
+      "gapMM": 7.979,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "SCREEN_MODULE",
+      "bName": "R_BL",
+      "gapMM": 3.063,
+      "minMM": 1,
+      "rule": "screen-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "K1",
+      "gapMM": 4.6,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "J1",
+      "gapMM": 14.494,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C1",
+      "gapMM": 7.846,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C2",
+      "gapMM": 12.77,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "C3",
+      "gapMM": 26.77,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "R_PWR",
+      "gapMM": 16.256,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "D1",
+      "gapMM": 16.422,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "U1",
+      "bName": "R_BL",
+      "gapMM": 4.757,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "J1",
+      "gapMM": 34.873,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C1",
+      "gapMM": 25.573,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C2",
+      "gapMM": 34.365,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "C3",
+      "gapMM": 19.783,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "R_PWR",
+      "gapMM": 39.241,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "D1",
+      "gapMM": 38.269,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "K1",
+      "bName": "R_BL",
+      "gapMM": 12.013,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C1",
+      "gapMM": 2.746,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C2",
+      "gapMM": 10.751,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "C3",
+      "gapMM": 59.452,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "R_PWR",
+      "gapMM": 16.953,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "D1",
+      "gapMM": 12.464,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1",
+      "bName": "R_BL",
+      "gapMM": 38.917,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "C2",
+      "gapMM": 12.802,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "C3",
+      "gapMM": 51.269,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "R_PWR",
+      "gapMM": 19.596,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "D1",
+      "gapMM": 15.374,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C1",
+      "bName": "R_BL",
+      "gapMM": 31.917,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "C3",
+      "gapMM": 56.073,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "R_PWR",
+      "gapMM": 2.615,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "D1",
+      "gapMM": 1.692,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C2",
+      "bName": "R_BL",
+      "gapMM": 34.093,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "R_PWR",
+      "gapMM": 59.527,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "D1",
+      "gapMM": 59.698,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "C3",
+      "bName": "R_BL",
+      "gapMM": 20.027,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "R_PWR",
+      "bName": "D1",
+      "gapMM": 1.065,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "R_PWR",
+      "bName": "R_BL",
+      "gapMM": 37.513,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "D1",
+      "bName": "R_BL",
+      "gapMM": 37.693,
+      "minMM": 0.5,
+      "rule": "0805-0805 0.5mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "DEVKIT_MODULE",
+      "bName": "J_BZ",
+      "gapMM": 22.648,
+      "minMM": 1,
+      "rule": "devkit-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "DEVKIT_MODULE",
+      "bName": "J_ADC",
+      "gapMM": 18.209,
+      "minMM": 1,
+      "rule": "devkit-module 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J11",
+      "gapMM": 22.657,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J_BZ",
+      "gapMM": 31.555,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J10",
+      "bName": "J_ADC",
+      "gapMM": 28.518,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J11",
+      "bName": "J_BZ",
+      "gapMM": 49.806,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J11",
+      "bName": "J_ADC",
+      "gapMM": 44.075,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "aName": "J_BZ",
+      "bName": "J_ADC",
+      "gapMM": 4.206,
+      "minMM": 1,
+      "rule": "same-side 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "U1",
+      "gapMM": 22.877,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "K1",
+      "gapMM": 43.527,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C1",
+      "gapMM": 11.4,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C2",
+      "gapMM": 13.222,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "C3",
+      "gapMM": 67.799,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "R_PWR",
+      "gapMM": 17.462,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "D1",
+      "gapMM": 13.201,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "aName": "J1_PLUG",
+      "bName": "R_BL",
+      "gapMM": 46.858,
+      "minMM": 1,
+      "rule": "J1 plug 1.0mm",
+      "ok": true
+    }
+  ]
+}

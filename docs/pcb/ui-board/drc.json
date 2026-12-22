@@ -1,0 +1,14 @@
+{
+  "mode": "routed",
+  "skipped": [],
+  "findings": [],
+  "errors": 0,
+  "warnings": 0,
+  "score": 100,
+  "counts": {
+    "pads": 73,
+    "tracks": 1210,
+    "vias": 20,
+    "pours": 1
+  }
+}

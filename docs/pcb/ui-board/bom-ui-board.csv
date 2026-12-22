@@ -1,0 +1,16 @@
+Designator,Value/Device,LCSC,Footprint,Qty,Assembly,Notes
+J_TFT,"排母 1X8 2.54mm",C9900024110,HDR-TH_8P-P2.54-V-F,1,正面,"2.0寸 ST7789V2 屏幕座；1=GND 2=VCC 3=SCL 4=SDA 5=RST 6=DC 7=CS 8=BL"
+J10,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"ESP32 DevKit V1 上排 JL；pin1 在右/靠近天线端，pin15=VIN 在左/USB端"
+J11,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"ESP32 DevKit V1 下排 JR；pin1=GPIO23 在右，pin15=3V3 在左"
+U1,"EC11B152442D 带按压旋转编码器",C2830186,SW-TH_EC11B152442D-STEC11B03,1,正面,"5 信号脚+2 固定脚；A=GPIO32 B=GPIO33 SW=GPIO25 C/E=GND"
+K1,"6×6×5.5 轻触按键",C2837515,SW-TH_4P-L6.0-W6.0-P4.50-LS6.5,1,正面,"1=GPIO26，4=GND；2/3 未用"
+J1,"KF2EDGV-5.08-2P 5V 电源端子",C441354,CONN-TH_P5.08_KF2EDGV-5.08-2P,1,正面,"1=5V，2=GND；出线口朝下板边；配对插头见 bom-plugs.csv"
+C1,"100µF/16V 电解",C49304900,CAP-TH_BD6.3-P2.50-D0.5-FD,1,正面,"5V 储能/滤波；1=+ 5V，2=GND"
+C2,"100nF 50V X7R 0805",C49678,C0805,1,正面,"5V 去耦"
+C3,"100nF 50V X7R 0805",C49678,C0805,1,正面,"3V3 去耦（屏幕座旁）"
+R_PWR,"1kΩ 0805",C17513,R0805,1,正面,"电源 LED 限流；1=5V，2=LED_A"
+D1,"KT-0603R 红色 LED",C2286,LED-SMD_L1.6-W0.8-R-RD,1,正面,"电源 LED；1=阳极(A)，2=阴极(K)=GND"
+H1,"安装孔 Ø2.7（M2.2/M2.5 螺丝）",,MOUNT_HOLE_M25,1,,与屏幕模块 Ø2.5 孔一致；孔距 28.00×58.00mm；非采购件
+H2,"安装孔 Ø2.7（M2.2/M2.5 螺丝）",,MOUNT_HOLE_M25,1,,同上
+H3,"安装孔 Ø2.7（M2.2/M2.5 螺丝）",,MOUNT_HOLE_M25,1,,同上
+H4,"安装孔 Ø2.7（M2.2/M2.5 螺丝）",,MOUNT_HOLE_M25,1,,同上

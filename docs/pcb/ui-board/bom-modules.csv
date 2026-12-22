@@ -1,0 +1,4 @@
+Designator,Module,LCSC / 采购,Module Size / Key Spec,Qty,Notes
+U_ESP32,"ESP32 DevKit V1 30pin 开发板（和绕线器同款）","立创商城无标准料号（非立创标准料）；按开发板采购，建议同款 30pin micro-USB 板（排针 2×1×15，2.54mm，排距25.4mm）",51.5×28.3mm；2×15pin 2.54；板载 LDO；micro-USB 在 VIN/3V3 端,1,"插在背面 J10/J11；USB 朝板左边（正面视角）露出板边；烧录/供电走自带 micro-USB"
+U_TFT,"2.0寸 ST7789V2 240×320 SPI TFT 模块（8 pin，带 BL）", "立创商城无标准模块料号（非立创标准料）；按图纸 37.1×62.0mm、4×Ø2.5 孔距28×58、1×8 2.54 上边排针采购",37.10×62.00mm；240×320；8 pin 2.54；ST7789V2/ST7789VW,1,"正面 J_TFT 上插装，4×M2.5 固定；pin1 距左边2.8mm（实物量后改 design.json display.* 重跑）"
+U_EC11,"EC11 带按压旋转编码器（5 脚+2 固定脚）",C2830186,"EC11B152442D-STEC11B03；Ø6 轴；立创商城料",1,"已列入 bom-ui-board.csv；采购按 C2830186，注意轴长/是否带旋钮帽按外壳确认"
