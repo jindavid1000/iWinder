@@ -6,7 +6,7 @@
 | 2026-12-22 | 屏幕 2.0" ST7789V2 240×320 SPI 7 pin（用户指定型号） | 彩屏能显示中文和曲线；模块座式，坏了换模块 |
 | 2026-12-22 | 主控改为 **ESP32 DevKit V1 30pin 模块座**（和绕线器同款） | 用户要求用现有主方案的硬件；双核 240MHz/520KB RAM 跑彩屏 UI 比 C3 从容；S3 作为「普通款做不了再换」的备选 |
 | 2026-12-22 | （已废）主控用 ESP32-C3 SuperMini 模块座 | 用户否决：不想引入新硬件 |
-| 2026-12-22 | 引脚分配表（PLAN §2.2） | 避开 GPIO 9/18/19 与 strapping 脚；SPI 用 C3 默认脚 |
+| 2026-12-22 | 引脚分配表（PLAN §2.2） | 避开 GPIO 9/18/19 与 strapping 脚；**（W4d 更正：主控已改 ESP32 DevKit V1，实际用 VSPI：SCK 18/MOSI 23/CS 5/DC 17/RST 16/BL 22，见 PLAN §2.2）** |
 | 2026-12-22 | 供电 5V 从帽板 J5 或扩展板 J1.3 取 | 两处都是现成 5V，不另加电源 |
 | 2026-12-22 | 固件加 SDL 模拟器 | 不等板子就能每页截图评审 |
 | 2026-12-22 | 屏幕机械参数更正：PCB 37.1×62.0（不是 52.0）、孔 4×Ø2.5 孔距 28.00×58.00（不是 28×42.5）、排针 1×8 在模块上边 | WG 读图发现 PLAN 写错；重新放大图纸核对尺寸链 62.00/58.00/51.20(BL)/40.8(A.A)。图纸是位图，最终以下单前实物卡尺为准，W3 把孔距/排针位置做成参数 |
@@ -27,6 +27,16 @@
 | 2026-12-22 | UDP 8888 发现只在 ESP32 实现；sim 用 `--host` 直连或脚本注入设备 | host 上 SDL 模拟器无真实 AP/UDP 广播环境；mock 的 UDP 回复依赖广播地址，sim 用 `--host 127.0.0.1 --port 8080` 更稳定（TESTING.md 方式 B） |
 | 2026-12-22 | `--bench` 数字取 macOS host headless（`lv_refr_now` 软渲染、无 vsync） | 只作回归基线；PROGRESS 已注明 ESP32 真机需上板复测 |
 
+## W2 ~ W4a 追加决策（2026-12-22 ~ 2026-12-24）
+
+| 日期 | 决定 | 为什么 |
+|---|---|---|
+| 2026-12-22 | **W2a 页面与交互**：参数页 14/11 项（变体感知、宽度联动、3s 超时回滚）；预设 10 组 + 重命名三步（load→save→delete）；设置 7 组 56 key、高级折叠；文字网格 6×4 ASCII 2 页、31 字节上限；`ValueEdit` 小数高亮位修正 | 逐页照 UI-SPEC v2；设备没有 rename/set_params 以外命令，重命名只能三步模拟 |
+| 2026-12-23 | **WB 文案/字库**：UI-SPEC §11 附录 A 的 191 条 NEW 并入 `strings.h`（总 618→W4a 623 条），charset 增长后重生成四档字库；`check_charset.py` 成为缺字门禁 | 保证全部页面文案单一来源、无缺字方块；W4a 补 `sleep` 5 条与手册用字后 charset 1093 |
+| 2026-12-23 | **W2b 校准/关于/向导/休眠**：校准只发 `calibrate_servo` + 监听 `servo_calib_result`（编码器标定无独立命令，只读展示）；关于页 `ota_check` 只读、不发 `ota_start`；WiFi 向导 5 步 + 密码字符网格 + NVS `uiwifi`（creds≤5、profiles≤8）；未授权/OTA 横幅；休眠两段（调暗→熄灭）+ 任意键唤醒 | 以 APP 实际命令/行为为准，不发明协议；无新固件能力前 OTA 只做检查提示 |
+| 2026-12-23 | **W4a 接通 NVS profile 与主程序**：启动时 `wifiWizardActiveProfile()` 读活动 profile `{wifi_ssid,wifi_password,ip,port}` → `WifiClient::configure()+begin()`，无有效 profile 自动进向导；向导 `onWifiConnect` 交给主程序 `WifiClient::reconfigure()`，不再直接 `WiFi.begin` 竞争；切换/新增/删除 profile 经 `onActiveProfile` 同步重配 WiFi/TCP；`main.cpp` 不再用 `ui_config.h` 常量硬连 | 修 W2b 遗留：编译期 SSID 与向导竞争、NVS 凭据不生效；切换绕线器时 endpoint/凭据一起更新 |
+| 2026-12-24 | **W4a 集成收尾**：校准入口接设置根页第 7 行与菜单（记录来源页 K1 返回），运行中拦截；休眠菜单中文化（4 档 30s/1min/3min/关闭，默认 1min）；ValueEdit 提示中文化（14px 两行）；文字网格确认 **2 页**（40 字符 = 24+16，视觉稿由 1/3 改 1/2）；`--flow-test` 全流程走查 + 7 张离线截图；界面锁定/启动确认/断线灰显按 UI-SPEC v2 落地 | 清理 W1/W2 英文占位，保证全流程可达；运行中防误操作 |
+
 ## W4c 追加决策（2026-12-23，按 W4b 复核报告修复阻断项）
 
 | 日期 | 决定 | 为什么 |
@@ -42,3 +52,11 @@
 | 2026-12-23 | **取消 K1 长按 3s 进 WiFi 向导**（入口=首次上电/菜单第 7 项）；K1 长按统一按驱动 800ms（约 0.8s）急停，文档所有「≥1s」改为「约 0.8s」 | W4b §3-4：原文档写 3s 入口但未实现；800ms vs ≥1s 两处矛盾，选改文档与实现一致（急停更灵敏无害，3s 入口取消防误触） |
 | 2026-12-23 | **R_BL 以板子 B-3 结论为准**：`R_BL` 0Ω 默认必焊，GPIO22→BL，HIGH=亮；模块 BL 经内部 1k 进 Q2(SS8050) 基极、**无自身上拉**，不焊背光不亮；PLAN pin1 9.3mm、板 80×80mm | W4b B-5：README 5 处与 PLAN 与板子 README/design.json 冲突 |
 | 2026-12-23 | `check_charset.py` 增加 `--min-files`（默认 15）与必需源文件缺失检查；`--root` 指向不完整副本时 FAIL 而非假绿 | W4b §3-22：/tmp 副本只扫到 1 个文件仍打印 PASS |
+
+## W4d 收尾决策（2026-12-23）
+
+| 日期 | 决定 | 为什么 |
+|---|---|---|
+| 2026-12-23 | **不开 PR、不 force，W4e 只读复检通过后直接合 main**；W4d 先把 `origin/main`（含 BETA 电池板，ef82931）正常 merge 进 `feature/local-ui` 并推回 | 单人协作分支，PR 流程无额外审阅收益；先合 main 可提前暴露冲突并让 W4e 基于完整基线复核 |
+| 2026-12-23 | **文档以 W4c 实际实现为准同步**：根 README 增「自带 UI 版本（可选）」BETA 一节（不写未验证估算）；`ui/firmware/README.md` 重写；PLAN 改正 C3/7 pin/旧协议/旧页面/板尺寸；CONFIG-KEYS 范围对齐 `page_settings.h`/`page_params.h`；用户手册去掉 2.8mm/K1 3s/旧范围并补「首次保存 profile 需填 IP」；`待补清单`收敛为等实物/打样 3 项 | 交付文档不能与代码矛盾；未上板验证的数字只标「待真机」 |
+| 2026-12-23 | `.gitignore` 补 `ui/firmware/.pio/`、`ui/firmware/.vscode/`、`ui/tools/__pycache__/`、`__pycache__/`、`*.pyc`；分支 diff 排查结果：仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/` 三类，无 `.pio/`/`node_modules`/`*.bak`/临时日志/`__pycache__` | PlatformIO 新工程和 Python 工具会产生构建缓存，防止后续误入库；收尾前确认 diff 无垃圾与大二进制异常 |

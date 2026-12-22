@@ -4,8 +4,9 @@
 > `esp32/include/config.h`、`esp32/src/state.cpp`、`esp32/src/comms.cpp`、`esp32/src/storage.cpp`、
 > `app/lib/models/device_config.dart`、`app/lib/services/app_model.dart`。
 >
-> W1 尚未产出 `docs/local-ui/PROTOCOL.md` 时本文件兼任协议速查；若之后 W1 补了 `PROTOCOL.md`，
-> 字段/命令以 `protocol.cpp` 与它交叉核对，UI 实现以本文件的页面映射为准。
+> W1 已产出 `docs/local-ui/PROTOCOL.md`；字段/命令以 `protocol.cpp` 与它交叉核对，UI 实现/范围/分组以
+> `ui/firmware/src/ui/page_settings.h`、`page_params.h` 为准（W4d 已对照 W4c 实际实现回写；
+> 范围同时对齐 `mock_winder.CONFIG_RANGES` 与 `esp32/include/config.h` 合法范围；`ui_config.h` 只放版本/WiFi 默认宏，不含配置键）。
 
 ## 0. 核对结果
 
@@ -16,8 +17,9 @@
 | 分组 | key 数 | 说明 |
 |---|---:|---|
 | 电机 | 6 | 驱动方式、电机驱动电路、转速上下限/默认/软启动 |
-| 舵机 | 8 | 6 项 PWM 脉宽（停止/左/右/寻原点/最小/最大）+ 左右行速度 2 项 |
-| 步进 | 8 | 排线执行器选择/传动比 + 步进 6 项（含反转/使能/整步/细分/速度/加减速） |
+| 排线执行器 | 2 | `traverseDrive`（舵机/步进）+ `traverseGearRatio`（传动比）；设置根页独立一组 |
+| 舵机 | 8 | 左右行速度 2 项 + 6 项 PWM 脉宽（停止/左/右/寻原点/最小/最大） |
+| 步进 | 6 | 反转/使能低有效/整步/细分/满速/加减速 |
 | 编码器 | 5 | 闭环开关、SDA/SCL、齿比、每圈位移 |
 | 引脚 | 8 | 电机/舵机/左右限位/霍尔/步进 STEP、DIR、EN |
 | 其它 | 21 | 传感器 3 + 料盘 6 + 运动 6 + 任务完成 4 + 通信 2 |
@@ -46,44 +48,45 @@ PY
 # -> docs extra  : []
 ```
 
-> **范围列说明**：固件 `setConfigValue` 不做范围校验，只做 `(uint8_t)/(uint16_t)/(float)` 强制转换后返回 true。
-> 下表「范围」是 **UI 侧建议范围与步进**（W2 必须在编辑时 clamp，避免写入非法/危险值）。
+> **范围列说明**：固件 `protocol.cpp` 的 `setConfigValue` 不做范围校验，只做 `(uint8_t)/(uint16_t)/(float)` 强制转换后返回 true；mock_winder 按 `CONFIG_RANGES` 校验。
+> 下表「范围」是 **UI 页面范围与步进**（W4c 已按 `page_settings.h`/`page_params.h` 对齐 `config.h` 合法范围，编辑时 clamp，避免写入非法/危险值）。
+> `motorMinSpeed/motorDefaultSpeed/motorMaxSpeed` 在 UI 有三者交叉校验（min ≤ default ≤ max，编辑时动态夹紧）；`pinStepperEnable` 保留 0–255（**255 = 不接 EN**，是固件约定）。
 > 改引脚/驱动方式后需重启设备才可靠；UI 保存后提示「重启后生效」。
 
 ## 1. 全部 56 个配置键
 
 「高级」= 在 ⑤ 设置页对应分组内默认折叠（展开「高级」才显示）；「否」= 默认直接显示。
-③ 参数编辑页只放常用 13 项；⑤ 设置页可按组查看/修改全部 56 项。
+③ 参数编辑页变体感知：舵机/步进电动 **14 项**，手动 **11 项**（隐藏电机速度 3 项）；⑤ 设置页可按组查看/修改全部 56 项（舵机变体可见 50 项、步进变体可见 48 项，另一变体组隐藏）。
 
-| key | 中文名 | 类型 | 单位 | 范围（UI 建议，步进） | 默认值 | 所属分组 | 在 UI 哪一页 | 高级折叠 |
+| key | 中文名 | 类型 | 单位 | 范围（UI 页面，步进） | 默认值 | 所属分组 | 在 UI 哪一页 | 高级折叠 |
 |---|---|---|---|---|---|---|---|---|
 | `driveMode` | 驱动方式 | uint8 | — | 0=电动，1=手动（手摇） | 0 | 电机 | ⑤ 设置·电机 | 否 |
 | `motorDriver` | 电机驱动电路 | uint8 | — | 0=MOS PWM，1=L298N 开关 | 0 | 电机 | ⑤ 设置·电机 | 否 |
 | `motorMinSpeed` | 最低转速 | uint16 | % | 0–100，步 1 | 20 | 电机 | ③ 参数编辑 + ⑤ 设置·电机 | 否 |
 | `motorDefaultSpeed` | 默认转速 | uint16 | % | 0–100，步 1 | 100 | 电机 | ③ 参数编辑 + ⑤ 设置·电机 | 否 |
 | `motorMaxSpeed` | 最高转速 | uint16 | % | 0–100，步 1 | 100 | 电机 | ③ 参数编辑 + ⑤ 设置·电机 | 否 |
-| `motorSoftStartMs` | 软启动时间 | uint16 | ms | 0–5000，步 50 | 1000 | 电机 | ⑤ 设置·电机 | 是 |
+| `motorSoftStartMs` | 软启动时间 | uint16 | ms | 0–60000，步 50 | 1000 | 电机 | ⑤ 设置·电机 | 是 |
 | `servoStopPulse` | 停止中位 PWM | uint16 | us | 500–2500，步 10 | 1500 | 舵机 | ⑤ 设置·舵机 | 是 |
 | `servoLeftPulse` | 左行满速 PWM | uint16 | us | 500–2500，步 10 | 500 | 舵机 | ⑤ 设置·舵机 | 是 |
 | `servoRightPulse` | 右行满速 PWM | uint16 | us | 500–2500，步 10 | 2500 | 舵机 | ⑤ 设置·舵机 | 是 |
 | `servoHomePulse` | 寻原点 PWM | uint16 | us | 500–2500，步 10 | 500 | 舵机 | ⑤ 设置·舵机 | 是 |
 | `servoPulseMin` | 满速左行极限 | uint16 | us | 500–2500，步 10 | 500 | 舵机 | ⑤ 设置·舵机 | 是 |
 | `servoPulseMax` | 满速右行极限 | uint16 | us | 500–2500，步 10 | 2500 | 舵机 | ⑤ 设置·舵机 | 是 |
-| `servoTraverseSpeedRight` | 舵机右行线速度 | float | mm/s | 0–200，步 0.1 | 0.0（步进变体 40.0） | 舵机 | ⑤ 设置·舵机（标定自动写入） | 否 |
-| `servoTraverseSpeedLeft` | 舵机左行线速度 | float | mm/s | 0–200，步 0.1 | 0.0（步进变体 40.0） | 舵机 | ⑤ 设置·舵机（标定自动写入） | 否 |
-| `traverseDrive` | 排线执行器 | uint8 | — | 0=舵机 PWM，1=步进 STEP/DIR | 0（stepper-t8 变体 1） | 步进 | ⑤ 设置·步进 | 否 |
-| `traverseGearRatio` | 排线传动比（丝杆/电机） | float | — | 0.1–20，步 0.01 | 3.0（步进变体 1.0） | 步进 | ⑤ 设置·步进 | 否 |
+| `servoTraverseSpeedRight` | 舵机右行线速度 | float | mm/s | 0–500，步 0.1 | 0.0（步进变体 40.0） | 舵机 | ③ 参数编辑 + ⑤ 设置·舵机（标定自动写入） | 否 |
+| `servoTraverseSpeedLeft` | 舵机左行线速度 | float | mm/s | 0–500，步 0.1 | 0.0（步进变体 40.0） | 舵机 | ③ 参数编辑 + ⑤ 设置·舵机（标定自动写入） | 否 |
+| `traverseDrive` | 排线执行器 | uint8 | — | 0=舵机 PWM，1=步进 STEP/DIR | 0（stepper-t8 变体 1） | 排线执行器 | ⑤ 设置·排线执行器 | 否 |
+| `traverseGearRatio` | 排线传动比（丝杆/电机） | float | — | 0.01–100，步 0.01 | 3.0（步进变体 1.0） | 排线执行器 | ⑤ 设置·排线执行器 | 否 |
 | `stepperInvertDir` | 步进方向反转 | bool(0/1) | — | 0/1 | 0 | 步进 | ⑤ 设置·步进 | 是 |
 | `stepperEnableActiveLow` | 步进 EN 低电平使能 | bool(0/1) | — | 0/1 | 1 | 步进 | ⑤ 设置·步进 | 是 |
-| `stepperFullStepsPerRev` | 步进整步/圈 | uint16 | 步/圈 | 1–1000，步 1 | 200 | 步进 | ⑤ 设置·步进 | 是 |
+| `stepperFullStepsPerRev` | 步进整步/圈 | uint16 | 步/圈 | 1–2048，步 1 | 200 | 步进 | ⑤ 设置·步进 | 是 |
 | `stepperMicrosteps` | 步进细分 | uint16 | — | 1–256，步 1 | 16 | 步进 | ⑤ 设置·步进 | 是 |
-| `stepperMaxSpeedMmS` | 步进满速 | float | mm/s | 1–200，步 0.1 | 40.0 | 步进 | ⑤ 设置·步进 | 是 |
-| `stepperAccelMmS2` | 步进加减速 | float | mm/s² | 10–20000，步 10 | 2000.0 | 步进 | ⑤ 设置·步进 | 是 |
+| `stepperMaxSpeedMmS` | 步进满速 | float | mm/s | 0.1–500，步 0.1 | 40.0 | 步进 | ③ 参数编辑 + ⑤ 设置·步进 | 否 |
+| `stepperAccelMmS2` | 步进加减速 | float | mm/s² | 1–100000，步 10 | 2000.0 | 步进 | ③ 参数编辑 + ⑤ 设置·步进 | 否 |
 | `traverseEncoder` | 位置反馈方式 | uint8 | — | 0=开环，1=AS5600 闭环 | 1 | 编码器 | ⑤ 设置·编码器 | 否 |
 | `pinEncSda` | 编码器 SDA 引脚 | uint8 | GPIO | 0–39，步 1 | 21 | 编码器 | ⑤ 设置·编码器 | 是 |
 | `pinEncScl` | 编码器 SCL 引脚 | uint8 | GPIO | 0–39，步 1 | 22 | 编码器 | ⑤ 设置·编码器 | 是 |
-| `encGearRatio` | 编码器齿比（丝杆/编码器） | float | — | 0.1–10，步 0.01 | 1.0 | 编码器 | ⑤ 设置·编码器 | 是 |
-| `encMmPerRev` | 每编码器圈位移 | float | mm/圈 | 0–50，步 0.01；0=自动推算 | 0.0 | 编码器 | ⑤ 设置·编码器 | 是 |
+| `encGearRatio` | 编码器齿比（丝杆/编码器） | float | — | 0.01–100，步 0.01 | 1.0 | 编码器 | ⑤ 设置·编码器 | 是 |
+| `encMmPerRev` | 每编码器圈位移 | float | mm/圈 | 0–100，步 0.01；0=自动推算 | 0.0 | 编码器 | ⑤ 设置·编码器 | 是 |
 | `pinMotorPwm` | 收线电机 PWM 引脚 | uint8 | GPIO | 0–39，步 1 | 4 | 引脚 | ⑤ 设置·引脚 | 是 |
 | `pinServoPwm` | 排线舵机 PWM 引脚 | uint8 | GPIO | 0–39，步 1 | 5 | 引脚 | ⑤ 设置·引脚 | 是 |
 | `pinEndstop` | 左限位 Endstop 引脚 | uint8 | GPIO | 0–39，步 1 | 14 | 引脚 | ⑤ 设置·引脚 | 是 |
@@ -91,27 +94,27 @@ PY
 | `pinHallSpool` | 料盘霍尔 B 引脚 | uint8 | GPIO | 0–39，步 1 | 27 | 引脚 | ⑤ 设置·引脚 | 是 |
 | `pinStepperStep` | 步进 STEP 引脚 | uint8 | GPIO | 0–39，步 1 | 26 | 引脚 | ⑤ 设置·引脚 | 是 |
 | `pinStepperDir` | 步进 DIR 引脚 | uint8 | GPIO | 0–39，步 1 | 25 | 引脚 | ⑤ 设置·引脚 | 是 |
-| `pinStepperEnable` | 步进 EN 引脚 | uint8 | GPIO | 0–39 或 255（不接），步 1 | 33 | 引脚 | ⑤ 设置·引脚 | 是 |
-| `hallSpoolMagnets` | 料盘单圈磁铁数 | uint8 | 个 | 1–32，步 1 | 8 | 其它 | ⑤ 设置·其它（传感器） | 是 |
-| `hallDebounceUs` | 霍尔去抖时间 | uint32 | us | 0–1000000，步 1000 | 25000 | 其它 | ⑤ 设置·其它（传感器） | 是 |
-| `endstopDebounceUs` | 限位去抖时间 | uint32 | us | 0–1000000，步 1000 | 20000 | 其它 | ⑤ 设置·其它（传感器） | 是 |
-| `spoolOuterDiameter` | 料盘外径 | float | mm | 50–400，步 0.1 | 200.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
-| `spoolWidth` | 料盘绕线区宽度 | float | mm | 10–200，步 0.1 | 60.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
-| `spoolCoreDiaWithCard` | 有纸筒芯轴直径 | float | mm | 10–300，步 0.1 | 87.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
-| `spoolCoreDiaNoCard` | 无纸筒芯轴直径 | float | mm | 10–300，步 0.1 | 81.5 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
+| `pinStepperEnable` | 步进 EN 引脚 | uint8 | GPIO | 0–255，步 1（255=不接 EN） | 33 | 引脚 | ⑤ 设置·引脚 | 是 |
+| `hallSpoolMagnets` | 料盘单圈磁铁数 | uint8 | 个 | 1–64，步 1 | 8 | 其它 | ⑤ 设置·其它（传感器） | 是 |
+| `hallDebounceUs` | 霍尔去抖时间 | uint32 | us | 0–10000000，步 1000 | 25000 | 其它 | ⑤ 设置·其它（传感器） | 是 |
+| `endstopDebounceUs` | 限位去抖时间 | uint32 | us | 0–10000000，步 1000 | 20000 | 其它 | ⑤ 设置·其它（传感器） | 是 |
+| `spoolOuterDiameter` | 料盘外径 | float | mm | 10–500，步 0.1 | 200.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
+| `spoolWidth` | 料盘绕线区宽度 | float | mm | 1–500，步 0.1 | 60.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
+| `spoolCoreDiaWithCard` | 有纸筒芯轴直径 | float | mm | 1–400，步 0.1 | 87.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
+| `spoolCoreDiaNoCard` | 无纸筒芯轴直径 | float | mm | 1–400，步 0.1 | 81.5 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
 | `spoolHasCardboard` | 有纸筒 | bool(0/1) | — | 0/1 | 1 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
 | `filamentDiameter` | 线径 | float | mm | 0.5–5.0，步 0.01 | 1.75 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（料盘） | 否 |
-| `traverseLeftStart` | 绕线左起始位置 | float | mm | 0–200，步 0.1 | 2.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
-| `traverseRightEnd` | 绕线右终止位置 | float | mm | 0–200，步 0.1 | 62.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
-| `traverseDistPerRev` | 料盘每转排线距离 | float | mm/圈 | 0.1–10，步 0.01 | 1.75 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
-| `leadScrewPitch` | 丝杆导程 | float | mm/圈 | 1–50，步 0.01 | 22.0（步进变体 8.0） | 其它 | ⑤ 设置·其它（运动） | 是 |
-| `travelRangeMm` | 左右限位物理间距 | float | mm | 10–200，步 0.1 | 62.0 | 其它 | ⑤ 设置·其它（运动） | 是 |
-| `calIntervalRounds` | 周期校准间隔 | uint8 | 来回 | 1–99，步 1 | 3 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
+| `traverseLeftStart` | 绕线左起始位置 | float | mm | 0–500，步 0.1 | 2.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
+| `traverseRightEnd` | 绕线右终止位置 | float | mm | 0–500，步 0.1 | 62.0 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
+| `traverseDistPerRev` | 料盘每转排线距离 | float | mm/圈 | 0.1–50，步 0.01 | 1.75 | 其它 | ③ 参数编辑 + ⑤ 设置·其它（运动） | 否 |
+| `leadScrewPitch` | 丝杆导程 | float | mm/圈 | 0.5–100，步 0.01 | 22.0（步进变体 8.0） | 其它 | ⑤ 设置·其它（运动） | 是 |
+| `travelRangeMm` | 左右限位物理间距 | float | mm | 1–500，步 0.1 | 62.0 | 其它 | ⑤ 设置·其它（运动） | 是 |
+| `calIntervalRounds` | 周期校准间隔 | uint8 | 来回 | 0–255，步 1 | 3 | 其它 | ⑤ 设置·其它（运动） | 否 |
 | `autoStopMode` | 任务完成模式 | uint8 | — | 0=手动，1=目标长度，2=目标圈数 | 0 | 其它 | ⑤ 设置·其它（任务完成） | 否 |
 | `targetLengthM` | 目标长度 | float | m | 0–10000，步 0.1；0=不限 | 0.0 | 其它 | ⑤ 设置·其它（任务完成，模式 1 时显示） | 否 |
-| `targetTurns` | 目标圈数 | uint32 | 圈 | 0–100000，步 1；0=不限 | 0 | 其它 | ⑤ 设置·其它（任务完成，模式 2 时显示） | 否 |
+| `targetTurns` | 目标圈数 | uint32 | 圈 | 0–1000000，步 1；0=不限 | 0 | 其它 | ⑤ 设置·其它（任务完成，模式 2 时显示） | 否 |
 | `fullLoadWarnPct` | 满盘提醒阈值 | uint8 | % | 0–100，步 1 | 95 | 其它 | ⑤ 设置·其它（任务完成） | 是 |
-| `statusReportIntervalMs` | 状态上报间隔 | uint16 | ms | 100–10000，步 50 | 500 | 其它 | ⑤ 设置·其它（通信） | 是 |
+| `statusReportIntervalMs` | 状态上报间隔 | uint16 | ms | 10–60000，步 50 | 500 | 其它 | ⑤ 设置·其它（通信） | 是 |
 | `wifiDisconnectStop` | WiFi 断开停机 | bool(0/1) | — | 0/1 | 0 | 其它 | ⑤ 设置·其它（通信） | 是 |
 
 > 变体默认值：`stepper-t8` 变体下 `traverseDrive=1`、`leadScrewPitch=8.0`、`traverseGearRatio=1.0`、
@@ -254,4 +257,4 @@ TCP 连接建立时服务端先推 `{"type":"response","cmd":"connect","ok":true
   也不周期广播**（`comms.cpp` 条件 `WiFi.status() == WL_CONNECTED`）。
 - 兜底：绕线器 AP 热点固定 `ESP-Winder`，AP 地址 **192.168.4.1:8080**，手动 IP 输入即可连接。
 - UI 板作 TCP 客户端：连接后依次发 `get_params`、`list_presets`、`get_status`；每收到一帧 `status` 刷新连接活性；
-  断线（socket 关闭/写失败）后自动重连上次成功 IP（退避 1s→2s→5s），状态栏显示断线图标，重连期间连回主页只读。
+  上电 WiFi 连上且 NVS 有活动 profile 时自动连已保存的 `ip:port`；断线（socket 关闭/写失败）后自动重连（退避 1s→2s→4s→8s→10s，单次 connect 超时 800ms），状态栏显示断线图标，重连期间连回主页只读。
