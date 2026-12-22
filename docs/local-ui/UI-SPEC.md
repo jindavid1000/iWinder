@@ -66,9 +66,9 @@
 | 微型 | **12 px** | **禁止**（零 CJK、零中文标点） | **仅 ASCII 字母/数字/单位/符号**（`%` `mm` `m` `RPM` `us` `V` `1234` `1/2` `192.168.4.1:8080`） | 单位（ASCII）、页码/计数、字节计数、IP/端口、状态栏电量百分比、数值单位 |
 
 - 禁止出现 12px 的中文辅助文字（旧版「12px 辅助」作废）。W2 实现时用脚本扫描每个 label 的字体档：凡含 `U+4E00–U+9FFF`/全角标点/中文引号的字符串不得绑定 12px 字体；验收见 §10。
-- 现有字库资产（WB 已更新，见 `FONTS.md`）：`ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（12/14/16/20px、**1083** 字符子集、4bpp，变量名 `lv_font_cn_12/14/16/20`；本轮把 UI-SPEC 新增中文字补进 charset 并重生成）正好覆盖 4 档，**16/20 不变**。12px 档（`lv_font_cn_12`）虽包含全部字符，但按本规则**只允许绑定到纯 ASCII/数字/单位文本**，**不得用 12px 渲染任何中文**；含 CJK 的文本绑定 `lv_font_cn_14` 及以上。
+- 现有字库资产（WB 已更新，见 `FONTS.md`）：`ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（12/14/16/20px、**1093** 字符子集、4bpp，变量名 `lv_font_cn_12/14/16/20`；本轮把 UI-SPEC 新增中文字补进 charset 并重生成）正好覆盖 4 档，**16/20 不变**。12px 档（`lv_font_cn_12`）虽包含全部字符，但按本规则**只允许绑定到纯 ASCII/数字/单位文本**，**不得用 12px 渲染任何中文**；含 CJK 的文本绑定 `lv_font_cn_14` 及以上。
 - 20px 标题粗体：优先 W6 子集（可另生成，见 `FONTS.md`「可选字重」）；暂缺时可用 `font_cn_20` W3，不阻塞功能。
-- 新文案流程：先改 `ui/firmware/src/ui/strings.h`（由 WB 执行；本文件 §11 是待补清单）→ `python3 ui/firmware/tools/gen_font.py --scan` 更新 `charset.txt`/字库 → `python3 ui/firmware/tools/check_charset.py` 必须 PASS。WB 已通过补充字体把 `⚠ ✓ ✗ ² − › ▶ ◀ ⌀ ⏻` 等符号补进字库（见 `FONTS.md` §6；当前 1083 字，`check_charset.py` PASS），本文 key 值继续使用 ASCII 替代写法只是为了与 APP 文案/旧 strings.h 一致，不表示字库缺字。
+- 新文案流程：先改 `ui/firmware/src/ui/strings.h`（由 WB 执行；本文件 §11 是待补清单）→ `python3 ui/firmware/tools/gen_font.py --scan` 更新 `charset.txt`/字库 → `python3 ui/firmware/tools/check_charset.py` 必须 PASS。WB 已通过补充字体把 `⚠ ✓ ✗ ² − › ▶ ◀ ⌀ ⏻` 等符号补进字库（见 `FONTS.md` §6；当前 1093 字，`check_charset.py` PASS），本文 key 值继续使用 ASCII 替代写法只是为了与 APP 文案/旧 strings.h 一致，不表示字库缺字。
 
 ### 2.3 尺寸与组件
 
@@ -109,10 +109,10 @@
 | 编码器**旋转加速** | 100ms 滑动窗口内累计：1 格 = 基础步进；2–3 格 = 10×；≥4 格 = 100×；停转 >400ms 回到基础步进。数值编辑时高亮位随当前步进左移（如 0.01 → 0.1 → 1）；数值夹紧在 UI 范围，不越界不绕回。列表滚动不加速 |
 | 编码器**按压**（<1s） | 进入 / 确认 / 执行当前选中项。数值编辑=提交；枚举/布尔=切换并提交；确认框=执行当前选项 |
 | **K1 短按** | 返回上一页；编辑态=取消本次编辑并恢复旧值；对话框/文本输入=取消退出；主页=无操作；**休眠中=唤醒**（见 §5.2） |
-| **K1 长按约 0.8s** | **急停**（驱动阈值 800ms，旧写 ≥1s 统一为 0.8s）：任何页面/编辑态/对话框/休眠/运行中均优先；休眠时按下即唤醒，达到阈值仍执行急停。已连接立即发 `{"cmd":"stop"}`（`protocol.cpp` 的 `cmdStop` → `g_winder.stopTask()`，与 APP 停止按钮同一命令；不归零、不清错误、不改配置）。丢弃未提交编辑、关弹窗、回主页，Toast `common::kEmergencyStopped`；未连接 Toast `common::kEmergencyNotConnected` |
+| **K1 长按约 0.8s** | **急停**（驱动阈值 800ms，旧写 ≥1s 统一为 0.8s）：任何页面/编辑态/对话框/休眠/运行中均优先；休眠时驱动在松开/满 800ms 出事件：短按松开唤醒并消费，按住到 0.8s 唤醒并急停。已连接立即发 `{"cmd":"stop"}`（`protocol.cpp` 的 `cmdStop` → `g_winder.stopTask()`，与 APP 停止按钮同一命令；不归零、不清错误、不改配置）。丢弃未提交编辑、关弹窗、回主页，Toast `common::kEmergencyStopped`；未连接 Toast `common::kEmergencyNotConnected` |
 | **K1 长按 3s 进 WiFi 向导** | **已取消（不做）**：K1 长按只触发急停，避免急停时误入向导/二次误触；WiFi 向导入口为首次上电自动进入、菜单第 7 项「WiFi 设置」、连接页/设置流程（运行中置灰 Toast `common::kStopFirst`） |
 | 10 秒无操作 | **可选**：`UI_IDLE_RETURN_MS=10000`（默认开启）。任意页 10s 无编码器/K1 事件 → 丢弃未提交编辑/弹窗、回主页；正在运行的标定/运行不受影响；休眠计时独立（§5.2）。可用编译开关关闭 |
-| 屏幕休眠中 | 第一次旋转/按压/K1 短按只唤醒（事件被消费，不移动光标/不触发操作）；K1 长按仍执行急停并唤醒；详见 §5.2 |
+| 屏幕休眠中 | 第一次旋转/按压/K1 短按松开只唤醒（事件被消费，不移动光标/不触发操作）；K1 按住到 0.8s 唤醒并执行急停；详见 §5.2 |
 
 ### 3.2 状态栏 / 主页去重去噪规范（硬性）
 
@@ -543,7 +543,7 @@
 ### ⑦ 关于（视觉稿 `07-about.png`、`07b-about-update.png`、`07c-about-checking.png`）
 
 **布局区域**
-- 标题栏：`about::kTitle`（20px）；右侧 14px `about::kUiVersionFmt`（`UI v%s`，如 `UI v0.1.0`）。
+- 标题栏：`about::kTitle`（20px）；右侧 14px `about::kUiVersionFmt`（`UI v%s`，如 `UI v0.2.0`）。
 - 内容区 y=52..295：
   - 区块标签 14px `about::kDeviceSection`（y≈60）。
   - 4 行 × 32px（y=68..196）：
@@ -553,7 +553,7 @@
     4. `about::kDeviceId` — `device_id`（12/14px ASCII 等宽；长 ID 截断，按压可切换完整显示）
   - 区块标签 14px `about::kUiSection`（y≈206）。
   - 2 行 × 32px（y=212..276）：
-    5. `about::kUiVersion` — `v0.1.0`（16px 主色；本地 `UI_VERSION` 常量）
+    5. `about::kUiVersion` — `v0.2.0`（16px 主色；本地 `UI_VERSION` 常量）
     6. `settings::kCheckUpdate` — 右 `>`；按压发 `ota_check`（见下）；检查中行右 14px `settings::kCheckNow`? 实际用 `settings::kOtaChecking` 在提示条/横幅 |
   - 页脚 14px（y≈286）：`settings::kValidUntilFmt`（`%s`=`expiry`，空则 `settings::kLongTerm` 或 `--`）；未授权时用 `license::kUnlicensedHint`（可换行/滚动）；已授权可附加 `home::kHoursRpmUptimeFmt`（`%d`=`uptime/60`，空间不足时滚动）。
 - 底部提示条：左 `hint::kK1Back`，右 `hint::kRotateScrollPressRefresh`（`hint::kRotateScrollPressRefresh`，`旋 滚动 · 按 刷新`）。
@@ -658,7 +658,7 @@
   - **有 BL 脚（GPIO22 接了屏 BL，经 R_BL 0Ω 默认必焊）**：`DIM` 设 PWM duty 20%（`UiApp::setDimCallback` → `St7789::setBacklightPercent(20)`）；`SLEEP` 设 PWM duty 0（`backlight(false)`，背光关）+ 全窗黑帧覆盖；内容保持不重绘。
   - **无 BL 脚（7 pin 模块没有 BL 脚）**：`SLEEP` 时用全窗黑色覆盖层（`sleep_overlay_`，240×320 不透明黑）盖住内容，不调背光；`DIM` 无背光可调时等同于继续显示；到 `UI_BL_OFF_MS` 直接黑屏。
 - **唤醒**：`DIM`/`SLEEP` 下任意输入：恢复背光 100%（`SLEEP` 时 `lv_timer_resume()` + 恢复刷新；黑屏帧方案唤醒后标记全屏脏区重绘当前页），**第一次输入被消费**（不移动光标、不触发当前控件）；随后正常处理下一次输入。
-  - 例外：K1 长按：按下即唤醒；若在 0.8s 前松开只唤醒，不触发返回；按住到 0.8s 仍执行急停 `stop`（并 Toast `common::kEmergencyStopped`）。
+  - 例外：K1 事件由驱动在「松开（<0.8s → EV_SHORT）」或「按住满 0.8s（→ EV_LONG）」时上报（非按下瞬间）：松开只唤醒并消费事件（不触发返回）；按住到 0.8s 唤醒并执行急停 `stop`（Toast `common::kEmergencyStopped`）。
 - **运行/标定中也可休眠**（省电）；若休眠期间收到 `state=error` 或 `type:error`：自动唤醒到 100% 亮度并显示主页错误态（不丢错误）。`servo_calib` 完成不自动唤醒（下次输入看到结果）。
 - 视觉稿说明：`14-screen-dim.png` 为主页内容按 ~28% 亮度叠加（屏幕实际只是背光 20%，内容不变）；`15-screen-off.png` 为黑屏帧（图中灰字是给评审看的标注，非设备 UI 文案，不需要 strings.h key）。实现不得在真实休眠界面绘制该标注。
 - 底部提示条/状态栏在休眠中不显示文字；唤醒后保持当前页（除非 10s 无操作规则已触发回主页）。
@@ -763,17 +763,17 @@
 
 ### 9.2 资源与实现约束（ESP32 DevKit V1 无 PSRAM + LVGL 9）
 
-1. **内存**：ESP32 DevKit V1 无 PSRAM，总 SRAM ~520KB，WiFi/TCP/Arduino 栈占大头；LVGL 堆 `LV_MEM_SIZE` 控制在 32–48KB；禁止建设大对象/整屏画布/缓存全部 status 历史。
+1. **内存**：ESP32 DevKit V1 无 PSRAM，总 SRAM ~520KB，WiFi/TCP/Arduino 栈占大头；~~LVGL 堆 `LV_MEM_SIZE` 控制在 32–48KB~~（W4c 实现：ESP 分支改为 `LV_STDLIB_CLIB` 走 ESP32 堆 + 页面懒创建/离开删除，无 32KB 静态池；`sim_heap` 48KB 固定池仅作回归代理）；禁止建设大对象/整屏画布/缓存全部 status 历史。
 2. **显示缓冲**：240×320 RGB565 整屏 = 153,600 字节，**禁止整屏双缓冲**（两份 307KB 不够）。LVGL 9 部分缓冲：
    - `LV_COLOR_DEPTH = 16`（RGB565），ST7789 16bit 像素格式；
    - 单/双缓冲只取 **1/10–1/20 屏**：240×16（7,680B）或 240×24（11,520B）/份，双份 ≤23KB；推荐 240×16 ×2；
    - `LV_DISP_DEF_REFR_PERIOD = 30ms`；`LV_INDEV_DEF_READ_PERIOD = 20ms`；
    - flush 走 SPI DMA，SPI 先 40MHz 起测，稳定后可 80MHz；flush 内不做格式化/JSON 解析/网络读取。
 3. **不做大面积动画**：页面切换直接切 screen（不滑动/不淡入淡出）；禁止全屏透明/模糊/阴影/渐变/大圆角遮罩；唯一允许：12–16px 小 spinner（≤10fps，连接/标定中）与进度条数值更新（status 500ms 一次直接 set_value，不加 lv_anim）；列表滚动无惯性动画，编码器一格一行；黑色休眠帧用条带部分缓冲逐条刷，不分配整屏。
-4. **字体子集**：现有 `ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（4 档、1083 字符、4bpp，WB 已生成）全部保留；**CJK 最小 14px**（§2.2），`lv_font_cn_12` 只绑定纯 ASCII/数字/单位 label。禁止完整 GB2312/全量 CJK（一档 1.5–2MB，4MB flash + OTA 双分区不现实）。W2 收工用 `python3 ui/firmware/tools/check_charset.py` 对照零缺字，并用脚本扫描无 12px 中文；新增 key 通过 `gen_font.py --scan` 重生成。
+4. **字体子集**：现有 `ui/firmware/src/ui/fonts/font_cn_{12,14,16,20}.c`（4 档、1093 字符、4bpp，WB 已生成）全部保留；**CJK 最小 14px**（§2.2），`lv_font_cn_12` 只绑定纯 ASCII/数字/单位 label。禁止完整 GB2312/全量 CJK（一档 1.5–2MB，4MB flash + OTA 双分区不现实）。W2 收工用 `python3 ui/firmware/tools/check_charset.py` 对照零缺字，并用脚本扫描无 12px 中文；新增 key 通过 `gen_font.py --scan` 重生成。
 5. **刷新范围**：status 帧只更新变化的 label（数值/状态胶囊/进度条/横幅显隐），`lv_obj_invalidate` 局部刷新；不每帧重建页面/不全屏 `lv_refr_now`；列表内容变化才重建列表项；选中行移动只 invalidate 旧行+新行。
 6. **启动**：上电 500ms 内点亮并显示状态栏/启动画面，**2 秒内可操作**；字体/图标在 flash（不展开到 RAM）；WiFi/连接在 UI 初始化后异步启动，不阻塞 `lv_timer_handler`。
-7. **循环与网络**：`loop()` 每轮 `lv_timer_handler()` + 非阻塞 TCP/UDP 处理，禁止 >10ms 忙等；TCP connect 5s 超时用异步状态机推进（不 watchdog 卡死）；每行 JSON ≤1024 字节（与固件 TCP 缓冲一致），解析用静态 JsonDocument（容量按最大 status/params 估算 ~4KB，避免反复堆分配）；`WiFi.scanNetworks` 在向导步骤 1 异步/分步执行（每轮只处理一个结果或 `scanNetworksAsync`），不阻塞输入。
+7. **循环与网络**：`loop()` 每轮 `lv_timer_handler()` + 非阻塞 TCP/UDP 处理，禁止 >10ms 忙等；TCP connect 实际为 800ms 同步 connect（W4c 决策：取消旧规格「TCP 异步 5s 状态机」；退避重连 1→2→4→8→10s 由 Client 状态机推进）；每行 JSON ≤1024 字节（与固件 TCP 缓冲一致），解析用静态 JsonDocument（容量按最大 status/params 估算 ~4KB，避免反复堆分配）；`WiFi.scanNetworks` 在向导步骤 1 异步/分步执行（每轮只处理一个结果或 `scanNetworksAsync`），不阻塞输入。
 8. **Flash/分区**：默认 4MB 分区下（Arduino+WiFi/TCP+LVGL 9+三档字体+ST7789 驱动）保留 ≥20% 余量；不嵌入位图/截图（截图只在 docs 与模拟器输出）。
 9. **模拟器一致性**：`[env:sim]` SDL 模拟器运行同一套页面逻辑/对象/刷新路径，用于 §9.1 打点与截图；不得用 `#ifdef SIM` 绕开渲染/性能逻辑（只可替换输入源与计时源）；截图/实测记录写入 PROGRESS。
 
@@ -781,20 +781,20 @@
 
 ### 10.1 页面/功能/约束
 
-- [ ] ① 连接页：已保存绕线器多 profile 列表/切换、发现、手动 IP、连接中、失败/重试/重新发现、断开确认；空状态/离线/重连（§4①）。
-- [ ] ② 主页：状态栏仅图标+设备名+有电池才电量；无 `wifi · 42s`/`servo · wifi` 重复；`calib_countdown` 仅标定态；排线范围用 `home::kTraverseRangeFmt`；3 状态行+指标卡+排线块+4 芯片；运行/暂停/继续/停止/回零/清除错误；数值编辑（02b）；启动前警告（02c）；未授权横幅（12）。
-- [ ] ③ 参数编辑：14 项变体感知（舵机/步进）、手动隐藏速度（11 项）、联动左起始、布尔/数值编辑、页脚宽度校验、空/错/超时/断线/锁定。
-- [ ] ④ 预设：摘要卡、3 行列表、保存/重命名/删除操作、加载/覆盖/删除确认、命名 ASCII 网格（31 字节计数）、空/满/失败/断线。
-- [ ] ⑤ 设置：根页 7 组 + 变体感知（servo 50/56、stepper 48/56）、分组页、高级折叠/展开、56 个 key 全部可达、枚举/布尔/数值保存、恢复出厂；两套变体 + 两套分组视觉稿。
-- [ ] ⑥ 校准：按 §7 逐步流程（S0–S10）实现；只发 `calibrate_servo`；`servo_calib_result` 回写；`encMmPerRev` 同步；无独立编码器标定命令；`calib_countdown` 仅标定态；步进变体不适用提示。
-- [ ] ⑦ 关于：固件/硬件/授权/设备 ID/UI 版本/检查更新；离线/未授权/长 ID/检查中/有新固件（只读，不发 `ota_start`）。
-- [ ] ⑧ WiFi 向导：首次上电自动进入；扫描 AP → 密码字符网格（含大小写/符号/空格与下划线区分显示）→ 连接（15s 超时）→ 成功/失败 → 绕线器 profiles 保存/切换；入口为首次上电/菜单第 7 项（K1 长按 3s 入口已取消）；多 WiFi/多绕线器（最多 8 profile）；首次保存 profile 必须用发现的真实 IP 或手动 IP（不写死 192.168.4.1）。
-- [ ] ⑨ 休眠/背光：默认 60s 熄屏（30s 调暗，菜单 30s/1m/3m/off）；有 BL 脚 LEDC PWM 降到 20% / 0%；无 BL 脚黑屏覆盖层；首次旋转/按压/K1 短按唤醒且事件被消费，K1 长按唤醒并急停；error 自动唤醒；运行中可休眠；休眠时状态机超时仍推进。
-- [ ] 全局：状态栏/底部两槽提示条；选中反色；数值编辑高亮位（step=50 高亮十位）；旋转加速；10s 回主页（固定开启）；K1 长按约 0.8s 急停发 `stop`（无 3s 进向导入口）；运行中菜单锁定/页面锁定（§3.3C/5.5）；菜单收到周期 status 时焦点不丢失。
-- [ ] 文案单一来源：`ui/firmware/src/ui/` 无自由中文/中文格式串；所有可见文字只引用 `ui/str/strings.h` key（已有 ∪ §11 NEW 全覆盖，脚本核对）；`strings.h` 补入 §11 全部 key 并 `gen_font.py --scan` 零缺字。
-- [ ] 字号：CJK 全部 ≥14px（20/16/14）；12px 仅 ASCII/数字/单位；静态门禁 `ui/firmware/tools/check_fonts.py` 与运行时 `sim --font-test` 均零违规；`Theme::fontSmallCn()` = `lv_font_cn_14`，含 CJK 的 label 禁用 12px。
-- [ ] 性能：§9.1 三项指标在 sim 实测达标（status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms），数值/环境/commit 写入 PROGRESS；部分缓冲 ≤1/10 屏、无整屏双缓冲、无大面积动画、字体子集无缺字；ESP32 LVGL 走 CLIB 堆不占 32KB 静态池，页面懒创建，固定池 `sim_heap` 回归通过。
-- [ ] 安全：K1 长按急停与 APP 停止同命令 `stop`；未授权不发送 start/resume；舵机未标定/未回零启动弹确认且允许确认后启动；运行中禁止进入设置/校准/参数/预设/WiFi（Toast `common::kStopFirst`）；编辑页遇运行锁定（`common::kLockedRunning`）。
+- [x] ① 连接页：UDP 发现、手动 IP、连接中、失败/重试/重新发现、空状态/离线/重连均实现；已保存绕线器多 profile 的保存/切换/删除在 WiFi 向导第 5 步（连接页不重复放 profile 列表）；**「断开确认」旧规格已取消**——已连接时按压「断开连接」直接 `client_.stop()`，无确认框（§4①）。
+- [x] ② 主页：状态栏仅图标+设备名+有电池才电量；无 `wifi · 42s`/`servo · wifi` 重复；`calib_countdown` 仅标定态；排线范围用 `home::kTraverseRangeFmt`；3 状态行+指标卡+排线块+4 芯片；运行/暂停/继续/停止/回零/清除错误；数值编辑（02b）；启动前警告（02c）；未授权横幅（12）。（W4c：卡片标签改 14px 中文）
+- [x] ③ 参数编辑：14 项变体感知（舵机/步进）、手动隐藏速度（11 项）、联动左起始、布尔/数值编辑、页脚宽度校验、空/错/超时/断线/锁定。
+- [x] ④ 预设：摘要卡、3 行列表、保存/重命名/删除操作、加载/覆盖/删除确认、命名 ASCII 网格（31 字节计数，2 页）、空/满/失败/断线（满 10 组不能直接改名，需先删一组）。
+- [x] ⑤ 设置：根页 7 组 + 变体感知（servo 50/56、stepper 48/56）、分组页、高级折叠/展开、56 个 key 全部可达、枚举/布尔/数值保存、恢复出厂；两套变体 + 两套分组视觉稿。
+- [x] ⑥ 校准：实际实现只发 `calibrate_servo`、监听 `servo_calib_result` 回写速度并 `get_params` 兜底；无独立编码器标定命令（与 APP 一致）；`calib_countdown` 仅标定态；步进变体不适用提示。（旧 §7 S0–S10 的独立编码器/速度标定步骤按 APP 实际简化，取消未实现步骤）
+- [x] ⑦ 关于：固件/硬件/授权/设备 ID/UI 版本（0.2.0）/检查更新；离线/未授权/长 ID/检查中/有新固件（只读，不发 `ota_start`）；W4f 起离开再进保留 OTA 状态/结果（A-1）。
+- [x] ⑧ WiFi 向导：首次上电自动进入；扫描 AP → 密码字符网格（**95 字符**、4 页 24×3+23，含大小写/符号/空格与下划线区分显示）→ 连接（15s 超时）→ 成功/失败 → 绕线器 profiles 保存/切换；入口为首次上电/菜单第 7 项（**K1 长按 3s 入口已取消**，K1 长按只急停）；多 WiFi/多绕线器（最多 8 profile）；首次保存 profile 必须用发现的真实 IP 或手动 IP（不写死 192.168.4.1）。
+- [x] ⑨ 休眠/背光：默认 60s 熄屏（30s 调暗，菜单 30s/1m/3m/off）；有 BL 脚 LEDC PWM ch6 100%→20%→0%（**旧规格「1min 调暗/5min 关背光」已改为实现值**）；无 BL 脚黑屏覆盖层；任意旋转/按压/K1 短按松开唤醒且事件被消费；K1 按住到 0.8s 唤醒并急停；error 自动唤醒；运行中可休眠；休眠时状态机超时仍推进。
+- [x] 全局：状态栏/底部两槽提示条；选中反色；数值编辑高亮位（step=50 高亮十位）；旋转加速；10s 回主页（固定开启，无可开关旧规格）；**K1 长按约 0.8s 急停**发 `stop`（无 3s 进向导入口）；运行中菜单锁定/页面锁定（§3.3C/5.5）；菜单收到周期 status 时焦点不丢失。
+- [ ] 文案单一来源：`strings.h` 623 条已覆盖全部页面主文案（§11 191 条已并入）；少量页面内中文格式串（如 `page_settings` 的「步/圈、mm/圈」、`page_about` 的「 · 」）仍为页面字面量，但均已在 charset 内（W4e §6 遗留，非功能阻塞）。
+- [x] 字号：CJK 全部 ≥14px（20/16/14）；12px 仅 ASCII/数字/单位；静态门禁 `ui/firmware/tools/check_fonts.py` 与运行时 `sim --font-test` 均零违规；`Theme::fontSmallCn()` = `lv_font_cn_14`，含 CJK 的 label 禁用 12px。
+- [x] 性能：§9.1 三项指标在 sim 实测达标（status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms），数值/环境/commit 写入 PROGRESS；部分缓冲 ≤1/10 屏、无整屏双缓冲、无大面积动画、字体子集无缺字；ESP32 LVGL 走 CLIB 堆不占 32KB 静态池，页面懒创建，固定池 `sim_heap` 回归通过；**SPI flush 为阻塞（未用 DMA，旧规格留待后续/真机优化）**。
+- [x] 安全：K1 长按急停与 APP 停止同命令 `stop`；未授权不发送 start/resume；舵机未标定/未回零启动弹确认且允许确认后启动；运行中禁止进入设置/校准/参数/预设/WiFi（Toast `common::kStopFirst`）；编辑页遇运行锁定（`common::kLockedRunning`）。
 
 ### 10.2 视觉稿 ↔ W2 截图对比清单（33 张，全部必须产出对应模拟器截图）
 
@@ -841,7 +841,7 @@
 ## 11. 附录 A：需新增文案清单（strings.h 当前没有，WB 补入）
 
 > 约定同 `ui/firmware/src/ui/strings.h`：`constexpr const char *<key> = "<值>";`，放在对应 namespace（`common`/`hint`/`nav`/`edit`/`conn`/`wifi`/`home`/`param`/`preset`/`settings`/`license`/`calib`/`about`）。`hint`/`nav`/`edit`/`wifi`/`license` 为新增 namespace。值中 `%s/%d/%.1f/%d%%` 是 printf 格式；本文所有中文均 ≥14px 使用，12px 只用于纯 ASCII key 值。
-> 对照最新 `origin/feature/local-ui` 的 `strings.h`（427 条 = `ui::str` 311 条（`conn 50 / home 49 / param 98 / preset 23 / settings 40 / calib 11 / about 10 / common 30`）+ W1 新增 `ui::str::w1` 116 条）核对：下表的 191 条确实都不在其中；12px/1083 字库已就绪（本轮把 UI-SPEC 新增字补进 charset/字库），但**尚未把这 191 条并入 `ui::str` 既有命名空间**（并入前 W2 不可写死中文，见 §2.4）。
+> 回写状态（W4f）：§11 附录 A 的 **191 条 NEW 已全部并入 `strings.h`**（总 623 条 = `ui::str` 507 + W1 `w1` 116），356 个 key 引用 100% 覆盖、NEW unused=0；charset 已重生成到 **1093** 字（12/14/16/20 4 档 4bpp，CJK 最小 14px），字库已就绪。
 
 | string key | 建议值（UTF-8 / 格式串） | 参数 | 用在 |
 |---|---|---|---|
@@ -1061,4 +1061,4 @@ print('new unused :', sorted(new - refs))
 PY
 ```
 
-核对结果（本版，rebase 到 `origin/feature/local-ui` 最新 `strings.h` 后复跑）：existing=427（`ui::str` 311 + W1 `w1` 116），new=191，refs=356（去重 key 引用），ref missing=[]，new unused=[]，existing∩new=[]。即本文出现的 356 个 key 中 **165 个已有 + 191 个待新增 = 100% 覆盖**；charset 1083 字 + 4 档字库重生成后 `check_charset.py` PASS；待新增 191 条须由 WB 并入 `strings.h` 并重生成 charset（脚本复跑见上；若那时 strings.h 已更新，new 的条目会自动进入 existing，脚本应输出 ref missing=[] 且 new unused 只含尚未实际存在的项）。
+核对结果（W4f 回写）：§11 附录 A 的 191 条 NEW 已全部并入 `strings.h`（总 623 条 = `ui::str` 507 + `w1` 116），356 个 key 引用 100% 覆盖（existing∩new=[]、existing∪new 全命中，NEW unused=0）；charset 已重生成到 **1093** 字 + 4 档字库，`check_charset.py --min-files 15` PASS（15 文件 958 非 ASCII、4 档各 1093 字形）。

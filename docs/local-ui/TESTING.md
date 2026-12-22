@@ -284,7 +284,7 @@ python3 ui/tools/protocol_conformance.py --defaults   # 显式校验 config.h �
 python3 ui/tools/protocol_conformance.py --check --defaults   # 只检查不写文件 + 默认值/范围校验（W4d 复跑 PASS）
 ```
 
-> W4d 复核（2026-12-23）：`protocol_conformance.py --check --defaults` → **PASS**（命令 24、配置 key 56、status 字段 28、config.h 默认值/范围 56/56）。相关字体/缺字门禁：`check_charset.py --min-files 15`（PASS：charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）、`check_fonts.py`（PASS：36 文件 0 失败）、`gen_font.py --scan`（重扫并重生成字库）均有效。
+> W4f 复核（2026-12-23）：`protocol_conformance.py --check --defaults` → **PASS**（命令 24、配置 key 56、status 字段 28、config.h 默认值/范围 56/56）。相关字体/缺字门禁：`check_charset.py --min-files 15`（PASS：charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）、`check_fonts.py`（PASS：36 文件 0 失败）、`gen_font.py --scan`（重扫并重生成字库）均有效。
 
 脚本用正则 + 花括号匹配从 `esp32/src/protocol.cpp` 抽取：
 

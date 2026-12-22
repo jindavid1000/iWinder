@@ -16,8 +16,8 @@
 | 日期 | 决定 | 为什么 |
 |---|---|---|
 | 2026-12-22 | 板型 id 用 `esp32doit-devkit-v1`（不是 `esp32-devkit-v1`）；`board_build.partitions = huge_app.csv` | PlatformIO espressif32@6.7.0 只有 `esp32doit-devkit-v1`（DOIT ESP32 DEVKIT V1）等于 ESP32 DevKit V1 30pin，任务书写 `esp32-devkit-v1` 无法解析；默认 1.31MB app 分区装不下 LVGL+三套中文字库（~1.35MB），4MB flash 用 huge_app(3MB) 后接入四档中文字库（1056 字）时 Flash 46.3% / RAM 27.4% |
-| 2026-12-22 | 依赖 `lvgl/lvgl@^9.2` 实际解析到 **9.6.1**（`LV_COLOR_DEPTH` 改用 `LV_COLOR_FORMAT_DEFAULT RGB565`；`LV_USE_FONT_COMPRESSED 1`；`LV_MEM_SIZE 32KB`；显示缓冲 240×20 RGB565 单缓冲） | 满足 ^9.2；中文子集 4bpp RLE 必须开 FONT_COMPRESSED，否则全豆腐；无 PSRAM 按 UI-SPEC §9 控内存 |
-| 2026-12-22 | 正文 `font_cn_16`、标题 `font_cn_20`；12px 辅助用中文 `font_cn_12` / 纯 ASCII 用 montserrat_12 | rebase 到上游 5108901 后 WB 已提供 font_cn_12 与 1056 字 charset；`theme.h::fontSmallCn()` 指向 `lv_font_cn_12`，`check_charset.py` PASS |
+| 2026-12-22 | 依赖 `lvgl/lvgl@^9.2` 实际解析到 **9.6.1**（`LV_COLOR_DEPTH` 改用 `LV_COLOR_FORMAT_DEFAULT RGB565`；`LV_USE_FONT_COMPRESSED 1`；~~`LV_MEM_SIZE 32KB`~~（**已被 2026-12-23 W4c 推翻**：ESP 分支改用 `LV_STDLIB_CLIB` + 页面懒创建，无静态 LVGL 池，实际见本文件 W4c 表）；显示缓冲 240×20 RGB565 单缓冲） | 满足 ^9.2；中文子集 4bpp RLE 必须开 FONT_COMPRESSED，否则全豆腐；无 PSRAM 按 UI-SPEC §9 控内存 |
+| 2026-12-22 | ~~正文 `font_cn_16`、标题 `font_cn_20`；12px 辅助用中文 `font_cn_12` / 纯 ASCII 用 montserrat_12~~（**已被 2026-12-23 W4c 推翻**：CJK 最小 14px，12px 仅 ASCII 用 montserrat_12，`theme.h::fontSmallCn()` 现指向 `lv_font_cn_14`） | rebase 到上游 5108901 后 WB 已提供 font_cn_12 与 1056 字 charset；当时 `theme.h::fontSmallCn()` 指向 `lv_font_cn_12`，`check_charset.py` PASS（历史口径；W4c 后以 W4c 行为准） |
 | 2026-12-22 | 协议解析/构造纯函数放 `protocol_core.*`（ArduinoJson 7），网络客户端注入 `Transport`（ESP=WiFiClient，sim=POSIX socket 或 mock） | host 单测 17 条全可跑；模拟器既支持 canned 脚本，也能 `--host` 真连 `mock_winder.py`（已验证 paused 场景 6 条 status） |
 | 2026-12-22 | 模拟器截图用 `lv_snapshot_take_to_buf(XRGB8888)` → 写 BMP → `lodepng_encode32()` 内存编码 + 自写文件（不用 `lodepng_encode32_file`） | LVGL 内置 lodepng 的文件 IO 被改成 `lv_fs`，无挂载文件系统时 fopen 失败；BMP 中间产物留 /tmp |
 | 2026-12-22 | 固件命令名以 protocol.cpp 为准：`get_params`/`set_param`/`set_params`；客户端方法仍叫 `buildGetConfig/buildSetConfig(s)` | 代码里没有 `get_config`/`set_config`（PLAN §3 写的是概称）；mock 的别名不可依赖 |
@@ -60,3 +60,13 @@
 | 2026-12-23 | **不开 PR、不 force，W4e 只读复检通过后直接合 main**；W4d 先把 `origin/main`（含 BETA 电池板，ef82931）正常 merge 进 `feature/local-ui` 并推回 | 单人协作分支，PR 流程无额外审阅收益；先合 main 可提前暴露冲突并让 W4e 基于完整基线复核 |
 | 2026-12-23 | **文档以 W4c 实际实现为准同步**：根 README 增「自带 UI 版本（可选）」BETA 一节（不写未验证估算）；`ui/firmware/README.md` 重写；PLAN 改正 C3/7 pin/旧协议/旧页面/板尺寸；CONFIG-KEYS 范围对齐 `page_settings.h`/`page_params.h`；用户手册去掉 2.8mm/K1 3s/旧范围并补「首次保存 profile 需填 IP」；`待补清单`收敛为等实物/打样 3 项 | 交付文档不能与代码矛盾；未上板验证的数字只标「待真机」 |
 | 2026-12-23 | `.gitignore` 补 `ui/firmware/.pio/`、`ui/firmware/.vscode/`、`ui/tools/__pycache__/`、`__pycache__/`、`*.pyc`；分支 diff 排查结果：仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/` 三类，无 `.pio/`/`node_modules`/`*.bak`/临时日志/`__pycache__` | PlatformIO 新工程和 Python 工具会产生构建缓存，防止后续误入库；收尾前确认 diff 无垃圾与大二进制异常 |
+
+## W4f 收尾决策（2026-12-23，按 W4e 终检报告）
+
+| 日期 | 决定 | 为什么 |
+|---|---|---|
+| 2026-12-23 | **charset 走 B（不改字库）**：PLAN/README 用字 `吞首键→忽略首键`、`四档→4 档`、`仓库根→项目根`，并把断线重连说明补全；`check_charset.py --min-files 15` 实跑 PASS（charset 1093、15 文件 958 非 ASCII、四档各 1093 字形），`gen_font.py --scan` 不改 charset/字库内容 | W4e §3 唯一硬阻塞：3 个文档新字不在 charset 导致门禁 FAIL；B 方案不动四档字库与 Flash/RAM 数字 |
+| 2026-12-23 | **PageAbout 懒创建不重置模型**：删除 `create()` 里的 `model_.reset()`，离开再进保留 OTA 结果/状态；`--flow-test` 加「关于→检查更新→离开→再进 OTA 状态仍在」断言 | W4e A-1 回归：W4c 懒创建后每次进入都清掉 OTA 状态 |
+| 2026-12-23 | **sim 交互冒烟退出码修复**：`onLinkChanged` 注册移到 `--auto-connect` 之前，退出判据兼顾 `client.connected()` | W4e A-2：同步 setLink(true) 时回调尚未挂导致 `linked=false` 误返回 3 |
+| 2026-12-23 | **main 的 saved endpoint 跟随 profile 更新**：`UiApp::onSavedEndpointChanged` 在活动 profile 变化时通知 main，由 `wifiWizardActiveProfile()` 重新同步 `g_saved_ip/g_saved_port/g_has_saved_ep`；`onWifiReconfigure` 也同步一次；`lvgl_assert_hook` 声明改成严格 C 兼容形式 | W4e A-3：切换/新建/删除 profile 后 main 仍用 boot 旧 endpoint；A-4 严格 C 声明 |
+| 2026-12-23 | **文档纠错**：DECISIONS 旧行标注已被 W4c 推翻并改写；UI-SPEC 回写 1093 字/191 条已并入/0.2.0/§10 按实现勾选并注明已取消旧规格（断开确认、K1 3s 向导、TCP 异步 5s 状态机、按下即唤醒等）；README/PROGRESS 密码字符集 93→95、PROGRESS 254→256；EC11 短按统一为 <0.8s、唤醒以松开/长按 0.8s 为准 | W4e §6 + 文档与实现一致 |

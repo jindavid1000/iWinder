@@ -2,7 +2,7 @@
 
 ## 当前状态
 - 分支：`feature/local-ui`（固件/文档）；`feature/local-ui-pcb`（W3 板子，最后合回）
-- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → W4a 集成收尾 ✅ → W4b 只读复核 ✅ → W3 UI 板 PCB ✅ → W4c 按 W4b 修阻断项与关键建议 ✅ → **W4d 文档同步 + 分支收尾 ✅（2026-12-23，已合 origin/main 并推 feature/local-ui）** → 下一步 **W4e 只读复检 → 直接合 main**
+- 阶段：W0 规格冻结 ✅ → W1 固件骨架 ✅ → W2a/W2b/WB 页面与字库 ✅ → W4a 集成收尾 ✅ → W4b 只读复核 ✅ → W3 UI 板 PCB ✅ → W4c 按 W4b 修阻断项与关键建议 ✅ → **W4d 文档同步 + 分支收尾 ✅（2026-12-23，已合 origin/main 并推 feature/local-ui）** → W4e 只读复检 ✅（报告 W4e 终检）→ **W4f 终检收尾 ✅（2026-12-23，W4f 完成，等合 main）**
 - 主控：**ESP32 DevKit V1 30pin（不是 ESP32-C3）**，引脚按 PLAN §2.2（VSPI：SCK 18 / MOSI 23 / CS 5 / DC 17 / RST 16 / BL 22；EC11 32/33/25；K1 26；蜂鸣器 27；预留 34/35）。
 
 ## 做到哪（W1，2026-12-22）
@@ -23,7 +23,7 @@
 - 主页去噪：状态栏只留连接图标 + ESP-Winder + 电池（有才显示）；去掉 `wifi·42s` / `servo·wifi`；`calib_countdown` 仅 `calibrating/servo_calib` 显示；排线范围用 `home::kTraverseRangeFmt`。
 - 新增：⑧ WiFi 设置向导（扫描 AP / 密码字符网格 / 保存多台绕线器）、⑨ 屏幕休眠/背光（无 BL 脚黑屏帧方案）、未授权横幅态、有新固件只读态（`ota_check`，不提供 `ota_start`）。
 - 变体感知（`drive_mode` / `traverse_drive`）规则 + 两套参数/设置视觉稿；校准入口对齐 APP 实际流程（只发 `calibrate_servo`，无独立编码器标定命令，`servo_calib_result` 回写）。
-- 字号规则：CJK 最小 14px，12px 仅 ASCII/数字/单位（对齐 `font_cn_12/14/16/20`）；性能预算写死 §9.1（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms，W2 实测后写入本文件）；安全规则（K1 长按 1s 发 `stop`、运行中禁入设置/校准、未回零/未标定启动确认）。
+- 字号规则：CJK 最小 14px，12px 仅 ASCII/数字/单位（对齐 `font_cn_12/14/16/20`）；性能预算写死 §9.1（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms，W2 实测后写入本文件）；安全规则（K1 长按约 0.8s 发 `stop`、运行中禁入设置/校准、未回零/未标定启动确认）。
 - §10 改为可勾选验收清单 + 33 张视觉稿↔W2 截图对比编号表；`docs/local-ui/mockups/` 重画并补齐为 **33 张** 720×960 PNG（01–15 含字母编号：01/01b/01c/01d、02/02b/02c、03/03b/03c/03d、04/04b、05/05b/05c/05d/05e、06/06b/06c、07/07b/07c、08/09/10/10b/11、12、13、14、15）。
 - 待办：附录 A 的 191 条新 key 需 WB 并入 `ui/firmware/src/ui/strings.h`（并入后 `gen_font.py --scan` + `check_charset.py`）；W2 页面按 §10.2 产出 `screenshots/w2-XX-*.png` 对比。
 - 2026-12-23 W2a（自带 UI 版本·参数编辑/预设/设置/文字网格）：新建 `ui/firmware/src/ui/page_params.*`、`page_presets.*`、`page_settings.*`、`page_textinput.*`，接入 `ui_app.cpp/.h`（菜单 101/102/103 进页面、`onParams`/`onPresetList`/`onResponse` 响应、3s pending/超时回滚、确认框、枚举/布尔内联编辑、ValueEdit 复用）；按 UI-SPEC v2 实现 ③ 变体感知参数页（舵机/步进电动 14 项、手动 11 项、联动左起始、宽度校验）、④ 预设（摘要/列表/加载/保存/重命名三步/删除/空满异常、6×4 ASCII 字符网格 31 字节）、⑤ 设置（7 组 56 key、舵机 50/56 与步进 48/56、高级折叠、其它组恢复出厂、校准行留 W2b TODO）；`value_edit.cpp` 修正小数步进高亮位（0.01 高亮百分位）以适配参数页；`pio test -e native_test` 22/22 PASS（新增参数变体/舍入/预设状态机/字符网格/56 key 分组用例）；`pio run -e esp32` SUCCESS RAM 27.4%（89,920B）/ Flash 50.8%（1,599,089B）；`pio run -e sim` SUCCESS、`--bench` 0.592ms / 3063.5fps / 0.004ms PASS；`check_charset.py` PASS；截图 `docs/local-ui/screenshots/w2a-03-params.png`、`w2a-03b-params-editing.png`、`w2a-04-presets.png`、`w2a-04b-preset-name.png`、`w2a-05-settings.png`、`w2a-05b-settings-motor.png`；差异：文字网格按 UI-SPEC 仅 A–Z/0–9/-_.空格 分 2 页（视觉稿标 1/3）、ValueEdit 内部提示仍为 W1 英文小字、引脚确认框正文用现有 `param::kPinInfo1`。
@@ -100,9 +100,19 @@
 ## 做到哪（W4d 文档同步 + 分支收尾，2026-12-23）
 - **根 `README.md`**：新增「自带 UI 版本（可选）· BETA」一节（是什么/硬件/固件/手册与视觉稿与截图链接/状态「硬件已复核可打样、固件模拟器与 host 校验通过，真机联调待做」），不写未验证估算。
 - **`ui/firmware/README.md`**：重写到 W4c 现状：PlatformIO 环境（`esp32`/`sim`/`sim_heap`/`native_test`）、LVGL 内存（`LV_STDLIB_CLIB` + 懒创建/销毁 + `LV_ASSERT_HANDLER` 重启 + `printMemory`/`lv_mem_monitor`）、背光 LEDC PWM ch6（100/20/0）、引脚表、测试与模拟器全命令、WiFi profile/NVS 与上电自动连已保存 TCP、目录结构、真机待验证清单。
-- **`docs/local-ui/` 同步**：`PLAN.md` 改正主控（DevKit V1 非 C3）/屏幕（8 pin、9.3mm、28×58×62）/R_BL 必焊/字体 12·14·16·20 且 CJK≥14px/LVGL 内存方案/真实阶段表/目录；`DECISIONS.md` 补 W2~W4a 与 W4d 决定（NVS profile、免 PR 直接合 main 等）；`CONFIG-KEYS.md` 分组/范围/页面与 `page_settings.h`/`page_params.h` 逐条对齐（新增「排线执行器」组、步进 6 项、`calIntervalRounds` 移出③、`pinStepperEnable=255` 语义）；用户手册校对 W4c 行为（LEDC 20%、K1 0.8s、取消 K1 3s 向导、自动连 TCP、密码字符集 93 字/4 页、首次保存需填 IP Toast「手动 IP」、UI 0.2.0、pin1 9.3mm、参数 14/11 项范围），「待补清单」收敛为 3 项；`TESTING.md`/`FONTS.md` 校对命令并补新门禁命令。
-- **分支收尾**：`git diff origin/main...HEAD` 仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/`（254 文件），无 `.pio/`、`node_modules`、`*.bak`、临时日志、`__pycache__`；`.gitignore` 补 `ui/firmware/.pio/`、`ui/firmware/.vscode/`、`__pycache__/`、`*.pyc`、`ui/tools/__pycache__/`；`docs/local-ui/REVIEW-2026-12-23.md` 等报告保留；`git merge origin/main`（ef82931，含 BETA 电池板）无冲突，已推 `origin/feature/local-ui`。
-- **门禁复核**：`check_charset.py --min-files 15` PASS（charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）；`check_fonts.py` PASS（36 文件 0 失败）；`protocol_conformance.py --check --defaults` PASS（命令 24 / key 56 / status 28 / 默认值 56）；`ui_probe.py` 命令与 11 场景有效。
+- **`docs/local-ui/` 同步**：`PLAN.md` 改正主控（DevKit V1 非 C3）/屏幕（8 pin、9.3mm、28×58×62）/R_BL 必焊/字体 12·14·16·20 且 CJK≥14px/LVGL 内存方案/真实阶段表/目录；`DECISIONS.md` 补 W2~W4a 与 W4d 决定（NVS profile、免 PR 直接合 main 等）；`CONFIG-KEYS.md` 分组/范围/页面与 `page_settings.h`/`page_params.h` 逐条对齐（新增「排线执行器」组、步进 6 项、`calIntervalRounds` 移出③、`pinStepperEnable=255` 语义）；用户手册校对 W4c 行为（LEDC 20%、K1 0.8s、取消 K1 3s 向导、自动连 TCP、密码字符集 95 字/4 页、首次保存需填 IP Toast「手动 IP」、UI 0.2.0、pin1 9.3mm、参数 14/11 项范围），「待补清单」收敛为 3 项；`TESTING.md`/`FONTS.md` 校对命令并补新门禁命令。
+- **分支收尾**：`git diff origin/main...HEAD` 仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/`（256 文件），无 `.pio/`、`node_modules`、`*.bak`、临时日志、`__pycache__`；`.gitignore` 补 `ui/firmware/.pio/`、`ui/firmware/.vscode/`、`__pycache__/`、`*.pyc`、`ui/tools/__pycache__/`；`docs/local-ui/REVIEW-2026-12-23.md` 等报告保留；`git merge origin/main`（ef82931，含 BETA 电池板）无冲突，已推 `origin/feature/local-ui`。
+- **门禁复核（W4f 复跑）**：`check_charset.py --min-files 15` PASS（charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）；`check_fonts.py` PASS（36 文件 0 失败）；`protocol_conformance.py --check --defaults` PASS（命令 24 / key 56 / status 28 / 默认值 56）；`ui_probe.py` 命令与 11 场景有效。
+
+## 做到哪（W4f 终检收尾，2026-12-23）
+
+- **charset 修复（走 B，不动字库）**：`docs/local-ui/PLAN.md` / `README.md` 改掉 3 个不在 charset 的字（吞首键→忽略首键、四档→4 档、仓库根→项目根），并补回说明使实测数字回到 **1093 字 / 15 文件 958 非 ASCII**；`check_charset.py --min-files 15` **RESULT: PASS**，四档字库 cmap 各 1093 字形；`gen_font.py --scan` 扫描字符集不变（1093，字库内容无 diff；仅生成文件头绝对输出路径注释随工作区路径变化，已还原不提交）。
+- **A-1 PageAbout 懒创建丢 OTA 状态**：删除 `page_about.cpp::create()` 的 `model_.reset()`；`--flow-test` 新增「关于→检查更新→注入 ota_check 有更新→离开→再进」仍保留 OTA 状态（返回码 27~29）并通过。
+- **A-2 sim 交互冒烟退出码**：`runInteractive()` 的 `onLinkChanged` 注册移到 `--auto-connect` 之前，退出判据兼顾 `client.connected()`；`mock_winder.py --scenario paused --no-udp --port 18080` + `sim --host 127.0.0.1 --port 18080 --auto-connect --run-ms 2000 --headless` 输出 `connected=1 statuses=4 state=paused speed=60` 且 **exit 0**。
+- **A-3 main saved endpoint 跟随 profile**：`UiApp` 新增 `onSavedEndpointChanged`，活动 profile 切换/新增/删除回调末尾触发；`main.cpp` 用 `wifiWizardActiveProfile()` 重新同步 `g_saved_ip/g_saved_port/g_has_saved_ep`，`onWifiReconfigure` 也同步一次。
+- **A-4 lv_conf.h 声明**：`lvgl_assert_hook` 改为 `#ifdef __cplusplus extern "C" #endif` 前缀的严格 C 声明（不再用 C++ 花括号块包裹）。
+- **文档纠错**：`DECISIONS.md:19-20` 旧行（`LV_MEM_SIZE 32KB`、12px 中文 `font_cn_12`、`fontSmallCn`→cn_12）标注「已被 2026-12-23 W4c 推翻」并改写为 CLIB+懒创建、`fontSmallCn`→`lv_font_cn_14`；新增 W4f 决策表。`UI-SPEC.md` 1083→1093、「191 条待并入」改为已并入（623 条）、`UI v0.1.0`→`0.2.0`、§9.2 内存/TCP 规格按实际改写、§5.2/§3.1 唤醒统一为「松开(<0.8s)仅唤醒，按住到 0.8s 唤醒并急停」、§10 验收清单按实现勾选并注明已取消旧规格（断开确认、K1 3s 向导、1min 调暗/5min 关背光、TCP 异步 5s 状态机→800ms 同步 connect、SPI flush 阻塞）。`README.md` 密码字符集 93→**95**（4 页 24×3+23）、EC11 短按改 `<0.8s`；`PROGRESS.md` 93→95、254→256 文件。根 README / 固件 README 保留「host 校验通过」措辞（门禁已真 PASS）。
+- **门禁实跑（W4f 最终）**：`pio run -e esp32` SUCCESS **RAM 17.5%（57,328 / 327,680 B）/ Flash 50.6%（1,592,065 / 3,145,728 B）**（较 W4c 1,592,761 减 696 B）；`pio run -e sim` SUCCESS；`pio run -e sim_heap` SUCCESS + `--heap-test` PASS（init + all pages，final free=2,960 / max_used=38,760）；`pio test -e native_test` **30/30 PASS**；`--bench` **0.536 ms / 3124.6 fps / 0.004 ms** PASS；`--sleep-test` dim=1 sleep=1 wake_back_same_page=1 PASS；`--flow-test` PASS（含 A-1 关于重进 OTA 状态、menu-focus、connect-focus）；`--font-test` checked=2279 labels violations=0；`check_fonts.py` PASS（36 文件 0 失败）；`check_charset.py --min-files 15` PASS（charset 1093、15 文件 958 非 ASCII、四档各 1093 字形）；`ui_probe.py` 11/11 + CLI 故障注入 PASS；`protocol_conformance.py --check --defaults` PASS（24 命令/56 key/28 status/56 默认值+范围）；`--snapshot` 重出 40 张，其中因 A-1 保留连接信息/状态的 4 张 about 图（`w2-07-about`、`w2-07b-about-update`、`w2-07c-about-checking`、`w2-offline-about`）更新入库，其余 36 张与仓库逐字节一致；`git diff origin/main...HEAD` 仍 256 文件仅 `ui/`、`docs/local-ui/`、`docs/pcb/ui-board/`、根 `README.md`、`.gitignore`，`origin/main`（ef82931）为 HEAD 祖先；最后 `git fetch origin && git merge origin/main && git push origin HEAD:feature/local-ui`（不开 PR、不 force）。
 
 ## 最终状态表
 
@@ -116,9 +126,10 @@
 | W4b | 独立只读复核（`REVIEW-2026-12-23.md`，B-1~B-5 + 建议清单） | ✅ |
 | W4c | 修阻断项（CLIB+懒创建+sim_heap、14px CJK+check_fonts、焦点保持、LEDC PWM、R_BL 统一） | ✅ |
 | **W4d** | **文档同步 + 分支收尾（根 README/固件 README/PLAN/DECISIONS/CONFIG-KEYS/手册/PROGRESS/TESTING/FONTS；.gitignore；合 main）** | **✅** |
-| W4e | 只读复检 → 直接合 main（不开 PR、不 force） | ⏳ 下一步 |
+| W4e | 独立只读复检（W4e 报告：1 项 charset 阻塞 + A-1~A-3 回归 + 文档纠错） | ✅ |
+| **W4f** | **终检收尾（charset B 方案、A-1~A-4、文档纠错、全门禁复跑、合 main 并推 feature/local-ui）** | **✅ W4f 完成，等合 main** |
 
-- 下一步：**W4e 只读复检**（按 W4b §2/§3/§5 复核 + 上板实测真机内存 `heap_caps_get_free_size` ≥40KB、真 AP/真绕线器联调、背光 PWM 极性与亮度）→ 通过后直接合 main。
+- 下一步：**W4f 已完成，等合 main**；真机待验证项（内存 `heap_caps_get_free_size` ≥40KB、真 AP/真绕线器联调、背光 PWM 极性与亮度）见 `README.md` §13 与 W4e §7。
 - 等实物/打样/真绕线器复核项见 `README.md` §13 待补清单（3 项）。
 
 ## 附：W2 接手的接口（历史记录）

@@ -24,7 +24,7 @@
 
 **12px 档说明（W4c 起 12px 只给纯 ASCII）**：`font_cn_12` 与其它档同 charset 生成（1093 字符，汉字也在里面），但 **UI-SPEC §2.2 禁止 12px 中文**；W4c 把 `theme.h::fontSmallCn()` 改为 `&lv_font_cn_14`，12px 仅 `Theme::fontSmall()`（`lv_font_montserrat_12`）用于 ASCII 数字/单位/页码/状态栏设备名。`lv_font_cn_12` 与 `font_cn_12.c` 仍保留生成以便对照/未来纯 ASCII 图元，但不再被 `fontSmallCn()` 引用（固件不绑定任何 CJK label）。静态门禁 `ui/firmware/tools/check_fonts.py` + 运行时 `sim --font-test`（遍历所有 label 验证 CJK 字体 ≠ 12px）均 PASS。
 
-验收自查（脚本可复跑）：`python3 ui/firmware/tools/check_charset.py --min-files 15` 输出 **RESULT: PASS**——扫描 15 个源文件共 **958** 个非 ASCII 字符全部在 charset；charset **1093** 字，4 个字库 cmap 各 1093 字形，零缺失。W4a 新增 `sleep` 命名空间中文文案后 `gen_font.py --scan` 将 charset 从 1083 增至 1088；W4c 文档/手册补写 5 字后再增至 **1093**，四档字库已重生成；`check_fonts.py` 静态门禁（36 文件，0 失败）与 sim `--font-test`（checked=2279 labels, violations=0）均 PASS。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 30/30 PASSED；实测 flash 见 §4。
+验收自查（脚本可复跑，W4f 实测）：`python3 ui/firmware/tools/check_charset.py --min-files 15` 输出 **RESULT: PASS**——扫描 15 个源文件共 **958** 个非 ASCII 字符全部在 charset；charset **1093** 字，4 个字库 cmap 各 1093 字形，零缺失。W4a 新增 `sleep` 命名空间中文文案后 `gen_font.py --scan` 将 charset 从 1083 增至 1088；W4c 文档/手册补写 5 字后再增至 **1093**，四档字库已重生成；`check_fonts.py` 静态门禁（36 文件，0 失败）与 sim `--font-test`（checked=2279 labels, violations=0）均 PASS。`ui/firmware` 工程 `pio run -e sim` / `pio run -e esp32` 均 SUCCESS，`pio test -e native_test` 30/30 PASSED；实测 flash 见 §4。
 
 ## 2. 一行命令重新生成
 
@@ -107,7 +107,7 @@ lv_obj_set_style_text_font(label, &lv_font_cn_16, LV_PART_MAIN);
 
 ## 4. flash 占用（实测）
 
-> 口径：以下为 `ui/firmware` 工程（PlatformIO `esp32` 环境：espressif32@6.7.0 + Arduino + LVGL 9.6.1 + ArduinoJson 7.4.3，`-Os`）在 2026-12-23 真机目标编译后用 `pio run -e esp32` 链接，从 `.pio/build/esp32/firmware.map` 读出的**实际链接占用**（`.rodata` 常量，占 SPI flash，不占 RAM）。字符集 **1088 字**（W4a 实测口径；W4c 已增至 1093 字，四档均已重生成，最新整机 Flash 50.6% = 1,592,761 B 见 PROGRESS）、4bpp、RLE、符号已链接进 ELF。
+> 口径：以下为 `ui/firmware` 工程（PlatformIO `esp32` 环境：espressif32@6.7.0 + Arduino + LVGL 9.6.1 + ArduinoJson 7.4.3，`-Os`）在 2026-12-23 真机目标编译后用 `pio run -e esp32` 链接，从 `.pio/build/esp32/firmware.map` 读出的**实际链接占用**（`.rodata` 常量，占 SPI flash，不占 RAM）。字符集 **1088 字**（W4a 实测口径；W4c 已增至 1093 字，四档均已重生成，最新整机 Flash 50.6% = 1,592,065 B 见 PROGRESS）、4bpp、RLE、符号已链接进 ELF。
 
 **整机结果**（`pio run -e esp32` 输出，W4a 2026-12-24）：
 - RAM：90,056 / 327,680 B（27.5%）
@@ -184,10 +184,10 @@ Hiragino Sans GB 单独覆盖 charset 的 **1073** 个（W4a 核对 1088 字时�
 
 ## 8. 验证方法（2026-12-23 实测）
 
-1. **缺字/字体门禁（W4d 复跑）**：`python3 ui/firmware/tools/check_charset.py --min-files 15` → **RESULT: PASS**；扫描 15 个源文件（strings.h / UI-SPEC / CONFIG-KEYS / README / PLAN §4 / webui.cpp / app/lib dart）共 **958** 个非 ASCII 字符全部在 charset；charset **1093** 字符（汉字 903 + ASCII 95 + 符号 95）；`font_cn_{12,14,16,20}.c` cmap 各 **1093** 字形，零缺失。`python3 ui/firmware/tools/check_fonts.py` → **RESULT: PASS**（36 文件，static failures=0）；`--run` 可加跑 sim `--font-test`。`gen_font.py --scan` 仍有效（重扫并重生成四档字库）。
+1. **缺字/字体门禁（W4f 复跑）**：`python3 ui/firmware/tools/check_charset.py --min-files 15` → **RESULT: PASS**；扫描 15 个源文件（strings.h / UI-SPEC / CONFIG-KEYS / README / PLAN §4 / webui.cpp / app/lib dart）共 **958** 个非 ASCII 字符全部在 charset；charset **1093** 字符（汉字 903 + ASCII 95 + 符号 95）；`font_cn_{12,14,16,20}.c` cmap 各 **1093** 字形，零缺失。`python3 ui/firmware/tools/check_fonts.py` → **RESULT: PASS**（36 文件，static failures=0）；`--run` 可加跑 sim `--font-test`。`gen_font.py --scan` 仍有效（重扫并重生成四档字库）。
 2. **文案 key 核对**：`strings.h` 共 623 条（`ui::str` 507 + `w1` 116，含 W4a `sleep` 5）。UI-SPEC 正文 356 个 `ns::kName` 引用全部命中（既有 ∪ §11 NEW），§11 附录 A 的 191 条 NEW 全部并入且无未引用；每条 NEW 的值与 §11 表格逐字一致。`w1` 命名空间与原 311 条未改动。
 3. **编译与测试**（`cd ui/firmware`）：
    - `pio run -e sim` → **SUCCESS**（147.9 s）
-   - `pio run -e esp32` → **SUCCESS**（W4a 实测）；RAM 90,056 / 327,680 B（27.5%），Flash **1,655,749 / 3,145,728 B（52.6%）**；四档字库均已链接（**W4c 最终：RAM 17.5% = 57,328 B / Flash 50.6% = 1,592,761 B，字库重生成到 1093 字**）
+   - `pio run -e esp32` → **SUCCESS**（W4a 实测）；RAM 90,056 / 327,680 B（27.5%），Flash **1,655,749 / 3,145,728 B（52.6%）**；四档字库均已链接（**W4c：RAM 17.5% = 57,328 B / Flash 50.6% = 1,592,761 B，字库重生成到 1093 字；W4f 复测：RAM 57,328 B（17.5%）/ Flash 50.6% = 1,592,065 B**）
    - `pio test -e native_test` → **30/30 test cases PASSED**（W4a）
    - 字库编译/链接无缺字警告；`check_charset.py` 的 cmap 检查覆盖 12/14/16/20 全部四档。

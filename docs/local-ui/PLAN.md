@@ -61,7 +61,7 @@
 - **页面懒创建 + 离开销毁**（`UiApp::ensurePage()` / `destroyPage()`）；`PageParams`/`PageSettings` 行固定槽位原地更新文本/颜色。
 - 护栏：`LV_ASSERT_HANDLER` → `lvgl_assert_hook` 打印 `[LVGL] ASSERT/OOM file:line` 后 `ESP.restart()`；`setup()` 打印 `lv_mem_monitor` + `heap_caps_get_free_size/minimum/largest`（boot/after-ui-init/setup-done/wifi-up/wifi-lost）。
 - host 内存门禁：`[env:sim_heap]`（builtin 固定池 48KB ≈ ESP32 32KB 等效）`--heap-test`；显示缓冲 240×20 RGB565 单缓冲 9.6KB。
-- 字体：`font_cn_12/14/16/20` 四档 4bpp RLE，**CJK 最小 14px**（12px 仅纯 ASCII）；门禁 `tools/check_fonts.py` + `sim --font-test`，缺字门禁 `tools/check_charset.py --min-files 15`。
+- 字体：`font_cn_12/14/16/20` 4 档 4bpp RLE，**CJK 最小 14px**（12px 仅纯 ASCII）；门禁 `tools/check_fonts.py` + `sim --font-test`，缺字门禁 `tools/check_charset.py --min-files 15`。
 - 背光：LEDC PWM ch6（timer 3，5kHz，8bit），100% / 20% 调暗 / 0% 熄灭，避开蜂鸣器 ch4。
 
 ## 3. 协议（绕线器侧现有，照抄不改）
@@ -86,9 +86,9 @@
 | ⑥ 校准 | **只发 `calibrate_servo`**（仅 idle + 舵机）；监听 `servo_calib_result` 回写速度；**编码器标定自动、无独立命令**（只读展示 encMmPerRev/calIntervalRounds/calib_countdown）；步进/离线/运行中禁用 | settings_screen 校准 |
 | ⑦ 关于 | 固件/硬件变体/授权/设备 ID（截断 12 字符）/UI 版本 `0.2.0`/连接 IP+端口+RSSI；`ota_check` 只读，不发 `ota_start` | — |
 | ⑧ WiFi 设置向导 | 5 步：扫描 AP → 密码字符网格（含 `"` `~` 反引号，空格显示「空格」）→ 连接 15s → 结果重试 → 绕线器 profile 保存/切换/删除；首次上电无凭据自动进入，运行时入口=菜单第 7 项 | — |
-| ⑨ 屏幕休眠/背光 | 菜单第 8 项四档（30s/1min/3min/关闭，写 NVS）；无操作阈值一半调暗（LEDC 20%），到点 0% 熄背光 + 黑帧；任意键唤醒回原页并吞首键，K1 长按唤醒并急停 | — |
+| ⑨ 屏幕休眠/背光 | 菜单第 8 项4 档（30s/1min/3min/关闭，写 NVS）；无操作阈值一半调暗（LEDC 20%），到点 0% 熄背光 + 黑帧；任意键唤醒回原页并忽略首键，K1 长按唤醒并急停 | — |
 
-导航与安全：旋转 = 上下/改值（加速 ×10/×100）；按压 = 进入/确认；**K1 短按 = 返回/取消**；**K1 长按约 0.8s = 急停**（驱动 `encoder.cpp` 800ms，任何页面/编辑态/弹窗优先，发 `stop` 并回主页 Toast「已急停」；未连接 Toast「未连接，无法急停」）；**不设 K1 长按 3s 进向导**（入口是菜单第 7 项或首次上电自动进向导）；10s 无操作固定回主页（运行中/向导除外）；运行中/暂停/标定中锁定菜单与子页输入。全部文案在 `strings.h`（623 条），四档字库 12/14/16/20px，**CJK ≥14px**（12px 仅 ASCII）。
+导航与安全：旋转 = 上下/改值（加速 ×10/×100）；按压 = 进入/确认；**K1 短按 = 返回/取消**；**K1 长按约 0.8s = 急停**（驱动 `encoder.cpp` 800ms，任何页面/编辑态/弹窗优先，发 `stop` 并回主页 Toast「已急停」；未连接 Toast「未连接，无法急停」）；**不设 K1 长按 3s 进向导**（入口是菜单第 7 项或首次上电自动进向导）；10s 无操作固定回主页（运行中/向导除外）；运行中/暂停/标定中锁定菜单与子页输入。全部文案在 `strings.h`（623 条），4 档字库 12/14/16/20px，**CJK ≥14px**（12px 仅 ASCII）。
 
 ## 5. 目录结构（当前实际）
 
@@ -115,7 +115,7 @@ feature/local-ui
 |---|---|---|
 | W0 规格冻结 | UI-SPEC / PROTOCOL / CONFIG-KEYS / 视觉稿 33 张 | ✅ 已完成 |
 | W1 固件骨架 | PlatformIO 工程（`[env:esp32]` DevKit V1）+ LVGL 9 + ST7789 驱动 + EC11 + WiFi/TCP + 页面框架（连接、主页）；`PROTOCOL.md` | ✅ 已完成（`pio run -e esp32/sim`、host 单测通过） |
-| W2a/W2b/WB 全部页面+字库 | 参数/预设/设置/文字网格/校准/关于/WiFi 向导/休眠、191 条 NEW 文案并入 strings.h、四档字库 | ✅ 已完成（30/30 host 单测、每页截图、向导 NVS） |
+| W2a/W2b/WB 全部页面+字库 | 参数/预设/设置/文字网格/校准/关于/WiFi 向导/休眠、191 条 NEW 文案并入 strings.h、4 档字库 | ✅ 已完成（30/30 host 单测、每页截图、向导 NVS） |
 | W3 UI 板 PCB | `docs/pcb/ui-board/`：DevKit V1 30pin 座（2×1×15）、1×8 屏座 + 4 孔、EC11、K1、蜂鸣器/ADC 可选、5V 2P 端子、电源 LED | ✅ 已完成（DRC/bodyclear/silkcheck/verify 全过，Gerber/BOM/坐标/README 齐全，独立复核可打样） |
 | W4a 集成收尾 | NVS WiFi profile 接通主程序、校准入口、休眠/ValueEdit 中文化、全流程 `--flow-test`、离线截图、用户手册写实 | ✅ 已完成 |
 | W4b 只读复核 | 独立复核 W1~W3（`REVIEW-2026-12-23.md`） | ✅ 已完成（B-1~B-5 + §3 建议清单） |

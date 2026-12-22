@@ -19,7 +19,7 @@
 
 ## LVGL 内存方案（W4c）
 
-- **ESP32 走 `LV_STDLIB_CLIB`**：`include/lv_conf.h` 的 ESP 分支把 `LV_USE_STDLIB_MALLOC/STRING/SPRINTF` 都设为 `LV_STDLIB_CLIB`，LVGL 直接用 ESP32 堆（Arduino-ESP32 的 libc malloc 走 `heap_caps` 多堆），**不再用 32KB 内置 TLSF 静态池**。静态 RAM 从 90,056 B（27.5%）降到 **57,328 B（17.5%）**；W4c 实测 `pio run -e esp32`：RAM 17.5% / Flash 50.6%（1,592,761 / 3,145,728 B，含四档中文字库）。
+- **ESP32 走 `LV_STDLIB_CLIB`**：`include/lv_conf.h` 的 ESP 分支把 `LV_USE_STDLIB_MALLOC/STRING/SPRINTF` 都设为 `LV_STDLIB_CLIB`，LVGL 直接用 ESP32 堆（Arduino-ESP32 的 libc malloc 走 `heap_caps` 多堆），**不再用 32KB 内置 TLSF 静态池**。静态 RAM 从 90,056 B（27.5%）降到 **57,328 B（17.5%）**；W4f 实测 `pio run -e esp32`：RAM 17.5% / Flash 50.6%（57,328 B / 1,592,065 / 3,145,728 B，含四档中文字库；W4c 为 1,592,761 B）。
 - **页面懒创建 + 离开销毁**：`UiApp::ensurePage()` 首次进入才 `PageX::create()`；`switchPage()` 离开旧页时 `destroyPage()` 删除旧页 root（状态保留在各 `PageX` 成员，重进重建）；`PageConnect` 初始化只建 List 视图，子视图首次进入才建。`PageParams`/`PageSettings` 行使用固定槽位，只原地更新文本/颜色（结构变化才重建）。
 - **断言/OOM 护栏**：ESP 分支 `LV_ASSERT_HANDLER` 调 `lvgl_assert_hook`（`src/main.cpp`），打印 `[LVGL] ASSERT/OOM file:line` 后 `ESP.restart()`，不再无声 `while(1)`。
 - **启动内存打印**：`setup()` 的 `printMemory(tag)` 打印 `lv_mem_monitor`（CLIB 下字段为 0）+ `heap_caps_get_free_size/minimum/largest`，标签：`boot` / `after-ui-init` / `setup-done` / `wifi-up` / `wifi-lost`。
