@@ -420,3 +420,19 @@ function fitFootprintOutline(pcbFile, ref, target) {
   return { outline, target, changes };
 }
 module.exports.fitFootprintOutline = fitFootprintOutline;
+
+/** 把某个位号封装里全部（或指定 num）的通孔 PAD 的 defaultPad.width 放大（U4 TO-92 库封装焊盘 35.4mil / 孔 27.6mil → 环宽 3.9 < minRing 4，放大到 40mil）。 */
+function widenPadWidth(pcbFile, ref, num, newW) {
+  const { lines, fpStart, fpEnd } = footprintDoc(pcbFile, ref);
+  let n = 0;
+  for (let i = fpStart; i < fpEnd; i += 1) {
+    const r = E.parseRecord(lines[i]);
+    if (!r || r.type !== 'PAD' || !r.body) continue;
+    if (num !== null && num !== undefined && String(r.body.num) !== String(num)) continue;
+    const b = r.body;
+    if (b.defaultPad && typeof b.defaultPad.width === 'number') { b.defaultPad.width = newW; lines[i] = E.formatRecord(r.head, b); n += 1; }
+  }
+  if (n) E.writeLines(pcbFile, lines);
+  return n;
+}
+module.exports.widenPadWidth = widenPadWidth;

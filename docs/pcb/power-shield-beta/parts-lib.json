@@ -93,11 +93,11 @@
           "1": "GND",
           "2": "FB",
           "3": "SW",
-          "4": "VC（库符号名；XL4015 典型应用不接，本板留空 NC）",
+          "4": "VC（内部稳压输出，按数据手册典型应用经 1µF 对地；本板 C10 = 1µF/50V）",
           "5": "VIN",
           "6": "SW（散热片）"
         },
-        "note": "封装焊盘：5/4/2/3/1 号脚排在封装本地 x = −5.01mm（y = −3.40 / −1.70 / +1.70 / 0 / +3.40），6 号为大焊盘 +8.13 × 10.92mm 在 +5.01mm；本体 15.7 × 10.9mm。"
+        "note": "封装焊盘：5/4/2/3/1 号脚排在封装本地 x = −5.01mm（y = −3.40 / −1.70 / +1.70 / 0 / +3.40），6 号为大焊盘 +8.13 × 10.92mm 在 +5.01mm；本体 15.7 × 10.9mm。 BETA v2（复核 W-1）：4 脚 VC 不是 EN，接 C10 1µF 到 GND（按 XLSEMI XL4015 数据手册典型应用），不再悬空。"
       },
       "L_47UH": {
         "use": "L1 储能电感（Bourns SRP1265A-470M，47µH ±20%，额定 6.5A / 饱和 9.5A，DCR 15.6mΩ，12.6 × 12.5 × 6.5mm 贴片）",
@@ -140,7 +140,7 @@
           "2": "K",
           "3": "A"
         },
-        "note": "20A / 45V 共阴极对，Vf 550mV@10A；两臂并联、系统峰值 4A 时每臂 2A，压降约 0.4V（约 1.6W），各留 10 × 10mm 小散热片位。"
+        "note": "20A / 45V 共阴极对，Vf 550mV@10A；两臂并联、系统峰值 4A 时每臂 2A，压降约 0.4V（约 1.6W），各留 8 × 8mm 小散热片位（BETA v2 统一：DA/DB/D1 均 8×8mm，之前注释写的 10×10 已更正）。"
       },
       "FUSE_HOLDER": {
         "use": "F1 5 × 20mm 保险丝管座（通孔，针距 15.3mm，本体 20.26 × 9.46mm），配 5A 快断",
@@ -189,7 +189,7 @@
         "note": "Vf 1.85V @ 20mA，640nm"
       },
       "LED_GREEN": {
-        "use": "LED2 绿 = CV（恒压段，接近充满），3mm",
+        "use": "LED2 绿 = CV（恒压段，不等于满电），3mm",
         "ic": "WP710A10GT",
         "lcsc": "C5831624",
         "symbol": "WP710A10GT",
@@ -319,7 +319,7 @@
         "10k": {
           "lcsc": "C84376",
           "ic": "RC0805FR-0710KL",
-          "use": "R1（CV 分压下臂）/ R15（VBAT_S 分压下臂，可选）"
+          "use": "R1（CV 分压下臂）/ R14（Q1 基极，CC_OUT → 10k）/ R15（VBAT_S 分压下臂，可选）/ R19（CC_OUT → D4 限流 10k）"
         },
         "154k": {
           "lcsc": "C137591",
@@ -349,7 +349,7 @@
         "4.7k": {
           "lcsc": "C60816",
           "ic": "RC0805FR-074K7L",
-          "use": "R8（TL431 偏置，VA → 2.5V）"
+          "use": "R12（LED1 红限流，V5 → 4.7k）/ R17（LED_K 上拉，V5 → 4.7k）/ R8 旧值（已改 2.2k）"
         },
         "7.5k": {
           "lcsc": "C114547",
@@ -364,7 +364,7 @@
         "2.2k": {
           "lcsc": "C114561",
           "ic": "RC0805FR-072K2L",
-          "use": "R12（LED1 红限流）/ R13（LED2 绿限流）/ R14（Q1 基极）/ R17（Q1 集电极上拉）"
+          "use": "R8（TL431 偏置，V5 → 2.5V，约 1.1mA）/ R12（LED1 红限流）/ R17（LED_K 上拉 / LED2 绿阳极拉高）"
         },
         "100k": {
           "lcsc": "C149504",
@@ -378,6 +378,94 @@
           "use": "R16（Q2 基极）",
           "note": "UNI-ROYAL 厚声（Basic Part）"
         }
+      },
+      "LDO_5V": {
+        "use": "U4 78L05 线性稳压 5V（LM358 / TL431 基准 / LED 指示供电，从 VA 取；Vin 最高 30V，输出 100mA）",
+        "ic": "L78L05ACZ",
+        "lcsc": "C57900",
+        "symbol": "L78L05ACZ",
+        "footprint": "TO-92-3",
+        "model3d": "有",
+        "class": "Extended Part（扩展库）",
+        "manufacturer": "ST(意法半导体)",
+        "note": "TO-92-3：1=OUT 2=GND 3=IN（以库符号引脚名为准）；输入 24~30V、输出 5V，P=(Vin-5)*I，典型 3~8mA → ≤0.2W；不要用 AMS1117（Vin 最大 15V）"
+      },
+      "D_BZT52C5V1": {
+        "use": "D5 FB 对地 5.1V 稳压钳位（XL4015 FB 过压保护）",
+        "ic": "BZT52C5V1",
+        "lcsc": "C380916",
+        "symbol": "BZT52C5V1",
+        "footprint": "SOD-123",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "GME(银河微电)",
+        "note": "SOD-123，5.1V 500mW；阴极接 FB，阳极接 GND；正常 FB=1.25V 不导通"
+      },
+      "D_SS54": {
+        "use": "D6 充电器输出防倒灌肖特基（VCHG → VB，5A 40V）",
+        "ic": "SS54B",
+        "lcsc": "C698840",
+        "symbol": "SS54B",
+        "footprint": "SMB",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "YANGJIE(扬杰)",
+        "note": "SMB (DO-214AA)，5A 40V，Vf≈0.45~0.55V；阳极 VCHG（L1.2/C3）、阴极 VB（电池侧）；3A 时损耗≈1.3~1.5W，靠 SMB 焊盘铜散热，需实测温升"
+      },
+      "D_B5819": {
+        "use": "D7 R4 采样电阻两端钳位（BAT_GND 对 GND，防放电时 BAT_GND 低于 −0.3V）",
+        "ic": "B5819W",
+        "lcsc": "C2943878",
+        "symbol": "B5819W",
+        "footprint": "SOD-123F",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "GOODWORK(固得沃克)",
+        "note": "SOD-123F，1A 40V 肖特基，Vf≈0.3~0.45V；阳极 GND、阴极 BAT_GND（放电时 BAT_GND 为负，超过 −0.3V 时导通钳位；充电时反偏）"
+      },
+      "C_1U_50": {
+        "use": "C10 XL4015 VC（4 脚）对地 1µF 旁路（按 XLSEMI XL4015 典型应用）",
+        "ic": "CT41G-0805-2X1-50V-1uF-K(N)",
+        "lcsc": "C141772",
+        "symbol": "CT41G-0805-2X1-50V-1uF-K(N)",
+        "footprint": "C0805",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "TORCH(火炬)",
+        "note": "0805 1µF 50V X7R"
+      },
+      "C_10U_50": {
+        "use": "C8 78L05 输出 10µF（5V 轨去耦）",
+        "ic": "CC0805X5R50V106KN",
+        "lcsc": "C54916824",
+        "symbol": "CC0805X5R50V106KN",
+        "footprint": "C0805",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "TORCH(火炬)",
+        "note": "0805 10µF 50V X5R（5V 偏压下容量够用）"
+      },
+      "C_1N_50": {
+        "use": "C9 U2B CC 环本地补偿电容 1nF（与 R20 100k 串联接 CC_OUT↔CC_SET）",
+        "ic": "CC0805X7R50V102KN",
+        "lcsc": "C53084525",
+        "symbol": "CC0805X7R50V102KN",
+        "footprint": "C0805",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "TORCH(火炬)",
+        "note": "0805 1nF 50V X7R"
+      },
+      "C_10N_50": {
+        "use": "C11 FB 对地 10nF 滤波（顶层 0603；SW1 换档抗扰，不能消除 break-before-make 冲高）",
+        "ic": "CC0603X7R50V103MN",
+        "lcsc": "C53084454",
+        "symbol": "CC0603X7R50V103MN",
+        "footprint": "C0603",
+        "model3d": "有",
+        "class": "Basic Part（基础库）",
+        "manufacturer": "TORCH(火炬)",
+        "note": "0603 10nF 50V X7R（放顶层，避免与底面 0805 共封装文档）"
       }
     }
   },

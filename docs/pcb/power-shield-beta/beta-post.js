@@ -154,20 +154,60 @@ function betaSilk(model, geo, capSilk) {
   const T = (o) => top.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0, layer: 3 }, o));
   const Bt = (o) => bot.push(Object.assign({ size: FS, stroke: STROKE, origin: 'CENTER_MIDDLE', angle: 0, layer: 4 }, o));
   const cx = (ref) => parts[ref].at[0];
-  // --- 顶面（用户操作件）
-  T({ text: 'BAT−', x: 160, y: 130 }); T({ text: 'BAT+', x: 360, y: 130 });
-  T({ text: 'BAT 5S/6S Li-ion', x: 260, y: 85 }); T({ text: '带BMS · 充电≤3A', x: 260, y: 50 });
-  T({ text: 'F1 5A', x: 700, y: 540 }); T({ text: '5×20 快断', x: 910, y: 100 });
-  T({ text: '充电红', x: cx('LED1'), y: 190 }); T({ text: '满电绿', x: cx('LED2'), y: 190 });
-  T({ text: '5S ◁ ▷ 6S', x: cx('SW1'), y: 1440 }); T({ text: '21.0V / 25.2V', x: cx('SW1'), y: 1480 });
-  T({ text: 'CV 微调 ±0.6V', x: cx('RV1'), y: 1265 });
-  T({ text: 'CC 0.3~3A', x: cx('RV2'), y: 1265 }); T({ text: '默认 1A', x: cx('RV2'), y: 1300 });
-  T({ text: 'GND', x: 1945, y: 405 }); T({ text: 'VBAT_S', x: 2145, y: 405 }); T({ text: 'J9 可选', x: cx('J9'), y: 445 });
-  // --- 底面（功率器件）
-  Bt({ text: 'D_B → VSYS', x: parts.DB.at[0], y: 1470 }); Bt({ text: 'D_A → VSYS', x: parts.DA.at[0], y: 1470 });
-  Bt({ text: 'R4 0.05Ω 3W', x: 260, y: 215 });
-  Bt({ text: 'U1 XL4015E1', x: 760, y: 850 }); Bt({ text: 'D1 MBR1045', x: 1350, y: 600 }); Bt({ text: 'L1 47µH', x: 1890, y: 1000 });
-  for (const ref of ['DA', 'DB']) {           // 散热片位（8×8mm）四角短线
+  const cy = (ref) => parts[ref].at[1];
+  // ================= 顶面（用户操作件；J8/J9/J10/F1 每针网络名 + 1 号针；LED 极性；SW1 档位）
+  // J8（BAT 端子，pin1=BAT+ 右 (635,315)，pin2=BAT− 左 (435,315)）
+  T({ text: 'BAT−', x: 435, y: 185, size: 34 }); T({ text: 'BAT+', x: 635, y: 185, size: 34 });
+  T({ text: '1', x: 710, y: 315, size: 28 });
+  T({ text: 'BAT 5S/6S Li-ion', x: 535, y: 120, size: 30 }); T({ text: '带BMS · 充电≤3A', x: 535, y: 85, size: 30 });
+  // F1（pin1=BAT+ (884,315)，pin2=VB (1486,315)）
+  T({ text: 'BAT+', x: 884, y: 230, size: 28 }); T({ text: 'VB', x: 1486, y: 230, size: 28 });
+  T({ text: '1', x: 820, y: 230, size: 24 });
+  T({ text: 'F1 5A', x: 1185, y: 580, size: 32 }); T({ text: '5×20 快断', x: 1185, y: 100, size: 30 });
+  // LED1（红，pin1=+ (1665,315)，pin2=− (1765,315)）/ LED2（绿，pin1=+ (1875,315)，pin2=− (1975,315)）
+  T({ text: '充电红', x: 1715, y: 190, size: 32 }); T({ text: '恒压绿', x: 1925, y: 190, size: 32 });
+  for (const [x, t] of [[1665, '+'], [1765, '−'], [1875, '+'], [1975, '−']]) T({ text: t, x, y: 240, size: 28 });
+  // SW1（pin1=5S (1577,1130)，pin2=COM (1675,1130)，pin3=6S (1773,1130)）
+  T({ text: '1', x: 1525, y: 1130, size: 24 });
+  T({ text: '5S', x: 1577, y: 1215, size: 26 }); T({ text: 'COM', x: 1675, y: 1215, size: 26 }); T({ text: '6S', x: 1773, y: 1215, size: 26 });
+  T({ text: '5S ◁ ▷ 6S', x: 1675, y: 1440 }); T({ text: '21.0V / 25.2V', x: 1675, y: 1480 });
+  // RV1 / RV2
+  T({ text: 'CV 微调 ±0.6V', x: 805, y: 1265 }); T({ text: 'CC 0.3~3A', x: 1235, y: 1265 }); T({ text: '默认 1A', x: 1235, y: 1300 });
+  // J9（pin1=VBAT_S 右 (2420,200)，pin2=GND 左 (2220,200)）
+  T({ text: 'GND', x: 2220, y: 320 }); T({ text: 'VBAT_S', x: 2420, y: 320 });
+  T({ text: '1', x: 2502, y: 200, size: 24 }); T({ text: 'J9 可选', x: 2320, y: 405 });
+  // J10（CHG 6S IN：pin1=VA (180,650)，pin2=GND (180,850)；出线口朝左）
+  T({ text: '1', x: 105, y: 560, size: 24 }); T({ text: 'VA', x: 180, y: 750, size: 28 }); T({ text: 'GND', x: 180, y: 930, size: 28 });
+  T({ text: 'J10 CHG 6S IN', x: 405, y: 760, size: 30, angle: 90 });
+  T({ text: '6S 28~30V适配器', x: 450, y: 760, size: 30, angle: 90 });
+  T({ text: '二选一 勿同时接', x: 495, y: 760, size: 30, angle: 90 });
+  T({ text: 'J1 24V适配器', x: 605, y: 760, size: 30, angle: 90 });
+  // ================= 底面（功率器件 + 两面都要有的每针网络名 / 控制件标注）
+  Bt({ text: 'D_B → VSYS', x: parts.DB.at[0], y: 1470 });
+  Bt({ text: 'D_A → VSYS', x: parts.DA.at[0], y: 1470 });
+  Bt({ text: 'R4 0.05Ω', x: 535, y: 242, size: 26 }); Bt({ text: '3W', x: 535, y: 205, size: 24 });
+  Bt({ text: 'BAT−≠GND 禁短接', x: 1130, y: 250, size: 26 });
+  Bt({ text: 'U1 XL4015E1', x: 1035, y: 850, size: 32 });
+  Bt({ text: 'D1 MBR1045', x: 1330, y: 430, size: 32 });
+  Bt({ text: 'L1 47µH', x: 2100, y: 400, size: 32 });
+  // J8 每针（pin1=BAT+ (635,315)，pin2=BAT− (435,315)）
+  Bt({ text: 'BAT+', x: 635, y: 215, size: 28 }); Bt({ text: 'BAT−', x: 435, y: 215, size: 28 }); Bt({ text: '1', x: 720, y: 315, size: 24 });
+  // F1 每针（pin1=BAT+ (884,315)，pin2=VB (1486,315)）
+  Bt({ text: 'BAT+', x: 884, y: 230, size: 28 }); Bt({ text: 'VB', x: 1550, y: 230, size: 28 }); Bt({ text: '1', x: 820, y: 230, size: 24 });
+  // J9 每针（pin1=VBAT_S (2420,200)，pin2=GND (2220,200)）
+  Bt({ text: 'GND', x: 2125, y: 200, size: 24 }); Bt({ text: 'VBAT_S', x: 2544, y: 200, size: 22 }); Bt({ text: '1', x: 2502, y: 150, size: 24 });
+  // J10 每针（pin1=VA (180,650)，pin2=GND (180,850)）
+  Bt({ text: 'VA', x: 300, y: 650, size: 28 }); Bt({ text: 'GND', x: 300, y: 850, size: 28 }); Bt({ text: '1', x: 105, y: 650, size: 24 });
+  // SW1 每针（5S / COM / 6S）
+  Bt({ text: '5S', x: 1577, y: 1185, size: 26 }); Bt({ text: 'COM', x: 1675, y: 1185, size: 26 }); Bt({ text: '6S', x: 1773, y: 1185, size: 26 });
+  Bt({ text: '1', x: 1525, y: 1130, size: 24 });
+  // RV1 / RV2
+  Bt({ text: 'CV 微调', x: 805, y: 1078, size: 24 }); Bt({ text: 'CC 设定', x: 1235, y: 1078, size: 24 });
+  Bt({ text: 'FB', x: 1160, y: 783, size: 24 });
+  // LED 极性（底面视角，仍按板坐标标在各自焊盘下方）
+  for (const [x, t] of [[1665, '+'], [1765, '−'], [1875, '+'], [1975, '−']]) Bt({ text: t, x, y: 375, size: 26 });
+  // 散热片位（8×8mm）四角短线（D1 / DA / DB）
+  for (const ref of ['D1', 'DA', 'DB']) {
     const h = parts[ref].hs; const k = 25;
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
       const x = sx > 0 ? h.x2 : h.x1; const y = sy > 0 ? h.y2 : h.y1;

@@ -31,7 +31,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk, fitFootprintOutline } = require('./post-lib');
+const { PcbDoc, silkString, silkPoly, gndPour, PCB_FILE, boardOf, TOOL, runLocalDrc, trimFootprintSilk, orientFootprintSilk, fitFootprintOutline, widenPadWidth } = require('./post-lib');
 const L = require('./layout.js');
 
 const argv = process.argv.slice(2);
@@ -300,6 +300,39 @@ function placeBottomLabel(text, xPref, yPref, xLeftMin, placed) {
   }
 }
 
+// ---------------------------------------------------------------- 底层：全部端子每针网络名（B-6 两面都要有）
+{
+  const FS_P = 24; const ST_P = 5;
+  const botPolyRects = botPoly.map((p) => polyRect(p));
+  const fits = (s) => {
+    const r = textRect(s);
+    if (r.x1 < 20 || r.y1 < 20 || r.x2 > W - 20 || r.y2 > H - 20) return false;
+    if (hitsPad(s)) return false;
+    if (conflicts(s, bot)) return false;
+    if (botPolyRects.some((pr) => G.rectsOverlap(r, pr))) return false;
+    return true;
+  };
+  for (const ref of L.TERM_ORDER) {
+    const t = model.term[ref]; const padHalf = t.padHalf !== undefined ? t.padHalf : model.padOf(ref).w / 2;
+    for (const q of t.pinList) {
+      const txt = L.NET_LABEL[q.net] || q.net; const w = textW(txt, FS_P); const h = textH(FS_P, txt);
+      const cands = [];
+      for (const d of [14, 40, 70, 100, 140]) {
+        cands.push([q.x + padHalf + d + w / 2, q.y]);
+        cands.push([q.x - padHalf - d - w / 2, q.y]);
+      }
+      for (const d of [12, 34, 60]) { cands.push([q.x, q.y + padHalf + d + h / 2]); cands.push([q.x, q.y - padHalf - d - h / 2]); }
+      let placed = null;
+      for (const [x, y] of cands) {
+        const s = { text: txt, x: Math.round(x), y: Math.round(y), size: FS_P, stroke: ST_P, origin: 'CENTER_MIDDLE', angle: 0 };
+        if (fits(s)) { placed = s; break; }
+      }
+      need(placed, `底层端子每针丝印「${txt}」(${ref}.${q.num}) 放不下`);
+      bot.push(placed);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- 自检：丝印↔焊盘 / 丝印两两 / 板边 / 底层锚点
 function selfCheck(geo) {
   const problems = [];
@@ -373,6 +406,8 @@ function main() {
     betaPost.footprintSilkTrimmed = tr.filter((o) => o.trimmed.length).map((o) => ({ refs: o.refs, side: o.side, lines: o.trimmed.length }));
   }
   // v3.2：母座库封装丝印按真实插口方向改清楚（插口端按插孔矩形留缺口、背面缺口补齐），再裁短压焊盘外接矩形的段（silkcheck 按外接矩形判 D011）
+  // U4 78L05 TO-92 库焊盘 35.433mil / 孔 27.56mil → 环宽 3.9 < 4mil（D010 警告）；焊盘宽放大到 40mil（3 脚距 50mil，焊盘间隙仍 10mil）
+  const u4PadWidened = widenPadWidth(PCB_FILE, 'U4', null, 40);
   const oriented = orientFootprintSilk(PCB_FILE, 'J1', { openSide: model.jack.openSide });
   const trimmed = trimFootprintSilk(PCB_FILE, 'J1', 12);
   // v3.3：端子库封装的顶层丝印外框改成厂商图纸本体（DB2EV-5.08-2P 库外框 455×335mil 比图纸 10.16×7.80mm 大一圈，471mil 间距下相邻外框只剩 6mil；
@@ -402,7 +437,7 @@ function main() {
     appliedAt: new Date().toISOString(),
     flippedToBottom: bottomRefs, designatorsHidden: hidden, attrRelayered: relayered, recordsAdded: n, beta: betaPost,
     silk: { topStrings: top.length, bottomStrings: bot.length, topPolys: topPoly.length, bottomPolys: botPoly.length, pour: poured, jackFootprintSilkTrimmed: trimmed.length, jackFootprintSilkOriented: oriented,
-      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })) },
+      terminalOutlinesFitted: fitted.map((f) => ({ ref: f.ref, changes: f.changes.length, outline: f.outline, target: f.target })), u4PadWidened },
     boardMM: { w: Number((W / L.MIL_PER_MM).toFixed(2)), h: Number((H / L.MIL_PER_MM).toFixed(2)) },
     silkTop: top.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
     silkBottom: bot.map((s) => ({ text: s.text, x: s.x, y: s.y, size: s.size, angle: s.angle || 0 })),
