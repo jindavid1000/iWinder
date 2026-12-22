@@ -2,18 +2,38 @@
 
 ## 当前状态
 - 分支：`feature/local-ui`（固件/文档）；`feature/local-ui-pcb`（W3 板子，最后合回）
-- 阶段：W0 规格冻结 ✅ → W1 固件骨架（进行中）→ W2 全部页面（规格/视觉稿 ✅，实现中）→ W3 UI 板 PCB（可与 W1/W2 并行）→ W4 复核 + 文档 + PR
+- 阶段：W0 规格冻结 ✅ → **W1 固件骨架 ✅（2026-12-22，已推 feature/local-ui）** → W2 全部页面（待开工） → W3 UI 板 PCB → W4 复核 + 文档 + PR
+- 主控：**ESP32 DevKit V1 30pin（不是 ESP32-C3）**，引脚按 PLAN §2.2（VSPI：SCK 18 / MOSI 23 / CS 5 / DC 17 / RST 16 / BL 22；EC11 32/33/25；K1 26；蜂鸣器 27；预留 34/35）。
 
-## 做到哪
-- 2026-12-22 W0：PLAN.md 定稿；屏幕资料入库 `display/`；架构 B（独立 ESP32-C3 走 WiFi 协议）。
-- 2026-12-22 W2-0 完成：`docs/local-ui/UI-SPEC.md`（7 页逐页规格 + 导航/视觉/数值编辑/性能约束）、`docs/local-ui/CONFIG-KEYS.md`（`setConfigValue` 全部 56 个 key 分组表 + 预设/status/命令/发现协议）、`docs/local-ui/mockups/`（14 张 720×960 PNG）；W2 按 UI-SPEC.md 做。
+## 做到哪（W1，2026-12-22）
+- `docs/local-ui/PROTOCOL.md`：读完 `esp32/src/protocol.cpp` / `comms.cpp` / `config.h` / `state.cpp` / `storage.cpp` / `comm_manager.dart` / `app_model.dart` / screens，整理 TCP 8080 分行 JSON、UDP 8888 发现、24 条命令、status 28 字段（含可选 vbat/batteryPct）、56 配置键、10 组预设、错误/响应格式，每条标源码行号。**重要更正：固件没有 `get_config`/`set_config`，实际命令是 `get_params`/`set_param`/`set_params`。**
+- `ui/firmware/` PlatformIO 工程：
+  - `[env:esp32]`（`board = esp32doit-devkit-v1`，`huge_app.csv` 分区，Arduino，LVGL 9.6.1 + ArduinoJson 7.4.3）→ `pio run -e esp32` **SUCCESS**：RAM 27.4% / Flash 43.0%（3MB app 分区）。`[env:sim]` native + SDL2 + lodepng → **SUCCESS**。`[env:native_test]` Unity → **17/17 通过**。
+  - 驱动：`drivers/display_st7789.*`（ST7789V2 240×320，序列参考 ino，RGB565，LVGL flush_cb，240×20 部分缓冲，背光 GPIO22）、`encoder.*` + `encoder_core.*`（EC11 四相状态机+消抖+按键短/长按，GPIO 中断）、`buzzer.*`。
+  - 网络：`net/wifi_client.*`（连绕线器 AP「ESP-Winder」，断线重连状态机）、`device_discovery.*`（UDP 8888 收 `WINDER:ip:port` + 发 `DISCOVER_WINDER`）、`esp_tcp_transport.*`、`posix_transport.*`（sim 连本机 mock）、`mock_transport.*`。
+  - 协议：`protocol/protocol_core.*` 纯函数解析/构造（host 可测）、`protocol/client.*`（按行收发、自动重连、报文分发）、`protocol/reconnect.*`（1s→2s→…→10s 退避）。
+  - UI：状态栏（连接图标 + 设备名 + 有才显示电池）、标题栏（20px 中文）、底部提示条（12px ASCII 两槽）、连接页（列表/手动 IP 01b/连接中 01c/失败 01d）、主页（状态胶囊/错误条/2×3 指标卡/排线块/4 动作芯片/焦点）、ValueEdit 数值编辑态（02b，逐位高亮+加速）、菜单页 + W2 TODO 占位页。**全部文案走 `src/ui/strings.h`**（新增 `namespace w1`），中文字体用 `src/ui/fonts/` 的 `font_cn_14/16/20`（默认 16、标题 20、中文辅助 14 顶 12；12px 辅助只用 ASCII 的 montserrat_12）。补了 9 个字（扫/拒/择/描/菜/被/留/读/钩）进 `charset.txt` 并重生成 14/16/20 三个字库（682 字符）。打卡补丁：`LV_USE_FONT_COMPRESSED 1`（否则中文全是方框）。
+  - 钩子（`src/ui/ui_hooks.h`）：`ui_set_variant`、`ui_on_battery`、`ui_sleep_policy`、`ui_wifi_wizard`；K1 长按全局急停（任何页面/编辑态优先，发 stop 回主页 Toast「已急停」）；10s 无操作回主页；60s 无操作休眠（ESP 拉低背光 + 黑帧，任意键唤醒）。
+  - 模拟器：`--snapshot DIR` 出 6 张图；`--bench` 输出三个性能数；`--host 127.0.0.1 --port 8080 [--auto-connect --run-ms N --headless]` 用 POSIX TCP 连 `ui/tools/mock_winder.py`（已实测：`--scenario paused --port 18080` 收到 6 条 status，state=paused speed=60）；SDL 窗口交互密钥见 README。
+  - 截图（`docs/local-ui/screenshots/`，与 mockups 编号对应）：`w1-01-connect.png`、`w1-01b-connect-manual.png`、`w1-01c-connect-connecting.png`、`w1-01d-connect-fail.png`、`w1-02-home.png`、`w1-02b-home-editing.png`（共 6 张，240×320）。
+  - 性能（`--bench`，macOS host headless，`lv_refr_now` 软渲染）：主页一次 status 刷新 **0.60 ms**（≤100ms）｜列表滚动 **~3000 fps**（≥15fps，30 项列表，无 vsync）｜按键到刷新 **0.005 ms**（≤50ms）。**注意：这是 host 基线，ESP32 真机需上板复测。**
 
-## 下一步
-- W1：建 `ui/firmware/`，产出 `PROTOCOL.md`，模拟器截图。
-- W2：按 UI-SPEC.md 实现全部页面（参数编辑、预设、设置、校准入口、关于）+ 中文字库；每页模拟器截图。
+## 下一步（W2 接手的接口）
+- 页面按 `docs/local-ui/UI-SPEC.md` 实现：参数编辑（13 项，`ValueEditView` 已备）、预设（10 组 + 字符网格命名，见 04b）、设置（56 key 分组/高级折叠，`CONFIG-KEYS.md`）、校准（只发 `calibrate_servo`，监听 `servo_calib_result`）、关于；WiFi 向导（`ui_wifi_wizard()` 已留入口，当前进 TODO 占位页）。
+- 复用：`ui::ValueEditView`（`src/ui/value_edit.*`，逐位高亮/加速/onCommit/onCancel）、`ui::NumericEditor`（`numeric_edit_core.*` 纯逻辑）、`ui::ListView`（32px 行、选中反色、右侧值/单位，支持 danger/right_cn）、`ui::str::*`（strings.h；新增文案先加 constants 再跑 `python3 ui/firmware/tools/gen_font.py --scan` + `gen_font.py`）。
+- 协议：`proto::Client` 已封装全部命令与回调：`onStatus/onResponse/onError/onParams/onPresetList/onWifiStatus/onLicense/onLinkChanged/onLinkState`；`parseParams` 兼容字符串化 params 与对象；`sendGetConfig/sendSetConfig/sendSetConfigs` 构造的是 `get_params/set_param/set_params`。所有纯解析/构造在 `protocol_core.*`。
+- 奠定钩子：`ui_set_variant(driveMode, traverseDrive)`（W2 据其控舵机/步进页可见；主页手动模式已隐藏速度卡）、`ui_on_battery(vbat, pct)`（`vbat<0 && pct<0` 隐藏电池）、`ui_sleep_policy(idleMs)`、`ui_wifi_wizard()`。主页状态/焦点逻辑在 `PageControl`：`setVariant/onBattery/setLimits/focusDelta/activate`。
+- 字库：W2 补 `font_cn_12`（`python3 ui/firmware/tools/gen_font.py --sizes 12,16,20`，同一 charset），并把当前 14px 中文辅助替换为 12px；之后 UI 12px 可放中文（现在 12px 辅助位只允许 ASCII）。
+- 接口约定：`proto::Client` 连接成功由 `UiApp` 固定发 `get_status/get_params/list_presets`；W2 页面收到 `onParams` 后覆盖本地配置（不要用 APP 默认值覆盖设备配置，见 UI-SPEC 踩坑）。
 
 ## 坑 / 注意
-- 绕线器固件闭源核心不在仓库里，别去碰 `esp32/`；协议只读 `protocol.cpp` / `comms.cpp` / `comm_manager.dart`。
-- 屏幕模块有 7 pin 和 8 pin（多 BL）两种，座子两种都要兼容。
-- GPIO 9/18/19 不要用；GPIO 2/3/8 是 strapping 脚，上电时不能被外部拉死。
-- W1/WB 已入库字库是 14/16/20px（`FONTS.md`），UI-SPEC 要求 12/16/20px：W2 需补 12px 辅助档（或临时用 14px 并保持 32px 行高）；Hiragino 缺 `⚠ ✓ ✗ ² − › ▶ ◀`，文案用 `!`/`mm/s2`/`>`/`-`。
+- **主控是 ESP32 DevKit V1 30pin，不是 ESP32-C3**（用户 2026-12-22 改的）。固件里已无 C3 引脚/注释；PlatformIO 板型 id 用 `esp32doit-devkit-v1`（`esp32-devkit-v1` 不存在，见 DECISIONS.md）。
+- 绕线器固件闭源核心不在仓库里，别去碰 `esp32/`；协议只读 `protocol.cpp` / `comms.cpp` / `config.h` 等。
+- 屏幕模块有 7 pin 和 8 pin（多 BL）两种，座子两种都要兼容；固件 BL 接 GPIO22 可选。
+- 避开 GPIO 0/2/12/15（strapping）、1/3（UART0）、6~11（Flash 不引出）；GPIO21 留空。
+- LVGL 中文必须开 `LV_USE_FONT_COMPRESSED 1`（字库 4bpp RLE）；否则全部豆腐块。
+- LVGL 内置 lodepng 被 LVGL 改了文件 IO（走 lv_fs），模拟器里直接 `lodepng_encode32()` 内存编码后 `fwrite`（不要用 `lodepng_encode32_file`）。
+- ESP32 无 PSRAM：LVGL 堆 32KB、显示缓冲 240×20 RGB565 单缓冲 9.6KB；`huge_app.csv` 分区（app 3MB）才能装下三套中文字库（1.35MB）。
+- 主页内容区 240×244 很紧：页脚（目标速度/默认速度）按 UI-SPEC 省略；错误条出现时会挤压，W2 可再优化。
+- `platformio.ini` 的 sim `build_src_filter` 必须写 `+<*> -<...>`（只写负向会 "Nothing to build"）；ESP 过滤掉 `sim_main.cpp`/`platform/sim_hal.cpp`/`net/posix_transport.cpp`/`net/mock_transport.cpp`。
+- 截图必须在 `ui/firmware` 下用 `.pio/build/sim/program --snapshot ../../docs/local-ui/screenshots` 生成；文件名与 mockups 编号对齐（`w1-<编号>-<名>.png`）。

@@ -432,6 +432,143 @@ constexpr const char *kState = "状态";
 constexpr const char *kError = "异常";
 } // namespace common
 
+
+// ===========================================================================
+// W1 骨架页面（连接 / 主页 / 菜单 / 全局提示 / 占位）—— W2 可继续复用或替换
+// 说明：12px 辅助提示只用 ASCII（当前字库为 14/16/20，尚无 font_cn_12）。
+// ===========================================================================
+namespace w1 {
+constexpr const char *kConnectTitle = "连接设备";
+constexpr const char *kConnectingTitle = "正在连接";
+constexpr const char *kConnectFailedTitle = "连接失败";
+constexpr const char *kManualIpTitle = "手动 IP";
+constexpr const char *kManualIpSegFmt = "IP 段 %d/4";
+constexpr const char *kFoundDevices = "发现的设备";
+constexpr const char *kRediscover = "重新发现";
+constexpr const char *kScanning = "扫描中…";
+constexpr const char *kManualIpEntry = "手动输入 IP…";
+constexpr const char *kDisconnect = "断开连接";
+constexpr const char *kRecent = "最近连接";
+constexpr const char *kLastSuccess = "上次成功";
+constexpr const char *kFooter1 = "发现走 UDP 8888；绕线器未连家庭 WiFi 时不回复发现";
+constexpr const char *kFooter2 = "AP 默认地址 192.168.4.1:8080，可直接手动输入";
+constexpr const char *kNoDevices = "未发现设备";
+constexpr const char *kNoDevicesHint = "确认绕线器已连到同一 WiFi，或手动输入 192.168.4.1";
+constexpr const char *kUnconnected = "未连接";
+constexpr const char *kConnecting = "连接中";
+constexpr const char *kTcpConnecting = "TCP 连接中（最多 5 秒）…";
+constexpr const char *kTimeout = "超时（5s）";
+constexpr const char *kRefused = "连接被拒绝（ECONNREFUSED）";
+constexpr const char *kRetry = "重试";
+constexpr const char *kFailHint = "确认已连热点 ESP-Winder 或同一局域网";
+constexpr const char *kConfirmConnect = "确认连接";
+constexpr const char *kCancel = "取消";
+constexpr const char *kPortLabel = "端口";
+constexpr const char *kBack = "返回";
+
+// 状态栏只放 连接图标 + 设备名 +（有才显示）电池
+constexpr const char *kDeviceName = "ESP-Winder";
+
+// 底部两槽提示条（12px，仅 ASCII）
+constexpr const char *kHintK1Back = "K1: Back";
+constexpr const char *kHintK1Cancel = "K1: Cancel";
+constexpr const char *kHintK1Stop = "K1 long: STOP";
+constexpr const char *kHintPleaseWait = "Please wait";
+constexpr const char *kHintSelConnect = "Rotate: Sel  Press: OK";
+constexpr const char *kHintSelEnter = "Rotate: Sel  Press: Enter";
+constexpr const char *kHintHome = "Rotate: Focus  Press";
+constexpr const char *kHintEdit = "Rotate: Change  Press: OK";
+constexpr const char *kHintConnectFail = "Rotate: Sel  Press: OK";
+
+// 主页 · 状态与控制
+constexpr const char *kHomeTitle = "状态 · 控制";
+constexpr const char *kStateIdle = "待机";
+constexpr const char *kStateRunning = "运行中";
+constexpr const char *kStatePaused = "已暂停";
+constexpr const char *kStateHoming = "寻原点中";
+constexpr const char *kStatePositioning = "定位中";
+constexpr const char *kStateCalibrating = "校准中";
+constexpr const char *kStateServoCalib = "舵机标定中";
+constexpr const char *kStateCompleted = "已完成";
+constexpr const char *kStateError = "异常";
+constexpr const char *kStateUnknown = "未知";
+constexpr const char *kStateOffline = "未连接";
+constexpr const char *kStateConnecting = "连接中…";
+constexpr const char *kBtnStart = "启动";
+constexpr const char *kBtnPause = "暂停";
+constexpr const char *kBtnResume = "继续";
+constexpr const char *kBtnHome = "回零";
+constexpr const char *kBtnStop = "停止";
+constexpr const char *kBtnMenu = "菜单";
+constexpr const char *kBtnClear = "清除错误";
+constexpr const char *kBtnBusy = "运行中";
+constexpr const char *kMetricSpeed = "速度";
+constexpr const char *kMetricLength = "长度";
+constexpr const char *kMetricRpm = "转速";
+constexpr const char *kMetricLayer = "层数";
+constexpr const char *kMetricTurns = "圈数";
+constexpr const char *kMetricBattery = "电池";
+constexpr const char *kMetricDiameter = "有效直径";
+constexpr const char *kUnitPct = "%";
+constexpr const char *kUnitM = "m";
+constexpr const char *kUnitMm = "mm";
+constexpr const char *kUnitLayer = "层";
+constexpr const char *kUnitTurns = "圈";
+constexpr const char *kUnitRpm = "RPM";
+constexpr const char *kTraversePos = "排线位置";
+constexpr const char *kRoundTripsFmt = "往返 %d";
+constexpr const char *kRoundTripsCalibFmt = "往返 %d · 距校准 %d";
+constexpr const char *kHwServo = "舵机";
+constexpr const char *kHwStepper = "步进 T8";
+constexpr const char *kStopToast = "已急停";
+constexpr const char *kManualMode = "手动";
+constexpr const char *kSpeedTagFmt = "wifi %us";
+
+// 数值编辑（主页目标速度，02b）
+constexpr const char *kTargetSpeed = "Target speed (%)";
+constexpr const char *kRangeHintSpeed = "Range 20-100  Step 1";
+constexpr const char *kEditHintL1 = "Fast x10 / x100 / stop 0.4s";
+constexpr const char *kOriginalFmt = "Original %s";
+constexpr const char *kSpeedToastFmt = "Speed %d%%";
+constexpr const char *kOriginalSpeedFmt = "Original %d%%";
+
+// 菜单页
+constexpr const char *kMenuTitle = "菜单";
+constexpr const char *kMenuParameters = "参数编辑";
+constexpr const char *kMenuPresets = "预设方案";
+constexpr const char *kMenuSettings = "设置";
+constexpr const char *kMenuCalib = "校准";
+constexpr const char *kMenuAbout = "关于";
+constexpr const char *kMenuConnect = "连接设备";
+constexpr const char *kMenuBackHome = "返回主页";
+constexpr const char *kMenuCalibNote = "舵机标定 + 编码器自动校准";
+
+// W2 占位入口
+constexpr const char *kTodoTag = "W2 TODO";
+constexpr const char *kTodoParametersDesc = "线径 / 料盘 / 速度上下限 / 排线范围（get_params / set_params / set_param）";
+constexpr const char *kTodoPresetsDesc = "10 组预设：列表 / 加载 / 保存 / 删除（list/load/save/delete_preset）";
+constexpr const char *kTodoSettingsDesc = "全部 56 个配置键分组（电机/舵机/步进/编码器/引脚/其它）";
+constexpr const char *kTodoCalibDesc = "舵机速度标定（calibrate_servo）+ 编码器自动校准只读区";
+constexpr const char *kTodoAboutDesc = "固件版本 / 硬件变体 / 授权状态 / 设备 ID / UI 版本";
+constexpr const char *kTodoWifiWizardDesc = "首次上电配网入口（字符网格复用预设命名）；W1 已预留 ui_wifi_wizard() 钩子";
+constexpr const char *kWifiWizardTitle = "WiFi 向导";
+constexpr const char *kW2Note = "W2 实现";
+
+// 提示 / 状态栏 / 通用 ASCII（12px 辅助）
+constexpr const char *kWifi = "wifi";
+constexpr const char *kServoTag = "servo";
+constexpr const char *kT8Tag = "T8";
+constexpr const char *kEditRight = "edit";
+constexpr const char *kTimeout5s = "5s";
+constexpr const char *kUnitMmLower = "mm";
+constexpr const char *kFooterSpeedFmt = "Target %d%%  Default %d%%";
+constexpr const char *kRangeHintFmt = "Range %s - %s  Step %s";
+constexpr const char *kToastNotConnected = "未连接，无法急停";
+constexpr const char *kToastUnavailable = "当前状态不可用";
+constexpr const char *kToastDisconnected = "连接断开，正在重连…";
+constexpr const char *kToastReconnected = "已重连";
+constexpr const char *kToastNoStatus = "未收到状态上报";
+} // namespace w1
 } // namespace str
 } // namespace ui
 
