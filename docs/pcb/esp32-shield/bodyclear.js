@@ -36,13 +36,15 @@ const path = require('path');
 
 const MM = 39.3701;                       // 1 mm = 39.3701 mil
 const RULE = { TERM_ELCO: 79, SAME: 40, SMD: 20 };   // mil（2.0mm / 1.0mm / 0.5mm 向上取整）
-const TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9']);
+const TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15']);
 const ELCO = new Set(['C2', 'C4', 'C6', 'C8']);
 const SMD0805 = new Set(['C1', 'C3', 'C5', 'C7', 'C_SER']);
 const SOCKETS = new Set(['J10', 'J11']);
 const HOLES = new Set(['H1', 'H2', 'H3', 'H4']);
 const MODULE = { name: 'ESP32-DevKitV1(模块包络)', lenMM: 51.5, widthMM: 28.5, usbPcbMarginMM: 3.0, usbOverhangMM: 5.0 };
-const PLUG_MM = { J8: 1.0 };                                  // 插头包络余量（mm）：只有 J8 舵机排针的插头超出本体 bbox
+// v2.8：J14/J15 endstop 3Pin 2.54 排针的插头按 15×8 mm（3Pin 2.54 母头+线，朝上/板外）算包络：
+// 排针本体 7.874×2.794 mm，四周统一外扩 (15−7.874)/2 = 3.563 mm（向上取 3.56；另一方向 (8−2.794)/2 = 2.603 mm 更小，被覆盖）
+const PLUG_MM = { J8: 1.0, J14: 3.56, J15: 3.56 };
 const SCREW_HEAD_MM = 6.0;                                    // M3 盘头螺钉头直径
 const SCREW_HEAD_R = SCREW_HEAD_MM / 2 * MM;                  // 半径 mil（118.1）
 

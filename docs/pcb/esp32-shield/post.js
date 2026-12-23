@@ -60,7 +60,7 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.7';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.8';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
@@ -192,6 +192,30 @@ TB(center(padX('J8', 1)[0], j8y - 60, '1', 36, 'CENTER_TOP'));
 const J13_LINES = ['J13 VBAT_S', '1=IO35 2=GND', 'VBAT/11 ≤2.3V'];
 for (const [k, t] of J13_LINES.entries()) TB(center(3140, 2285 - k * 34, t));
 
+// ---------- v2.8：J14/J15 endstop 3P 2.54 排针（底面，与 J4/J5 端子并联；针序 1=3V3 2=GND 3=LIM_L/LIM_R）----------
+// 针名一律从 design.json 的 pins 读；两面同位（TB）。J14 标签在焊盘上方、标题再上一行、1 号标记在 pin1 下方（同 J8 排法）；
+// J15 上方是 R_G/R_PD 焊盘（y≥1294），所以标签放到焊盘下方（CENTER_TOP y=1175）、标题再下一行 y=1120、1 号标记在 pin1 上方。
+// 再各加一行中文说明「排针或端子 二选一/都可用」（J14 在 1 标记下方 y=640，J15 在标题下方 y=1000）。
+for (const [ref, title, labelPlacement, lineY] of [
+  ['J14', 'J14 LIMIT-L', 'above', 640],
+  ['J15', 'J15 LIMIT-R', 'below', 1000],
+]) {
+  const p = pinsOf(ref);
+  const labels = [1, 2, 3].map((i) => shortNet(p[i] || ''));
+  if (labels.some((l) => !l) || new Set(labels).size !== 3) throw new Error(`${ref} 针名无法从 design.json 得出：${JSON.stringify(p)}`);
+  const py = padX(ref, 2)[1]; const cx = padX(ref, 2)[0];
+  if (labelPlacement === 'above') {
+    for (const [k, t] of labels.entries()) TB(center(padX(ref, k + 1)[0], py + 65, t, FS, 'CENTER_BOTTOM'));
+    TB(center(cx, py + 120, title));
+    TB(center(padX(ref, 1)[0], py - 60, '1', 36, 'CENTER_TOP'));
+  } else {
+    for (const [k, t] of labels.entries()) TB(center(padX(ref, k + 1)[0], py - 65, t, FS, 'CENTER_TOP'));
+    TB(center(cx, py - 120, title));
+    TB(center(padX(ref, 1)[0], py + 60, '1', 36, 'CENTER_BOTTOM'));
+  }
+  TB(center(cx, lineY, '排针或端子 二选一/都可用'));
+}
+
 // ---------- 两面同位：Q1（IRLB8721 TO-220 直焊，v2.5）/ D1（已从正面移到背面）----------
 // Q1 angle=180：板底视角（-bottom-view.png，x 镜像、y 不变）引脚左→右 G-D-S，方焊盘（1 号孔 = G）在最左。
 // 型号取 design.json 的 value（IRLB8721PBF → 去掉 PBF 后缀），封装写 TO-220。
@@ -276,7 +300,10 @@ T(center(padX('C5', 1)[0], 850, 'ADJ'));
 // 轴向电阻 R_G / R_PD（中心 x=2660，y=1320/1480，本体半高 52 = geo.json bbox）：标注放本体外侧——R_G 在本体下方、R_PD 在本体上方；
 // 两者之间只有 56mil 空隙，放 40mil 字分不清是谁的。位号 ATTR 隐藏，用「位号 阻值」一条代替。模块包络 x ≤ 2209，这里在模块之外。
 const bodyHalfH = (ref) => { const bb = GEO.footprints.find((f) => f.ref === ref).bbox; return Math.max(-bb.y1, bb.y2); };
-TB(center(placeX('R_G'), design.pcb.place.R_G[1] - bodyHalfH('R_G') - 28, `R_G ${mainToken(valueOf('R_G'))}`));
+// v2.8：J15 排针 (2820,1240,180) 的 pin1 焊盘 (2720,1240) 占住了 R_G 本体下方原位，R_G 标注改放到
+// R_G 与 R_PD 两本体之间的空隙中点 y=1400（R_G 本体上沿 1372、R_PD 本体下沿 1428，字框 y1386..1414；x 居中 2660，
+// 框 x2564..2756 在 R_G.1/R_PD.2 焊盘（左 2432..2483 / 右 2837..2888）之间）
+TB(center(placeX('R_G'), (design.pcb.place.R_G[1] + bodyHalfH('R_G') + design.pcb.place.R_PD[1] - bodyHalfH('R_PD')) / 2, `R_G ${mainToken(valueOf('R_G'))}`));
 TB(center(placeX('R_PD'), design.pcb.place.R_PD[1] + bodyHalfH('R_PD') + 28, `R_PD ${mainToken(valueOf('R_PD'))}`));
 // 0805 行 C1/C3/C5/C7：本体只有 160×77mil，位号（45mil）已在焊盘下方 y=725，每颗旁边再写「C1 100nF」得缩到 0.6mm 以下、
 // 6mil 线宽下印出来是糊的——改为 0805 行上方一行总标注（任务书允许的做法）：y=930（估算框 916..944，在 12V 车道 y=858 上缘
@@ -301,7 +328,7 @@ TB(center(placeX('C_SER'), 2636, `C_SER ${mainToken(valueOf('C_SER'))}${DNP.has(
 // ---------- 位号 ATTR 整理 ----------
 // 隐藏：背面端子/MOS/二极管/电解/安装孔位号（用上面两面同位的丝印代替）；v2.4 起 R_G/R_PD/R_SER/C_SER 的位号也隐藏
 // （「位号 参数」一条丝印代替）；正面 0805 位号保留（每颗旁边认位号，参数看那一行总标注）
-const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'J13', 'Q1', 'D1',
+const HIDE_REFS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J10', 'J11', 'J13', 'J14', 'J15', 'Q1', 'D1',
   'C2', 'C4', 'C6', 'C8', 'H1', 'H2', 'H3', 'H4', 'R_G', 'R_PD', 'R_SER', 'C_SER'];
 // 0805 位号在焊盘下方 y=725，x 避开同一高度的 GND 过孔（v2.1 起；v2.4：R_G/R_PD/R_SER/C_SER 已隐藏，不再移位）
 const MOVE_REFS = {   // 正面小器件位号 → 横排中心（器件旁空位，避开焊盘/过孔）

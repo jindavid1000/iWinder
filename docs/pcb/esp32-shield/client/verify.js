@@ -59,7 +59,7 @@ info(`焊盘核对：${expectedPads.length} 个，坐标/网络不符 ${padMisma
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`PCB 元件数不符：客户端 ${padRes.components ? padRes.components.length : '?'} ≠ design ${design.parts.length}`);
 
 // 1b) 装配面 layer：元件层 ↔ design.json 的 side（背面=2 / 正面=1），防止翻面回归
-const BACK_REFS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
+const BACK_REFS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
 let layerMismatch = 0; let layerChecked = 0;
 for (const c of padRes.components || []) {
   const want = BACK_REFS.has(c.ref) ? 2 : 1;

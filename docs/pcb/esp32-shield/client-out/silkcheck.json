@@ -3,9 +3,9 @@
   "clientVersion": "4.1.128",
   "note": "底层丝印要在 Gerber 里是镜像字，从板底看才是正的；mirror=false",
   "file": {
-    "bottomStrings": 76,
-    "topStrings": 110,
-    "bottomAttrs": 15,
+    "bottomStrings": 88,
+    "topStrings": 122,
+    "bottomAttrs": 17,
     "badMirror": 0
   },
   "gerber": {
@@ -59,7 +59,7 @@
   "padInk": {
     "top": {
       "entry": "Gerber_TopSilkscreenLayer.GTO",
-      "padsChecked": 98,
+      "padsChecked": 104,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "pads": [],
@@ -69,7 +69,7 @@
     },
     "bottom": {
       "entry": "Gerber_BottomSilkscreenLayer.GBO",
-      "padsChecked": 88,
+      "padsChecked": 94,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "pads": [],

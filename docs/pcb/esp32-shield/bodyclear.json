@@ -97,6 +97,18 @@
       "x2": 2555,
       "y2": 2615
     },
+    "J14": {
+      "x1": 2334.998,
+      "y1": 705,
+      "x2": 2645,
+      "y2": 815
+    },
+    "J15": {
+      "x1": 2664.998,
+      "y1": 1185,
+      "x2": 2975,
+      "y2": 1295
+    },
     "Q1": {
       "x1": 2386.304,
       "y1": 2153.188,
@@ -213,10 +225,10 @@
     }
   },
   "counts": {
-    "parts": 30,
-    "bottom": 15,
+    "parts": 32,
+    "bottom": 17,
     "top": 15,
-    "pairs": 323
+    "pairs": 362
   },
   "violations": [],
   "offBoard": [],
@@ -244,6 +256,38 @@
         "y1": 2465.6299,
         "x2": 2594.3701,
         "y2": 2654.3701
+      }
+    },
+    {
+      "ref": "J14",
+      "extraMM": 3.56,
+      "body": {
+        "x1": 2334.998,
+        "y1": 705,
+        "x2": 2645,
+        "y2": 815
+      },
+      "plug": {
+        "x1": 2194.840444,
+        "y1": 564.842444,
+        "x2": 2785.157556,
+        "y2": 955.157556
+      }
+    },
+    {
+      "ref": "J15",
+      "extraMM": 3.56,
+      "body": {
+        "x1": 2664.998,
+        "y1": 1185,
+        "x2": 2975,
+        "y2": 1295
+      },
+      "plug": {
+        "x1": 2524.840444,
+        "y1": 1044.842444,
+        "x2": 3115.157556,
+        "y2": 1435.157556
       }
     }
   ],
@@ -345,6 +389,26 @@
       "minMM": 1.016,
       "rule": "same-side 1.0mm",
       "plugEnvelope": "J8 +1mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J1",
+      "b": "J14",
+      "gapMM": 23.928,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J1",
+      "b": "J15",
+      "gapMM": 35.838,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
       "ok": true
     },
     {
@@ -468,6 +532,26 @@
     {
       "side": "bottom",
       "a": "J2",
+      "b": "J14",
+      "gapMM": 3.995,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J2",
+      "b": "J15",
+      "gapMM": 16.187,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J2",
       "b": "Q1",
       "gapMM": 44.339,
       "minMM": 1.016,
@@ -577,6 +661,26 @@
     {
       "side": "bottom",
       "a": "J3",
+      "b": "J14",
+      "gapMM": 4.02,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J3",
+      "b": "J15",
+      "gapMM": 16.212,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J3",
       "b": "Q1",
       "gapMM": 44.364,
       "minMM": 1.016,
@@ -677,6 +781,26 @@
     {
       "side": "bottom",
       "a": "J9",
+      "b": "J14",
+      "gapMM": 8.166,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J9",
+      "b": "J15",
+      "gapMM": 16.212,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J9",
       "b": "Q1",
       "gapMM": 44.821,
       "minMM": 1.016,
@@ -768,6 +892,26 @@
     {
       "side": "bottom",
       "a": "J4",
+      "b": "J14",
+      "gapMM": 17.99,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J4",
+      "b": "J15",
+      "gapMM": 9.608,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J4",
       "b": "Q1",
       "gapMM": 32.589,
       "minMM": 1.016,
@@ -850,6 +994,26 @@
     {
       "side": "bottom",
       "a": "J5",
+      "b": "J14",
+      "gapMM": 18.443,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J5",
+      "b": "J15",
+      "gapMM": 9.608,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J5",
       "b": "Q1",
       "gapMM": 20.405,
       "minMM": 1.016,
@@ -923,6 +1087,26 @@
     {
       "side": "bottom",
       "a": "J6",
+      "b": "J14",
+      "gapMM": 27.519,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J6",
+      "b": "J15",
+      "gapMM": 12.916,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J6",
       "b": "Q1",
       "gapMM": 17.265,
       "minMM": 1.016,
@@ -987,6 +1171,26 @@
     {
       "side": "bottom",
       "a": "J7",
+      "b": "J14",
+      "gapMM": 37.777,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J7",
+      "b": "J15",
+      "gapMM": 25.585,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J7",
       "b": "Q1",
       "gapMM": 1.196,
       "minMM": 1.016,
@@ -1036,6 +1240,26 @@
       "gapMM": 45.655,
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J8",
+      "b": "J14",
+      "gapMM": 38.366,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J8 +1mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J8",
+      "b": "J15",
+      "gapMM": 26.174,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J8 +1mm",
       "ok": true
     },
     {
@@ -1096,6 +1320,136 @@
       "minMM": 2.007,
       "rule": "electrolytic-terminal 2.0mm",
       "plugEnvelope": "J8 +1mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "J15",
+      "gapMM": 2.278,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "Q1",
+      "gapMM": 30.43,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "D1",
+      "gapMM": 19.802,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "C2",
+      "gapMM": 28.991,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "C4",
+      "gapMM": 21.357,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "C6",
+      "gapMM": 13.229,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J14",
+      "b": "C8",
+      "gapMM": 5.228,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J14 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "Q1",
+      "gapMM": 18.238,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "D1",
+      "gapMM": 7.61,
+      "minMM": 1.016,
+      "rule": "same-side 1.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "C2",
+      "gapMM": 37.797,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "C4",
+      "gapMM": 30.44,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "C6",
+      "gapMM": 22.567,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J15 +3.56mm",
+      "ok": true
+    },
+    {
+      "side": "bottom",
+      "a": "J15",
+      "b": "C8",
+      "gapMM": 15.081,
+      "minMM": 2.007,
+      "rule": "electrolytic-terminal 2.0mm",
+      "plugEnvelope": "J15 +3.56mm",
       "ok": true
     },
     {
@@ -2379,6 +2733,24 @@
     {
       "side": "top/bottom",
       "a": "H1",
+      "b": "J14",
+      "gapMM": 50.209,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H1",
+      "b": "J15",
+      "gapMM": 58.632,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H1",
       "b": "Q1",
       "gapMM": 62.884,
       "minMM": 1.016,
@@ -2597,6 +2969,24 @@
       "a": "H2",
       "b": "J8",
       "gapMM": 59.533,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H2",
+      "b": "J14",
+      "gapMM": 23.998,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H2",
+      "b": "J15",
+      "gapMM": 22.252,
       "minMM": 1.016,
       "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
       "ok": true
@@ -2829,6 +3219,24 @@
     {
       "side": "top/bottom",
       "a": "H3",
+      "b": "J14",
+      "gapMM": 65.025,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H3",
+      "b": "J15",
+      "gapMM": 65.431,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H3",
       "b": "Q1",
       "gapMM": 55.276,
       "minMM": 1.016,
@@ -3047,6 +3455,24 @@
       "a": "H4",
       "b": "J8",
       "gapMM": 28.512,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H4",
+      "b": "J14",
+      "gapMM": 47.617,
+      "minMM": 1.016,
+      "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "top/bottom",
+      "a": "H4",
+      "b": "J15",
+      "gapMM": 32.893,
       "minMM": 1.016,
       "rule": "mounting-hole-screwhead(⌀6mm) 1.0mm",
       "ok": true

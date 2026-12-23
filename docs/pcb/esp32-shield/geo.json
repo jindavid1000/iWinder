@@ -1137,6 +1137,130 @@
       ]
     },
     {
+      "ref": "J14",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -20,
+        "x2": 10,
+        "y2": 20
+      },
+      "place": [
+        2750,
+        1100,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "3V3",
+          "at": [
+            -20,
+            10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2730,
+            1110
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2730,
+            1100
+          ]
+        },
+        {
+          "num": "3",
+          "name": "3",
+          "net": "LIM_L",
+          "at": [
+            -20,
+            -10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2730,
+            1090
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J15",
+      "sheet": 1,
+      "bbox": {
+        "x1": -10,
+        "y1": -20,
+        "x2": 10,
+        "y2": 20
+      },
+      "place": [
+        2950,
+        1100,
+        0
+      ],
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "3V3",
+          "at": [
+            -20,
+            10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2930,
+            1110
+          ]
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "at": [
+            -20,
+            0
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2930,
+            1100
+          ]
+        },
+        {
+          "num": "3",
+          "name": "3",
+          "net": "LIM_R",
+          "at": [
+            -20,
+            -10
+          ],
+          "rotation": 180,
+          "length": 10,
+          "sheetAt": [
+            2930,
+            1090
+          ]
+        }
+      ]
+    },
+    {
       "ref": "J13",
       "sheet": 1,
       "bbox": {
@@ -3174,6 +3298,130 @@
           "boardAt": [
             3170,
             250
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J14",
+      "bbox": {
+        "x1": -155,
+        "y1": -55,
+        "x2": 155.002,
+        "y2": 55
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "3V3",
+          "at": [
+            100,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT",
+          "boardAt": [
+            2390,
+            760
+          ]
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            0,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE",
+          "boardAt": [
+            2490,
+            760
+          ]
+        },
+        {
+          "num": "3",
+          "net": "LIM_L",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE",
+          "boardAt": [
+            2590,
+            760
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "J15",
+      "bbox": {
+        "x1": -155,
+        "y1": -55,
+        "x2": 155.002,
+        "y2": 55
+      },
+      "pads": [
+        {
+          "num": "1",
+          "net": "3V3",
+          "at": [
+            100,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "RECT",
+          "boardAt": [
+            2720,
+            1240
+          ]
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "at": [
+            0,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE",
+          "boardAt": [
+            2820,
+            1240
+          ]
+        },
+        {
+          "num": "3",
+          "net": "LIM_R",
+          "at": [
+            -100,
+            0
+          ],
+          "width": 62.992,
+          "height": 62.992,
+          "layer": 1,
+          "angle": 0,
+          "shape": "ELLIPSE",
+          "boardAt": [
+            2920,
+            1240
           ]
         }
       ]

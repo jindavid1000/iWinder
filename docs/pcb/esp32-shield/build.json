@@ -1,12 +1,12 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/huchen/docs/pcb/esp32-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/huchen/docs/pcb/esp32-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/design.json",
   "name": "esp32-shield-30p",
   "schematic": {
-    "parts": 30,
+    "parts": 32,
     "blocks": [],
     "wiring": "ai-authored",
-    "segments": 78,
+    "segments": 84,
     "flags": 6,
     "ports": 0,
     "layout": {
@@ -14,12 +14,12 @@
     }
   },
   "pcb": {
-    "parts": 30,
+    "parts": 32,
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 138,
-    "vias": 24,
+    "tracks": 149,
+    "vias": 28,
     "board": {
       "width": 3937,
       "height": 2800
@@ -103,6 +103,20 @@
       "value": "KF2EDGV-5.08-3P",
       "footprint": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
       "lcsc": "C441355"
+    },
+    {
+      "ref": "J14",
+      "device": "YXY-PZ2.54-1X3PIN-DIP",
+      "value": "YXY-PZ2.54-1X3PIN-DIP",
+      "footprint": "HDR-TH_3P-P2.54-V-M-2",
+      "lcsc": "C56434580"
+    },
+    {
+      "ref": "J15",
+      "device": "YXY-PZ2.54-1X3PIN-DIP",
+      "value": "YXY-PZ2.54-1X3PIN-DIP",
+      "footprint": "HDR-TH_3P-P2.54-V-M-2",
+      "lcsc": "C56434580"
     },
     {
       "ref": "J13",
@@ -238,8 +252,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 63896,
-  "generatedAt": "2026-12-22T13:04:29.434Z",
+  "elapsed_ms": 58052,
+  "generatedAt": "2026-12-23T10:36:46.310Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -258,8 +272,8 @@
           {
             "name": "$1N17",
             "designator": null,
-            "sheet": "3064a26288bf8d07",
-            "id": "5d5d97c3c1b78980"
+            "sheet": "8fa3b93f9ea1de54",
+            "id": "dc8cb46f77ddb5d8"
           }
         ]
       },
@@ -269,10 +283,10 @@
         "net": null,
         "primitives": [
           {
-            "name": "R_PD($1I21)",
+            "name": "R_PD($1I23)",
             "designator": null,
-            "sheet": "3064a26288bf8d07",
-            "id": "6ad5e0b28420178c"
+            "sheet": "8fa3b93f9ea1de54",
+            "id": "14187e9d7a0b9112"
           }
         ]
       }
@@ -289,8 +303,8 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 37,
-          "pins": 104,
+          "components": 39,
+          "pins": 110,
           "nets": 20,
           "unconnected": 20
         }
@@ -298,7 +312,7 @@
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 98,
+          "pads": 104,
           "nets": 20
         }
       ]
@@ -308,14 +322,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 78,
+        "pins": 84,
         "nets": 20,
-        "parts": 30
+        "parts": 32
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 98
+          "pads": 104
         }
       ],
       "unconnected": 0
@@ -329,14 +343,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 78,
+          "pins": 84,
           "nets": 20,
-          "parts": 30
+          "parts": 32
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 98
+            "pads": 104
           }
         ],
         "unconnected": 0
@@ -373,7 +387,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/huchen/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
@@ -624,6 +638,42 @@
           {
             "code": "L010",
             "level": "warn",
+            "msg": "wire endpoint 2715,1110 touches nothing",
+            "at": "2715,1110"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 2715,1100 touches nothing",
+            "at": "2715,1100"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 2715,1090 touches nothing",
+            "at": "2715,1090"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 2915,1110 touches nothing",
+            "at": "2915,1110"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 2915,1100 touches nothing",
+            "at": "2915,1100"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 2915,1090 touches nothing",
+            "at": "2915,1090"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
             "msg": "wire endpoint 2315,1105 touches nothing",
             "at": "2315,1105"
           },
@@ -810,8 +860,8 @@
         ],
         "score": 0,
         "counts": {
-          "parts": 30,
-          "wires": 78
+          "parts": 32,
+          "wires": 84
         }
       }
     ],
@@ -1065,6 +1115,42 @@
       {
         "code": "L010",
         "level": "warn",
+        "msg": "wire endpoint 2715,1110 touches nothing",
+        "at": "2715,1110"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 2715,1100 touches nothing",
+        "at": "2715,1100"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 2715,1090 touches nothing",
+        "at": "2715,1090"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 2915,1110 touches nothing",
+        "at": "2915,1110"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 2915,1100 touches nothing",
+        "at": "2915,1100"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 2915,1090 touches nothing",
+        "at": "2915,1090"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
         "msg": "wire endpoint 2315,1105 touches nothing",
         "at": "2315,1105"
       },
@@ -1250,7 +1336,7 @@
       }
     ],
     "errors": 0,
-    "warnings": 72,
+    "warnings": 78,
     "score": 0
   },
   "drc": {
@@ -1260,9 +1346,9 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"GND\" is not fully routed (22 pads in 15 disconnected groups)",
+        "msg": "net \"GND\" is not fully routed (24 pads in 17 disconnected groups)",
         "net": "GND",
-        "pads": 22,
+        "pads": 24,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -1276,9 +1362,9 @@
     "warnings": 1,
     "score": 84,
     "counts": {
-      "pads": 98,
-      "tracks": 138,
-      "vias": 24,
+      "pads": 104,
+      "tracks": 149,
+      "vias": 28,
       "pours": 0
     }
   }
