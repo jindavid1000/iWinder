@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /* gen-bom.js — 从 design.json + parts-lib.json 生成采购/装配 BOM：
- *   bom-master.csv         全部件（70 行：每件一行）+ 装配说明 / DNP 列
+ *   bom-master.csv         全部件（69 行：每件一行）+ 装配说明 / DNP 列
  *   bom-beta-required.csv  电池区必焊件（BETA_ORDER 去掉 optional 件）
  *   bom-beta-optional.csv  电池区可选件（J9/R15/R18/C6，默认不焊 DNP）
- *   bom-buy.csv            另买件（保险丝管、散热片、电池包、适配器、插头）
+ *   bom-buy.csv            另买件（散热片、电池包、适配器、插头）
  * 输出 UTF-8（无 BOM）、逗号分隔、带引号转义。client-out/power-shield-beta-bom.csv 仍是客户端导出版的 BOM（verify 核它）。
  */
 const fs = require('fs');
@@ -48,7 +48,6 @@ const nReq = write('bom-beta-required.csv', [betaHeader, ...req.map((x) => [x.re
 const nOpt = write('bom-beta-optional.csv', [betaHeader, ...opt.map((x) => [x.ref, 1, x.value, x.ic, x.footprint, x.lcsc, x.manufacturer, x.side, '可选 DNP（默认不焊）', x.note])]);
 const buy = [
   ['Category', 'Item', 'Spec', 'LCSC/Part', 'Qty', 'Note'],
-  ['保险丝', '5×20 快断保险丝管', '5A 250V 5×20mm（F1 座是空座，只含座）', '', 1, '装 F1，电池短路保护；不要用慢断/更大电流'],
   ['散热片', 'TO-220 散热片 8×8mm', '8×8mm 小散热片 + 卡扣/导热垫', '', 3, 'D1 / DA / DB 各 1；DA/DB/D1 带 VSYS/SW 电位，不许碰外壳/其他网络'],
   ['电池', '5S 锂电组（带 BMS）', '18.5~21.0V（5 串），充电 ≤3A，带 BMS 保护板', '', 1, '配 J8（BAT+/BAT−）；接前万用表核极性'],
   ['电池', '6S 锂电组（带 BMS）', '22.2~25.2V（6 串），充电 ≤3A，带 BMS 保护板', '', 1, '配 J8；6S 必须用 J10 接 28~30V 适配器，禁止用 J1 24V'],

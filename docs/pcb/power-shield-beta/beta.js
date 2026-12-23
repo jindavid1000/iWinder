@@ -1,6 +1,6 @@
 'use strict';
 /*
- * beta.js — POWER-SHIELD BETA v1 电池管理区（帽板之下的 L 形延伸）的电路表 + 参数化几何模型 + 自检。
+ * beta.js — POWER-SHIELD BETA v3.1（v3.1 去掉 F1 保险丝座：J8.1 BAT+ 直接改网 VB）电池管理区（帽板之下的 L 形延伸）的电路表 + 参数化几何模型 + 自检。
  * layout.js 在算完帽板（v3.5 几何，整体平移 (DX, DY)）之后调用 buildBeta()；gen.js / route.js / post.js / bodyclear.js / client/verify.js
  * 都只认 layout.js 的模型，所以电池区的焊盘 / 本体 / 走线一经这里算出，下游脚本自动带上。
  *
@@ -10,7 +10,7 @@
  *
  * 电路（照 XL4015 CC/CV 充电模块拓扑，协调方给定；节点定义见 README）：
  *   VA   = 母座中心针（J1.1）：充电器输入 + D_A 阳极
- *   VB   = 电池正极经保险丝（BAT+ → F1 → VB）：充电器输出（L1 → VB）
+ *   VB   = 电池正极直连（无保险丝 v3.1：J8.1 BAT+ 直接改网 VB，充电器输出 L1 → D6 → VB）：电池侧保护依赖电池包自带 BMS + 模块 DCP3512 输入限流
  *   VSYS = 原 24V 网络（J2.1 / J3.1）= D_A / D_B 阴极：插适配器 → 适配器经 D_A 供电 + 充电；拔掉 → 电池经 D_B 供电
  *   BAT_GND = 电池负极（J8.2）→ R4 0.05Ω 采样 → GND：充电 / 放电电流都流过 R4；U2A 把 R4 上的压降放大 ×10（0.5V/A）
  *   CC：U2B（2IN+ = SENS_OUT，2IN− = CC_SET）→ D4（阳极 CC_OUT，阴极 FB）：电流超过设定 → 2OUT 升高 → 经 D4 把 FB 抬高 → XL4015 减小输出
@@ -36,8 +36,7 @@ const TOP = 1; const BOT = 2;
 const R = (value, pins, name, extra) => Object.assign({ lib: 'R0805', value, side: 'bottom', smd: true, pins, name }, extra || {});
 const BETA_PARTS = {
   // ---- 顶面：用户操作件
-  J8: { lib: 'TERM_2P_K', side: 'top', kind: 'terminal', exit: 'down', pins: { 1: 'BAT+', 2: 'BAT_GND' }, value: 'KF2EDGV-5.08-2P', name: '电池端子 BAT（1 = BAT+，2 = BAT−；出线口朝板下边）' },
-  F1: { lib: 'FUSE_HOLDER', side: 'top', kind: 'fuse', pins: { 1: 'BAT+', 2: 'VB' }, value: '5×20 保险丝座 5A 快断', name: '保险丝座 F1（电池短路电流大，必装）' },
+  J8: { lib: 'TERM_2P_K', side: 'top', kind: 'terminal', exit: 'down', pins: { 1: 'VB', 2: 'BAT_GND' }, value: 'KF2EDGV-5.08-2P', name: '电池端子 BAT（1 = BAT+ 直连 VB，2 = BAT−；出线口朝板下边）' },
   SW1: { lib: 'SW_SS12D00', side: 'top', kind: 'switch', pins: { 1: 'CV_5S', 2: 'CV_SEL', 3: 'CV_6S' }, value: 'SS-12D00-G3', name: '5S/6S 拨动开关（2 = 公共端；1 → 5S 档，3 → 6S 档；换档前先断开输入 / 电池）' },
   RV1: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CV_SEL', 2: 'FB', 3: 'FB' }, value: '10kΩ', name: 'CV 微调 10kΩ 3296W 多圈（滑臂串入 FB 分压，约 ±0.6V）' },
   RV2: { lib: 'POT_3296W_10K', side: 'top', kind: 'pot', pins: { 1: 'CC_TOP', 2: 'CC_SET', 3: 'CC_BOT' }, value: '10kΩ', name: 'CC 电流设定 10kΩ 3296W 多圈（0.30 ~ 2.97A，默认 1A，1A ≈26.3% 行程）' },
@@ -93,11 +92,11 @@ const BETA_PARTS = {
   C9: { lib: 'C_100N', side: 'bottom', smd: true, pins: { 1: 'CC_COMP', 2: 'CC_SET' }, value: '100nF/50V', name: 'U2B 本地积分补偿电容 100nF（与 R20 100k 串联，零点 15.9Hz）' },
   C10: { lib: 'C_1U_50', side: 'bottom', smd: true, pins: { 1: 'VC', 2: 'GND' }, value: '1µF/50V', name: 'XL4015 VC（4 脚）对地 1µF 旁路' },
 };
-const BETA_ORDER = ['J8', 'F1', 'SW1', 'RV1', 'RV2', 'LED1', 'LED2', 'J9', 'J10', 'U1', 'L1', 'D1', 'DA', 'DB', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'U2', 'U3', 'U4', 'D4', 'D5', 'D6', 'D7', 'Q1', 'Q2',
+const BETA_ORDER = ['J8', 'SW1', 'RV1', 'RV2', 'LED1', 'LED2', 'J9', 'J10', 'U1', 'L1', 'D1', 'DA', 'DB', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'U2', 'U3', 'U4', 'D4', 'D5', 'D6', 'D7', 'Q1', 'Q2',
   'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R12', 'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'C6', 'C8', 'C9', 'C10', 'C12', 'C13'];
 const BETA_NETS = [...new Set(Object.values(BETA_PARTS).flatMap((p) => Object.values(p.pins)))].sort();
 /** 功率网络（线宽 ≥ 80mil，BAT 主干 ≥ 100）：全电流路径 */
-const POWER_NETS = ['VA', 'VB', 'VCHG', 'BAT+', 'VSYS', 'BAT_GND', 'SW'];
+const POWER_NETS = ['VA', 'VB', 'VCHG', 'VSYS', 'BAT_GND', 'SW'];
 /** 中等电流（≥ 20mil）：V5（LM358 + TL431 + LED ≈ 5~10mA）*/
 const MID_NETS = [];   // V5 仅给 LM358/TL431/LED 供电（<10mA），12mil 信号线宽即可
 const LED_NETS = ['LED_R_A', 'LED_R_K', 'LED_G_A', 'LED_G_K', 'Q2_B', 'Q1_B'];
@@ -361,9 +360,9 @@ function buildBeta(p, libGeo, ctx) {
   if (problems.length && !ctx.soft) throw new Error(`beta: ${problems.length} 个问题：\n  - ${problems.join('\n  - ')}`);
 
   // ---- 报告
-  const batP = parts.J8; const f1 = parts.F1;
+  const batP = parts.J8;
   notes.push(`电池区：板框 L 形，外廓 ${(W / MIL_PER_MM).toFixed(2)} × ${(H / MIL_PER_MM).toFixed(2)} mm（${W} × ${H} mil）；电池区 x 0→${W}（${(W / MIL_PER_MM).toFixed(2)}mm）、y 0→${DY}（${(DY / MIL_PER_MM).toFixed(2)}mm），帽板 x ${DX}→${W}、y ${DY}→${H}；模块坐标：电池区 x ${(p.cap.left - DX / MIL_PER_MM).toFixed(2)}→${(p.cap.left + (W - DX) / MIL_PER_MM).toFixed(2)}、y ${(p.cap.bottom - DY / MIL_PER_MM).toFixed(2)}→${p.cap.bottom}`);
-  notes.push(`顶面操作件：J8 BAT [${batP.at}] 出线口朝 ${batP.exit}；F1 [${f1.at}]；SW1 [${parts.SW1.at}]；RV1 [${parts.RV1.at}]；RV2 [${parts.RV2.at}]；LED1 [${parts.LED1.at}]；LED2 [${parts.LED2.at}]；J9 [${parts.J9.at}] 出线口朝 ${parts.J9.exit}`);
+  notes.push(`顶面操作件：J8 BAT [${batP.at}] 出线口朝 ${batP.exit}；SW1 [${parts.SW1.at}]；RV1 [${parts.RV1.at}]；RV2 [${parts.RV2.at}]；LED1 [${parts.LED1.at}]；LED2 [${parts.LED2.at}]；J9 [${parts.J9.at}] 出线口朝 ${parts.J9.exit}`);
   notes.push(`底面功率件：U1 [${parts.U1.at}]；L1 [${parts.L1.at}]；D1 [${parts.D1.at}]；DA [${parts.DA.at}]（散热片位 ${beta.heatsinkMM}×${beta.heatsinkMM}mm）；DB [${parts.DB.at}]；C1 [${parts.C1.at}]；C3 [${parts.C3.at}]`);
   return { outline, W, H, DX, DY, parts, pads, tracks, vias, notes, warns, problems, stripY1, order: BETA_ORDER, nets: BETA_NETS };
 }

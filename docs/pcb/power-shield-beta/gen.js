@@ -3,7 +3,7 @@
 /*
  * POWER-SHIELD BETA v1（鹿小班 DCP3512 四路电源模块帽板 v3.5 + 电池管理区）— design.json 生成器（Node 无依赖）。
  * 帽板部分的电路 / 摆放 / 原理图与 v3.5 相同（见 ../power-shield/gen.js 的注释），只有两处改动：母座 1 号脚 24V → VA、原 24V 网络改名 VSYS；
- * 电池管理区的电路表在 beta.js（BETA_PARTS：BAT 端子 / 保险丝 / 5S-6S 开关 / CV 微调 / CC 设定 / LED / XL4015 充电器 / 电源选择肖特基 / 采样 / VBAT_S）。
+ * 电池管理区的电路表在 beta.js（BETA_PARTS：BAT 端子 / 5S-6S 开关 / CV 微调 / CC 设定 / LED / XL4015 充电器 / 电源选择肖特基 / 采样 / VBAT_S）。
  * 器件全部是立创系统库标准件（parts-lib.json，parts 写 "ic"+"lcsc"，客户端 4.1.128 解析实例化官方符号 / 封装 / 3D）；PCB 摆放、走线由 layout.js + beta.js
  * 的模型算出（给定值 + 校验）；丝印在 post.js 里按模型生成。
  *
@@ -85,7 +85,7 @@ const SCH = Object.assign(
     // 2 脚件间距 110（短桩 15 + 旗标），多脚件按脚数留宽；一行一块
     const row = (y, ids, x0, step) => { const o = {}; let x = x0; for (const id of ids) { o[id] = [x, y, 0]; x += (step && step[id]) || (step && step.$) || 110; } return o; };
     return Object.assign({},
-      row(900, ['J8', 'F1', 'DA', 'DB', 'R4', 'D7'], 200),
+      row(900, ['J8', 'DA', 'DB', 'R4', 'D7'], 200),
       row(720, ['U1', 'L1', 'D1', 'C1', 'C12', 'C13', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'D6'], 220, { U1: 300, SW1: 170, RV1: 170 }),
       row(540, ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'], 220, { U2: 260, U3: 150, RV2: 170, Q1: 130, Q2: 130 }),
       row(360, ['R18', 'R15', 'C6', 'J9'], 220));
@@ -94,7 +94,7 @@ const SCH = Object.assign(
 const blocks = [
   { title: 'DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4', parts: L.HEADERS },
   { title: 'ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES', parts: ['J4', 'J3', 'J1', 'J2', 'J6', 'J5', 'J7', 'J10'] },
-  { title: 'BATTERY (5S/6S Li-ion WITH BMS) + FUSE F1 5A + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7', parts: ['J8', 'F1', 'DA', 'DB', 'R4', 'D7'] },
+  { title: 'BATTERY (5S/6S Li-ion WITH BMS) + NO FUSE (BAT+ DIRECT TO VB, v3.1) + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7', parts: ['J8', 'DA', 'DB', 'R4', 'D7'] },
   { title: 'CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF', parts: ['U1', 'L1', 'D1', 'C1', 'C12', 'C13', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'D6'] },
   { title: 'CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k + C9 100nF INTEGRATOR (fz=15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / R8 1.8k TL431 bias / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k), CC 0.30~2.97A', parts: ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'] },
   { title: 'VBAT_S (OPTIONAL): VB 100k/10k -> 2.29V @ 25.2V FOR ESP32 ADC', parts: ['R18', 'R15', 'C6', 'J9'] }
@@ -102,7 +102,7 @@ const blocks = [
 // 图框：每块一行，x 范围按该块最右一个符号 + 150（短桩 15 + 旗标 + 符号半宽）算，保证符号连同引脚短桩 / 旗标都在框内（lint L002）
 const FRAME_Y = { 1: [1180, 1320], 2: [1000, 1140], 3: [830, 970], 4: [650, 790], 5: [470, 610], 6: [290, 430] };
 const frames = Object.fromEntries(blocks.map((b, i) => { const n = i + 1; const xs = b.parts.map((r) => SCH[r][0]); return [n, [60, FRAME_Y[n][0], Math.max(...xs) + 150, FRAME_Y[n][1]]]; }));
-const POWERS = { GND: 'down', VSYS: 'up', '12V': 'up', '5V': 'up', '3V3': 'up', ADJ: 'up', VA: 'up', VB: 'up', 'BAT+': 'up', BAT_GND: 'down', SW: 'up', V5: 'up', VREF: 'up', VCHG: 'up', VC: 'up', CC_D4: 'up', CC_COMP: 'up' };
+const POWERS = { GND: 'down', VSYS: 'up', '12V': 'up', '5V': 'up', '3V3': 'up', ADJ: 'up', VA: 'up', VB: 'up', BAT_GND: 'down', SW: 'up', V5: 'up', VREF: 'up', VCHG: 'up', VC: 'up', CC_D4: 'up', CC_COMP: 'up' };
 
 function schematicWires(libGeo) {
   const wires = []; const flags = [];
@@ -159,7 +159,7 @@ const design = {
   powers: POWERS,
   // 线宽下限（本地 DRC D002 按网络）：功率网 60（TO-263 引脚焊盘上的短引出），其余 12；实际每条线的宽度在 layout.js / beta.js 里给定
   // 工具链 D002 的线宽下限：电池区功率网的主干 ≥80mil 由 beta.js 按段把关（只有标 thin 的采样 / 偏置 / 分压支路允许 20mil，VIN 引出 60mil），这里的下限取各网允许的最细支路
-  nets: { VSYS: { width: 60 }, '12V': { width: W24 }, '5V': { width: W24 }, '3V3': { width: W24 }, ADJ: { width: W24 }, VA: { width: 20 }, VB: { width: 20 }, VCHG: { width: 20 }, 'BAT+': { width: 60 }, SW: { width: 60 }, BAT_GND: { width: 20 }, V5: { width: 12 } },
+  nets: { VSYS: { width: 60 }, '12V': { width: W24 }, '5V': { width: W24 }, '3V3': { width: W24 }, ADJ: { width: W24 }, VA: { width: 20 }, VB: { width: 20 }, VCHG: { width: 20 }, SW: { width: 60 }, BAT_GND: { width: 20 }, V5: { width: 12 } },
   blocks,
   parts,
   sch: { place: SCH, wires, flags, frames },

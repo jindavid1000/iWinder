@@ -58,7 +58,7 @@ for (const r of badBot) fail.push(`底层 STRING "${r.body.text}" mirror=${r.bod
 for (const r of badTop) fail.push(`顶层 STRING "${r.body.text}" mirror=${r.body.mirror}（应为 false）`);
 for (const r of badAttr) fail.push(`底层位号 ${r.body.value} mirror=${r.body.mirror}（应为 false）`);
 
-// ---------- 1b) 每个端子每针 + J1/F1/SW1/LED 极性档位 两面 STRING（B-6，缺 → FAIL） ----------
+// ---------- 1b) 每个端子每针 + J1/SW1/LED 极性档位 两面 STRING（B-6，缺 → FAIL） ----------
 let perPin = { checked: 0, missing: [] };
 {
   const L = require('../layout.js');
@@ -68,9 +68,7 @@ let perPin = { checked: 0, missing: [] };
   // 端子每针（J2~J7 + J3 6P + J8/J9/J10）
   for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) });
   if (model.beta) {
-    for (const ref of ['J8', 'J9', 'J10']) { const t = model.beta.parts[ref]; if (!t) continue; for (const q of t.pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) }); }
-    // F1 每针极性（BAT+/VB）
-    { const t = model.beta.parts.F1; for (const q of t.pinList) want.push({ ref: 'F1', num: q.num, net: q.net, x: q.x, y: q.y, labels: [String(q.net)] }); }
+    for (const ref of ['J8', 'J9', 'J10']) { const t = model.beta.parts[ref]; if (!t) continue; for (const q of t.pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: (ref === 'J8' && String(q.num) === '1') ? ['BAT+', 'VB'] : labelsOf(q.net) }); }
     // SW1 档位（5S/COM/6S）
     { const t = model.beta.parts.SW1; const map = { CV_5S: ['5S'], CV_SEL: ['COM'], CV_6S: ['6S'] }; for (const q of t.pinList) want.push({ ref: 'SW1', num: q.num, net: q.net, x: q.x, y: q.y, labels: map[q.net] || [String(q.net)] }); }
     // LED1/LED2 极性（+ / −）
@@ -86,7 +84,7 @@ let perPin = { checked: 0, missing: [] };
       if (!ok) { perPin.missing.push(`${w.ref}.${w.num}(${w.net}:${w.labels.join('/')}) ${side}`); fail.push(`每针/极性丝印缺失：${w.ref}.${w.num}(${w.net}:${w.labels.join('/')}) ${side} layer ${layer} 附近 300mil 找不到`); }
     }
   }
-  info(`每针/极性丝印（两面，含 J1/F1/SW1/LED）：${perPin.checked} 针 × 2 面，缺失 ${perPin.missing.length} 个${perPin.missing.length ? '：' + perPin.missing.slice(0, 12).join('、') : ''}`);
+  info(`每针/极性丝印（两面，含 J1/SW1/LED）：${perPin.checked} 针 × 2 面，缺失 ${perPin.missing.length} 个${perPin.missing.length ? '：' + perPin.missing.slice(0, 12).join('、') : ''}`);
 }
 
 // ---------- 1c) 丝印外框不得与同面器件本体 bbox 相交（B-6 遮挡门禁，防回归） ----------

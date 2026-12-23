@@ -1,5 +1,5 @@
 #!/bin/sh
-# build.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3 / v3.4 / v3.5（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座，v3.2 = 母座转 180° + 顶面排母标注，v3.3 = J3 6P + J7 3.3V SPARE + 板高 60mm，v3.4 = 打样前复核小修正：顶面补「内+外-」+ 板名 v3.4，不改布局 / 排母坐标，v3.5 = 排母坐标（组间距 + 3 个边距）按用户卡尺实测更新 + 板左边界 37.5→37.38 + 板名 v3.5，不改端子 / 母座布局）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
+# build.sh — POWER-SHIELD v3 / v3.1 / v3.2 / v3.3 / v3.4 / v3.5（DCP3512 帽板，v3.1 = 24V 输入改 DC 5.5×2.5 母座；BETA v3.1 = 去掉 F1 保险丝座、J8.1 BAT+ 直接改网 VB，v3.2 = 母座转 180° + 顶面排母标注，v3.3 = J3 6P + J7 3.3V SPARE + 板高 60mm，v3.4 = 打样前复核小修正：顶面补「内+外-」+ 板名 v3.4，不改布局 / 排母坐标，v3.5 = 排母坐标（组间距 + 3 个边距）按用户卡尺实测更新 + 板左边界 37.5→37.38 + 板名 v3.5，不改端子 / 母座布局）本地一键重建（改完 gen.js / route.js / post.js / module-geometry.json 之后跑这个，再跑 client/review.sh）。
 #   sh build.sh                      # 参数已实测（measured=true）
 #   sh build.sh --allow-unmeasured   # 只想预览占位参数版
 # 步骤：电路 → 客户端解析库几何 → 摆放/原理图 → 走线 → 客户端构建（原理图→PCB 导入）→ 排母翻到底层 + 双面丝印（含顶面排母标注）+ 母座封装丝印按插口方向改 / 裁短 + 底层 GND 铺铜 + 本地 DRC（长孔 D010 两轴重算）

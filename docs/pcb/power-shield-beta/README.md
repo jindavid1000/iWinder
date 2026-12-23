@@ -1,4 +1,7 @@
-# POWER-SHIELD BETA v3（第 2 轮复核修订 + 第 3 轮残余清理：L 形 66.95 × 100 mm = v3.5 帽板 + 电池管理区 + J10 6S 输入，嘉立创 EDA 专业版原生 .eprj3）
+# POWER-SHIELD BETA v3.1（v3.1 去掉保险丝座 + 第 2 轮复核修订 + 第 3 轮残余清理：L 形 66.95 × 100 mm = v3.5 帽板 + 电池管理区 + J10 6S 输入，嘉立创 EDA 专业版原生 .eprj3）
+
+## 修订记录
+- **BETA v3.1（2026-12-23）去掉 F1**：用户确认「保险丝不需要，鹿小班自己有限流」。删除顶面 5×20 保险丝座 F1（C9900020280）及其全部丝印/本体/避让条目；**J8.1（BAT+）直接改网 VB**（BAT+ 直连 VB，等价原 F1 直通），走线 120mil：J8.1 顶层 → (904,315) 过孔 → 底层 VB 节点 → C13.1，VB 主干其余不变；为让出 120mil 通道，V5 底层支路改经 (1060,500) 过孔接顶层 V5，CC_D4 过孔 805,419→790,419，V5 自动支路 x840→x828（拓扑不变）。BOM 70→69 件（required 51→50，buy 12→11），client BOM 42→41 行；无 F1 座，电池侧保护依赖电池包自带 BMS + 模块 DCP3512 输入限流，**禁止无 BMS 裸电芯**。
 
 ## POWER-SHIELD BETA v3（2026-12-23 第 2 轮复核修订，对应 REVIEW-2026-12-23.md 的 4 条必修 + 建议）
 
@@ -10,19 +13,19 @@
 
 | 项 | 修法 / 算式 | 结果 |
 | --- | --- | --- |
-| **第3轮复核残余清理** | ① **R8 2.2k→1.8kΩ**（C137579）：V5=5V 总电流 (5−2.5)/1.8k=**1.389mA**，扣 R9/RV2/R10 分压 134.4µA + R21 2.5µA 后 **Ik≈1.25mA**；V5=4.75V(−5%) 时总 1.250mA → **Ik≈1.11mA ≥1mA**（VREF −2.5% 时 ≈1.15mA）；② 邻接焊盘过孔：R12.1 的 V5 过孔 (1620,141)→**(1602,141)**，距 R12.1 焊盘 **12mil=0.305mm**；R17.2 / R21.2 / C8.1（及 U2.4）过孔受邻盘/走线限制挪不开，位置与盖油/塞孔建议见 B12；③ 文案统一：丝印 `CC 0.30~2.97A`，BOM/README 清除 `0.3~3A` / `C9 1nF` / `3.0A` 旧值；④ README 删除顶部残留 v2 旧块、v3.5 历史段注明 `power-shield-bom.csv` 是 v3.5 历史文件（BETA 用 `power-shield-beta-bom.csv` 42 行/70 件）；⑤ 收入第 3 次复核报告 `REVIEW-2026-12-23-3.md`。 | 门禁重跑全过：本地 DRC 0E/0W（426 段/32 过孔）、客户端 DRC 0、verify 181 焊盘/35 网/42 行 client BOM、bodyclear 0、silkcheck PASS、GATE PASS |
+| **第3轮复核残余清理** | ① **R8 2.2k→1.8kΩ**（C137579）：V5=5V 总电流 (5−2.5)/1.8k=**1.389mA**，扣 R9/RV2/R10 分压 134.4µA + R21 2.5µA 后 **Ik≈1.25mA**；V5=4.75V(−5%) 时总 1.250mA → **Ik≈1.11mA ≥1mA**（VREF −2.5% 时 ≈1.15mA）；② 邻接焊盘过孔：R12.1 的 V5 过孔 (1620,141)→**(1602,141)**，距 R12.1 焊盘 **12mil=0.305mm**；R17.2 / R21.2 / C8.1（及 U2.4）过孔受邻盘/走线限制挪不开，位置与盖油/塞孔建议见 B12；③ 文案统一：丝印 `CC 0.30~2.97A`，BOM/README 清除 `0.3~3A` / `C9 1nF` / `3.0A` 旧值；④ README 删除顶部残留 v2 旧块、v3.5 历史段注明 `power-shield-bom.csv` 是 v3.5 历史文件（BETA 用 `power-shield-beta-bom.csv` 41 行/69 件）；⑤ 收入第 3 次复核报告 `REVIEW-2026-12-23-3.md`。 | 门禁重跑全过：本地 DRC 0E/0W（431 段/33 过孔）、客户端 DRC 0、verify 179 焊盘/34 网/41 行 client BOM、bodyclear 0、silkcheck PASS、GATE PASS |
 | **B-4 ① C7 旁路 pin6** | **C7 从 `CC_SET–GND 100nF` 改为 `VREF–GND 1nF`**（TL431 参考 / CC_TOP 节点旁路），U2B pin6(CC_SET) 不再被 100nF 对地旁路。 | C7 [1247,1280,90] 底；网表 VREF–GND |
 | **B-4 ② CC 补偿改积分器** | **R20 100k + C9 100nF**（原 1nF）串联跨 CC_OUT↔CC_SET(pin7↔pin6)：零点 `fz = 1/(2π·R20·C9) = 1/(2π·100k·100nF) = 15.92 Hz`；高频噪声增益 `1+R20/Zin = 1+100k/3k = 34.3（30.7dB）`，LM358 GBW 0.7MHz → 本地闭环带宽 ≈ 20.4 kHz；β 极点 `1/(2π·(R20+Zin)·C9) ≈ 15.5 Hz` 远低于交越；LM358 主极点 7Hz 给出交越相位 ≈ −90°，β 在交越处 ≈0° → **本地相位裕度 ≈ 89.5°**（数值扫频，`sim-cc.js`）。 | `node sim-cc.js`：fc≈20.42kHz、PM≈89.5°；小信号阶跃无过冲振荡。**外环未含 XL4015 内部小信号模型，首次上板必须实测（见人工项）** |
-| **B-4 ③ C11 极点** | **删除 C11**（10nF 对地）；FB 节点只保留 R1 10k + R19 10k + D4 + D5 钳位 + 分压（R2/R3+RV1/R22），不再叠加 1.7kHz 极点。 | 70 件仍为 70 件（删 C11、加 C13） |
+| **B-4 ③ C11 极点** | **删除 C11**（10nF 对地）；FB 节点只保留 R1 10k + R19 10k + D4 + D5 钳位 + 分压（R2/R3+RV1/R22），不再叠加 1.7kHz 极点。 | 69 件仍为 69 件（删 C11、加 C13） |
 | **W-7 ① R22 真 fail-safe** | **R22 改为 10kΩ**（与 RV1 并联，CV_SEL↔FB）：`X = RV1‖10k ∈ 0~5kΩ`；`VB = 1.25×(1+(Rtop+X)/10k)`：**5S 20.50~21.13 V**（21.0V 需 X=4.0k → RV1 = 4.0/(1−0.4)=**6.67kΩ ≈66.7%**）；**6S 24.63~25.25 V**（25.2V 需 X=4.6k → RV1 = 4.6/(1−0.46)=**8.52kΩ ≈85.2%**）。**RV1 整体开路/未焊时 X=10k → 5S = 21.75V、6S = 25.88V**（`1.25×(1+(154+10)/10)` / `1.25×(1+(187+10)/10)`），不再出现 33/37V，是 fail-safe 上限（但 21.75/5=4.35V/cell、25.88/6=4.31V/cell 仍高于 4.2V/cell，只能靠 BMS OVP 兜底，**不能称完全 fail-safe**，仍必须焊好 RV1）。 | R22=10kΩ；两档范围/位置见读数表 |
 | **W-7 ② R21 改 1M** | **R21 改 1MΩ**（CC_SET 对地）：RV2 从 CC_BOT 起滑臂电阻 x，`Rbot=(1.1k+x)‖1M`、`Rtop=7.5k+(10k−x)`，`CC_SET=2.5×Rbot/(Rtop+Rbot)`：x=0 → 0.1477V → **0.295A**；x=10k → 1.4853V → **2.971A**（**≈0.295~2.97A**，按 0.30~2.97A 标注）；默认 **1.0A**（CC_SET=0.500V）对应 x≈**2.63kΩ → 26.3% 行程**。 | 范围 0.295~2.97A，默认 1A@26.3%；丝印/README/BOM 统一 |
-| **B-6 顶面丝印遮挡** | 重写 `beta-post.betaSilk` 为**自动避让摆放**：每个 STRING 外框避开同面器件本体（默认 ≥8mil；**F1/SW1/LED 标签 ≥20mil=0.5mm**）、全部焊盘、已放丝印（含帽板）、散热片角线、板边；每针名限制距焊盘 ≤300mil。所有 J8/J9/J10/F1/SW1/LED/RV 文字移到本体投影外；**J1 补每针 VA/GND 标注（顶/底）**；底层字同样避 0805/0603/TO-220/DIP 本体。`silkcheck` 新增两项门禁：① **同面本体遮挡检查**（STRING 外框（0.64/1.0em 宽、0.8/1.0em 高、含 angle）不得与同面器件本体 bbox 相交；153 条 STRING 压本体 0）；② **每针/极性检查扩展到 34 针×2 面**（端子 22 针 + J1 3 针 + F1 2 针 + SW1 3 针 + LED1/LED2 4 针），任一缺失 FAIL。负例验证：把「充电红」移到 J8 本体内 → 遮挡检查 FAIL（exit 1）；把 J10.2 底面 GND 改 GNDX → 每针检查 FAIL（exit 1）。 | 34 针×2 缺失 0；153 条压本体 0；负例均 exit 1 |
-| **B-5 client BOM** | `post.js` 在原理图 `proj/sch/Schematic1/P1.esch2` 里把 3296W 的 DEVICE 属性 `Value/Description` 及 RV1/RV2 的 Value/Name ATTR 改为 **10kΩ**（库默认是 "-" 导致 client BOM/.enet 为 "-"）；`client-out/power-shield-beta-bom.csv` 现为 **42 行 / 70 件**，RV1/RV2 行 **Comment=10kΩ、Value=10kΩ**；verify 新增 client BOM RV1/RV2 检查 + BOM 五表（master/required/optional/buy/plugs）+ design.board↔模型交叉核对。 | verify：`client BOM RV1/RV2：2 行，Comment/Value = 10kΩ ✓`；五表齐全 |
+| **B-6 顶面丝印遮挡** | 重写 `beta-post.betaSilk` 为**自动避让摆放**：每个 STRING 外框避开同面器件本体（默认 ≥8mil；**SW1/LED 标签 ≥20mil=0.5mm**）、全部焊盘、已放丝印（含帽板）、散热片角线、板边；每针名限制距焊盘 ≤300mil。所有 J8/J9/J10/SW1/LED/RV 文字移到本体投影外；**J1 补每针 VA/GND 标注（顶/底）**；底层字同样避 0805/0603/TO-220/DIP 本体。`silkcheck` 新增两项门禁：① **同面本体遮挡检查**（STRING 外框（0.64/1.0em 宽、0.8/1.0em 高、含 angle）不得与同面器件本体 bbox 相交；145 条 STRING 压本体 0）；② **每针/极性检查扩展到 32 针×2 面**（端子 22 针 + J1 3 针 + SW1 3 针 + LED1/LED2 4 针），任一缺失 FAIL。负例验证：把「充电红」移到 J8 本体内 → 遮挡检查 FAIL（exit 1）；把 J10.2 底面 GND 改 GNDX → 每针检查 FAIL（exit 1）。 | 32 针×2 缺失 0；145 条压本体 0；负例均 exit 1 |
+| **B-5 client BOM** | `post.js` 在原理图 `proj/sch/Schematic1/P1.esch2` 里把 3296W 的 DEVICE 属性 `Value/Description` 及 RV1/RV2 的 Value/Name ATTR 改为 **10kΩ**（库默认是 "-" 导致 client BOM/.enet 为 "-"）；`client-out/power-shield-beta-bom.csv` 现为 **41 行 / 69 件**，RV1/RV2 行 **Comment=10kΩ、Value=10kΩ**；verify 新增 client BOM RV1/RV2 检查 + BOM 五表（master/required/optional/buy/plugs）+ design.board↔模型交叉核对。 | verify：`client BOM RV1/RV2：2 行，Comment/Value = 10kΩ ✓`；五表齐全 |
 | **建议 LED** | **R12/R17 改 2.2kΩ**（红 CC 电流 ≈(5−1.85−0.1)/2.2k=**1.39mA**，P_R12≈4.2mW；绿 CV ≈(5−2.2−0.15)/2.2k=**1.20mA**，P_R17≈3.2mW）；**红灯 LED1 阴极单独成网 `LED_R_K`**（只由 Q1.C 拉低，不再与绿灯阳极共节点）；绿灯 `LED_G_A`(阳极)–`LED_G_K`(阴极 Q2.C)；**R16=100kΩ** 从 LED_R_K 驱动 Q2.B：CV 时 Q1 截止，经 `V5→R12 2.2k→LED1→LED_R_K→R16 100k→Q2.B→E` 提供 `≈(5−1.85−0.65)/(2.2k+100k)=24.5µA` 基极电流，Q2 饱和点亮绿灯（Ic/Ib≈49，MMBT3904 hFE≥100）；红灯支路仅 24.5µA 微亮（约为正常 CC 1.39mA 的 1.8%，肉眼不可见），比原 0.2mA 幽灵亮大幅降低。R14 10k（Ib≈(1.9−0.7)/10k=0.12mA，P<1mW）。 | 红 1.39mA / 绿 1.20mA；CV 红灯 0.024mA；全部电阻 ≤4.2mW≪0.1W |
 | **建议 via-in-pad / 邻接焊盘过孔** | 原 4 个 via-in-pad 已全部外移（FB (1199,783)、VC (1199,930)、C5.2 GND (710,100)+12mil 线、D7.2 GND (1040,160)+12mil 线；32 个过孔中心均不在焊盘内）。**第 3 轮复核指出 4 个邻接焊盘的过孔**：**R12.1 的 V5 过孔已从 (1620,141) 挪到 (1602,141)，距焊盘 12mil=0.305mm**；其余 3 个因邻盘/走线/VA 墙限制挪不开：**R17.2 LED_G_A 过孔 (1795,230)**（与 R17.2 焊盘邻接 ~1mil，被 LED_R_K 竖线 x1828 / R16 本体夹住）、**R21.2 GND 过孔 (514,1040)**（左侧 VA 竖线 x450 宽 80mil 占 x410..490，距焊盘需 12mil 与 VA 间距冲突）、**C8.1 V5 过孔 (280,1280)**（被 C8 本体/顶面走线与 CC_SET 走线挤住）；另 U2.4 GND 过孔 (530,890) 距 U2.4 焊盘 1.5mil（同网，为补 GND 孤岛）。**建议下单时选过孔盖油/树脂塞孔（或批量改版把这几个过孔外移 0.3mm+）**。 | 32 vias；via-in-pad 中心 0；1 个已外移满足 0.3mm，3 个邻接过孔建议盖油 |
 | **建议 J1/J10 直连** | README/丝印明确：**J1 与 J10 均直接并联到 VA**（无 ORing/隔离）：用 J10 接 29V 时 **J1 空座中心针/触点也带 ~29V**（J1 额定 24V）；**禁止同时接两个适配器、禁止 6S 电池配 24V 适配器**；**严格限用 ≤29V 适配器（建议 28.5~29V，绝不超 30V）**；**U4 L78L05 输入上限 30V（J10 28~30V 时零/1V 裕量）**、DCP3512 模块输入上限 30V（VSYS 最高 ≈29.6V）均写入限制；下一版再考虑 ORing/保险丝/更高压 LDO。 | README 限制 + 丝印；未改拓扑 |
-| **建议 VB bulk** | 新增 **C13 = 22µF/35V 1206 X5R**（C723460）接 `VB–GND`（D6 之后、电池侧；[1120,140,270]），20mil 支路到 VB（F1.2 节点附近）；25V 偏压下有效容量下降，属辅助 bulk（主要储能仍是电池/C3 220µF 在 VCHG）。 | C13 底；GND 通过 pour 连接 |
-| **建议 README 清理 / 数字** | 删除残留 BETA v1 旧段；全篇只描述 BETA v3 当前实现。SW 节点实测 **5 段 1065 mil ≈27.05 mm**（D1 上移后）；走线 **207 折线 / 425 段 / 49,881 mil ≈1267 mm**；**32 过孔**（含 GND 缝合/岛连接）；XL4015 8~36V、L1 6.5A/9.5A 饱和、散热片统一 8×8mm。 | 见下 |
+| **建议 VB bulk** | 新增 **C13 = 22µF/35V 1206 X5R**（C723460）接 `VB–GND`（D6 之后、电池侧；[1120,140,270]），20mil 支路到 VB 节点附近；25V 偏压下有效容量下降，属辅助 bulk（主要储能仍是电池/C3 220µF 在 VCHG）。 | C13 底；GND 通过 pour 连接 |
+| **建议 README 清理 / 数字** | 删除残留 BETA v1 旧段；全篇只描述 BETA v3 当前实现。SW 节点实测 **5 段 1065 mil ≈27.05 mm**（D1 上移后）；走线 **209 折线 / 431 段 / 50,026 mil ≈1271 mm**；**33 过孔**（含 GND 缝合/岛连接）；XL4015 8~36V、L1 6.5A/9.5A 饱和、散热片统一 8×8mm。 | 见下 |
 
 ### 板框与坐标（mil = mm × 39.3701，未变）
 
@@ -31,7 +34,7 @@
   - 电池区板 x 0→2636、y 0→1575（66.95×40mm）= 模块 x **4.00→70.96**、y **−37.5→2.5**；帽板区板 x 1314→2636、y 1575→3937 = 模块 x **37.38→70.96**、y **2.5→62.5**（v3.5 几何不变）。
   - `post.js` 写 `BOARD_OUTLINE` 为 6 顶点 L 多边形；底层 GND 铺铜按 L 内缩 20mil；`bodyclear.js` 校验真实工程 outline ↔ 模型 outline（6 顶点，误差 ≤1mil）；`verify.js` 直接解压 Gerber 核对 GKO 6 顶点含内凹 (33.38,40.00)、GBL 缺口区 0 个铜点、外廓 ≤100×100。
 
-### BETA v3 电路（35 网 / 70 件 / 181 焊盘；NC 0 个）
+### BETA v3 电路（34 网 / 69 件 / 179 焊盘；NC 0 个）
 
 **电源路径**（与 v2 相同，新增/变更见下）：
 
@@ -40,8 +43,8 @@
 | `VA` | J1.1（DC 母座中心针，**仅 24V 适配器**）与 J10.1（CHG 6S IN，**28~30V 适配器**）**直接并联**（二选一，勿同时接）→ D_A 阳极；→ U1.5、U4.3（78L05 IN）、C1/C12 2×100µF/50V、C2 100nF |
 | `V5` | U4.1 78L05 OUT = 5V → C8 10µF/50V、C5 100nF（U2.8）、R8 1.8k（TL431 偏置）、R12/R17 2.2k（LED 限流） |
 | `VCHG` | 充电器输出（D6 前）：U1 SW→L1.2 47µH→VCHG→C3 220µF/35V、C4 100nF、D6 阳极 |
-| `VB` | D6 阴极（电池侧）→ DB 阳极、F1.2、**C13 22µF/35V 1206 bulk**、R2/R3 CV 上臂、R18 VBAT_S；→ F1 5A → BAT+ → J8.1 |
-| `BAT+` / `BAT_GND` | J8.1 → F1.1（120mil）；J8.2(BAT−)→R4 0.05Ω 3W→GND，R7 1k 采样，**D7 B5819W 钳位**（阳极 GND、阴极 BAT_GND）；BAT−≠GND 禁短接（丝印已写） |
+| `VB` | D6 阴极（电池侧）→ DB 阳极、**C13 22µF/35V 1206 bulk**、R2/R3 CV 上臂、R18 VBAT_S、**J8.1（BAT+ 直接改网 VB，BAT+ 直连 VB，无保险丝）**；120mil：J8.1 顶层 → (904,315) 过孔 → 底层 VB 节点 → C13.1 |
+| `BAT+` / `BAT_GND` | 无独立 `BAT+` 网络（J8.1 即 BAT+ 已并入 `VB`，BAT+ 直连 VB）；J8.2(BAT−)→R4 0.05Ω 3W→GND，R7 1k 采样，**D7 B5819W 钳位**（阳极 GND、阴极 BAT_GND）；BAT−≠GND 禁短接（丝印已写） |
 | `VSYS` | D_A/D_B 阴极 = 原 24V 网（J2.1/J3.1/帽板 L4）；6S 适配器时 ≈28.4~29.6V（模块输入上限 30V）；电池供电时 ≈VB−0.4V |
 | `VREF` | U3 TL431 2.5V（1/3 脚并接），R8 1.8k 从 V5 偏置：总电流 (5−2.5)/1.8k=1.389mA，扣分压 134.4µA + R21 2.5µA 后 **Ik≈1.25mA**；V5=4.75V 时总 1.250mA → **Ik≈1.11mA ≥1mA**；**C7 1nF 从 VREF 到 GND**（参考旁路） |
 | `CC_SET` | VREF→R9 7.5k→CC_TOP→RV2 10k（2 滑臂=CC_SET）→CC_BOT→R10 1.1k→GND；**R21 1MΩ CC_SET→GND 下拉**（fail-safe：滑臂开路→CC_SET=0→无输出；对上限影响约 1%）；**无 C7 对地旁路** |
@@ -70,12 +73,11 @@
 
 - **LED 功耗**：红 CC `I=(5−1.85−0.1)/2.2k=1.39mA`，`P_R12=I²R≈4.2mW`；绿 CV `I=(5−2.2−0.15)/2.2k=1.20mA`，`P_R17≈3.2mW`；R16 基极支路 CV 时 `I≈24.5µA`，`P_R16≈60nW`；R14 `Ib≈0.12mA`，P≈0.15mW（最坏 <1mW）；全部 ≪0.1W（0805 足够）。绿灯 = CV 恒压段，不等于满电（无充满截止）；CV 时红灯微亮 0.024mA 可忽略。
 
-### 器件表与坐标（电池区 55 件：顶面 9 / 底面 46；摆放锚点 mm，板坐标原点=外廓左下角，模块坐标=板坐标+(4,−37.5)；角度为板坐标逆时针；底面件焊盘先 y 镜像再旋转）
+### 器件表与坐标（电池区 54 件：顶面 8 / 底面 46；摆放锚点 mm，板坐标原点=外廓左下角，模块坐标=板坐标+(4,−37.5)；角度为板坐标逆时针；底面件焊盘先 y 镜像再旋转）
 
 | 位号 | 值 / 封装 | 面 | 板坐标 x, y | 角度 | 模块坐标 x, y |
 | --- | --- | --- | --- | --- | --- |
 | J8 | KF2EDGV-5.08-2P | 顶 | 13.59, 8.00 | 180° | 17.59, -29.50 |
-| F1 | 5×20 保险丝座 5A 快断 | 顶 | 30.10, 8.00 | 0° | 34.10, -29.50 |
 | SW1 | SS-12D00-G3 | 顶 | 42.54, 28.70 | 0° | 46.54, -8.80 |
 | RV1 | 10kΩ | 顶 | 20.45, 28.70 | 90° | 24.45, -8.80 |
 | RV2 | 10kΩ | 顶 | 31.37, 28.70 | 90° | 35.37, -8.80 |
@@ -131,26 +133,26 @@
 | C13 | 22µF/35V 1206 | 底 | 28.45, 3.56 | 270° | 32.45, -33.94 |
 
 - **v3 变更件**：删 **C11**（10nF FB 对地）；加 **C13 22µF/35V 1206**（VB bulk，[1120,140,270] 底）；**C7=1nF VREF–GND**；**C9=100nF CC_COMP–CC_SET**；**R22=10kΩ CV_SEL–FB**；**R21=1MΩ CC_SET–GND**；**R12/R17=2.2kΩ、R14=10kΩ、R16=100kΩ**；LED 网改为 `LED_R_A/LED_R_K/LED_G_A/LED_G_K`。帽板 15 件（H1~H8、J1、J2~J7）坐标/几何与 v3.5 相同（板坐标整体 +1314,+1575 mil）。
-- 顶面操作件：J8 BAT（朝下 10.98mm）、J9 VBAT_S 可选（朝下 13.90mm）、**J10 CHG 6S IN 在板左 [180,750,90] 出线口朝左外（14.40mm）**、F1 5×20、SW1、RV1/RV2（90° 顶调）、LED1/LED2、C13 底；DA/DB/D1 各 8×8mm 散热片位。
-- 丝印：顶层 90 条 STRING / 底层 63 条 STRING（底层位号 ATTR 54 条），**mirror=false**；**全部文字在本体投影外可见**：F1/SW1/LED 与本体 ≥20mil，J8/J9/J10/RV/J1 不在本体 bbox 内，底面对应字避开 0805/0603/TO-220/DIP 本体；J1 补每针 VA/GND（顶/底）；每针/极性 34 针×2 面缺失 0；同面本体遮挡 0（153 条 STRING）；顶层丝印 `J10 CHG 6S IN / 6S 28~30V ≤3A / J1 24V ≤4A / 二选一 勿同时接 / 恒压绿 / 充电红 / BAT+/BAT− / F1 5A / 5×20 快断 / 5S COM 6S / +− / 1 号针`；底层 `D_A→VSYS / D_B→VSYS / R4 0.05Ω 3W / BAT−≠GND 禁短接 / U1 XL4015E1 / D1 MBR1045 / L1 47µH / CV 微调 / CC 设定 / FB / 全部端子每针网络名 / F1/SW1/LED 极性档位 / J1 每针`。
+- 顶面操作件：J8 BAT（朝下 10.98mm）、J9 VBAT_S 可选（朝下 13.90mm）、**J10 CHG 6S IN 在板左 [180,750,90] 出线口朝左外（14.40mm）**、SW1、RV1/RV2（90° 顶调）、LED1/LED2、C13 底；DA/DB/D1 各 8×8mm 散热片位。
+- 丝印：顶层 85 条 STRING / 底层 60 条 STRING（底层位号 ATTR 54 条），**mirror=false**；**全部文字在本体投影外可见**：SW1/LED 与本体 ≥20mil，J8/J9/J10/RV/J1 不在本体 bbox 内，底面对应字避开 0805/0603/TO-220/DIP 本体；J1 补每针 VA/GND（顶/底）；每针/极性 32 针×2 面缺失 0；同面本体遮挡 0（145 条 STRING）；顶层丝印 `J10 CHG 6S IN / 6S 28~30V ≤3A / J1 24V ≤4A / 二选一 勿同时接 / 恒压绿 / 充电红 / BAT+/BAT− / 5S COM 6S / +− / 1 号针`；底层 `D_A→VSYS / D_B→VSYS / R4 0.05Ω 3W / BAT−≠GND 禁短接 / U1 XL4015E1 / D1 MBR1045 / L1 47µH / CV 微调 / CC 设定 / FB / 全部端子每针网络名 / SW1/LED 极性档位 / J1 每针`。
 
 ### BETA v3 布线 / 铺铜
 
-- 走线：**207 折线 / 426 段 / 49,909 mil ≈ 1267 mm**（顶层 122 段 24,939 mil ≈ 633 mm；底层 303 段 24,942 mil ≈ 634 mm）；**32 过孔**（含 4 个原始 GND 缝合 + 5 个补 GND 孤岛过孔 + 信号换层过孔；**过孔中心均不在焊盘内**；R17.2 的 LED_G_A 过孔 (1795,230) 与同网焊盘边缘相邻 1mil，建议盖油）。
-- 线宽：BAT+ 120mil；SW 120mil（5 段 1065mil≈27.05mm，3 脚 60mil 短引出）；VB 主干 100mil；VA/VCHG/VSYS/BAT_GND 80mil；XL4015 短引出 60mil；V5/信号 12mil（V5 走 12mil 因电流 <10mA；C13 bulk 支路 20mil）；V5 top 分量走线避开 BAT+/VSYS/CC_D4/VC/FB 与 THT 焊盘。
-- 铺铜：底层整板 GND 铺铜按 L 形内缩 20mil（缺口无铜）+ 顶层电池区 GND 铺铜；客户端重建 fills=[195,37]，GND 焊盘 53（通孔 34 + 贴片 19）全部连通；客户端铺铜后 DRC 0 条；本地 DRC 0E/0W score 100（pads 181 / tracks 426 / vias 32 / pours 2；J1 三长孔环宽 19.7/19.7 按两轴重算）。
+- 走线：**209 折线 / 431 段 / 50,026 mil ≈ 1271 mm**（底层 307 段 25,160 mil ≈ 639 mm）；**33 过孔**（含 4 个原始 GND 缝合 + 5 个补 GND 孤岛过孔 + 信号换层过孔；**过孔中心均不在焊盘内**；R17.2 的 LED_G_A 过孔 (1795,230) 与同网焊盘边缘相邻 1mil，建议盖油）。
+- 线宽：VB/BAT+ 直连 120mil（J8.1→(904,315)→底层→C13.1）；SW 120mil（5 段 1065mil≈27.05mm，3 脚 60mil 短引出）；VB 主干 100mil；VA/VCHG/VSYS/BAT_GND 80mil；XL4015 短引出 60mil；V5/信号 12mil（V5 走 12mil 因电流 <10mA；C13 bulk 支路 20mil）；V5 top 分量走线避开 BAT+/VSYS/CC_D4/VC/FB 与 THT 焊盘。
+- 铺铜：底层整板 GND 铺铜按 L 形内缩 20mil（缺口无铜）+ 顶层电池区 GND 铺铜；客户端重建 fills=[195,37]，GND 焊盘 53（通孔 34 + 贴片 19）全部连通；客户端铺铜后 DRC 0 条；本地 DRC 0E/0W score 100（pads 179 / tracks 431 / vias 33 / pours 2；J1 三长孔环宽 19.7/19.7 按两轴重算）。
 
 ### BETA v3 门禁与导出直接核对（2026-12-23，客户端 4.1.128）
 
 | 检查 | 结果 |
 | --- | --- |
-| `sh build.sh` | validate 0 · ERC 0 · lint 100/100 · 铺铜前 DRC 0（翻面前与底面件有关 80+ 条按文档逻辑不计）· schDrc 0（1 warn ATTRMATCHCODE）· netcheck OK（181 引脚）· audit ok；gen-bom master 70 / required 51 / optional 4 / buy 12；post.js 本地 DRC **0E/0W score 100**；bodyclear **PASS**（70 件 / 298 对 / 0 违例 / 0 出板；BOARD_OUTLINE=L 模型 6 顶点 OK） |
-| `sh client/review.sh` | importChanges true（70→70，位置变化 0）；铺铜重建 2/2（fills [195,37]）；客户端 DRC 重建前 62 条（全 GND 未连）→ **重建后 0 条**；NC 0；ERC 1 warn ATTRMATCHCODE；verify **PASS**：焊盘 181/181（排母 32 + 端子 146 + 母座 3，含电池区 130 焊盘 / 55 位号），网表 **35 网** 0 差异，client BOM **42 行** UTF-8 全部带 LCSC 且 **RV1/RV2 Comment=Value=10kΩ**，装配面 70 件（底 54 / 顶 16）0 不符；BOM 五表核对（master 70 / beta-required 51 / beta-optional 4 DNP / buy 12 / plugs）；**GKO 6 顶点 66.95×100.00mm 含内凹 (33.38,40.00)**；**GBL 6576 坐标点、铜区 bbox 0.61..66.34×0.61..99.39mm、缺口区 0 点**；silkcheck **PASS**（mirror 0；每针/极性 34×2 缺失 0；同面本体遮挡 153 条 STRING 压 0；Gerber 底镜像字/顶正向字；两面压焊盘 0 段）；客户端保存后本地 DRC **0E/0W score 100**；bodyclear PASS；**GATE PASS** |
+| `sh build.sh` | validate 0 · ERC 0 · lint 100/100 · 铺铜前 DRC 0（翻面前与底面件有关 100 条按文档逻辑不计）· schDrc 0（1 warn ATTRMATCHCODE）· netcheck OK（179 引脚）· audit ok；gen-bom master 69 / required 50 / optional 4 / buy 11；post.js 本地 DRC **0E/0W score 100**；bodyclear **PASS**（69 件 / 280 对 / 0 违例 / 0 出板；BOARD_OUTLINE=L 模型 6 顶点 OK） |
+| `sh client/review.sh` | importChanges true（69→69，位置变化 0）；铺铜重建 2/2（fills [197,37]）；客户端 DRC 重建前 62 条（全 GND 未连）→ **重建后 0 条**；NC 0；ERC 1 warn ATTRMATCHCODE；verify **PASS**：焊盘 179/179（排母 32 + 端子 144 + 母座 3，含电池区 128 焊盘 / 54 位号），网表 **34 网** 0 差异，client BOM **41 行** UTF-8 全部带 LCSC 且 **RV1/RV2 Comment=Value=10kΩ**，装配面 69 件（底 54 / 顶 15）0 不符；BOM 五表核对（master 69 / beta-required 50 / beta-optional 4 DNP / buy 11 / plugs）；**GKO 6 顶点 66.95×100.00mm 含内凹 (33.38,40.00)**；**GBL 6556 坐标点、铜区 bbox 0.61..66.34×0.61..99.39mm、缺口区 0 点**；silkcheck **PASS**（mirror 0；每针/极性 32×2 缺失 0；同面本体遮挡 145 条 STRING 压 0；Gerber 底镜像字/顶正向字；两面压焊盘 0 段）；客户端保存后本地 DRC **0E/0W score 100**；bodyclear PASS；**GATE PASS** |
 
 ### BETA v3 采购（BOM 交付物，五表 + client BOM）
 
-- `bom-master.csv`（70 件全表，含 Assembly/DNP）、`bom-beta-required.csv`（51 件必焊）、`bom-beta-optional.csv`（J9/R15/R18/C6 4 件 DNP 默认不焊）、`bom-buy.csv`（12 项另买件）、`bom-plugs.csv`（J7/J8/J9/J10 → KF2EDGK-5.08-2P-AA C440880 ×4；J3 → KF2EDGK-5.08-6P C440884 ×1；J2/J4/J5/J6 → DB2EK-5.08-2P-GN-S C395732 ×4）；`client-out/power-shield-beta-bom.csv`（42 行 / 70 件，UTF-8 全带 LCSC，**RV1/RV2 Comment/Value=10kΩ**；仍无 DNP 列，以 bom-master/optional 为准）。
-- 主要料号：U1 XL4015E1 C51661（8~36V 5A）；L1 SRP1265A-470M C840530（47µH 额定 6.5A / 饱和 9.5A）；D1 MBR1045-220 C272413；DA/DB MBR2045-220 C272442；**D6 SS54B C698840（SMB 5A 40V）**；D5 BZT52C5V1 C380916；D4 1N4148 C7437620；D7 B5819W C2943878；**U4 L78L05ACZ C57900（TO-92，Vin ≤30V）**；U2 LM358NG C7552；U3 TL431AILPRMG C905426；Q1/Q2 MMBT3904 C526674；R4 JER2512J3R050 50mΩ 3W C53120961；F1 5×20 座 C9900020280；**RV1/RV2 10kΩ 3296W-1-103 C56237**；SW1 SS-12D00-G3 C22355741；J8/J9/J10 KF2EDGV-5.08-2P C441354；LED1 C6604512 / LED2 C5831624；C1/C12 100µF/50V C46867072；C3 220µF/35V C2944314；**C13 22µF/35V 1206 C723460**；C7 1nF C53084525；C9 100nF C49678；C10 1µF C141772；**R21 1MΩ C107700**；R22 10kΩ C84376；R12/R17 2.2kΩ C114561；R14/R19 10kΩ C84376；R16 100kΩ C149504。
+- `bom-master.csv`（69 件全表，含 Assembly/DNP）、`bom-beta-required.csv`（50 件必焊）、`bom-beta-optional.csv`（J9/R15/R18/C6 4 件 DNP 默认不焊）、`bom-buy.csv`（11 项另买件）、`bom-plugs.csv`（J7/J8/J9/J10 → KF2EDGK-5.08-2P-AA C440880 ×4；J3 → KF2EDGK-5.08-6P C440884 ×1；J2/J4/J5/J6 → DB2EK-5.08-2P-GN-S C395732 ×4）；`client-out/power-shield-beta-bom.csv`（41 行 / 69 件，UTF-8 全带 LCSC，**RV1/RV2 Comment/Value=10kΩ**；仍无 DNP 列，以 bom-master/optional 为准）。
+- 主要料号：U1 XL4015E1 C51661（8~36V 5A）；L1 SRP1265A-470M C840530（47µH 额定 6.5A / 饱和 9.5A）；D1 MBR1045-220 C272413；DA/DB MBR2045-220 C272442；**D6 SS54B C698840（SMB 5A 40V）**；D5 BZT52C5V1 C380916；D4 1N4148 C7437620；D7 B5819W C2943878；**U4 L78L05ACZ C57900（TO-92，Vin ≤30V）**；U2 LM358NG C7552；U3 TL431AILPRMG C905426；Q1/Q2 MMBT3904 C526674；R4 JER2512J3R050 50mΩ 3W C53120961；**RV1/RV2 10kΩ 3296W-1-103 C56237**；SW1 SS-12D00-G3 C22355741；J8/J9/J10 KF2EDGV-5.08-2P C441354；LED1 C6604512 / LED2 C5831624；C1/C12 100µF/50V C46867072；C3 220µF/35V C2944314；**C13 22µF/35V 1206 C723460**；C7 1nF C53084525；C9 100nF C49678；C10 1µF C141772；**R21 1MΩ C107700**；R22 10kΩ C84376；R12/R17 2.2kΩ C114561；R14/R19 10kΩ C84376；R16 100kΩ C149504。
 - **适配器/电池**：5S 用 **24V 5.5×2.5 内正外负** 接 J1（≤4A）；6S 用 **28~30V（建议 29V，绝不超 30V）5.5×2.5 内正外负** 接 J10（≤3A）；**J1 与 J10 均直接并联到 VA：二选一，禁止同时接；禁止 6S 电池 + 24V 适配器同时用**；用 J10 接 29V 时 J1 空座触点也带 ~29V（J1 额定 24V）；U4 78L05 输入上限 30V、模块输入上限 30V，VSYS 最高 ≈29.6V → 下游 24V 母线器件必须能承受 ~29.6V。
 
 ### BETA v3 下单前必须做 / 人工确认项
@@ -159,8 +161,8 @@
 **B2. 校准（不接电池）：CV**：SW1 拨 5S（1-2 通），RV1 逆时针到最小，调 VB=**21.0V**（正常范围 20.50~21.13V，位置 ≈66.7% / 6.67kΩ）；拨 6S（2-3 通，**必须换 28~30V 接 J10**）调 VB=**25.2V**（范围 24.63~25.25V，≈85.2% / 8.52kΩ）。R22=10kΩ 只提供 fail-safe 上限：RV1 整体开路/未焊时 5S=21.75V、6S=25.88V（折合 4.35/4.31V/cell，高于 4.2V/cell，只能靠 BMS 过压保护兜底，**不能称完全 fail-safe**，仍必须焊好 RV1）。**换档前先断电/拔电池**（SW1 break-before-make 瞬态不能消除）。**CC**：电子负载/假负载，RV2 先逆时针到最小（约 0.295A），调到目标（默认 **1.0A 约 26.3% 行程**；范围 0.295~2.97A）。
 **B2'. CC 环路首次上板必测（B-4）**：`sim-cc.js` 只验证了 U2B 本地补偿（PM≈89.5°，fz=15.9Hz），外环含 XL4015 内部环路/电池内阻/D6/C3 未建模；**首次上板必须用电子负载 + 示波器在 0.3A / 1A / 2.8A 下测 CC 环路（含电池 0V→满电、短路恢复）确认无持续振荡/过慢；未验证前连续充电 ≤1A 且有人看护。** 若发现振荡/迟滞，按实测调整 C9（10nF~100nF）或 R20（47k~100k）并复测。
 **B3. 散热 / 温升**：DA/DB/D1 各预留 8×8mm TO-220 散热片位（丝印四角短线），装散热片/卡扣/绝缘垫，不能碰通孔件/底面器件；D1 3A 续流 ≈1.3W、D6 SS54B ≈1.2~1.5W（SMB 无散热片）、DA/DB 4A ≈1.6~2.2W、U1 1~2W（TO-263 散热 tab 是 SW 开关节点不能打 GND 热过孔）、R4 0.45W、C1/C12 每颗 ≈0.5A 纹波接近 550mA 额定、U4 78L05 在 29V 时 ≈0.1W；**先按 ≤1.5~2A 连续充电验证温升**，3A 连续必须实测；C1/C12 长时间 3A 建议换低 ESR 固态或降额。
-**B4. 电池/极性/保险丝**：J8.1=BAT+（右）/J8.2=BAT−（左）；**无电池反接保护**；电池组必须带 BMS（5S 21.0V 或 6S 25.2V）；F1 装 5×20 **5A 快断**保险丝管；禁止 6S 电池配 24V 适配器；VB 有 C13 22µF/35V（无电池校准/BMS 断开时辅助稳定，25V 偏压有效容量下降属正常）。
-**B5. 电流预算（W-2）**：J1 24V/5A 额定，连续 ≤4A；J10 300V/15A 端子，6S 适配器 ≤3A；VA/VSYS 主走线 80mil（IPC-2221 1oz/10°C ≈3.6A，未实测）；适配器→VA/VSYS 无保险丝（仅电池 F1）。边充边用按输入预算降额：建议总输入 ≤3.5A，或充电 1~2A 时系统 ≤2A；J1 5A 只是触点上限。
+**B4. 电池/极性/无保险丝**：J8.1=BAT+（右，直接改网 VB）/J8.2=BAT−（左）；**无保险丝**（用户确认不需要）：电池侧保护依赖电池包自带 BMS + 模块 DCP3512 输入限流；**禁止无 BMS 裸电芯**；BAT+ 直连 VB；**无电池反接保护**；电池组必须带 BMS（5S 21.0V 或 6S 25.2V）；禁止 6S 电池配 24V 适配器；VB 有 C13 22µF/35V（无电池校准/BMS 断开时辅助稳定，25V 偏压有效容量下降属正常）。
+**B5. 电流预算（W-2）**：J1 24V/5A 额定，连续 ≤4A；J10 300V/15A 端子，6S 适配器 ≤3A；VA/VSYS 主走线 80mil（IPC-2221 1oz/10°C ≈3.6A，未实测）；电池侧与适配器→VA/VSYS 均无保险丝（见 B4）。边充边用按输入预算降额：建议总输入 ≤3.5A，或充电 1~2A 时系统 ≤2A；J1 5A 只是触点上限。
 **B6. 6S 高压限制**：6S 适配器 **≤29V 推荐（≤30V 绝对上限）**；VSYS 最高 ≈29.6V，模块输入上限 30V，U4 L78L05 输入上限 30V（30V 时零裕量）；**严禁 >30V**；J2/J3 24V 母线在 6S 适配器接入时 ~29V，下游器件（ESP32 扩展板/DRV8825 VMOT 45V 等）需核对耐压；12V/5V/3V3/ADJ 由模块降压不受影响。
 **B7. 器件核对**：L1 47µH（C840530，库封装名带 -220M 到货核对）；C3 220µF/35V；C1/C12 100µF/50V；C10 1µF/50V 靠近 U1.4；D6 SS54B 5A 40V SMB（不要用 1N5819/SMA 替代）；D5 BZT52C5V1；D7 B5819W；U4 78L05（不能用 AMS1117，Vin 最大 15V）；R21=1MΩ、R22=10kΩ（不要装错成 100k/100k，否则前述 CC/CV 数值失效）。
 **B8. VBAT_S（可选 DNP）**：J9.1=VBAT_S（25.2V→2.29V），J9.2=GND；接 ESP32 扩展板 J13（1=VBAT_S/IO35，2=GND，默认不焊；固件 `VBAT=ADC_mV×11`）；不使用时 J9/R15/R18/C6 不焊（见 bom-beta-optional.csv）。J9/J10 与 J7 同为 KF2EDGV-5.08-2P（C441354），插头 KF2EDGK-5.08-2P-AA（C440880）。
@@ -173,16 +175,16 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `beta.js` / `beta-post.js` | 电池区电路表（55 件 / 35 网 / 0 NC）+ 几何自检 + 自动避让双面丝印（每针网络名 / 极性 / 档位 / J1 每针 / 电流限制 / 恒压绿） |
+| `beta.js` / `beta-post.js` | 电池区电路表（54 件 / 34 网 / 0 NC）+ 几何自检 + 自动避让双面丝印（每针网络名 / 极性 / 档位 / J1 每针 / 电流限制 / 恒压绿） |
 | `layout.js` | 平移 DX=1314 / DY=1575（leftMM=4）；L outline 6 顶点；W≤100mm |
 | `post.js` / `post-lib.js` | BOARD_OUTLINE L 6 顶点、底层 POUR L 形、U4 焊盘加宽、帽板底层每针丝印、**原理图 DEVICE/ATTR RV1/RV2=10kΩ 补丁**；本地 DRC |
-| `gen.js` / `route.js` / `gen-bom.js` | 原理图/网表/走线（207 折线/425 段/32 过孔）；BOM 四表 + bom-plugs |
-| `module-geometry.json` | cap 段不变 + beta 段（55 件 place / tracks / vias / topParts / bottomParts / optional / vsysLaneX 1775） |
-| `bodyclear.js` | 70 件 / 298 对；真实工程 BOARD_OUTLINE ↔ 模型 outline；电池区本体/条带/散热片位/插头包络 |
-| `client/verify.js` / `client/silkcheck.js` / `client/review.sh` | verify：181 焊盘/35 网/42 行 client BOM/RV1&RV2=10kΩ/五表/装配面/design.board/GKO L 6 顶点/GBL 无缺口铜；silkcheck：mirror + **34 针×2 每针/极性** + **同面本体遮挡** + Gerber 字形 + 压焊盘；review：4.1.128 无头 GATE |
+| `gen.js` / `route.js` / `gen-bom.js` | 原理图/网表/走线（209 折线/431 段/33 过孔）；BOM 四表 + bom-plugs |
+| `module-geometry.json` | cap 段不变 + beta 段（54 件 place / tracks / vias / topParts / bottomParts / optional / vsysLaneX 1775） |
+| `bodyclear.js` | 69 件 / 280 对；真实工程 BOARD_OUTLINE ↔ 模型 outline；电池区本体/条带/散热片位/插头包络 |
+| `client/verify.js` / `client/silkcheck.js` / `client/review.sh` | verify：179 焊盘/34 网/41 行 client BOM/RV1&RV2=10kΩ/五表/装配面/design.board/GKO L 6 顶点/GBL 无缺口铜；silkcheck：mirror + **32 针×2 每针/极性** + **同面本体遮挡** + Gerber 字形 + 压焊盘；review：4.1.128 无头 GATE |
 | `sim-cc.js` | U2B CC 补偿数值验证（R20 100k/C9 100nF：fz=15.92Hz、fc≈20.4kHz、PM≈89.5°） |
-| `bom-master.csv` / `bom-beta-required.csv` / `bom-beta-optional.csv` / `bom-buy.csv` / `bom-plugs.csv` | 五表（70 / 51 / 4 DNP / 12 项 / 插头含 J10） |
-| `design.json` / `lib-geo.json` / `build.json` / `drc.json` / `bodyclear.json` / `proj/power-shield-beta.eprj3` / `client-out/power-shield-beta-*` | 全流程产物（70 件 / 181 焊盘 / 425 段 / 32 过孔 / 2 铺铜；本地 DRC 0E/0W；GATE PASS） |
+| `bom-master.csv` / `bom-beta-required.csv` / `bom-beta-optional.csv` / `bom-buy.csv` / `bom-plugs.csv` | 五表（69 / 50 / 4 DNP / 11 项 / 插头含 J10） |
+| `design.json` / `lib-geo.json` / `build.json` / `drc.json` / `bodyclear.json` / `proj/power-shield-beta.eprj3` / `client-out/power-shield-beta-*` | 全流程产物（69 件 / 179 焊盘 / 431 段 / 33 过孔 / 2 铺铜；本地 DRC 0E/0W；GATE PASS） |
 | `REVIEW-2026-12-22.md` / `REVIEW-2026-12-23.md` | 两轮独立复核报告（NO-GO 原结论；本版按第 2 轮报告修复） |
 | `t/`（不入库） | 过程文件（placer/router/beta-def/搜索脚本） |
 
@@ -208,7 +210,7 @@
 >
 > **2. 下单设置（嘉立创）**：2 层 1 oz；**丝印最小线宽选 0.15 mm**（本板最小字是顶面排母标注 0.81 mm 字高 / 0.152 mm 线宽，默认工艺可能糊）；**Gerber 只选** `GTL / GBL / GTS / GBS / GTO / GBO / GKO` + 钻孔 `Drill_PTH_Through.DRL`，**`Gerber_DocumentLayer.GDL` / `Gerber_DrillDrawingLayer.GDD` 不选**（上传后确认层对应）；中文 / 0.81 mm 小字以板厂为准。
 >
-> **3. 采购**：PCB BOM 见 `client-out/power-shield-bom.csv`（**历史文件：这是 POWER-SHIELD v3.5 帽板专用 BOM，5 行，不是本 BETA 板；BETA 的是 `client-out/power-shield-beta-bom.csv`（42 行 / 70 件）**），**接线插头不在 PCB BOM 里，另见 `bom-plugs.csv`**（J3 用 KF2EDGK-5.08-6P ×1、J7 用 KF2EDGK-5.08-2P ×1、J2/J4/J5/J6 用 DB2EK-5.08-2P ×4，两种 2P 系列插头不通用）；DC 母座 C2689704 现货不多（2026-12-20 查 171 只）且不能用别的 DC-005 替代（针距 6.6 mm）；适配器 24 V、5.5 × 2.5 公头、内正外负。
+> **3. 采购**：PCB BOM 见 `client-out/power-shield-bom.csv`（**历史文件：这是 POWER-SHIELD v3.5 帽板专用 BOM，5 行，不是本 BETA 板；BETA 的是 `client-out/power-shield-beta-bom.csv`（41 行 / 69 件）**），**接线插头不在 PCB BOM 里，另见 `bom-plugs.csv`**（J3 用 KF2EDGK-5.08-6P ×1、J7 用 KF2EDGK-5.08-2P ×1、J2/J4/J5/J6 用 DB2EK-5.08-2P ×4，两种 2P 系列插头不通用）；DC 母座 C2689704 现货不多（2026-12-20 查 171 只）且不能用别的 DC-005 替代（针距 6.6 mm）；适配器 24 V、5.5 × 2.5 公头、内正外负。
 >
 > **4. 知道风险（详见文末「不改但要知道」）**：DC 母座额定 24 V 无裕量、全系统没有保险丝、帽板无安装孔、内列插头越过模块上方。建议 24 V 输入串保险丝或用带保护的适配器。
 
@@ -432,7 +434,7 @@ sh client/review.sh      # 客户端 4.1.128 复核 + 导出（约 1 分钟，�
 | GATE | **PASS** |
 | v3.5 相对 v3.4 的变化 | 排母坐标按实测校正 + 随之的板左边界 / 走线 / 丝印：`module.headers` pin1Y 52.61 / 40.06 / 27.55 / 15.27 → 52.83 / 40.32 / 28.06 / 15.80、x 39.36 / 41.9 → 39.23 / 41.77；排母摆放 H1/H2 1823 → 1831、H3/H4 1329 → 1339、H5/H6 836 → 856、H7/H8 353 → 374 mil（板坐标 x 73 / 173 不变）；`cap.left` 37.5 → 37.38（板宽 1322 不变，端子 / 母座模块坐标 x −0.12）；`cap.exitLines` 591 / 1079 / 1573 / 2060 → 612 / 1094 / 1582 / 2076（可带范围 607.5~616 / 1089.5~1099 / 1572.5~1591 / 2064.5~2088，取中点）；顶层 `1^` 2023 / 1529 / 1036 / 553 → 2031 / 1539 / 1056 / 574、底层标签随排母移动（3.3V 组 (606, 510) / (617, 330) → (616, 488) / (627, 351)）；板名 `DCP3512 v3.5`；走线 12765 → 12828 mil。端子 / 母座的板坐标、电路、BOM 5 行、板高都没变；`verify.js` 51/51 以新坐标读回全对；Gerber 内部时间戳 2026-12-21 22:00 |
 | v3.4 相对 v3.3 的变化 | 只有丝印：顶面 +1 STRING（`内+外-` (1206, 565)）、板名 `DCP3512 v3.4`、板名块上移 22 mil；`design.json` / `lib-geo.json` / `drc.json` / `bodyclear.json` 与 v3.3 逐字相同（布局、排母坐标、走线、BOM 5 行都没变）；Gerber 内部时间戳 2026-12-21 20:34 |
-| 导出（`client-out/`） | `power-shield-gerber.zip`（GTL/GBL/GTO/GBO/GTS/GBS/GKO + 钻孔，另含下单不选的 GDL/GDD：板框 33.58 × 60.0 mm，孔径 1.1（排母）/ 1.6（J7）/ 1.8（J3）/ 2.0（DB2EV 2P）mm + 母座 1.0 × 3.2 mm 长孔 ×3）、`power-shield-bom.csv`（5 行，**历史：v3.5 帽板专用，非 BETA**；BETA 用 `power-shield-beta-bom.csv` 42 行 / 70 件）、`power-shield-pickandplace.xlsx`、`power-shield-pcb.pdf`、`power-shield-netlist-client.enet`、`power-shield-schematic.pdf` / `.png`、`power-shield-pcb-top.png` / `-bottom.png` / `-bottom-view.png` |
+| 导出（`client-out/`） | `power-shield-gerber.zip`（GTL/GBL/GTO/GBO/GTS/GBS/GKO + 钻孔，另含下单不选的 GDL/GDD：板框 33.58 × 60.0 mm，孔径 1.1（排母）/ 1.6（J7）/ 1.8（J3）/ 2.0（DB2EV 2P）mm + 母座 1.0 × 3.2 mm 长孔 ×3）、`power-shield-bom.csv`（5 行，**历史：v3.5 帽板专用，非 BETA**；BETA 用 `power-shield-beta-bom.csv` 41 行 / 69 件）、`power-shield-pickandplace.xlsx`、`power-shield-pcb.pdf`、`power-shield-netlist-client.enet`、`power-shield-schematic.pdf` / `.png`、`power-shield-pcb-top.png` / `-bottom.png` / `-bottom-view.png` |
 
 ## 不改但要知道（v3.4 复核：不改板，但要心里有数）
 
@@ -463,7 +465,7 @@ sh client/review.sh      # 客户端 4.1.128 复核 + 导出（约 1 分钟，�
 | `module-geometry.json` | 模块官方参数（来源 manufacturer-datasheet 2026-12-20 + URL；**v3.5：`module.headers` 坐标按用户卡尺实测 2026-12-21（组间距 + 3 个边距）更新，`cap.left` 37.5 → 37.38，实测 / 换算 / 最终坐标记在 `_measured_note` / `_measured_v35`**）+ **`cap` 段帽板参数**（左 / 下边界、`boardHeight` 2362、`place` 给定布局、两列端子分配与顺序、缝隙穿线 `gapLines`、车道 `lanes`、列间距、本体间隙、插头包络长度、出线 `exitLines`、丝印文字）+ **`terminals.families`**（v3.3：DB2EV / KF2EDGV 图纸本体）+ **`jack` 段母座参数**（料号针序、`angle: 180` / `openSide: -1` 及朝向依据 `_openSide`、与内列 / J3 的间隙、下边距、插口到板右边、插头包络 ⌀11 × 30）；`measured: true` |
 | `reference/` | 5 张官方参考图 + 来源说明（厂商不提供原理图 / PCB）；`j1-3d-orientation-v32.png` = 母座朝向依据（v3.1 / v3.2 两端面渲染 + 射线深度） |
 | `parts-lib.json` | 立创系统库标准件（器件名、LCSC、封装、厂商、备注；v3.3 加 `TERM_2P_K` C441354、`TERM_6P` C441358）；`DC_JACK` 段记录母座选型、孔距核对与插口方向 |
-| `bom-plugs.csv` | **接线插件采购清单（v3.4）**：J3 → KEFA KF2EDGK-5.08-6P（C440884）×1、J7 → KF2EDGK-5.08-2P-AA（C440880）×1、J2/J4/J5/J6 → DORABO DB2EK-5.08-2P-GN-S（C395732）×4；插头是自由悬挂件、不在 PCB BOM（`client-out/power-shield-bom.csv`（**历史 v3.5 帽板专用文件**；BETA 用 `client-out/power-shield-beta-bom.csv` 42 行 / 70 件））里，须另买 |
+| `bom-plugs.csv` | **接线插件采购清单（v3.4）**：J3 → KEFA KF2EDGK-5.08-6P（C440884）×1、J7 → KF2EDGK-5.08-2P-AA（C440880）×1、J2/J4/J5/J6 → DORABO DB2EK-5.08-2P-GN-S（C395732）×4；插头是自由悬挂件、不在 PCB BOM（`client-out/power-shield-bom.csv`（**历史 v3.5 帽板专用文件**；BETA 用 `client-out/power-shield-beta-bom.csv` 41 行 / 69 件））里，须另买 |
 | `layout.js` | 参数化几何模型（v3.3：摆放按 `cap.place` 给定、只校验不反解）：板框、8 个排母 / 6 个端子 / 1 个母座摆放（端子本体 = 图纸 `terminals.families`；母座 angle / openSide → 插口平面、断言插口朝板 +x）、出线 / 缝线高度、车道 L0~L4、走线（含两段底层）、插头包络（端子 15 mm、母座 ⌀11 × 30）、模块禁区 |
 | `gen.js` / `route.js` / `post.js` / `post-lib.js` / `bodyclear.js` / `drc-local.js` / `build.sh` | 见「复现」；`post-lib.js` 另含 `orientFootprintSilk`（v3.2：母座封装丝印按插口方向改）、`trimFootprintSilk`（裁母座封装丝印）、**`fitFootprintOutline`（v3.3：端子封装丝印外框改成图纸本体）**与 `runLocalDrc`（长孔焊盘 D010 两轴重算）；`post.js` 里顶面排母标注 / 底层标签的位置按焊盘和端子本体自动让开（`placeBottomLabel`），字框按 Gerber 实测字体度量估算；`bodyclear.js` 端子本体按图纸（`bodyclear.json` 另记库 fullBBox 参考） |
 | `client/lceda.sh` / `review.sh` / `steps/*.js` / `verify.js` / `silkcheck.js` | 客户端 4.1.128 复核 + 导出 + 核对（移植自 esp32-shield，按帽板改；v3.3 期望 51 焊盘 / 15 件 / 24 个 GND 焊盘） |

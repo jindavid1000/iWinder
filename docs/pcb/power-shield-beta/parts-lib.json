@@ -76,7 +76,7 @@
   "beta": {
     "_about": [
       "POWER-SHIELD BETA（2026-12-22）新增的电池管理 / 充电器件。全部在客户端 4.1.128 离线系统库里按 LCSC 查到，带官方符号 + 封装 + 3D（lib_Device.searchByProperties → lib_Symbol/lib_Footprint.getGeometry，见 t/ 过程文件）；库存 / 价格以下单时立创商城页面为准。",
-      "引脚号 / 极性按库符号的引脚名（parts[].pinoutSource 记录）；装配面：J8 / F1 / SW1 / RV1 / RV2 / LED1 / LED2 / J9 在顶面（用户操作），其余全部在底面（parts[].side）。",
+      "引脚号 / 极性按库符号的引脚名（parts[].pinoutSource 记录）；装配面：J8 / SW1 / RV1 / RV2 / LED1 / LED2 / J9 在顶面（用户操作），其余全部在底面（parts[].side）。",
       "底面件的镜像：客户端对底层封装先按 y 镜像再旋转；TO-220 的 MBR1045-220 / MBR2045-220 是共阴对（1 = A、3 = A、2 = K），镜像只会把两只阳极对调，网络不变；LM358NG / XL4015E1 / MMBT3904 的焊盘镜像后位置由 layout.js 按同一规则算，本地 DRC 用 post-lib.js withMirroredBottoms 生成的镜像副本跑（见 README）。"
     ],
     "parts": {
@@ -141,16 +141,6 @@
           "3": "A"
         },
         "note": "20A / 45V 共阴极对，Vf 550mV@10A；两臂并联、系统峰值 4A 时每臂 2A，压降约 0.4V（约 1.6W），各留 8 × 8mm 小散热片位（BETA v2 统一：DA/DB/D1 均 8×8mm，之前注释写的 10×10 已更正）。"
-      },
-      "FUSE_HOLDER": {
-        "use": "F1 5 × 20mm 保险丝管座（通孔，针距 15.3mm，本体 20.26 × 9.46mm），配 5A 快断",
-        "ic": "5*20保险丝座BF013",
-        "lcsc": "C9900020280",
-        "symbol": "5*20保险丝座BF013",
-        "footprint": "FUSE-TH_BF013",
-        "model3d": "有",
-        "class": "Extended Part（扩展库）",
-        "manufacturer": "库记录未标注厂商（立创扩展库）"
       },
       "SW_SS12D00": {
         "use": "SW1 5S/6S 拨动开关（SS-12D00-G3，3 脚，脚距 2.5mm，2 脚为公共端）",

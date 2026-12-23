@@ -4,10 +4,10 @@
  *   1) 客户端线宽规则：工具链模板里 1oz 铜的「线宽上限」是 100mil（stroMax），本板 BAT+ 主干 / SW 铜条 120mil → 上限改 150（物理上限远不于此，JLC 任意宽）；
  *   2) 顶层 GND 铺铜：只盖电池区（L 形板的下半，y 0→DY），把底面被走线围住的几块铜岛（各有一个 GND 缝合过孔）经通孔 GND 焊盘 / 过孔连成一体；
  *      底层整板 GND 铺铜仍是 post.js 原来那块（keepIsland=false，岛里没有 GND 过孔 / 焊盘的才删）；
- *   3) 封装丝印让开通孔焊盘：顶面端子 / 保险丝座 / 电位器 / 开关 / LED 的库封装丝印线段，不能压到「别的元件」的焊盘外接矩形
+ *   3) 封装丝印让开通孔焊盘：顶面端子 / 电位器 / 开关 / LED 的库封装丝印线段，不能压到「别的元件」的焊盘外接矩形
  *      （底面通孔件 D1 / U2 / C1 / D4 在它们正下方，顶面能看到焊环）；按封装局部坐标裁短（只动丝印 POLY 线段，不动焊盘 / 孔）；
  *      封装自身丝印压自身焊盘（0805 外框、DIP 丝印）是立创库封装的原样，不动；
- *   4) 电池区丝印标注（顶面：BAT 端子 / 保险丝 / LED / 开关 / 电位器 / J9；底面：D_A / D_B 与散热片位四角、R4），全部先在本地核对：
+ *   4) 电池区丝印标注（顶面：BAT 端子 / LED / 开关 / 电位器 / J9；底面：D_A / D_B 与散热片位四角、R4），全部先在本地核对：
  *      不压任何焊盘外接矩形、两两不重叠、离 L 形板边 ≥20mil；底层字 mirror=false（从板底看是正的，与帽板一致）。
  */
 const fs = require('fs');
@@ -204,19 +204,13 @@ function betaSilk(model, geo, capSilk) {
     return null;
   }
   const PT = (ref, num) => { const t = parts[ref]; for (const q of t.pinList) if (String(q.num) === String(num)) return q; throw new Error(`betaSilk: ${ref}.${num}`); };
-  // ================= 顶面（操作件；文字全部在本体投影外可见处，F1/SW1/LED 与本体 ≥20mil；每针名距针 ≤300mil）
+  // ================= 顶面（操作件；文字全部在本体投影外可见处，SW1/LED 与本体 ≥20mil；每针名距针 ≤300mil）
   // J8（pin1=BAT+ (635,315)，pin2=BAT− (435,315)）
   place(3, 'BAT−', 435, 120, { size: 28, near: PT('J8', 2), maxDist: 300, gapBody: 10 });
   place(3, 'BAT+', 635, 120, { size: 28, near: PT('J8', 1), maxDist: 300, gapBody: 10 });
   place(3, '1', 760, 315, { size: 24, near: PT('J8', 1), maxDist: 300, gapBody: 6 });
   place(3, 'BAT 5S/6S Li-ion', 1050, 90, { size: 28, gapBody: 10 });
   place(3, '带BMS · 充电≤3A', 1050, 55, { size: 28, gapBody: 10 });
-  // F1（pin1=BAT+ (884,315)，pin2=VB (1486,315)）
-  place(3, 'BAT+', 884, 525, { size: 28, near: PT('F1', 1), maxDist: 300, gapBody: 20 });
-  place(3, 'VB', 1486, 525, { size: 28, near: PT('F1', 2), maxDist: 300, gapBody: 20 });
-  place(3, '1', 800, 525, { size: 24, near: PT('F1', 1), maxDist: 300, gapBody: 20 });
-  place(3, 'F1 5A', 1185, 560, { size: 30, gapBody: 20 });
-  place(3, '5×20 快断', 1185, 90, { size: 28, gapBody: 20 });
   // LED1（红，pin1=+ (1665,315)，pin2=− (1765,315)）/ LED2（绿，pin1=+ (1875,315)，pin2=− (1975,315)）
   place(3, '充电红', 1715, 470, { size: 30, gapBody: 10 });
   place(3, '恒压绿', 1925, 470, { size: 30, gapBody: 10 });
@@ -265,10 +259,6 @@ function betaSilk(model, geo, capSilk) {
   place(4, 'BAT+', 635, 215, { size: 28, near: PT('J8', 1), maxDist: 300, gapBody: 8 });
   place(4, 'BAT−', 435, 215, { size: 28, near: PT('J8', 2), maxDist: 300, gapBody: 8 });
   place(4, '1', 720, 315, { size: 24, near: PT('J8', 1), maxDist: 300, gapBody: 6 });
-  // F1 每针
-  place(4, 'BAT+', 884, 230, { size: 28, near: PT('F1', 1), maxDist: 300, gapBody: 8 });
-  place(4, 'VB', 1550, 230, { size: 28, near: PT('F1', 2), maxDist: 300, gapBody: 8 });
-  place(4, '1', 820, 230, { size: 24, near: PT('F1', 1), maxDist: 300, gapBody: 6 });
   // J9 每针
   place(4, 'GND', 2125, 200, { size: 24, near: PT('J9', 2), maxDist: 300, gapBody: 6 });
   place(4, 'VBAT_S', 2544, 200, { size: 22, near: PT('J9', 1), maxDist: 300, gapBody: 6 });
