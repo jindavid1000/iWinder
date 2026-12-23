@@ -1,32 +1,32 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/design.json",
   "name": "power-shield-beta",
   "schematic": {
-    "parts": 70,
+    "parts": 69,
     "blocks": [
       "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
       "ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES",
-      "BATTERY (5S/6S Li-ion WITH BMS) + FUSE F1 5A + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7",
+      "BATTERY (5S/6S Li-ion WITH BMS) + NO FUSE (BAT+ DIRECT TO VB, v3.1) + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7",
       "CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF",
       "CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k + C9 100nF INTEGRATOR (fz=15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / R8 1.8k TL431 bias / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k), CC 0.30~2.97A",
       "VBAT_S (OPTIONAL): VB 100k/10k -> 2.29V @ 25.2V FOR ESP32 ADC"
     ],
     "wiring": "ai-authored",
-    "segments": 181,
-    "flags": 181,
+    "segments": 179,
+    "flags": 179,
     "ports": 0,
     "layout": {
       "strategy": "ai-authored"
     }
   },
   "pcb": {
-    "parts": 70,
+    "parts": 69,
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 426,
-    "vias": 32,
+    "tracks": 431,
+    "vias": 33,
     "board": {
       "width": 2636,
       "height": 3937
@@ -145,13 +145,6 @@
       "value": "KF2EDGV-5.08-2P",
       "footprint": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
       "lcsc": "C441354"
-    },
-    {
-      "ref": "F1",
-      "device": "5*20保险丝座BF013",
-      "value": "5×20 保险丝座 5A 快断",
-      "footprint": "FUSE-TH_BF013",
-      "lcsc": "C9900020280"
     },
     {
       "ref": "SW1",
@@ -525,8 +518,8 @@
       "lcsc": "C723460"
     }
   ],
-  "elapsed_ms": 78173,
-  "generatedAt": "2026-12-22T20:05:57.002Z",
+  "elapsed_ms": 77321,
+  "generatedAt": "2026-12-23T14:14:13.633Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -545,68 +538,68 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "e3888ca4dd17b839"
+            "sheet": "4271af9ec2db486b",
+            "id": "4d403d75c5232bb3"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "f9647fccba4514f7"
+            "sheet": "4271af9ec2db486b",
+            "id": "ae284dc55a7bbe42"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "4afb0589df5a2cc8"
+            "sheet": "4271af9ec2db486b",
+            "id": "011a07691ce1e127"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "89bbf5aa27ca5ea3"
+            "sheet": "4271af9ec2db486b",
+            "id": "1cfc8edd187aa48e"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "d85d9e93e11cd2a5"
+            "sheet": "4271af9ec2db486b",
+            "id": "5113fb4b1b184b0b"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "c824fb2c59c1791b"
+            "sheet": "4271af9ec2db486b",
+            "id": "d85236478b2f8845"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "b4bce9bac3aee2e8"
+            "sheet": "4271af9ec2db486b",
+            "id": "762a2e74646e6c97"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "b93bfaca84ac27d7"
+            "sheet": "4271af9ec2db486b",
+            "id": "effc2fb09ac02edc"
           },
           {
-            "name": "D4($1I40)",
+            "name": "D4($1I39)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "eb115c3a45ad5f0d"
+            "sheet": "4271af9ec2db486b",
+            "id": "75b228544c192714"
           },
           {
-            "name": "R4($1I49)",
+            "name": "R4($1I48)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "de4fe1b3d60dd7e7"
+            "sheet": "4271af9ec2db486b",
+            "id": "06af89960bd55348"
           },
           {
-            "name": "C8($1I67)",
+            "name": "C8($1I66)",
             "designator": null,
-            "sheet": "f67a123badeec7e1",
-            "id": "b5ad2470f3f1d955"
+            "sheet": "4271af9ec2db486b",
+            "id": "4cf46f2bf8876b61"
           }
         ]
       }
@@ -623,17 +616,17 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 252,
-          "pins": 362,
-          "nets": 35,
+          "components": 249,
+          "pins": 358,
+          "nets": 34,
           "unconnected": 0
         }
       ],
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 181,
-          "nets": 35
+          "pads": 179,
+          "nets": 34
         }
       ]
     }
@@ -642,14 +635,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 181,
-        "nets": 35,
-        "parts": 70
+        "pins": 179,
+        "nets": 34,
+        "parts": 69
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 181
+          "pads": 179
         }
       ],
       "unconnected": 0
@@ -663,14 +656,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 181,
-          "nets": 35,
-          "parts": 70
+          "pins": 179,
+          "nets": 34,
+          "parts": 69
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 181
+            "pads": 179
           }
         ],
         "unconnected": 0
@@ -804,12 +797,12 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/angelfish/docs/pcb/power-shield-beta/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/proj/sch/Schematic1/P1.esch2",
         "findings": [],
         "score": 100,
         "counts": {
-          "parts": 70,
-          "wires": 181
+          "parts": 69,
+          "wires": 179
         }
       }
     ],
@@ -825,8 +818,8 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (BAT+) is 0.0 mil from pad C5.1 (V5) at [770,315] — min 10",
-        "a": "BAT+",
+        "msg": "track (VB) is 0.0 mil from pad C5.1 (V5) at [770,315] — min 10",
+        "a": "VB",
         "b": "V5",
         "at": [
           770,
@@ -837,8 +830,8 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (BAT+) is 0.0 mil from pad R19.1 (CC_OUT) at [770,315] — min 10",
-        "a": "BAT+",
+        "msg": "track (VB) is 0.0 mil from pad R19.1 (CC_OUT) at [770,315] — min 10",
+        "a": "VB",
         "b": "CC_OUT",
         "at": [
           770,
@@ -1125,24 +1118,24 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad D5.2 (GND) at [1020,835] — min 10",
+        "msg": "track (V5) is 0.0 mil from pad D5.2 (GND) at [1020,890] — min 10",
         "a": "V5",
         "b": "GND",
         "at": [
           1020,
-          835
+          890
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad D5.1 (FB) at [1020,835] — min 10",
+        "msg": "track (V5) is 0.0 mil from pad D5.1 (FB) at [1020,890] — min 10",
         "a": "V5",
         "b": "FB",
         "at": [
           1020,
-          835
+          890
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
@@ -1269,11 +1262,11 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad U2.1 (SENS_OUT) at [840,448] — min 10",
+        "msg": "track (V5) is 0.0 mil from pad U2.1 (SENS_OUT) at [828,448] — min 10",
         "a": "V5",
         "b": "SENS_OUT",
         "at": [
-          840,
+          828,
           448
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
@@ -1281,11 +1274,11 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (V5) is 0.0 mil from pad U2.1 (SENS_OUT) at [848,520] — min 10",
+        "msg": "track (V5) is 0.0 mil from pad U2.1 (SENS_OUT) at [842,520] — min 10",
         "a": "V5",
         "b": "SENS_OUT",
         "at": [
-          848,
+          842,
           520
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
@@ -1641,6 +1634,18 @@
       {
         "code": "D001",
         "level": "error",
+        "msg": "track (V5) is 0.0 mil from pad U2.1 (SENS_OUT) at [958,545] — min 10",
+        "a": "V5",
+        "b": "SENS_OUT",
+        "at": [
+          958,
+          545
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
         "msg": "pad U1.4 (VC) is 1.9 mil from via (FB) at [1278,783] — min 10",
         "a": "VC",
         "b": "FB",
@@ -1673,20 +1678,6 @@
           845
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D013",
-        "level": "error",
-        "msg": "footprints C1 and F1 overlap",
-        "refs": [
-          "C1",
-          "F1"
-        ],
-        "at": [
-          1135,
-          347
-        ],
-        "fix": "move one of them in pcb.place — parts[].footprint outlines must not intersect"
       },
       {
         "code": "D004",
@@ -1763,7 +1754,7 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"VB\" is not fully routed (8 pads in 6 disconnected groups)",
+        "msg": "net \"VB\" is not fully routed (8 pads in 7 disconnected groups)",
         "net": "VB",
         "pads": 8,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
@@ -1971,14 +1962,14 @@
     "warnings": 7,
     "score": 0,
     "counts": {
-      "pads": 181,
-      "tracks": 426,
-      "vias": 32,
+      "pads": 179,
+      "tracks": 431,
+      "vias": 33,
       "pours": 0
     }
   },
   "post": {
-    "appliedAt": "2026-12-22T20:05:57.938Z",
+    "appliedAt": "2026-12-23T14:14:14.525Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -2035,25 +2026,18 @@
       "C12",
       "C13"
     ],
-    "designatorsHidden": 70,
+    "designatorsHidden": 69,
     "attrRelayered": 183,
-    "recordsAdded": 185,
+    "recordsAdded": 177,
     "beta": {
       "trackRuleWidened": 1,
       "topPour": 1,
       "silk": {
-        "top": 39,
-        "bottom": 34,
+        "top": 34,
+        "bottom": 31,
         "bottomPolys": 24
       },
       "footprintSilkTrimmed": [
-        {
-          "refs": [
-            "F1"
-          ],
-          "side": "top",
-          "lines": 1
-        },
         {
           "refs": [
             "RV1",
@@ -2163,8 +2147,8 @@
         "boreFrom": "library bore rectangle",
         "added": [
           {
-            "ticket": 3432,
-            "id": "b00a69286b302fdc",
+            "ticket": 3411,
+            "id": "a0b9329890528f8e",
             "path": [
               -440.945,
               197.807,
@@ -2892,9 +2876,9 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 181,
-        "tracks": 426,
-        "vias": 32,
+        "pads": 179,
+        "tracks": 431,
+        "vias": 33,
         "pours": 2
       },
       "slotRingReeval": {
@@ -2953,12 +2937,6 @@
             "kept": false
           }
         ]
-      },
-      "crossSideBodyOverlap": {
-        "rule": "D013 对装配面不同的两个元件（一顶一底）不计：本体投影重叠不是干涉（BETA 电池区底面件在顶面操作件正下方）",
-        "pairs": [
-          "C1/F1"
-        ]
       }
     },
     "validate": {
@@ -2969,14 +2947,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 181,
-          "nets": 35,
-          "parts": 70
+          "pins": 179,
+          "nets": 34,
+          "parts": 69
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 181
+            "pads": 179
           }
         ],
         "unconnected": 0

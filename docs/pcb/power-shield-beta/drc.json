@@ -6,9 +6,9 @@
   "warnings": 0,
   "score": 100,
   "counts": {
-    "pads": 181,
-    "tracks": 426,
-    "vias": 32,
+    "pads": 179,
+    "tracks": 431,
+    "vias": 33,
     "pours": 2
   },
   "slotRingReeval": {
@@ -66,12 +66,6 @@
         ],
         "kept": false
       }
-    ]
-  },
-  "crossSideBodyOverlap": {
-    "rule": "D013 对装配面不同的两个元件（一顶一底）不计：本体投影重叠不是干涉（BETA 电池区底面件在顶面操作件正下方）",
-    "pairs": [
-      "C1/F1"
     ]
   }
 }
