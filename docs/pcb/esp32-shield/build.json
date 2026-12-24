@@ -18,7 +18,7 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 149,
+    "tracks": 150,
     "vias": 28,
     "board": {
       "width": 3937,
@@ -252,8 +252,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 58052,
-  "generatedAt": "2026-12-23T10:36:46.310Z",
+  "elapsed_ms": 57740,
+  "generatedAt": "2026-12-24T10:44:36.186Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -272,8 +272,8 @@
           {
             "name": "$1N17",
             "designator": null,
-            "sheet": "8fa3b93f9ea1de54",
-            "id": "dc8cb46f77ddb5d8"
+            "sheet": "f9737bd4ba2cd903",
+            "id": "315770ff6e59d34a"
           }
         ]
       },
@@ -285,8 +285,8 @@
           {
             "name": "R_PD($1I23)",
             "designator": null,
-            "sheet": "8fa3b93f9ea1de54",
-            "id": "14187e9d7a0b9112"
+            "sheet": "f9737bd4ba2cd903",
+            "id": "d3a49fd6aa4a337f"
           }
         ]
       }
@@ -1363,7 +1363,7 @@
     "score": 84,
     "counts": {
       "pads": 104,
-      "tracks": 149,
+      "tracks": 150,
       "vias": 28,
       "pours": 0
     }
