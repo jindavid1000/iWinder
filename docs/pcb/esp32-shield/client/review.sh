@@ -134,6 +134,6 @@ if (!nc || nc.failed.length || nc.marked.length+nc.skipped.length!==20) bad.push
 if (!body || body.violations.length || (body.offBoard||[]).length) bad.push("bodyclear 本体间隙违例 "+(body?body.violations.length+" 对":"结果缺失"));
 if (!silk || !silk.ok) bad.push("silkcheck 丝印可读性未通过（底层字必须是从板底可读的镜像字）");
 if (bad.length) { console.log("GATE FAIL: "+bad.join("; ")); process.exit(1); }
-console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 24 焊盘全部连通；本体间隙 0 违例（含 J8/J14/J15 插头包络、安装孔 ⌀6mm 螺钉头）；底层丝印从板底可读；Q1 TO-220 ⌀1.6 孔已从 DRL 核对");
+console.log("GATE PASS: 客户端 DRC（重建后）0 条，铺铜 1 个 / GND 24 焊盘全部连通；本体间隙 0 违例（含 J8/J13/J14/J15 插头包络、安装孔 ⌀6mm 螺钉头）；底层丝印从板底可读；Q1 TO-220 ⌀1.6 孔已从 DRL 核对");
 ' "$LC_OUT" || status=1
 exit $status

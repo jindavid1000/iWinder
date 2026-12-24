@@ -7,7 +7,10 @@
  *     同时核对所有立创商城件的 Supplier Part == design.json 的 lcsc 编号；
  *  3) BOM：必须是 UTF-8（不是 UTF-16LE），表头有 Supplier Part，除安装孔 H1..H4 外每行都有 LCSC 编号。
  *  4) 装配面：07-padcheck.json 读回的每个元件 layer 与设计.json 的 side 一致——
- *     背面 layer 2 = J1..J9 + Q1 + D1 + C2/C4/C6/C8；正面 layer 1 = J10/J11 + 0805 贴片 + 轴向小电阻 + 安装孔。
+ *     背面 layer 2 = J1..J9 + J13（v2.9 移到背面）+ J14/J15 + Q1 + D1 + C2/C4/C6/C8；
+ *     正面 layer 1 = J10/J11 + 0805 贴片 + 轴向小电阻 + 安装孔。
+ *  4b) v2.9：J13 = YXY-PZ2.54-1X2PIN-DIP / C56434579 / 背面 layer 2 [1120,2700,0]（焊盘 1=VBAT_S (1070,2700) / 2=GND (1170,2700)），
+ *     客户端读回的 J13 两个焊盘坐标/网络与装配面 layer=2 都核对（防「J13 又跑回正面」回归）。
  *  5) v2.5：Q1 = IRLB8721PBF TO-220 直焊（复核 B2）：工程里 Q1 引用的封装文档必须是 3 个焊盘、孔 ⌀1.6mm（63mil，post.js 补丁）、
  *     焊盘 2.2×2.8mm；导出 Gerber 的 Drill_PTH_Through.DRL 里 ⌀1.600 的孔必须恰好落在 Q1 的 3 个焊盘上（客户端 importChanges
  *     没有把库封装的 ⌀1.2 孔改回去）；客户端 BOM 的 Q1 行 Supplier Part = C153222。
@@ -59,7 +62,7 @@ info(`焊盘核对：${expectedPads.length} 个，坐标/网络不符 ${padMisma
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`PCB 元件数不符：客户端 ${padRes.components ? padRes.components.length : '?'} ≠ design ${design.parts.length}`);
 
 // 1b) 装配面 layer：元件层 ↔ design.json 的 side（背面=2 / 正面=1），防止翻面回归
-const BACK_REFS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
+const BACK_REFS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J13', 'J14', 'J15', 'Q1', 'D1', 'C2', 'C4', 'C6', 'C8']);
 let layerMismatch = 0; let layerChecked = 0;
 for (const c of padRes.components || []) {
   const want = BACK_REFS.has(c.ref) ? 2 : 1;
@@ -68,6 +71,26 @@ for (const c of padRes.components || []) {
 }
 for (const ref of BACK_REFS) if (!(padRes.components || []).some((c) => c.ref === ref)) fail.push(`装配面核对缺少背面元件 ${ref}`);
 info(`装配面核对：${layerChecked} 个元件 layer，背面 ${BACK_REFS.size} 个 / 正面 ${layerChecked - BACK_REFS.size} 个，不符 ${layerMismatch} 个`);
+
+// 1b2) v2.9：J13 电池电压检测 2P 排针 = 背面 layer 2（实际使用背面朝上直接插线），焊盘 (1070,2700)=VBAT_S / (1170,2700)=GND
+{
+  const J13_SPEC = { lcsc: 'C56434579', device: 'YXY-PZ2.54-1X2PIN-DIP', place: [1120, 2700, 0], pads: [['1', 1070, 2700, 'VBAT_S'], ['2', 1170, 2700, 'GND']] };
+  const j13 = design.parts.find((p) => p.id === 'J13') || {};
+  if (String(j13.lcsc || '') !== J13_SPEC.lcsc) fail.push(`design.json J13 的 LCSC 不是 ${J13_SPEC.lcsc}：${j13.lcsc}`);
+  if (String(j13.ic || '') !== J13_SPEC.device) fail.push(`design.json J13 的器件不是 ${J13_SPEC.device}：${j13.ic}`);
+  if (String(j13.side || '') !== 'bottom') fail.push(`design.json J13 的 side 不是 bottom（应移到背面 layer 2）：${j13.side}`);
+  const plc = (design.pcb && design.pcb.place && design.pcb.place.J13) || [];
+  if (JSON.stringify(plc) !== JSON.stringify(J13_SPEC.place)) fail.push(`design.json J13 位置不是 [${J13_SPEC.place}]：${JSON.stringify(plc)}`);
+  const cJ13 = (padRes.components || []).find((c) => c.ref === 'J13');
+  if (!cJ13) fail.push('07-padcheck 读回缺少 J13');
+  else if (Number(cJ13.layer) !== 2) fail.push(`客户端读回 J13 layer ${cJ13.layer} ≠ 2（背面）——J13 没翻到底层`);
+  for (const [num, wantX, wantY, wantNet] of J13_SPEC.pads) {
+    const a = actualPads.find((q) => Math.hypot(q.x - wantX, q.y - wantY) <= 0.6);
+    if (!a) fail.push(`客户端读回找不到 J13.${num} 焊盘 (${wantX},${wantY})`);
+    else if (normNet(a.net) !== wantNet) fail.push(`客户端读回 J13.${num} 网络 ${a.net} ≠ ${wantNet}`);
+  }
+  info(`J13 核对：LCSC ${j13.lcsc}，装配面 ${j13.side}（客户端 layer ${cJ13 ? cJ13.layer : '?'}），位置 [${plc}]，焊盘 1=VBAT_S(1070,2700) / 2=GND(1170,2700) 已读回核对`);
+}
 
 // 1c) v2.5：Q1 IRLB8721PBF TO-220 直焊——焊盘数 / 孔径 / 焊盘尺寸（工程里 Q1 引用的封装文档）+ 导出 DRL 里 ⌀1.6 孔的位置
 {
@@ -199,6 +222,10 @@ else {
       for (const r of des) seenRefs.add(r);
     }
     for (const p of design.parts) if (!seenRefs.has(p.id)) fail.push(`BOM 未包含器件 ${p.id}`);
+    // v2.9：J13 行必须是 C56434579，且四份分版本 BOM 的 J13 行装配面为背面(layer2)
+    const j13Row = lines.slice(1).find((line) => (line.split('\t')[iDes] || '').split(',').map((s) => s.trim()).includes('J13'));
+    if (j13Row) { const cells = j13Row.split('\t'); if ((cells[iSup] || '').trim() !== 'C56434579') fail.push(`BOM J13 行 LCSC ${cells[iSup]} ≠ C56434579`); }
+    else fail.push('BOM 没有 J13 行');
     // v2.5：Q1 行必须是 IRLB8721PBF / C153222
     const q1Row = lines.slice(1).find((line) => (line.split('\t')[iDes] || '').split(',').map((s) => s.trim()).includes('Q1'));
     if (q1Row) { const cells = q1Row.split('\t'); if ((cells[iSup] || '').trim() !== Q1_SPEC.lcsc) fail.push(`BOM Q1 行 LCSC ${cells[iSup]} ≠ ${Q1_SPEC.lcsc}`); if (!(cells[col('Manufacturer Part')] || '').includes(Q1_SPEC.device)) fail.push(`BOM Q1 行型号不是 ${Q1_SPEC.device}：${(cells[col('Manufacturer Part')] || '').slice(0, 60)}`); }

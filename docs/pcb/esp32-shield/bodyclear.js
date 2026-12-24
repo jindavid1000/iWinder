@@ -18,7 +18,8 @@
  * ESP32 DevKit V1 模块本体包络算作正面的一个「件」，与正面除 J10/J11 以外的器件都要 ≥ 1.0 mm。
  *
  * v2.5（2026-12-21，打样前复核修正批）新增两条：
- *   PLUG      插头包络：J8 舵机排针的插头（舵机母插 7.6×2.5×12mm + 出线）按本体 bbox 四周各加 1.0 mm 算包络，
+ *   PLUG      插头包络：J8 舵机排针的插头（舵机母插 7.6×2.5×12mm + 出线）按本体 bbox 四周各加 1.0 mm 算包络；
+ *             v2.9 起 J13（背面 2P 2.54 排针）按 8×15 mm（2P 2.54 母头+线）居中包络算；
  *             同面间隙检查里凡与 J8 配对的一律用插头包络（复核 W10：舵机线不能顶到 Q1 的 TO-220 本体）。
  *             KF2EDGV-5.08 端子（J1~J7/J9）的配对插头 KF2EDGVK-5.08 本体不超出端子本体 bbox（线从进线口朝板边出），不加余量。
  *   SCREW     安装孔螺钉头：每个孔按 M3 盘头 ⌀6 mm 的圆包络（中心 ±118 mil）与两面所有器件（端子用插头包络）
@@ -45,6 +46,9 @@ const MODULE = { name: 'ESP32-DevKitV1(模块包络)', lenMM: 51.5, widthMM: 28.
 // v2.8：J14/J15 endstop 3Pin 2.54 排针的插头按 15×8 mm（3Pin 2.54 母头+线，朝上/板外）算包络：
 // 排针本体 7.874×2.794 mm，四周统一外扩 (15−7.874)/2 = 3.563 mm（向上取 3.56；另一方向 (8−2.794)/2 = 2.603 mm 更小，被覆盖）
 const PLUG_MM = { J8: 1.0, J14: 3.56, J15: 3.56 };
+// v2.9：J13（2P 2.54 排针，v2.9 移到背面）的插头按 8×15 mm（2P 2.54 母头+线）算包络：
+// 以器件中心为心、沿排针方向（x）8 mm × 线束方向（y）15 mm（本体 5.28×2.74 mm 已包含在内；angle=0 时 x±4 / y±7.5 mm）
+const PLUG_BOX_MM = { J13: { w: 8.0, h: 15.0 } };
 const SCREW_HEAD_MM = 6.0;                                    // M3 盘头螺钉头直径
 const SCREW_HEAD_R = SCREW_HEAD_MM / 2 * MM;                  // 半径 mil（118.1）
 
@@ -107,8 +111,16 @@ for (const ref of Object.keys(place)) boxes[ref] = bodyBox(ref);
 // 插头包络：有 PLUG_MM 的接插件在本体 bbox 四周各加对应 mm，其余就是本体
 const plugBoxes = {};
 for (const ref of Object.keys(boxes)) {
-  const m = PLUG_MM[ref] ? PLUG_MM[ref] * MM : 0;
   const b = boxes[ref];
+  if (PLUG_BOX_MM[ref]) {
+    const pb = PLUG_BOX_MM[ref]; const [px, py, ang] = place[ref] || [0, 0, 0];
+    const a = (Number(ang) || 0) * Math.PI / 180; const c = Math.cos(a); const sn = Math.sin(a);
+    const hw = pb.w / 2 * MM; const hh = pb.h / 2 * MM;
+    const pts = [[hw, hh], [-hw, hh], [hw, -hh], [-hw, -hh]].map(([u, v]) => [px + u * c - v * sn, py + u * sn + v * c]);
+    plugBoxes[ref] = { x1: Math.min(...pts.map((q) => q[0])), y1: Math.min(...pts.map((q) => q[1])), x2: Math.max(...pts.map((q) => q[0])), y2: Math.max(...pts.map((q) => q[1])) };
+    continue;
+  }
+  const m = PLUG_MM[ref] ? PLUG_MM[ref] * MM : 0;
   plugBoxes[ref] = m ? { x1: b.x1 - m, y1: b.y1 - m, x2: b.x2 + m, y2: b.y2 + m } : b;
 }
 const mod = moduleBox();
@@ -120,7 +132,7 @@ function check(sideName, a, b) {
   // 同面配对用插头包络（J8 舵机排针 → 含插头 +1mm；端子插头不超出本体）
   const gap = rectGap(plugBoxes[a], plugBoxes[b]);
   const min = threshold(a, b);
-  const plug = PLUG_MM[a] ? a : (PLUG_MM[b] ? b : null);
+  const plug = PLUG_MM[a] ? a : (PLUG_MM[b] ? b : (PLUG_BOX_MM[a] ? a : (PLUG_BOX_MM[b] ? b : null)));
   const rule = min === RULE.TERM_ELCO ? 'electrolytic-terminal 2.0mm' : min === RULE.SMD ? '0805-0805 0.5mm' : 'same-side 1.0mm';
   pairs.push({ side: sideName, a, b, gap, min, rule, plug, ok: gap >= min - 1e-6 });
 }
@@ -156,7 +168,8 @@ const all = [...pairs, ...modPairs, ...holePairs];
 const violations = all.filter((p) => !p.ok).sort((x, y) => (x.gap / x.min) - (y.gap / y.min));
 const mm = (mil) => (mil / MM);
 const f2 = (n) => n.toFixed(2);
-const fmt = (p) => `${p.a} ↔ ${p.b}（${p.side || (p.a === 'MODULE' ? 'top' : 'top/bottom')}）：${f2(mm(p.gap))} mm < ${f2(mm(p.min))} mm  [${p.rule}${p.plug ? `；含 ${p.plug} 插头包络 +${PLUG_MM[p.plug]}mm` : ''}]`;
+const plugNote = (r) => (PLUG_MM[r] ? `含 ${r} 插头包络 +${PLUG_MM[r]}mm` : (PLUG_BOX_MM[r] ? `含 ${r} 插头包络 ${PLUG_BOX_MM[r].w}×${PLUG_BOX_MM[r].h}mm` : ''));
+const fmt = (p) => `${p.a} ↔ ${p.b}（${p.side || (p.a === 'MODULE' ? 'top' : 'top/bottom')}）：${f2(mm(p.gap))} mm < ${f2(mm(p.min))} mm  [${p.rule}${p.plug ? `；${plugNote(p.plug)}` : ''}]`;
 
 const smallest = (list, n) => list.slice().sort((x, y) => x.gap - y.gap).slice(0, n)
   .map((p) => `${p.a}↔${p.b} ${f2(mm(p.gap))}mm`);
@@ -183,10 +196,10 @@ const result = {
     holeToBottom: holePairs.length ? Number(mm(Math.min(...holePairs.filter((p) => bottom.includes(p.b)).map((p) => p.gap))).toFixed(3)) : null,
     holeScrewHead: holePairs.length ? Number(mm(Math.min(...holePairs.map((p) => p.gap))).toFixed(3)) : null,
   },
-  plugEnvelopes: Object.keys(PLUG_MM).map((r) => ({ ref: r, extraMM: PLUG_MM[r], body: boxes[r], plug: plugBoxes[r] })),
+  plugEnvelopes: [...Object.keys(PLUG_MM), ...Object.keys(PLUG_BOX_MM)].map((r) => ({ ref: r, ...(PLUG_MM[r] ? { extraMM: PLUG_MM[r] } : { boxMM: PLUG_BOX_MM[r] }), body: boxes[r], plug: plugBoxes[r] })),
   screwHead: { diameterMM: SCREW_HEAD_MM, radiusMil: Number(SCREW_HEAD_R.toFixed(2)) },
   electrolytics: elcoTerm.map((e) => ({ ref: e.ref, nearestTerminal: e.nearest, gapMM: Number(mm(e.gap).toFixed(3)) })),
-  pairs: all.map((p) => ({ side: p.side || (p.a === 'MODULE' ? 'top' : (HOLES.has(p.a) ? 'top/bottom' : 'top')), a: p.a, b: p.b, gapMM: Number(mm(p.gap).toFixed(3)), minMM: Number(mm(p.min).toFixed(3)), rule: p.rule, ...(p.plug ? { plugEnvelope: `${p.plug} +${PLUG_MM[p.plug]}mm` } : {}), ok: p.ok })),
+  pairs: all.map((p) => ({ side: p.side || (p.a === 'MODULE' ? 'top' : (HOLES.has(p.a) ? 'top/bottom' : 'top')), a: p.a, b: p.b, gapMM: Number(mm(p.gap).toFixed(3)), minMM: Number(mm(p.min).toFixed(3)), rule: p.rule, ...(p.plug ? { plugEnvelope: plugNote(p.plug) } : {}), ok: p.ok })),
 };
 
 if (jsonOnly) {

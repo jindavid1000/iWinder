@@ -60,7 +60,7 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.8';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.9';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
@@ -187,10 +187,21 @@ const j8y = padX('J8', 2)[1];
 for (const [k, t] of j8Labels.entries()) TB(center(padX('J8', k + 1)[0], j8y + 65, t, FS, 'CENTER_BOTTOM'));
 TB(center(2400, j8y + 120, 'J8 SERVO ADJ'));   // v2.3：舵机 + 极改接 ADJ（标题写明供电轨）
 TB(center(padX('J8', 1)[0], j8y - 60, '1', 36, 'CENTER_TOP'));
-// v2.7：J13 电池电压检测 2P 排针（正面，放在 J7 下方 / J10 右侧空位）：两面标注标题、针名、分压/耐压上限。
-// 文字放在 J13 下方空档（x=3140，x 2972..3308，y 2203..2299；J13 焊盘下沿 2326、Q1 丝印右缘 2809/上沿 2158、J6 焊盘左缘 3595 都在框外）。
+// v2.9：J13 电池电压检测 2P 排针移到背面 layer 2 [1120,2700,0]（背面朝上直接插 2.54 母头）。
+// 原正面 (3150,2365) 的丝印全部删除；新位置只放底层（板底可读，mirror=false，板底主读向）——新位置上方 2350..2662 有 J10
+// 顶部竖排针名（x=800/1000/1100 等列），顶层不放 J13 丝印以免压针名/模块区；底层 B() 四组框都在板顶边 20mil 与既有底层丝印之外：
+// 本体 x1016..1224 / y2646..2754；标题 J13 VBAT_S 在下方 y=2600（x948..1212），1 号标记在 pin1 左侧 (1005,2700)，
+// 两行说明在下方 y=2550 / 2516（x924..1236，整体比器件中心左移 40mil）；底面 J10.5 竖排字在 x1286..1328，留 50mil 以上。
 const J13_LINES = ['J13 VBAT_S', '1=IO35 2=GND', 'VBAT/11 ≤2.3V'];
-for (const [k, t] of J13_LINES.entries()) TB(center(3140, 2285 - k * 34, t));
+{
+  const jx1 = padX('J13', 1)[0]; const jy = padX('J13', 1)[1];
+  const jcx = (padX('J13', 1)[0] + padX('J13', 2)[0]) / 2;
+  const tx = jcx - 40;   // 文字整体左移 40mil，与右缘的底面 J10.5 竖排字「IO35 VBAT_S」(x1286..1328) 留 50mil 以上，避免看串
+  B(center(tx, jy - 100, J13_LINES[0]));
+  B(center(tx, jy - 150, J13_LINES[1]));
+  B(center(tx, jy - 184, J13_LINES[2]));
+  B(center(jx1 - 65, jy, '1', 36));
+}
 
 // ---------- v2.8：J14/J15 endstop 3P 2.54 排针（底面，与 J4/J5 端子并联；针序 1=3V3 2=GND 3=LIM_L/LIM_R）----------
 // 针名一律从 design.json 的 pins 读；两面同位（TB）。J14 标签在焊盘上方、标题再上一行、1 号标记在 pin1 下方（同 J8 排法）；
