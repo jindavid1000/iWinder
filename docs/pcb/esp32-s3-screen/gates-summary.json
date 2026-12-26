@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T12:50:56.367Z",
-  "project": "esp32-s3-screen v0.1 (M2)",
+  "generatedAt": "2026-12-26T16:51:14.371Z",
+  "project": "esp32-s3-screen v0.1 (M2 + REVIEW-2026-12-26 修复 B-1/B-2/S-1/S-2/S-3)",
   "board": {
     "widthMM": 100,
     "heightMM": 100,
@@ -13,15 +13,15 @@
     },
     "stackupNote": "L2=GND 平面(pour.js, 天线禁布区挖空); L3=电源/交叉; L1/L4=信号"
   },
-  "parts": 79,
+  "parts": 81,
   "nets": 39,
   "route": {
-    "tracks": 193,
-    "vias": 69,
+    "tracks": 209,
+    "vias": 82,
     "tracksPerLayer": {
-      "1": 113,
-      "2": 41,
-      "16": 39
+      "1": 117,
+      "2": 48,
+      "16": 44
     },
     "widthsMil": {
       "24V": [
@@ -154,18 +154,18 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 227,
-        "tracks": 866,
-        "vias": 69,
+        "pads": 231,
+        "tracks": 856,
+        "vias": 82,
         "pours": 1
       }
     },
     "clientDrc": {
       "source": "client-out/03-pour.json",
-      "afterImportDrcCount": 0,
+      "afterImportDrcCount": 41,
       "pouredCount": 1,
       "pourFills": [
-        118
+        116
       ],
       "gndPads": 54,
       "afterPourDrcCount": 0,
@@ -212,7 +212,7 @@
           "x2": 72.5,
           "y2": 65.5
         },
-        "note": "TF 包络为占位（待实物实测）；屏参数沿用 ui-board；S3 旋转 90° pin1 右端"
+        "note": "TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
       }
     },
     "silkcheck": {
@@ -224,8 +224,8 @@
       "padInkTop": 0,
       "padInkBottom": 0
     },
-    "pincheck": "PASS (44pin hardcoded table + connectors/power selectors, design+geo+client 07-padcheck bidirectional)",
-    "verify": "PASS (pads 227/227, netlist 39 nets match, BOM 34 rows UTF-8+LCSC+DNP, assembly side 79/79, Gerber layers incl inner, DRL keys)",
+    "pincheck": "PASS (44pin hardcoded table + connectors/power selectors + 底层 1×N 镜像视图断言 J_TFT pin1=33.80/pin8=16.02、J_TF tf.mirror=true pin1=60.70/pin6=48.00，design+geo+client 07-padcheck 双向逐脚一致)",
+    "verify": "PASS (pads 231/231, netlist 39 nets match, BOM 35 rows UTF-8+LCSC+DNP 15, assembly side 81/81 (背面 29/正面 52), Gerber layers incl inner, DRL keys J_TFT pin1=33.80..pin8=16.02 / J_TF pin1=60.70..pin6=48.00)",
     "ncMarkers": {
       "expected": 28,
       "marked": 0,
@@ -256,14 +256,17 @@
       "R_TF_MISO",
       "R_3V3_SEL2",
       "JP1",
-      "U_LDO"
+      "U_LDO",
+      "R_SDA",
+      "R_SCL"
     ],
     "placeholderItems": [
-      "TF 模块尺寸/针序 (x45..79,y14..40 占位)",
-      "屏与 ui-board 同款假设 (37.1x62/28x58/pin1 9.3mm)",
-      "YD-ESP32-S3 排针到货实物逐脚复核",
-      "N8R8/N16R8 与 PCB 无关",
-      "DCP3512 3V3/5V 带载、CJ6107A33GW、USB VBUS 防反灌样机实测"
+      "TF 模块尺寸/针序/正面 pin1 方向 (x45..79,y14..40 占位；当前 tf.mirror=true 顶视 pin1=60.70/pin6=48.00，C-1 实物确认后不符改 design/gen tf.mirror=false)",
+      "屏资料用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80/pin8=16.02、8pin 序、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）",
+      "YD-ESP32-S3 排针到货实物逐脚复核（C-4）",
+      "I2C 上拉：板载 R_SDA/R_SCL 4.7k DNP 预留，默认依赖 AS5600 模块自带上拉（M1 核对）",
+      "USB-C 插头包络与 H3 螺钉头间隙约 0.1mm：外壳需宽开口，必要时右移/让位 H3（S-3）",
+      "DCP3512 3V3/5V 带载、CJ6107A33GW、USB VBUS 防反灌样机实测（C-2/C-3）"
     ]
   },
   "exports": {
@@ -276,5 +279,14 @@
     "schPng": "client-out/esp32-s3-screen-schematic.png",
     "pcbTopPng": "client-out/esp32-s3-screen-pcb-top.png",
     "pcbBottomPng": "client-out/esp32-s3-screen-pcb-bottom-view.png"
+  },
+  "reviewFixes": {
+    "date": "2026-12-26",
+    "source": "REVIEW-2026-12-26.md",
+    "B-1": "J_TFT 底层按底层视图 pin1 在左镜像修正：place [24.91,86.60,180] → 顶视 pin1=33.80(GND)/pin8=16.02(TFT_BL)、行中心 24.91；重布 8 条 SPI2/TFT 网线并重新铺铜；方焊盘/脚名丝印随新坐标生成，底层丝印从板底可读",
+    "B-2": "J_TF 按底层视图 pin1 在左镜像（tf.mirror=true）：顶视 pin1=60.70(MISO)/pin6=48.00(GND)，y=16.00；参数化 design.tf.mirror 可一键改回；包络仍占位 x45..79,y14..40，TF 尺寸/针序/正面 pin1 方向待实物确认 C-1",
+    "S-1": "新增板载 R_SDA/R_SCL 4.7k 0805 上拉到 3V3（顶层 (73.5,91.8)/(73.5,89.3)，LCSC C60816），默认 DNP；默认仍依赖 AS5600 模块上拉，M1 实物核对",
+    "S-2": "pincheck/verify 更新 J_TFT/J_TF 断言并由规格推导（屏正面 pin1 距左 9.3mm + 镜像 x_top=43.10-x_bottom；TF tf.mirror 标志），新增底层 1×N 器件按底层视图核对 pin1 方向断言（design+geo+客户端读回）",
+    "S-3": "USB-C 插头包络(y≈56.5..65.5)与 H3(2.54,68.58) Ø6 螺钉头间隙仅约 0.1mm：本版保留 H3 坐标并在 README/PROGRESS 记录风险（外壳左侧需宽开口、必要时右移/让位 H3）"
   }
 }

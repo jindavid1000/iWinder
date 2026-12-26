@@ -4,7 +4,7 @@
   "note": "底层丝印 mirror=false 才是 Gerber 镜像字、板底可读",
   "file": {
     "bottomStrings": 86,
-    "topStrings": 56,
+    "topStrings": 57,
     "bottomAttrs": 29,
     "badMirror": 0
   },
@@ -37,7 +37,7 @@
   "padInk": {
     "top": {
       "entry": "Gerber_TopSilkscreenLayer.GTO",
-      "padsChecked": 227,
+      "padsChecked": 231,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "bottomPartPadsWithInk": 0,
