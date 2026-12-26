@@ -1,7 +1,7 @@
 # esp32-s3-screen · M2 生成记录（v0.1）
 
 > 依据：`README.md`（V1.4，commit c243415）。本目录为嘉立创 EDA 专业版 4.1.128 脚本化工程（无头生成/导出）。
-> 状态：**M2 生成完成，门禁全绿（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、silkcheck/pincheck/verify 通过）**。
+> 状态：**M2 + REVIEW-2026-12-26 修复（B-1/B-2/S-1/S-2/S-3）完成，门禁全绿（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、silkcheck/pincheck/verify 通过）**。最新器件 81（底层 29/顶层 52）、焊盘 231、39 网；J_TFT 顶视 pin1=33.80/pin8=16.02，J_TF 顶视 pin1=60.70/pin6=48.00（`tf.mirror=true` 待 C-1 实物确认）。最新记录见文末「按 REVIEW-2026-12-26 修复 B-1/B-2/S-x」。
 
 ## 1. 生成了什么
 
@@ -83,3 +83,41 @@ sh client/review.sh  # 无头客户端复核 + 导出全套 client-out + 客户�
 - 原理图/PCB PDF+PNG：`client-out/esp32-s3-screen-schematic.pdf|png`、`client-out/esp32-s3-screen-pcb.pdf`、`client-out/esp32-s3-screen-pcb-top.png`、`client-out/esp32-s3-screen-pcb-bottom-view.png`
 - BOM/网表/贴片坐标：`client-out/esp32-s3-screen-bom.csv`、`client-out/esp32-s3-screen-netlist-client.enet`、`client-out/esp32-s3-screen-pickandplace.xlsx`；分类 BOM 见本目录 `bom-*.csv`
 - 最终检查 JSON：`drc.json`、`bodyclear.json`、`gates-summary.json`、`client-out/gates-summary.json`、`client-out/03-pour.json`（客户端 DRC 0 条）、`client-out/silkcheck.json`、`client-out/07-padcheck.json`、`build.json`、`route-report.json`、`pour-report.json`
+
+
+---
+
+## 7. 按 REVIEW-2026-12-26 修复 B-1/B-2/S-x（2026-12-26）
+
+> 依据 `REVIEW-2026-12-26.md`（commit 19910e1）独立复核；只改 `docs/pcb/esp32-s3-screen/`，未动其他四板/`ui`/`firmware`。重跑 `sh build.sh` → `node make-boms.js` → `sh client/review.sh`，重导 `client-out/` 全套并更新 `gates-summary.json`。
+
+### 7.1 修复内容
+
+- **B-1（必需）J_TFT 底层镜像/位置**：用户确认屏资料——PCB **37.10×62.00mm**、4×Ø2.5 孔距 **28×58mm**、8pin 2.54 **1=GND 2=VCC 3=SCL/SCK 4=SDA/MOSI 5=RST 6=DC 7=CS 8=BL**、**VDD 1.65~3.3V**、**背光 4 LED 18~60mA**、**BL 经 1k→Q2**（HIGH=亮）、**N16R8 已确认**。屏在底层、用户看底层正面（底视 pin1 在左、距屏左 9.3mm）；底视→顶视镜像 `x_top=43.10−x_bottom`。`J_TFT` 由 `place=[24.19,86.60,0]` 改为 **`[24.91,86.60,180]`**：**顶视 pin1=33.80（GND，方焊盘）、pin8=16.02（TFT_BL）、行中心 x=24.91、y=86.60**。同步修改 `gen.js`/`design.json`/`geo.json`；`route.js` 重布 8 条 SPI2/TFT 网线（3V3/SPI2_SCK/SPI2_MOSI/TFT_RST/TFT_DC/TFT_CS/TFT_BL/GND）并重铺 L2 GND；`post.js` 方焊盘（pin1 RECT）与脚名丝印从新焊盘坐标生成，底层丝印 `mirror=false`（Gerber 镜像字，板底可读且与物理 pin1 一致）。客户端读回 `07-padcheck.json`：J_TFT layer=2 rot=180，pin1 GND@(33.80,86.60)、pin8 TFT_BL@(16.02,86.60)；`Drill_PTH_Through.DRL` 8 孔 x=33.80..16.02。
+- **B-2 J_TF 底层镜像（待实物确认 C-1）**：按「TF 模块正面朝用户/底层视图 pin1 在左」的常规模块方向，新增参数 `design.tf.mirror=true`（`gen.js` 由 `TFP` 生成，改 `false` 即一键切回），`J_TF` `place=[54.35,16.00,180]`：**顶视 pin1=60.70（MISO）/pin6=48.00（GND）、y=16.00、中心 x=54.35（1×6 2.54）**；包络仍占位 `x45..79,y14..40`。同步 pincheck/verify/丝印/脚名，BOM/README/PROGRESS 已标明：**TF 模块尺寸/针序/正面 pin1 方向待实物确认（C-1），如实物 pin1 在另一侧需改回（`tf.mirror=false` → pin1=48.00/pin6=60.70）**。
+- **S-1 I2C 上拉**：新增板载 **R_SDA/R_SCL 4.7kΩ 0805 1% 上拉到 3V3**（LCSC C60816 = RC0805FR-074K7L；顶层 `R_SDA (73.5,91.8)` / `R_SCL (73.5,89.3)`，pin1=SDA/SCL 靠近 J7），**默认 DNP**；默认仍依赖 AS5600 模块自带上拉，M1 实物核对模块上拉后如需 400kHz 稳定可贴。BOM 已标 DNP（DNP 15 项）。
+- **S-2 门禁非自证**：`client/pincheck.js` 更新 `J_TFT`（pin1=33.80/pin8=16.02）与 `J_TF`（pin1=60.70/pin6=48.00）断言，并由设计规格推导期望值（屏正面 pin1 距左 9.3mm + 镜像公式 `x_top=43.10−x_bottom`；TF 由 `design.tf.mirror` 标志与中心/间距推导）；新增「底层 1×N 器件按底层视图核对 pin1 方向」断言（J_TFT/J_TF，design+geo+客户端 `07-padcheck` 三处一致，含 layer=2 检查）。`client/verify.js` 更新 J_TFT/J_TF 坐标/网/DRL 孔位断言（同样由规格推导）并加入 R_SDA/R_SCL DNP 清单。
+- **S-3 USB-C 插头与 H3**：**USB 插头包络（y≈56.5..65.5）与 H3(2.54,68.58) Ø6 螺钉头间隙仅约 0.1mm**；本版保留 H3 坐标（右移 0.5~1mm 会压缩已仅 0.46mm 的屏包络/螺钉头间隙，且本版需先改坐标验证），在 README/PROGRESS 明确记录：**外壳左侧需宽开口（≥20.5mm），必要时把 H3 右移 0.5~1mm/改沉头/让位后再实体核对**。
+- **BOM/文档**：`make-boms.js`/`client/bomfix.js`/`client/verify.js` 同步 R_SDA/R_SCL DNP 与 J_TFT/J_TF 注释；`README.md` 补记用户确认屏资料、镜像后坐标、S-1/S-3 与 REVIEW 修复记录；`REVIEW-2026-12-26.md` 追加修复回应。
+
+### 7.2 重跑结果（全部 0E/0W/0 违例）
+
+- 器件 **81**（底层 29 / 顶层 52；+R_SDA/R_SCL），网络 **39**，焊盘 **231**。
+- 布线：`route.js` **209 tracks / 82 vias**，failed=0（重布 J_TFT 8 网 + 新增 I2C 上拉连接）。
+- 本地 DRC（`client/drc-cli.js` + `drc-local.js`）：`routed 100/100，0 错 0 警`，score 100，pads 231 / tracks 856 / vias 82 / pours 1。
+- 无头 LCEDA-Pro 4.1.128 客户端 DRC：铺铜重建后 **0 条（0E/0W）**（pours=1 / poured=1 / fills=116 / GND 焊盘 54）；importChanges 前后位置变化 0；NC 28/28 已存在；ERC 1 warn（ATTRMATCHCODE）。
+- `bodyclear`：0 违例、0 出板框；最小 bottom 同面 1.046mm / SMD 0.32mm / 电解↔端子 2.456mm / 屏包络↔底层 0.46mm / TF 包络↔底层 0.563mm / 螺钉头↔器件 1.041mm。
+- `silkcheck` PASS：mirror≠false 0（底层 STRING 86 / 顶层 57 / 底层位号 29）；Gerber 底层镜像字（板底可读）、顶层正向字；两面焊盘区 0 笔画。
+- `pincheck` PASS：44pin 硬编码表 + 24 路信号 + 电源/选择 + 底层 1×N 镜像断言 + 客户端读回双向一致；`verify` PASS：焊盘 231/231、39 网一致、71 个 LCSC 料号、BOM 35 行 UTF-8+LCSC+DNP 15、装配面 81/81、Gerber 含内层、DRL 关键孔位（J_TFT pin1=33.80..pin8=16.02、J_TF pin1=60.70..pin6=48.00）全对。
+- `client-out/` 已重导：gerber zip（含 GTL/GBL/G1/G2/GTS/GBS/GTO/GBO/GKO/DRL×2）、BOM、netlist、pick-place xlsx、PCB PDF、SCH PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08-*.json、silkcheck.json、gates-summary.json；`07-padcheck.json` 确认 J_TFT layer 2 rot 180 pin1 GND@(33.80,86.60)/pin8 TFT_BL@(16.02,86.60)，J_TF layer 2 rot 180 pin1 SPI2_MISO@(60.70,16.00)/pin6 GND@(48.00,16.00)；DRL 孔位一致。
+
+### 7.3 剩余待实物确认项
+
+- **C-1 TF 模块**：尺寸/包络（当前占位 x45..79,y14..40）、6pin 针序、正面 pin1 方向（当前 `tf.mirror=true`）、3V3 直供/上拉；与 B-2 一起定版，如 pin1 在另一侧改 `tf.mirror=false` 一键改回。
+- **C-2 电源带载**：DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi TX 压降/温升。
+- **C-3 USB VBUS 防反灌**：YD D1/D2/D3、0Ω IN-OUT/USB-OTG 通断实测。
+- **C-4 YD 排针实物**：44pin 顺序/行距/pin1 方向，双 Type-C 外壳开口。
+- **C-5 屏装配复核**：按用户确认参数（37.10×62.00、孔距 28×58、pin1 底视距左 9.3、8pin 序）用实物/排针试插确认顶视 J_TFT pin1=33.80 对应底视左端。
+- **S-1**：AS5600 模块自带上拉实测（M1）；不足时贴 R_SDA/R_SCL 4.7k DNP。
+- **S-3**：USB 插头包络与 H3 螺钉头 0.1mm 间隙/外壳宽开口实体核对，必要时右移/让位 H3。
+- **S-4/S-5**：Q1 本体在天线投影下方建议样机对比 WiFi；屏/TF 丝印已随镜像重生成并复核。
