@@ -1,0 +1,280 @@
+{
+  "generatedAt": "2026-12-26T12:50:56.367Z",
+  "project": "esp32-s3-screen v0.1 (M2)",
+  "board": {
+    "widthMM": 100,
+    "heightMM": 100,
+    "layers": 4,
+    "copperLayerIds": {
+      "L1": 1,
+      "L2": 15,
+      "L3": 16,
+      "L4": 2
+    },
+    "stackupNote": "L2=GND 平面(pour.js, 天线禁布区挖空); L3=电源/交叉; L1/L4=信号"
+  },
+  "parts": 79,
+  "nets": 39,
+  "route": {
+    "tracks": 193,
+    "vias": 69,
+    "tracksPerLayer": {
+      "1": 113,
+      "2": 41,
+      "16": 39
+    },
+    "widthsMil": {
+      "24V": [
+        80
+      ],
+      "12V": [
+        80
+      ],
+      "ADJ": [
+        80
+      ],
+      "MOTOR_NEG": [
+        80
+      ],
+      "5V": [
+        60
+      ],
+      "3V3": [
+        50
+      ],
+      "3V3_IN": [
+        10
+      ],
+      "LDO_3V3": [
+        10
+      ],
+      "S3_3V3": [
+        10
+      ],
+      "ENC_3V3": [
+        10
+      ],
+      "SPI2_SCK": [
+        10
+      ],
+      "SPI2_MOSI": [
+        10
+      ],
+      "SPI2_MISO": [
+        10
+      ],
+      "SDA": [
+        10
+      ],
+      "SCL": [
+        10
+      ],
+      "TFT_CS": [
+        10
+      ],
+      "TFT_RST": [
+        10
+      ],
+      "TFT_DC": [
+        10
+      ],
+      "TFT_BL": [
+        10
+      ],
+      "TF_CS": [
+        10
+      ],
+      "STEP_PULSE": [
+        10
+      ],
+      "STEP_DIR": [
+        10
+      ],
+      "STEP_EN": [
+        10
+      ],
+      "SERVO_PWM": [
+        10
+      ],
+      "SERVO_F": [
+        10
+      ],
+      "MOTOR_PWM": [
+        10
+      ],
+      "MOS_GATE": [
+        10
+      ],
+      "LIM_L": [
+        10
+      ],
+      "LIM_R": [
+        10
+      ],
+      "HALL_SIG": [
+        10
+      ],
+      "VBAT_SENSE": [
+        10
+      ],
+      "EC11_SW": [
+        10
+      ],
+      "EC11_A": [
+        10
+      ],
+      "EC11_B": [
+        10
+      ],
+      "K1": [
+        10
+      ],
+      "BZ": [
+        10
+      ],
+      "BZ_OUT": [
+        10
+      ],
+      "GND": [
+        20
+      ],
+      "LDO_VIN": [
+        10
+      ]
+    },
+    "failed": 0,
+    "gridMil": 5
+  },
+  "gates": {
+    "localDrc": {
+      "file": "drc.json",
+      "tool": "client/drc-cli.js + client/drc-local.js (patched: layer2 Y-mirror for EC11/K1)",
+      "mode": "routed",
+      "errors": 0,
+      "warnings": 0,
+      "score": 100,
+      "counts": {
+        "pads": 227,
+        "tracks": 866,
+        "vias": 69,
+        "pours": 1
+      }
+    },
+    "clientDrc": {
+      "source": "client-out/03-pour.json",
+      "afterImportDrcCount": 0,
+      "pouredCount": 1,
+      "pourFills": [
+        118
+      ],
+      "gndPads": 54,
+      "afterPourDrcCount": 0,
+      "gndErrors": 0,
+      "otherErrors": 0,
+      "result": "0E/0W"
+    },
+    "bodyclear": {
+      "file": "bodyclear.json",
+      "violations": 0,
+      "offBoard": 0,
+      "minGapMM": {
+        "bottomSameSide": 1.046,
+        "topSameSide": null,
+        "topSMD": 0.32,
+        "elcoTerminal": 2.456,
+        "screenEnvelope": 0.46,
+        "tfEnvelope": 0.563,
+        "sleeveHead": 1.041,
+        "holeScreenLocked": 0.46
+      },
+      "envelopes": {
+        "screenMM": {
+          "x1": 6,
+          "y1": 30,
+          "x2": 43.1,
+          "y2": 92
+        },
+        "tfMM": {
+          "x1": 45,
+          "y1": 14.000000000000002,
+          "x2": 79,
+          "y2": 40
+        },
+        "s3ModuleMM": {
+          "x1": 7.929999999999999,
+          "y1": 41.03,
+          "x2": 65.08,
+          "y2": 68.97
+        },
+        "antennaKeepoutMM": {
+          "x1": 65,
+          "y1": 44.5,
+          "x2": 72.5,
+          "y2": 65.5
+        },
+        "note": "TF 包络为占位（待实物实测）；屏参数沿用 ui-board；S3 旋转 90° pin1 右端"
+      }
+    },
+    "silkcheck": {
+      "file": "client-out/silkcheck.json",
+      "ok": true,
+      "badMirror": 0,
+      "topGerber": true,
+      "bottomGerber": true,
+      "padInkTop": 0,
+      "padInkBottom": 0
+    },
+    "pincheck": "PASS (44pin hardcoded table + connectors/power selectors, design+geo+client 07-padcheck bidirectional)",
+    "verify": "PASS (pads 227/227, netlist 39 nets match, BOM 34 rows UTF-8+LCSC+DNP, assembly side 79/79, Gerber layers incl inner, DRL keys)",
+    "ncMarkers": {
+      "expected": 28,
+      "marked": 0,
+      "skipped": 28,
+      "failed": 0,
+      "ercWarnings": 1
+    },
+    "buildJsonPreFlip": {
+      "note": "build.json 的 stock DRC 对 EC11/K1 翻转前坐标有预期伪差 (见 PROGRESS.md)；client DRC 与 patched local DRC 均 0E/0W",
+      "schDrc": {
+        "fatalError": 0,
+        "error": 0,
+        "warn": 1
+      },
+      "netcheckMatch": true,
+      "auditOk": true
+    },
+    "dnp": [
+      "J_BZ",
+      "J13",
+      "C6",
+      "C_TF4",
+      "C_SER",
+      "C_BL",
+      "C_EC11A",
+      "C_EC11B",
+      "R_TF_CS",
+      "R_TF_MISO",
+      "R_3V3_SEL2",
+      "JP1",
+      "U_LDO"
+    ],
+    "placeholderItems": [
+      "TF 模块尺寸/针序 (x45..79,y14..40 占位)",
+      "屏与 ui-board 同款假设 (37.1x62/28x58/pin1 9.3mm)",
+      "YD-ESP32-S3 排针到货实物逐脚复核",
+      "N8R8/N16R8 与 PCB 无关",
+      "DCP3512 3V3/5V 带载、CJ6107A33GW、USB VBUS 防反灌样机实测"
+    ]
+  },
+  "exports": {
+    "gerber": "client-out/esp32-s3-screen-gerber.zip",
+    "bom": "client-out/esp32-s3-screen-bom.csv",
+    "netlist": "client-out/esp32-s3-screen-netlist-client.enet",
+    "pickPlace": "client-out/esp32-s3-screen-pickandplace.xlsx",
+    "pcbPdf": "client-out/esp32-s3-screen-pcb.pdf",
+    "schPdf": "client-out/esp32-s3-screen-schematic.pdf",
+    "schPng": "client-out/esp32-s3-screen-schematic.png",
+    "pcbTopPng": "client-out/esp32-s3-screen-pcb-top.png",
+    "pcbBottomPng": "client-out/esp32-s3-screen-pcb-bottom-view.png"
+  }
+}

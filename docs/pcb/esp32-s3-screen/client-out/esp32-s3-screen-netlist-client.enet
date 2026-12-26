@@ -1,0 +1,5149 @@
+{
+  "version": "2.0.0",
+  "projectId": "c279640e2c35d618970f54c2c8cd973f0a360288fcfd173a15d921a29a2c797d",
+  "components": {
+    "gge36": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C1",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge36",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I37",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge37": {
+      "props": {
+        "Name": "100uF",
+        "Designator": "C2",
+        "Footprint": "0b1bb005a8ff02e3",
+        "LCSC Part Name": "100uF ±20% 50V",
+        "Supplier Part": "C46867072",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "100UF50VF120GF",
+        "Supplier Footprint": "插件,D8xL12mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/100UF50VF120GF/49031937.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "627d55c9ca1c4b51a61bba7c83a7ae6f",
+        "3D Model Title": "CAP-TH_BD8.0-P3.50-D0.5-FD",
+        "3D Model Transform": "314.96,315.3537,0,90,0,0,0,0,-196.85",
+        "Value": "100uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "50V",
+        "Ripple Current": "550mA@100KHz",
+        "Equivalent Series Resistance(ESR)": "170mΩ",
+        "Pin Spacing": "3.5mm",
+        "Diameter": "8mm",
+        "Height - Seated (Max)": "12mm",
+        "Lifetime": "4000hrs@105℃",
+        "Operating Temperature": "-40℃~+105℃",
+        "Polarity type": "有极性",
+        "Description": "容值:100uF;精度:±20%;精度:±20%;额定电压:50V;纹波电流:550mA@100KHz;等效串联电阻(ESR):170mΩ;",
+        "Unique ID": "gge37",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I38",
+        "DeviceName": "100UF50VF120GF",
+        "FootprintName": "CAP-TH_BD8.0-P3.50-D0.5-FD",
+        "Device": "c582356b616192d9",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge38": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C3",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge38",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I39",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge39": {
+      "props": {
+        "Footprint": "2c1825476dc5b2ee",
+        "Designator": "C4",
+        "LCSC Part Name": "220uF ±20% 25V",
+        "Supplier Part": "C49332845",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "220uF25V6.3x12KM",
+        "Supplier Footprint": "插件,D6.3xL12mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/220uF25V6.3x12KM/51816561.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "3cdd55eab6a840dba93006d5a727d063",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.6-FD",
+        "3D Model Transform": "247.778,247.90446,0,0,0,0,0,0,-137.795",
+        "Value": "220uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "25V",
+        "Ripple Current": "180mA@120Hz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "12mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-25℃~+105℃",
+        "Polarity type": "有极性",
+        "Name": "220uF",
+        "Description": "容值:220uF;精度:±20%;精度:±20%;额定电压:25V;纹波电流:180mA@120Hz;",
+        "Unique ID": "gge39",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I40",
+        "DeviceName": "220uF25V6.3x12KM",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.6-FD",
+        "Device": "dbe07cd9ca92d84f",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge40": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C5",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge40",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I41",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge41": {
+      "props": {
+        "Footprint": "a0f49b3129decd18",
+        "Designator": "C6",
+        "LCSC Part Name": "220uF ±20% 35V",
+        "Supplier Part": "C2944314",
+        "Manufacturer": "KNSCHA(科尼盛)",
+        "Manufacturer Part": "KNH2220UF35V149EC0020",
+        "Supplier Footprint": "插件,D6.3xL12mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KNH2220UF35V149EC0020/3330329.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "c2609a67fafc443cb408b115f2cfd21c",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+        "3D Model Transform": "247.85521,247.943,0,0,0,0,0,0,-196.85",
+        "Value": "220uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "35V",
+        "Ripple Current": "1.7A@100kHz",
+        "Equivalent Series Resistance(ESR)": "40mΩ@100kHz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "12mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-55℃~+105℃",
+        "Mounting Type": "插件",
+        "Polarity type": "有极性",
+        "Name": "220uF",
+        "Description": "容值:220uF;精度:±20%;额定电压:35V;纹波电流:1.7A@100kHz;等效串联电阻(ESR):40mΩ@100kHz;",
+        "Unique ID": "gge41",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I42",
+        "DeviceName": "KNH2220UF35V149EC0020",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+        "Device": "4d13d65d46f16675",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge42": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C7",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge42",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I43",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge43": {
+      "props": {
+        "Footprint": "54f711555649b4fe",
+        "Designator": "C8",
+        "LCSC Part Name": "100uF ±20% 16V",
+        "Supplier Part": "C49304900",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "100uF16V6.3x11KM",
+        "Supplier Footprint": "插件,D6.3xL11mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/100uF16V6.3x11KM/51766728.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "983aa343eddc42b59ebb10541a88166e",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "3D Model Transform": "247.99486,248.229,0,90,0,0,0,0,-196.85",
+        "Value": "100uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "16V",
+        "Ripple Current": "142mA@120Hz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "11mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-40℃~+105℃",
+        "Polarity type": "有极性",
+        "Name": "100uF",
+        "Description": "容值:100uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:142mA@120Hz;",
+        "Unique ID": "gge43",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I44",
+        "DeviceName": "100uF16V6.3x11KM",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "Device": "92bbd8732eeb918e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge44": {
+      "props": {
+        "Footprint": "54f711555649b4fe",
+        "Designator": "C_5V1",
+        "LCSC Part Name": "100uF ±20% 16V",
+        "Supplier Part": "C49304900",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "100uF16V6.3x11KM",
+        "Supplier Footprint": "插件,D6.3xL11mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/100uF16V6.3x11KM/51766728.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "983aa343eddc42b59ebb10541a88166e",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "3D Model Transform": "247.99486,248.229,0,90,0,0,0,0,-196.85",
+        "Value": "100uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "16V",
+        "Ripple Current": "142mA@120Hz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "11mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-40℃~+105℃",
+        "Polarity type": "有极性",
+        "Name": "100uF",
+        "Description": "容值:100uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:142mA@120Hz;",
+        "Unique ID": "gge44",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I45",
+        "DeviceName": "100uF16V6.3x11KM",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "Device": "92bbd8732eeb918e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge47": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_5V2",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge47",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I48",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge48": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_5V3",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge48",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I49",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge60": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_BL",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge60",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I61",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TFT_BL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge61": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_EC11A",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge61",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I62",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EC11_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge62": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_EC11B",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge62",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I63",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EC11_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge53": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_ENC1",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge53",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I54",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ENC_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge54": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_ENC2",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge54",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I55",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ENC_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge55": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_HALL",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge55",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I56",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge56": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_LDO_IN",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge56",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I57",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge57": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_LDO_IN2",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge57",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I58",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge58": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_LDO_OUT",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge58",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I59",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge59": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_LDO_OUT2",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge59",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I60",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge35": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_SER",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge35",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I36",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SERVO_F",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge51": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_TF2",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge51",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I52",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge52": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_TF3",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge52",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I53",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge46": {
+      "props": {
+        "Footprint": "54f711555649b4fe",
+        "Designator": "C_TF4",
+        "LCSC Part Name": "100uF ±20% 16V",
+        "Supplier Part": "C49304900",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "100uF16V6.3x11KM",
+        "Supplier Footprint": "插件,D6.3xL11mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/100uF16V6.3x11KM/51766728.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "983aa343eddc42b59ebb10541a88166e",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "3D Model Transform": "247.99486,248.229,0,90,0,0,0,0,-196.85",
+        "Value": "100uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "16V",
+        "Ripple Current": "142mA@120Hz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "11mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-40℃~+105℃",
+        "Polarity type": "有极性",
+        "Name": "100uF",
+        "Description": "容值:100uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:142mA@120Hz;",
+        "Unique ID": "gge46",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I47",
+        "DeviceName": "100uF16V6.3x11KM",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "Device": "92bbd8732eeb918e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge45": {
+      "props": {
+        "Footprint": "54f711555649b4fe",
+        "Designator": "C_TFT1",
+        "LCSC Part Name": "100uF ±20% 16V",
+        "Supplier Part": "C49304900",
+        "Manufacturer": "Econd(米朗电子)",
+        "Manufacturer Part": "100uF16V6.3x11KM",
+        "Supplier Footprint": "插件,D6.3xL11mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/100uF16V6.3x11KM/51766728.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "983aa343eddc42b59ebb10541a88166e",
+        "3D Model Title": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "3D Model Transform": "247.99486,248.229,0,90,0,0,0,0,-196.85",
+        "Value": "100uF",
+        "Tolerance": "±20%",
+        "Voltage Rating": "16V",
+        "Ripple Current": "142mA@120Hz",
+        "Pin Spacing": "2.5mm",
+        "Diameter": "6.3mm",
+        "Height - Seated (Max)": "11mm",
+        "Lifetime": "2000hrs@105℃",
+        "Operating Temperature": "-40℃~+105℃",
+        "Polarity type": "有极性",
+        "Name": "100uF",
+        "Description": "容值:100uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:142mA@120Hz;",
+        "Unique ID": "gge45",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I46",
+        "DeviceName": "100uF16V6.3x11KM",
+        "FootprintName": "CAP-TH_BD6.3-P2.50-D0.5-FD",
+        "Device": "92bbd8732eeb918e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge49": {
+      "props": {
+        "Footprint": "165537a5bffd89c9",
+        "Designator": "C_TFT2",
+        "LCSC Part Name": "10uF ±10% 50V",
+        "Supplier Part": "C13585",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL31A106KBHNNNE",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e4be705b945545a48e666415e3682bd8",
+        "3D Model Title": "C1206_L3.2-W1.6-H1.3",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "CL31A106KBHNNNE",
+        "Description": "容值:10uF;精度:±10%;额定电压:50V;温度系数:X5R;",
+        "Unique ID": "gge49",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I50",
+        "DeviceName": "CL31A106KBHNNNE",
+        "FootprintName": "C1206",
+        "Device": "9be5fa4238942516",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge50": {
+      "props": {
+        "Footprint": "d10fbca15dc45520",
+        "Designator": "C_TFT3",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C49678",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0805KRX7R9BB104",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1ba041120af144c991958decab20d241",
+        "3D Model Title": "C0805_L2.0-W1.3-H1.3",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.0005,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge50",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I51",
+        "DeviceName": "CC0805KRX7R9BB104",
+        "FootprintName": "C0805",
+        "Device": "85feea0a559f9f13",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge31": {
+      "props": {
+        "Footprint": "528de1a6fe78639c",
+        "Designator": "D1",
+        "LCSC Part Name": "电压:40V 电流:3A",
+        "Supplier Part": "C2476",
+        "Manufacturer": "MDD(辰达半导体)",
+        "Manufacturer Part": "1N5822",
+        "Supplier Footprint": "DO-201AD",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/1N5822/2853.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "c1d8372a25874d2a89508f25639a617a",
+        "3D Model Title": "DO-201AD_D5.3-L8.4-P15.24",
+        "3D Model Transform": "647.243,207.849,0,180,0,0,2,-2,-137.795",
+        "Diode Configuration": "1个独立式",
+        "Voltage - Forward(Vf@If)": "525mV@3A",
+        "Voltage - DC Reverse(Vr)": "40V",
+        "Current - Rectified": "3A",
+        "Reverse Leakage Current (Ir)": "500uA@40V",
+        "Operating Junction Temperature Range": "-65℃~+125℃",
+        "Non-Repetitive Peak Forward Surge Current": "80A",
+        "Power Dissipation": "-",
+        "Name": "1N5822",
+        "Description": "二极管配置:1个独立式;正向压降(Vf):525mV@3A;直流反向耐压(Vr):40V;整流电流:3A;",
+        "Unique ID": "gge31",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I32",
+        "DeviceName": "1N5822_C2476",
+        "FootprintName": "DO-201AD_BD5.3-L8.4-P12.50-D1.4-FD",
+        "Device": "3a3d83900e1f63b8",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOTOR_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge15": {
+      "props": {
+        "Name": "EC11B152442D-STEC11B03",
+        "Designator": "EC11",
+        "Footprint": "cb61c5f41440df38",
+        "LCSC Part Name": "EC11B152442D-STEC11B03",
+        "Supplier Part": "C2830186",
+        "Manufacturer": "ALPSALPINE(阿尔卑斯阿尔派)",
+        "Manufacturer Part": "EC11B152442D-STEC11B03",
+        "Supplier Footprint": "插件",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/EC11B152442D-STEC11B03/2981389.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "6d5f2d603aad47949a5f3bf3b96aba6a",
+        "3D Model Title": "SW-TH_EC11B152442D-STEC11B03",
+        "3D Model Transform": "460.633,588.38465,0,0,0,0,0,1.968,-137.795",
+        "Description": "",
+        "Unique ID": "gge15",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I16",
+        "DeviceName": "EC11B152442D-STEC11B03",
+        "FootprintName": "SW-TH_EC11B152442D-STEC11B03",
+        "Device": "28833c5bed7c90a7",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "A": {
+          "name": "",
+          "number": "A",
+          "net": "EC11_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "B": {
+          "name": "",
+          "number": "B",
+          "net": "EC11_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "C": {
+          "name": "",
+          "number": "C",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "D": {
+          "name": "",
+          "number": "D",
+          "net": "EC11_SW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "E": {
+          "name": "",
+          "number": "E",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge1": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H1",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "ad2c676e3249b913",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge2": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H2",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "f5bd2d0a6021fa81",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge3": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H3",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge3",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I4",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "63751c5de041f830",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge4": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H4",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge4",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I5",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "4415dcc9676d1fde",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge5": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H5",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge5",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I6",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "6fec59f4c2a11adf",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge6": {
+      "props": {
+        "Footprint": "fa34dde591551f49",
+        "Designator": "H6",
+        "Name": "⌀3.2 安装孔 M3",
+        "Description": "",
+        "Unique ID": "gge6",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I7",
+        "Relevance": "[]",
+        "DeviceName": "⌀3.2 安装孔 M3",
+        "FootprintName": "MOUNT_HOLE_M3",
+        "Device": "f2386e946dc80c90",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge7": {
+      "props": {
+        "Footprint": "824b385b10546b03",
+        "Designator": "H7",
+        "Name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "Description": "",
+        "Unique ID": "gge7",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I8",
+        "Relevance": "[]",
+        "DeviceName": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "FootprintName": "MOUNT_HOLE_M25",
+        "Device": "4e41b66a2412ee5b",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge8": {
+      "props": {
+        "Footprint": "824b385b10546b03",
+        "Designator": "H8",
+        "Name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "Description": "",
+        "Unique ID": "gge8",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I9",
+        "Relevance": "[]",
+        "DeviceName": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "FootprintName": "MOUNT_HOLE_M25",
+        "Device": "06487a1110a2c8f1",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge9": {
+      "props": {
+        "Footprint": "824b385b10546b03",
+        "Designator": "H9",
+        "Name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "Description": "",
+        "Unique ID": "gge9",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I10",
+        "Relevance": "[]",
+        "DeviceName": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "FootprintName": "MOUNT_HOLE_M25",
+        "Device": "75834013544894e7",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge10": {
+      "props": {
+        "Footprint": "824b385b10546b03",
+        "Designator": "H10",
+        "Name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "Description": "",
+        "Unique ID": "gge10",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I11",
+        "Relevance": "[]",
+        "DeviceName": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+        "FootprintName": "MOUNT_HOLE_M25",
+        "Device": "9ea1900f674cedec",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge18": {
+      "props": {
+        "Footprint": "5efb591e577a8853",
+        "Designator": "J1",
+        "LCSC Part Name": "无固定装置 1x6P 5.08mm 排数:1 每排P数:6",
+        "Supplier Part": "C441358",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-6P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-6P/441331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "69d2033e330848fc9c42807bd9a9b917",
+        "3D Model Title": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+        "3D Model Transform": "1199.9976,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x6P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "6P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "6",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-6P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x6P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:6;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge18",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I19",
+        "DeviceName": "KF2EDGV-5.08-6P",
+        "FootprintName": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+        "Device": "bb4619e5651d7199",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "3V3_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge19": {
+      "props": {
+        "Footprint": "5efb591e577a8853",
+        "Designator": "J2",
+        "LCSC Part Name": "无固定装置 1x6P 5.08mm 排数:1 每排P数:6",
+        "Supplier Part": "C441358",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-6P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-6P/441331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "69d2033e330848fc9c42807bd9a9b917",
+        "3D Model Title": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+        "3D Model Transform": "1199.9976,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x6P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "6P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "6",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-6P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x6P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:6;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge19",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I20",
+        "DeviceName": "KF2EDGV-5.08-6P",
+        "FootprintName": "CONN-TH_6P-P5.08_KF2EDGV-5.08-6P",
+        "Device": "bb4619e5651d7199",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "24V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "STEP_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "STEP_DIR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "STEP_PULSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge20": {
+      "props": {
+        "Footprint": "40b63363dc7467a0",
+        "Designator": "J3",
+        "LCSC Part Name": "无固定装置 1x2P 5.08mm 排数:1 每排P数:2",
+        "Supplier Part": "C441354",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-2P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-2P/441327.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "9da1122504e248d8bb9918c7bd479651",
+        "3D Model Title": "CONN-TH_WJ5.08_LI-2P",
+        "3D Model Transform": "399.999,326.771,0,0,0,0,0,-13.78,-137.795",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x2P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "2P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "2",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-2P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x2P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:2;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge20",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I21",
+        "DeviceName": "KF2EDGV-5.08-2P",
+        "FootprintName": "CONN-TH_P5.08_KF2EDGV-5.08-2P",
+        "Device": "284a8d0290daf380",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "MOTOR_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge21": {
+      "props": {
+        "Footprint": "358da743757ee87d",
+        "Designator": "J4",
+        "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
+        "Supplier Part": "C441355",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-3P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-3P/441328.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "cd9634ebe23446419a9d3c9aa42c5e74",
+        "3D Model Title": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "3D Model Transform": "599.9988,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x3P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "3P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "3",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-3P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x3P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:3;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge21",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I22",
+        "DeviceName": "KF2EDGV-5.08-3P",
+        "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "Device": "cff90ff9a0c39f22",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LIM_L",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge22": {
+      "props": {
+        "Footprint": "358da743757ee87d",
+        "Designator": "J5",
+        "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
+        "Supplier Part": "C441355",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-3P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-3P/441328.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "cd9634ebe23446419a9d3c9aa42c5e74",
+        "3D Model Title": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "3D Model Transform": "599.9988,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x3P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "3P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "3",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-3P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x3P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:3;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge22",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I23",
+        "DeviceName": "KF2EDGV-5.08-3P",
+        "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "Device": "cff90ff9a0c39f22",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LIM_R",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge23": {
+      "props": {
+        "Footprint": "358da743757ee87d",
+        "Designator": "J6",
+        "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
+        "Supplier Part": "C441355",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-3P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-3P/441328.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "cd9634ebe23446419a9d3c9aa42c5e74",
+        "3D Model Title": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "3D Model Transform": "599.9988,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x3P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "3P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "3",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-3P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x3P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:3;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge23",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I24",
+        "DeviceName": "KF2EDGV-5.08-3P",
+        "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "Device": "cff90ff9a0c39f22",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "HALL_SIG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge24": {
+      "props": {
+        "Footprint": "a086f04edefa8a1c",
+        "Designator": "J7",
+        "LCSC Part Name": "无固定装置 1x4P 5.08mm 排数:1 每排P数:4",
+        "Supplier Part": "C441356",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-4P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-4P/441329.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "6503efb2a3a5449ea5f28dbe9eb130ce",
+        "3D Model Title": "CONN-TH_4P-P5.08_KF2EDGV-5.08-4P",
+        "3D Model Transform": "799.998,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x4P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "4P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "4",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-4P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x4P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:4;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge24",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I25",
+        "DeviceName": "KF2EDGV-5.08-4P",
+        "FootprintName": "CONN-TH_4P-P5.08_KF2EDGV-5.08-4P",
+        "Device": "223ae655ef6e7a39",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ENC_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge25": {
+      "props": {
+        "Footprint": "6408da0c004ce0c7",
+        "Designator": "J8",
+        "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
+        "Supplier Part": "C56434580",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PZ2.54-1X3PIN-DIP",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X3PIN-DIP/60858005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "bb473b6d38ff42a99216a4fcdbdcc4cb",
+        "3D Model Title": "HDR-TH_3P-P2.54-M-LI-1X3P",
+        "3D Model Transform": "300.03877,100,0,0,0,0,0,0,-118.11",
+        "Pin Structure": "1x3P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "2.54mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Pins": "3P",
+        "Current Rating": "3A",
+        "Length of Mating Pin": "6mm",
+        "Insulation Height": "2.5mm",
+        "Length of End Connection Pin": "3mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "Color": "黑色",
+        "Name": "YXY-PZ2.54-1X3PIN-DIP",
+        "Description": "插针结构:1x3P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Unique ID": "gge25",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I26",
+        "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
+        "Device": "cfecc92b120f2948",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SERVO_F",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ADJ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge26": {
+      "props": {
+        "Footprint": "358da743757ee87d",
+        "Designator": "J9",
+        "LCSC Part Name": "无固定装置 1x3P 5.08mm 排数:1 每排P数:3",
+        "Supplier Part": "C441355",
+        "Manufacturer": "KEFA(科发)",
+        "Manufacturer Part": "KF2EDGV-5.08-3P",
+        "Supplier Footprint": "插件,P=5.08mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KF2EDGV-5.08-3P/441328.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "cd9634ebe23446419a9d3c9aa42c5e74",
+        "3D Model Title": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "3D Model Transform": "599.9988,330.708,0,0,0,0,0,-13.78,-149.606",
+        "Connector Type": "板端/插座-开口",
+        "Termination Style": "无固定装置",
+        "Number of Positions or Pins": "1x3P",
+        "Pitch": "5.08mm",
+        "Color": "绿色",
+        "Mounting Type": "直插",
+        "Number of Pins": "3P",
+        "Number of Rows": "1",
+        "Number of PINs Per Row": "3",
+        "Current Rating": "15A",
+        "Voltage Rating (Max)": "300V",
+        "Operating Temperature": "-40℃~+105℃",
+        "Name": "KF2EDGV-5.08-3P",
+        "Description": "连接器类型:板端/插座-开口;固定方式:无固定装置;结构:1x3P;间距:5.08mm;颜色:绿色;安装方式:直插;排数:1;每排PIN数:3;额定电流:15A;额定电压:300V;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge26",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I27",
+        "DeviceName": "KF2EDGV-5.08-3P",
+        "FootprintName": "CONN-TH_3P-P5.08_KF2EDGV-5.08-3P",
+        "Device": "cff90ff9a0c39f22",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "12V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "MOTOR_PWM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge29": {
+      "props": {
+        "Name": "YXY-PZ2.54-1X2PIN-DIP",
+        "Designator": "J13",
+        "Footprint": "b903b7804a3183e8",
+        "LCSC Part Name": "1x2P 间距:2.54mm 方针 直插",
+        "Supplier Part": "C56434579",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PZ2.54-1X2PIN-DIP",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X2PIN-DIP/60858004.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "e35305ec3aa84b66b849f914b715e73f",
+        "3D Model Title": "HDR2.54-M-LI-1X2P",
+        "3D Model Transform": "200.004,98.425,0,0,0,0,0,0,-118.11",
+        "Pin Structure": "1x2P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "2.54mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Pins": "2P",
+        "Current Rating": "3A",
+        "Length of Mating Pin": "6mm",
+        "Insulation Height": "2.5mm",
+        "Length of End Connection Pin": "3mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "Color": "黑色",
+        "Description": "插针结构:1x2P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Unique ID": "gge29",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I30",
+        "DeviceName": "YXY-PZ2.54-1X2PIN-DIP",
+        "FootprintName": "HDR-TH_2P-P2.54-V-M",
+        "Device": "b8e8d238f303a79b",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBAT_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge27": {
+      "props": {
+        "Footprint": "6408da0c004ce0c7",
+        "Designator": "J14",
+        "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
+        "Supplier Part": "C56434580",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PZ2.54-1X3PIN-DIP",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X3PIN-DIP/60858005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "bb473b6d38ff42a99216a4fcdbdcc4cb",
+        "3D Model Title": "HDR-TH_3P-P2.54-M-LI-1X3P",
+        "3D Model Transform": "300.03877,100,0,0,0,0,0,0,-118.11",
+        "Pin Structure": "1x3P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "2.54mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Pins": "3P",
+        "Current Rating": "3A",
+        "Length of Mating Pin": "6mm",
+        "Insulation Height": "2.5mm",
+        "Length of End Connection Pin": "3mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "Color": "黑色",
+        "Name": "YXY-PZ2.54-1X3PIN-DIP",
+        "Description": "插针结构:1x3P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Unique ID": "gge27",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I28",
+        "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
+        "Device": "cfecc92b120f2948",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "LIM_L",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge28": {
+      "props": {
+        "Footprint": "6408da0c004ce0c7",
+        "Designator": "J15",
+        "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
+        "Supplier Part": "C56434580",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PZ2.54-1X3PIN-DIP",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X3PIN-DIP/60858005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "bb473b6d38ff42a99216a4fcdbdcc4cb",
+        "3D Model Title": "HDR-TH_3P-P2.54-M-LI-1X3P",
+        "3D Model Transform": "300.03877,100,0,0,0,0,0,0,-118.11",
+        "Pin Structure": "1x3P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "2.54mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Pins": "3P",
+        "Current Rating": "3A",
+        "Length of Mating Pin": "6mm",
+        "Insulation Height": "2.5mm",
+        "Length of End Connection Pin": "3mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "Color": "黑色",
+        "Name": "YXY-PZ2.54-1X3PIN-DIP",
+        "Description": "插针结构:1x3P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Unique ID": "gge28",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I29",
+        "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
+        "Device": "cfecc92b120f2948",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "LIM_R",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge77": {
+      "props": {
+        "Name": "0Ω",
+        "Designator": "JP1",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "0Ω ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C17477",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F0000T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F0000T5E/18165.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±800ppm/℃;",
+        "Unique ID": "gge77",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I78",
+        "DeviceName": "0805W8F0000T5E",
+        "FootprintName": "R0805",
+        "Device": "f7e4292fd877edd1",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "S3_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge17": {
+      "props": {
+        "Footprint": "6408da0c004ce0c7",
+        "Designator": "J_BZ",
+        "LCSC Part Name": "1x3P 间距:2.54mm 方针 直插",
+        "Supplier Part": "C56434580",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PZ2.54-1X3PIN-DIP",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PZ2.54-1X3PIN-DIP/60858005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "bb473b6d38ff42a99216a4fcdbdcc4cb",
+        "3D Model Title": "HDR-TH_3P-P2.54-M-LI-1X3P",
+        "3D Model Transform": "300.03877,100,0,0,0,0,0,0,-118.11",
+        "Pin Structure": "1x3P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "2.54mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Pins": "3P",
+        "Current Rating": "3A",
+        "Length of Mating Pin": "6mm",
+        "Insulation Height": "2.5mm",
+        "Length of End Connection Pin": "3mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "Color": "黑色",
+        "Name": "YXY-PZ2.54-1X3PIN-DIP",
+        "Description": "插针结构:1x3P;间距:2.54mm;行距:2.54mm;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;颜色:黑色;",
+        "Unique ID": "gge17",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I18",
+        "DeviceName": "YXY-PZ2.54-1X3PIN-DIP",
+        "FootprintName": "HDR-TH_3P-P2.54-V-M-2",
+        "Device": "cfecc92b120f2948",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BZ_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge12": {
+      "props": {
+        "Footprint": "e92a902ebda83a5c",
+        "Designator": "J_S3_DN",
+        "LCSC Part Name": "1x22P 间距:2.54mm 直插",
+        "Supplier Part": "C56435446",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X22PIN-DIP-H8.5Y/60859840.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "0181345c91514c0db21026e917058281",
+        "3D Model Title": "HDR-TH_22P-P2.54-V-F",
+        "3D Model Transform": "2199.99552,98.425,0,0,0,0,0,0,-125.984",
+        "Holes Structure": "1x22P",
+        "Pitch": "2.54mm",
+        "Circular Hole / Square Hole": "方孔",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Positions": "22P",
+        "Current Rating": "3A",
+        "Holes Direction": "顶部",
+        "Insulation Height": "8.5mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "PIN Length": "3.2mm",
+        "Name": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "Description": "插孔结构:1x22P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge12",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I13",
+        "DeviceName": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "FootprintName": "HDR-TH_22P-P2.54-V-F",
+        "Device": "cddd0685fd243c14",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "TFT_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "TFT_RST",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "EC11_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "EC11_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "EC11_SW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "TF_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "K1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "TFT_BL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "21": {
+          "name": "",
+          "number": "21",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "22": {
+          "name": "",
+          "number": "22",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge11": {
+      "props": {
+        "Footprint": "e92a902ebda83a5c",
+        "Designator": "J_S3_UP",
+        "LCSC Part Name": "1x22P 间距:2.54mm 直插",
+        "Supplier Part": "C56435446",
+        "Manufacturer": "YXY(义信盈)",
+        "Manufacturer Part": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X22PIN-DIP-H8.5Y/60859840.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "0181345c91514c0db21026e917058281",
+        "3D Model Title": "HDR-TH_22P-P2.54-V-F",
+        "3D Model Transform": "2199.99552,98.425,0,0,0,0,0,0,-125.984",
+        "Holes Structure": "1x22P",
+        "Pitch": "2.54mm",
+        "Circular Hole / Square Hole": "方孔",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Positions": "22P",
+        "Current Rating": "3A",
+        "Holes Direction": "顶部",
+        "Insulation Height": "8.5mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "PIN Length": "3.2mm",
+        "Name": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "Description": "插孔结构:1x22P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge11",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I12",
+        "DeviceName": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+        "FootprintName": "HDR-TH_22P-P2.54-V-F",
+        "Device": "cddd0685fd243c14",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "S3_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "S3_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "MOTOR_PWM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "SERVO_PWM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "STEP_PULSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "STEP_DIR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "STEP_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "LIM_L",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "LIM_R",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "HALL_SIG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "BZ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "VBAT_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "SPI2_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "SPI2_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "SPI2_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "TFT_DC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "21": {
+          "name": "",
+          "number": "21",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "22": {
+          "name": "",
+          "number": "22",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge14": {
+      "props": {
+        "Footprint": "a429bd8de23095d5",
+        "Designator": "J_TF",
+        "LCSC Part Name": "1x6P 间距:2.54mm 直插",
+        "Supplier Part": "C2905416",
+        "Manufacturer": "kinghelm(金航标)",
+        "Manufacturer Part": "KH-2.54FH-1X6P-H8.5",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KH-2.54FH-1X6P-H8.5/3175190.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "0f5bcf94dcda47d085f24cdca1696fe9",
+        "3D Model Title": "HDR-TH_6P-P2.54-V-F",
+        "3D Model Transform": "619.684,94.488,0,0,0,0,0,0,-125.984",
+        "Holes Structure": "1x6P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "-",
+        "Circular Hole / Square Hole": "方孔",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Positions": "6P",
+        "Current Rating": "3A",
+        "Voltage Rating (Max)": "-",
+        "Holes Direction": "顶部",
+        "Insulation Height": "8.5mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "PIN Length": "3mm",
+        "Name": "KH-2.54FH-1X6P-H8.5",
+        "Description": "插孔结构:1x6P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:6P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge14",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I15",
+        "DeviceName": "KH-2.54FH-1X6P-H8.5",
+        "FootprintName": "HDR-TH_6P-P2.54-V-F",
+        "Device": "c5a0d32d275d4188",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SPI2_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SPI2_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SPI2_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "TF_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge13": {
+      "props": {
+        "Footprint": "df4e13bc0f908c5d",
+        "Designator": "J_TFT",
+        "LCSC Part Name": "1x8P 间距:2.54mm 直插",
+        "Supplier Part": "C2905417",
+        "Manufacturer": "kinghelm(金航标)",
+        "Manufacturer Part": "KH-2.54FH-1X8P-H8.5",
+        "Supplier Footprint": "插件,P=2.54mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KH-2.54FH-1X8P-H8.5/3175191.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "6ab1dac21d924c3d8eea0dfa46d42ff5",
+        "3D Model Title": "HDR-TH_8P-P2.54-V-F",
+        "3D Model Transform": "819.723,98.425,0,0,0,0,0,0,-118.11",
+        "Holes Structure": "1x8P",
+        "Pitch": "2.54mm",
+        "Row Spacing": "-",
+        "Circular Hole / Square Hole": "方孔",
+        "Mounting Type": "直插",
+        "Number of Rows": "单排",
+        "Number of Positions": "8P",
+        "Current Rating": "3A",
+        "Voltage Rating (Max)": "-",
+        "Holes Direction": "顶部",
+        "Insulation Height": "8.5mm",
+        "Contact Material": "黄铜",
+        "Contact Plating": "金",
+        "Operating Temperature": "-40℃~+105℃",
+        "PIN Length": "3mm",
+        "Name": "KH-2.54FH-1X8P-H8.5",
+        "Description": "插孔结构:1x8P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;",
+        "Unique ID": "gge13",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I14",
+        "DeviceName": "KH-2.54FH-1X8P-H8.5",
+        "FootprintName": "HDR-TH_8P-P2.54-V-F",
+        "Device": "32bc089ebe5aeb72",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SPI2_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "SPI2_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "TFT_RST",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "TFT_DC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "TFT_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "TFT_BL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge16": {
+      "props": {
+        "Footprint": "bd9e17f1d409f4b1",
+        "Designator": "K1",
+        "Add into BOM": "yes",
+        "Supplier Part": "C2837515",
+        "Supplier Footprint": "插件",
+        "3D Model": "20eee248bc684ccd8cbdbb1d0d91ec6f",
+        "3D Model Title": "SW-TH_4P-L6.0-W6.0-H5.0-LS6.5-P4.50",
+        "3D Model Transform": "236.22,323.03,0,90,0,0,0,0,-137.795",
+        "Description": "触点电流:50mA;额定电压(DC):12V;绝缘电阻:100MΩ;电路结构:单刀单掷;安装方式:直插;按钮形状:圆形按钮;按钮/盖帽颜色:黑色;作用力:260gf@±30gf;工作温度:-25℃~+70℃;引脚样式:PC引脚;开关长度:6mm;开关宽度:6mm;开关高度:5mm;带支架:否;",
+        "Name": "",
+        "Unique ID": "gge16",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I17",
+        "DeviceName": "Key_TH_6x6x5.5",
+        "FootprintName": "SW-TH_4P-L6.0-W6.0-P4.50-LS6.5",
+        "Device": "9aa5622ff888a9c7",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "K1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge78": {
+      "props": {
+        "Footprint": "fbdd1cae636a9740",
+        "Designator": "L_ENC",
+        "LCSC Part Name": "单路 0805磁珠 阻抗60Ω@100MHz",
+        "Supplier Part": "C18305",
+        "Manufacturer": "muRata(村田)",
+        "Manufacturer Part": "BLM21PG600SN1D",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/BLM21PG600SN1D/19000.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,0.001,0",
+        "Impedance @ Frequency": "60Ω@100MHz",
+        "Tolerance": "±25%",
+        "DC Resistance(DCR)": "20mΩ",
+        "Current Rating": "3.5A",
+        "Number of Circuits": "1",
+        "Operating Temperature": "-55℃~+125℃",
+        "Name": "BLM21PG600SN1D",
+        "Description": "阻抗@频率:60Ω@100MHz;误差:±25%;直流电阻(DCR):20mΩ;",
+        "Unique ID": "gge78",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I79",
+        "DeviceName": "BLM21PG600SN1D",
+        "FootprintName": "L0805",
+        "Device": "cb737457e85e6365",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ENC_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge30": {
+      "props": {
+        "Footprint": "83ad2ee5787abf54",
+        "Designator": "Q1",
+        "LCSC Part Name": "1个N沟道 耐压:30V 电流:62A 停产",
+        "Supplier Part": "C153222",
+        "Manufacturer": "Infineon(英飞凌)",
+        "Manufacturer Part": "IRLB8721PBF",
+        "Supplier Footprint": "TO-220AB",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/IRLB8721PBF/164564.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b3c9e38e4428458f8b925050989b538f",
+        "3D Model Title": "TO-220-3_L10.0-W4.5-P2.54-L",
+        "3D Model Transform": "401.574,178.58232,0,0,0,0,0,25.59,-196.85",
+        "Number": "1个N沟道",
+        "Drain to Source Voltage": "30V",
+        "Current - Continuous Drain(Id)": "62A",
+        "RDS(on)": "16mΩ@4.5V",
+        "Pd - Power Dissipation": "65W",
+        "Gate Threshold Voltage (Vgs(th))": "2.35V",
+        "Gate Charge(Qg)": "13nC@4.5V",
+        "Input Capacitance(Ciss)": "1.077nF",
+        "Reverse Transfer Capacitance (Crss@Vds)": "110pF",
+        "Operating Temperature": "-55℃~+175℃",
+        "Configuration": "-",
+        "Type": "N沟道",
+        "Output Capacitance(Coss)": "360pF",
+        "Vgs": "±20V",
+        "Name": "IRLB8721PBF",
+        "Description": "数量:1个N沟道;漏源电压(Vdss):30V;连续漏极电流(Id):62A;导通电阻(RDS(on)):16mΩ@4.5V;耗散功率(Pd):65W;阈值电压(Vgs(th)):2.35V;",
+        "Unique ID": "gge30",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I31",
+        "DeviceName": "IRLB8721PBF",
+        "FootprintName": "TO-220-3_L10.0-W4.5-P2.54-L",
+        "Device": "f9b3fa07caa721c3",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOS_GATE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "MOTOR_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge75": {
+      "props": {
+        "Name": "0Ω",
+        "Designator": "R_3V3_SEL1",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "0Ω ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C17477",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F0000T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F0000T5E/18165.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±800ppm/℃;",
+        "Unique ID": "gge75",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I76",
+        "DeviceName": "0805W8F0000T5E",
+        "FootprintName": "R0805",
+        "Device": "f7e4292fd877edd1",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge76": {
+      "props": {
+        "Name": "0Ω",
+        "Designator": "R_3V3_SEL2",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "0Ω ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C17477",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F0000T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F0000T5E/18165.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±800ppm/℃;",
+        "Unique ID": "gge76",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I77",
+        "DeviceName": "0805W8F0000T5E",
+        "FootprintName": "R0805",
+        "Device": "f7e4292fd877edd1",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge70": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_BZ_PD",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge70",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I71",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BZ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge73": {
+      "props": {
+        "Name": "1kΩ",
+        "Designator": "R_BZ_SER",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "1kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C17513",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1001T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Overload Voltage (Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature Range": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:1kΩ;精度:±1%;功率:125mW;最大工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge73",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I74",
+        "DeviceName": "0805W8F1001T5E",
+        "FootprintName": "R0805",
+        "Device": "018903ae11cfe2b2",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BZ",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "BZ_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge66": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_EC11_A",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge66",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I67",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EC11_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge67": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_EC11_B",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge67",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I68",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EC11_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge68": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_EC11_SW",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge68",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I69",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EC11_SW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge32": {
+      "props": {
+        "Footprint": "3df67e565d1dae35",
+        "Designator": "R_G",
+        "LCSC Part Name": "碳膜电阻 150Ω ±5% 250mW",
+        "Supplier Part": "C1365790",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CFR-25JB-52-150R",
+        "Supplier Footprint": "插件,D2.4xL6.3mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CFR-25JB-52-150R/1456079.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "463263665006444ab7a47bd11b0cf956",
+        "3D Model Title": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
+        "3D Model Transform": "427.165,94.32816,0,0,0,0,0,0,-196.85",
+        "Type": "碳膜电阻",
+        "Value": "150Ω",
+        "Tolerance": "±5%",
+        "Power(Watts)": "250mW",
+        "Temperature Coefficient": "-500ppm/℃~+350ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Application Grade": "车规级",
+        "Name": "150Ω",
+        "Description": "电阻类型:碳膜电阻;阻值:150Ω;精度:±5%;精度:±5%;功率:250mW;温度系数:-500ppm/℃~+350ppm/℃;温度系数:-500ppm/℃~+350ppm/℃;",
+        "Unique ID": "gge32",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I33",
+        "DeviceName": "CFR-25JB-52-150R",
+        "FootprintName": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
+        "Device": "914fecbd4b0ccb04",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOTOR_PWM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "MOS_GATE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge69": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_K1",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge69",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I70",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "K1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge74": {
+      "props": {
+        "Name": "0Ω",
+        "Designator": "R_LDO_IN",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "0Ω ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C17477",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F0000T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F0000T5E/18165.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:0Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±800ppm/℃;",
+        "Unique ID": "gge74",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I75",
+        "DeviceName": "0805W8F0000T5E",
+        "FootprintName": "R0805",
+        "Device": "f7e4292fd877edd1",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LDO_VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge33": {
+      "props": {
+        "Footprint": "3df67e565d1dae35",
+        "Designator": "R_PD",
+        "LCSC Part Name": "碳膜电阻 10kΩ ±5% 250mW",
+        "Supplier Part": "C5618323",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CFR-25JB-52-10K",
+        "Supplier Footprint": "插件,D2.4xL6.3mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CFR-25JB-52-10K/6536859.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "463263665006444ab7a47bd11b0cf956",
+        "3D Model Title": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
+        "3D Model Transform": "427.165,94.32816,0,0,0,0,0,0,-196.85",
+        "Type": "碳膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±5%",
+        "Power(Watts)": "250mW",
+        "Temperature Coefficient": "-500ppm/℃~+350ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "CFR-25JB-52-10K",
+        "Description": "电阻类型:碳膜电阻;阻值:10kΩ;精度:±5%;功率:250mW;温度系数:-500ppm/℃~+350ppm/℃;",
+        "Unique ID": "gge33",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I34",
+        "DeviceName": "CFR-25JB-52-10K",
+        "FootprintName": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
+        "Device": "ae385af8bb5fbec7",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOS_GATE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge34": {
+      "props": {
+        "Footprint": "6f9bf2a5a9f3aa64",
+        "Designator": "R_SER",
+        "LCSC Part Name": "金属膜电阻 0Ω ±1% 250mW",
+        "Supplier Part": "C410698",
+        "Manufacturer": "Tyohm(幸亚电阻)",
+        "Manufacturer Part": "RN1/4W0RT/BA1",
+        "Supplier Footprint": "插件,D2.4xL6.4mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/RN1%252F4W0RT%252FBA1/401619.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "8e6c7ee8323443d1ab8f0504b6353c8c",
+        "3D Model Title": "RES-TH_D2.3-L6.5-P10.50",
+        "3D Model Transform": "431.1015,91.3384,0,0,0,0,0.197,0,-137.795",
+        "Type": "金属膜电阻",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "250mW",
+        "Operating Temperature": "-65℃~+175℃",
+        "Application Grade": "消费级",
+        "Name": "0Ω",
+        "Description": "电阻类型:金属膜电阻;阻值:0Ω;精度:±1%;精度:±1%;功率:250mW;",
+        "Unique ID": "gge34",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I35",
+        "DeviceName": "RN1/4W0RT/BA1",
+        "FootprintName": "RES-TH_BD2.5-L6.5-P10.50-D0.6",
+        "Device": "d2d84d4785647d0e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SERVO_PWM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SERVO_F",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge65": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_TFT_BL",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge65",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I66",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TFT_BL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge63": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_TFT_CS",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge63",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TFT_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge64": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_TFT_RST",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge64",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I65",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TFT_RST",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge71": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_TF_CS",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge71",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I72",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "TF_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge72": {
+      "props": {
+        "Name": "10kΩ",
+        "Designator": "R_TF_MISO",
+        "Footprint": "935dcd020eaeeb1d",
+        "LCSC Part Name": "10kΩ ±1% 125mW 厚膜电阻",
+        "Supplier Part": "C38522",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0805W8F1002T5E",
+        "Supplier Footprint": "0805",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0805W8F1002T5E/39505.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+        "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+        "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "125mW",
+        "Voltage-Supply(Max)": "150V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge72",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I73",
+        "DeviceName": "0805W8F1002T5E",
+        "FootprintName": "R0805",
+        "Device": "eb5360593a4369af",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SPI2_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge79": {
+      "props": {
+        "Footprint": "84b383185ab0b432",
+        "Designator": "U_LDO",
+        "LCSC Part Name": "3.3V 500mA 6V",
+        "Supplier Part": "C82942",
+        "Manufacturer": "MICRONE(南京微盟)",
+        "Manufacturer Part": "ME6211C33M5G-N",
+        "Supplier Footprint": "SOT-23-5",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/ME6211C33M5G-N/84106.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "0a2a1b8f50944f73965918ad6e5fe167",
+        "3D Model Title": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+        "3D Model Transform": "118.60433,114.173,0,90,0,0,0.0005,0.0005,0",
+        "Output Configuration": "正极",
+        "Voltage - Supply": "6V",
+        "Output Voltage": "3.3V",
+        "Output Current": "500mA",
+        "Power Supply Rejection Ratio (PSRR)": "70dB@(1kHz)",
+        "Voltage Dropout": "120mV@(100mA)",
+        "standby current": "60uA",
+        "Noise": "50uVrms",
+        "Features": "使能控制；短路保护；过流保护",
+        "Operating Temperature": "-40℃~+150℃",
+        "Output Type": "固定",
+        "Number of Outputs": "1",
+        "Name": "ME6211C33M5G-N",
+        "Description": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电压:3.3V;输出电流:500mA;电源纹波抑制比(PSRR):70dB@(1kHz);输出类型:固定;",
+        "Unique ID": "gge79",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I80",
+        "DeviceName": "ME6211C33M5G-N",
+        "FootprintName": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+        "Device": "ce17137489ac5700",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LDO_VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "LDO_VIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "LDO_3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.127,
+            "max": 2.54
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.20299934,
+            "max": 2.54
+          }
+        }
+      }
+    },
+    "netRule": {
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "24V": {
+        "net": "24V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "12V": {
+        "net": "12V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADJ": {
+        "net": "ADJ",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "3V3": {
+        "net": "3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "5V": {
+        "net": "5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_BL": {
+        "net": "TFT_BL",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EC11_A": {
+        "net": "EC11_A",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EC11_B": {
+        "net": "EC11_B",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ENC_3V3": {
+        "net": "ENC_3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LDO_VIN": {
+        "net": "LDO_VIN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LDO_3V3": {
+        "net": "LDO_3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SERVO_F": {
+        "net": "SERVO_F",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOTOR_NEG": {
+        "net": "MOTOR_NEG",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EC11_SW": {
+        "net": "EC11_SW",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "3V3_IN": {
+        "net": "3V3_IN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "STEP_PULSE": {
+        "net": "STEP_PULSE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "STEP_DIR": {
+        "net": "STEP_DIR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "STEP_EN": {
+        "net": "STEP_EN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LIM_L": {
+        "net": "LIM_L",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LIM_R": {
+        "net": "LIM_R",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "HALL_SIG": {
+        "net": "HALL_SIG",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SCL": {
+        "net": "SCL",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SDA": {
+        "net": "SDA",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOTOR_PWM": {
+        "net": "MOTOR_PWM",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "VBAT_SENSE": {
+        "net": "VBAT_SENSE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "S3_3V3": {
+        "net": "S3_3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "BZ_OUT": {
+        "net": "BZ_OUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_CS": {
+        "net": "TFT_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_RST": {
+        "net": "TFT_RST",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TF_CS": {
+        "net": "TF_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "K1": {
+        "net": "K1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SERVO_PWM": {
+        "net": "SERVO_PWM",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "BZ": {
+        "net": "BZ",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SPI2_MOSI": {
+        "net": "SPI2_MOSI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SPI2_SCK": {
+        "net": "SPI2_SCK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SPI2_MISO": {
+        "net": "SPI2_MISO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TFT_DC": {
+        "net": "TFT_DC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOS_GATE": {
+        "net": "MOS_GATE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPair": {},
+  "differentialPairGroups": {}
+}

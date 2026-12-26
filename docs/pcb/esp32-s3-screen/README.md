@@ -1,6 +1,6 @@
 # ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · 第一阶段）
 
-> 状态：**第一阶段设计规格（2026-12-26）｜未开始画 PCB**。本文是下一阶段嘉立创 EDA 脚本生成与固件开发的唯一设计输入。
+> 状态：**第一阶段设计规格（2026-12-26）｜M2 已生成 PCB（v0.1，见 `PROGRESS.md`）**。本文是嘉立创 EDA 脚本生成与固件开发的唯一设计输入。
 > 范围：只新增本文件；**不改** `docs/pcb/esp32-shield`、`docs/pcb/power-shield`、`docs/pcb/power-shield-beta`、`docs/pcb/ui-board`，不改 `ui/*` 与 `firmware/*`。
 > 用户已拍板：**不做第二块 UI 板**；用**单颗 ESP32-S3（YD-ESP32-S3 模块板 `YD-ESP32-S3-COREBOARD V1.4`，ESP32-S3-WROOM-1 模组 N16R8 高配/兼容 N8R8，44pin 2×22 现成模块；用户选高配，实际到货版本待看丝印确认）**替换普通版 ESP32 DevKit V1 30pin；在普通版 `esp32-shield v2.9` 的同一块扩展板上增加：ST7789V2 2.0" 240×320 SPI 8pin 屏、EC11 旋钮、K1 键、蜂鸣器（可选/排针）、现成 TF 卡模块（1×6 排针直插），并保留普通版全部现有功能接口。
 
@@ -645,3 +645,16 @@ assets,   data, spiffs,  0x590000, 0x270000,
 - 坐标：mm，原点左下，顶视；与现有 `design.json`（mil）换算 `1 mm = 39.3701 mil`。
 - 本文件为第一阶段规格，**没有生成任何 PCB 文件**；下一阶段在 `docs/pcb/esp32-s3-screen/` 内新增脚本/工程（不改现有四个板目录），并沿用 `docs/pcb/esp32-shield`、`docs/pcb/ui-board` 的 `gen.js`/`route.js`/`build.sh`/`client/review.sh` 门禁模式与 `docs/pcb/tools/easyeda-eprj3-skill`。
 - 变更记录：2026-12-26 初版（架构 / 44pin 引脚 / 电源预算 / 机械布局 / BOM / 固件方案 / 里程碑风险）；2026-12-26 按用户提供 YD-ESP32-S3 资料更新机械/引脚（V1.4）（模组改 YD-ESP32-S3-COREBOARD V1.4 / ESP32-S3-WROOM-1 N16R8 高配、兼容 N8R8；44pin 逐脚表/§2.3 位置/§3.5 双 Type-C 与 D1/D2/D3 拓扑/§4 机械坐标/§5 BOM/§6.2-6.4 分区/§7 待确认项；新增 8MB 分区草案）。
+
+
+---
+
+## 附：M2 生成记录（2026-12-26，v0.1）
+
+- 输出目录：`docs/pcb/esp32-s3-screen/`（`gen.js` / `route.js` / `pour.js` / `post.js` / `bodyclear.js` / `build.sh` / `client/*` / `proj/` / `client-out/` / `bom-*.csv` / `gates-summary.json` / `PROGRESS.md`）；未修改 `esp32-shield`、`power-shield`、`power-shield-beta`、`ui-board`、`ui/*`、`firmware/*`。
+- 生成结果：79 器件（底层 29 / 顶层 50）、39 网络、227 焊盘；100×100mm 4 层（L1 信号+S3 排母+SMD，L2=15 完整 GND 平面（天线投影区挖空），L3=16 电源/交叉，L4=2 用户面屏/EC11/K1/TF/端子/电解/TO-220）；193 tracks / 69 vias（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 短段 20mil、信号 10mil）。
+- 门禁：本地 DRC `routed 100/100 0E/0W`（`client/drc-local.js` 补 layer 2 Y 镜像，不改共享工具）；客户端无头 LCEDA-Pro 4.1.128 DRC **0 条（0E/0W）**（铺铜重建后：pours=1、GND 焊盘 54）；bodyclear 0 违例；silkcheck / pincheck（44pin 硬编码逐脚）/ verify（网表 39 网、BOM、装配面、Gerber 含内层、DRL 关键孔位）全部 PASS。详见 `PROGRESS.md` 与 `gates-summary.json`。
+- 相对 §4.3 的坐标微调（为过 DRC/间隙门禁）：`Q1` x 66.0→61.0（避开天线 L1~L3 禁布区 x≥65,y44.5..65.5）；`D1` (69.0,46.5)；`J14/J15` x 83.5（pin1 x=80.96）；`J7` y 95.0；`J_BZ` (95.5,90)；`C_TF4` (83.0,21.0)；全部 SMD 放顶层（含 C_SER/C1/C3/C5/C7 与新增去耦/上拉，≤2mm）；新增 `R_LDO_IN` 0Ω 把 5V→LDO_VIN（SOT-23-5 引脚 0.95mm 间距，不能走 60mil）；3V3 经 `R_3V3_SEL1`(3V3_IN→3V3) / `R_3V3_SEL2`(LDO_3V3→3V3,DNP) 选择，JP1(DNP) 控制 `S3_3V3`；`J7.1=ENC_3V3` 经 `L_ENC` 磁珠。
+- 占位/待实物确认（README §7）：TF 包络 `x45..79,y14..40` 与针序；屏与 ui-board 同款假设；YD-ESP32-S3 排针到货逐脚复核；N8R8/N16R8 与 PCB 无关；DCP3512 带载/CJ6107A33GW/USB VBUS 防反灌样机实测。未实现的可选项：SPI2 22~33Ω 串阻、1mm 测试点 TP_TX0/RX0/RST、LED_EXT（GPIO38 NC），记在 `bom-optional.csv`。
+- 重跑：`sh build.sh && node make-boms.js && sh client/review.sh`（`LCEDA_PRO_CLI=/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro`；无头客户端未起时先 `--owner` 或由 `client/lceda.sh` 清残留 socket/拉起）。
+- 变更记录追加：2026-12-26 M2 生成 PCB v0.1（脚本/工程/门禁/导出/BOM/PROGRESS）。
