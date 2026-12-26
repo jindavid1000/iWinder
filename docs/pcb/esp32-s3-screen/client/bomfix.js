@@ -3,14 +3,14 @@
 /* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 追加 Assembly(装配面) 与 DNP 列。
  * DNP = J_BZ(蜂鸣器排针)、J13(VBAT 排针可选)、C6(ADJ 电解步进版)、C_TF4(100µF 选贴)、C_SER(舵机滤波)、
  *       C_BL/C_EC11A/C_EC11B(可选滤波)、R_TF_CS/R_TF_MISO(模块自带时可不贴)、R_3V3_SEL2(备选 LDO 选择)、
- *       JP1(3V3_SRC 跳线，默认断开)、U_LDO(备选 3.3V LDO)。 必焊：R_3V3_SEL1、R_LDO_IN、R_BZ_PD、R_BZ_SER、L_ENC 等。 */
+ *       JP1(3V3_SRC 跳线，默认断开)、U_LDO(备选 3.3V LDO)、R_SDA/R_SCL(I2C 4.7k 上拉，默认 DNP)。 必焊：R_3V3_SEL1、R_LDO_IN、R_BZ_PD、R_BZ_SER、L_ENC 等。 */
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..');
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
 const file = path.join(dir, 'client-out', 'esp32-s3-screen-bom.csv');
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
-const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO']);
+const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'R_SDA', 'R_SCL']);
 const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
 const header = lines[0].split('\t');
 const iDes = header.findIndex((h) => h.trim() === 'Designator');

@@ -6,15 +6,15 @@ const fs = require('fs');
 const path = require('path');
 const dir = __dirname;
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
-const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO']);
+const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'R_SDA', 'R_SCL']);
 const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
 const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
 const sideName = (p) => (p.side === 'bottom' ? '底层(用户面)' : '顶层');
 const NOTES = {
   J_S3_UP: 'YD-ESP32-S3 上排（原J1左排）1×22 排母 H8.5；pin1=3V3 右端 x=63.17；pin4-20=GPIO4/5/6/7/15/16/17/18/8/3/46/9/10/11/12/13/14，21=5Vin 22=GND',
   J_S3_DN: 'YD-ESP32-S3 下排（原J2右排）1×22 排母 H8.5；pin1=GND 右端；4-9=TFT_CS/RST/EC11_A/B/SW/TF_CS，17=K1 18=TFT_BL 21/22=GND',
-  J_TFT: 'ST7789V2 2.0寸屏座 1×8 H8.5（pin1 方焊盘，x=15.30 y=86.60）；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL',
-  J_TF: 'TF卡模块座 1×6 H8.5；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（针序/包络待实物确认）',
+  J_TFT: 'ST7789V2 2.0寸屏座 1×8 H8.5 底层用户面（底视 pin1 在左距屏左 9.30mm → 顶视 pin1 方焊盘 x=33.80, pin8 x=16.02, y=86.60）；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL',
+  J_TF: 'TF卡模块座 1×6 H8.5 底层（tf.mirror=true，底视 pin1 在左 → 顶视 pin1 x=60.70/pin6 x=48.00，y=16.00）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（包络/针序/正面 pin1 方向待实物确认 C-1，如 pin1 在另一侧设 tf.mirror=false 一键改回）',
   EC11: 'EC11 带按压编码器；A=GPIO42 B=GPIO41 SW=GPIO40 C/E=GND；底层用户面 (82,76)',
   K1: 'K1 6×6 轻触（返回/急停）；1=GPIO47(底层有效焊盘在 y≈57.8) 4=GND',
   J_BZ: '蜂鸣器座 DNP；1=BZ_OUT(GPIO46经R_BZ_SER 1k) 2=GND 3=3V3',
@@ -38,7 +38,7 @@ const NOTES = {
   R_TFT_CS: 'TFT_CS 上拉 10k', R_TFT_RST: 'TFT_RST 上拉 10k', R_TFT_BL: 'TFT_BL 下拉 10k（默认背光灭）',
   R_EC11_A: 'EC11_A 上拉 10k', R_EC11_B: 'EC11_B 上拉 10k', R_EC11_SW: 'EC11_SW 上拉 10k', R_K1: 'K1 上拉 10k',
   R_BZ_PD: 'GPIO46(strapping) 强制 10k 下拉（必贴）', R_BZ_SER: 'GPIO46→J_BZ.1 串阻 1k', R_TF_CS: 'TF_CS 上拉 10k DNP',
-  R_TF_MISO: 'SPI2_MISO 上拉 10k DNP', R_3V3_SEL1: '3V3 选择：J1.5 3V3_IN→板3V3（默认贴）',
+  R_TF_MISO: 'SPI2_MISO 上拉 10k DNP', R_SDA: 'I2C SDA 上拉 4.7k DNP（→3V3；依赖 AS5600 模块自带上拉，M1 核对）', R_SCL: 'I2C SCL 上拉 4.7k DNP（→3V3；依赖 AS5600 模块自带上拉，M1 核对）', R_3V3_SEL1: '3V3 选择：J1.5 3V3_IN→板3V3（默认贴）',
   R_3V3_SEL2: '3V3 选择：U_LDO 输出→板3V3（DNP；与R_3V3_SEL1 只贴一个）', R_LDO_IN: 'U_LDO 输入 0Ω 隔离（5V→LDO_VIN）',
   JP1: 'JP1 3V3_SRC 焊盘跳线（DNP 断开；短接时板 3V3 由 YD 板载 LDO 供电，3V3 针默认 NC）',
   L_ENC: 'AS5600 3V3 磁珠 600Ω@100MHz（3V3→ENC_3V3）', U_LDO: 'ME6211C33M5G-N 3.3V 500mA SOT-23-5 DNP（1=VIN 2=GND 3=CE 4=NC 5=VOUT）',
@@ -66,11 +66,11 @@ const NOTES = {
       '旋转 90° 插顶层 J_S3_UP/J_S3_DN，Type-C 朝左板边；pin1=3V3 在右端 x=63.17；到货实物万用表逐脚复核排针顺序（README §2.2/§7）'],
     ['LCD_MOD', 'ST7789V2 2.0" 240×320 SPI TFT 模块（8pin，与 ui-board v1 同款；待确认同款）',
       '立创商城无标准料号；按 37.10×62.00mm、4×Ø2.5 孔距 28×58、1×8 2.54 排针 pin1 距左 9.3mm 采购',
-      'PCB 37.1×62.0mm；240×320；8pin：1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL（BL 经1k→Q2，HIGH=亮）；VCC 3.3V；4×M2.5 孔距 28×58', 1,
-      '底层用户面，4×M2.5 + 8.5mm 铜柱架在 J_TFT 上方；包络 x=6..43.1,y=30..92；打样前复核 BL 类型/线序（占位）'],
+      'PCB 37.10×62.00mm；240×320；8pin：1=GND 2=VCC 3=SCL/SCK 4=SDA/MOSI 5=RST 6=DC 7=CS 8=BL（BL 经1k→Q2，HIGH=亮）；VDD 1.65~3.3V；背光 4 LED 18~60mA；4×M2.5 孔距 28×58；N16R8 已确认', 1,
+      '底层用户面（正面朝用户），4×M2.5 + 8.5mm 铜柱架在 J_TFT 上方；包络 x=6..43.1,y=30..92；底视 pin1 在左距屏左 9.3mm → 顶视 pin1 x=33.80/pin8=16.02（镜像 43.10-x）；用户已确认屏资料 2026-12-26'],
     ['TF_MOD', '现成 TF 卡模块（6pin 排针 MISO/MOSI/SCK/CS/3V3/GND，板上上拉，3.3V 直供）',
-      '立创商城无标准料号；采购成品模块；严禁 5V 输入变种', '模块包络暂按 x≈45..79,y≈14..40mm（占位 待实测）；6pin 2.54 排针；3V3 直通卡座、无板上 LDO/5V 脚；针序待实物确认', 1,
-      '直插底层 J_TF（y=16, pin1 x=48）；与屏共享 SPI2 独立 CS；打样前核对针序/3V3 直供/上拉/外形（README §7.3 #5）'],
+      '立创商城无标准料号；采购成品模块；严禁 5V 输入变种', '模块包络暂按 x≈45..79,y≈14..40mm（占位 待实测）；6pin 2.54 排针；3V3 直通卡座、无板上 LDO/5V 脚；尺寸/针序/正面 pin1 方向待实物确认（C-1）', 1,
+      '直插底层 J_TF（y=16；tf.mirror=true 顶视 pin1 x=60.70/pin6 x=48.00，底视 pin1 在左）；与屏共享 SPI2 独立 CS；TF 模块尺寸/针序/正面 pin1 方向待实物确认 C-1，如 pin1 在另一侧改 tf.mirror=false（README §7.3 #5）'],
     ['BZ_MOD', '3.3V 3pin 有源/无源蜂鸣器模块（可选，DNP）', '随模块采购', '3pin 2.54：1=I/O(BZ_OUT) 2=GND 3=3V3；可选 2pin 方案另加三极管', 1,
       '默认不插；插 J_BZ（J_BZ 与蜂鸣器模块均 DNP）；GPIO46 为 strapping，板上强制 10k 下拉 + 1k 串阻'],
     ['EC11_KNOB', 'EC11 旋钮帽（Φ15 推荐）', '市购', '适配 EC11 轴（15/20mm 轴长按实物选）', 1, 'EC11 在底层 (82,76)，包络 x74.5..89.5,y68.5..83.5'],
@@ -120,6 +120,8 @@ const NOTES = {
     ['C_EC11B', '100nF 0805', 'C49678', 'C0805', 1, '顶层', 'DNP', 'EC11 B 相消抖（选贴）'],
     ['R_TF_CS', '10kΩ 0805 1%', 'C38522', 'R0805', 1, '顶层', 'DNP', 'TF_CS 上拉（模块自带时可不贴）'],
     ['R_TF_MISO', '10kΩ 0805 1%', 'C38522', 'R0805', 1, '顶层', 'DNP', 'SPI2_MISO 上拉（模块自带时可不贴）'],
+    ['R_SDA', '4.7kΩ 0805 1%', 'C60816', 'R0805', 1, '顶层', 'DNP', 'I2C SDA 上拉→3V3；默认不贴，依赖 AS5600 模块自带上拉（M1 核对；400kHz 失败可贴）'],
+    ['R_SCL', '4.7kΩ 0805 1%', 'C60816', 'R0805', 1, '顶层', 'DNP', 'I2C SCL 上拉→3V3；默认不贴，依赖 AS5600 模块自带上拉（M1 核对；400kHz 失败可贴）'],
     ['R_SPI_SCK/MOSI/MISO', '22~33Ω 0805 串联阻尼', '—', 'R0805', 3, '顶层', '未布（占位）', 'README §3.3 建议预留：本版为保持 S3 引脚网络名与 §2.3 一致未串入（详见 PROGRESS.md）；rev B 可加'],
     ['TP_TX0/TP_RX0/TP_RST', '1mm 测试点', '—', '—', 3, '顶层', '未布（占位）', 'README §2.6 可选测试点；本版 NC 引脚未焊测试点'],
     ['LED_EXT', '2P 可选 LED 排针 (GPIO38)', '—', '—', 1, '顶层', '未布（占位）', 'README §2.6 可选；GPIO38 本版 NC'],

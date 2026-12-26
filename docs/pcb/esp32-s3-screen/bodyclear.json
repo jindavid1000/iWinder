@@ -30,13 +30,13 @@
       "x2": 72.5,
       "y2": 65.5
     },
-    "note": "TF 包络为占位（待实物实测）；屏参数沿用 ui-board；S3 旋转 90° pin1 右端"
+    "note": "TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
   },
   "counts": {
-    "parts": 79,
+    "parts": 81,
     "bottom": 29,
-    "top": 50,
-    "pairs": 1953
+    "top": 52,
+    "pairs": 2054
   },
   "minGapMM": {
     "bottomSameSide": 1.046,
@@ -55,7 +55,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J_TF",
-      "gapMM": 68.886,
+      "gapMM": 68.768,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -64,7 +64,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "EC11",
-      "gapMM": 40.969,
+      "gapMM": 40.249,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -73,7 +73,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "K1",
-      "gapMM": 48.476,
+      "gapMM": 47.836,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -82,7 +82,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J_BZ",
-      "gapMM": 56.85,
+      "gapMM": 56.13,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -109,7 +109,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J3",
-      "gapMM": 81.083,
+      "gapMM": 80.811,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -118,7 +118,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J9",
-      "gapMM": 86.473,
+      "gapMM": 86.116,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -127,7 +127,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J4",
-      "gapMM": 79.423,
+      "gapMM": 78.935,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -136,7 +136,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J5",
-      "gapMM": 68.091,
+      "gapMM": 67.521,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -145,7 +145,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J6",
-      "gapMM": 59.394,
+      "gapMM": 58.74,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -154,7 +154,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J7",
-      "gapMM": 34.607,
+      "gapMM": 33.89,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -163,7 +163,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J8",
-      "gapMM": 17.304,
+      "gapMM": 16.625,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm (plug envelope)",
       "ok": true
@@ -172,7 +172,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J14",
-      "gapMM": 58.06,
+      "gapMM": 57.506,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -181,7 +181,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "J15",
-      "gapMM": 63.09,
+      "gapMM": 62.581,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -199,7 +199,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "Q1",
-      "gapMM": 32.131,
+      "gapMM": 31.668,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -208,7 +208,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "D1",
-      "gapMM": 43.796,
+      "gapMM": 43.387,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -217,7 +217,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "R_G",
-      "gapMM": 38.886,
+      "gapMM": 38.698,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -226,7 +226,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "R_PD",
-      "gapMM": 34.573,
+      "gapMM": 34.362,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -235,7 +235,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "R_SER",
-      "gapMM": 10.093,
+      "gapMM": 9.373,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -244,7 +244,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "C2",
-      "gapMM": 63.645,
+      "gapMM": 63.646,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -271,7 +271,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "C8",
-      "gapMM": 9.006,
+      "gapMM": 8.286,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -280,7 +280,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "C_TFT1",
-      "gapMM": 16.606,
+      "gapMM": 15.886,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -289,7 +289,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "C_5V1",
-      "gapMM": 24.306,
+      "gapMM": 23.586,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -298,7 +298,7 @@
       "side": "bottom",
       "a": "J_TFT",
       "b": "C_TF4",
-      "gapMM": 75.803,
+      "gapMM": 75.377,
       "minMM": 1,
       "rule": "bottom same-side 1.0mm",
       "ok": true
@@ -4014,6 +4014,24 @@
     {
       "side": "top",
       "a": "J_S3_UP",
+      "b": "R_SDA",
+      "gapMM": 22.822,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "J_S3_UP",
+      "b": "R_SCL",
+      "gapMM": 20.456,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "J_S3_UP",
       "b": "R_3V3_SEL1",
       "gapMM": 53.83,
       "minMM": 0.3,
@@ -4356,6 +4374,24 @@
     {
       "side": "top",
       "a": "J_S3_DN",
+      "b": "R_SDA",
+      "gapMM": 47.643,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "J_S3_DN",
+      "b": "R_SCL",
+      "gapMM": 45.171,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "J_S3_DN",
       "b": "R_3V3_SEL1",
       "gapMM": 28.43,
       "minMM": 0.3,
@@ -4689,6 +4725,24 @@
     {
       "side": "top",
       "a": "C1",
+      "b": "R_SDA",
+      "gapMM": 84.667,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C1",
+      "b": "R_SCL",
+      "gapMM": 82.723,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C1",
       "b": "R_3V3_SEL1",
       "gapMM": 12.017,
       "minMM": 0.3,
@@ -5013,6 +5067,24 @@
     {
       "side": "top",
       "a": "C3",
+      "b": "R_SDA",
+      "gapMM": 82.194,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C3",
+      "b": "R_SCL",
+      "gapMM": 80.106,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C3",
       "b": "R_3V3_SEL1",
       "gapMM": 7.327,
       "minMM": 0.3,
@@ -5328,6 +5400,24 @@
     {
       "side": "top",
       "a": "C5",
+      "b": "R_SDA",
+      "gapMM": 76.152,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C5",
+      "b": "R_SCL",
+      "gapMM": 73.917,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C5",
       "b": "R_3V3_SEL1",
       "gapMM": 9.263,
       "minMM": 0.3,
@@ -5634,6 +5724,24 @@
     {
       "side": "top",
       "a": "C7",
+      "b": "R_SDA",
+      "gapMM": 50.123,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C7",
+      "b": "R_SCL",
+      "gapMM": 50.123,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C7",
       "b": "R_3V3_SEL1",
       "gapMM": 77.137,
       "minMM": 0.3,
@@ -5931,6 +6039,24 @@
     {
       "side": "top",
       "a": "C_SER",
+      "b": "R_SDA",
+      "gapMM": 18.623,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_SER",
+      "b": "R_SCL",
+      "gapMM": 18.703,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_SER",
       "b": "R_3V3_SEL1",
       "gapMM": 81.912,
       "minMM": 0.3,
@@ -6219,6 +6345,24 @@
     {
       "side": "top",
       "a": "C_5V2",
+      "b": "R_SDA",
+      "gapMM": 59.362,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_5V2",
+      "b": "R_SCL",
+      "gapMM": 58.646,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_5V2",
       "b": "R_3V3_SEL1",
       "gapMM": 58.787,
       "minMM": 0.3,
@@ -6498,6 +6642,24 @@
     {
       "side": "top",
       "a": "C_5V3",
+      "b": "R_SDA",
+      "gapMM": 55.157,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_5V3",
+      "b": "R_SCL",
+      "gapMM": 54.377,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_5V3",
       "b": "R_3V3_SEL1",
       "gapMM": 58.339,
       "minMM": 0.3,
@@ -6768,6 +6930,24 @@
     {
       "side": "top",
       "a": "C_TFT2",
+      "b": "R_SDA",
+      "gapMM": 44.023,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TFT2",
+      "b": "R_SCL",
+      "gapMM": 44.023,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TFT2",
       "b": "R_3V3_SEL1",
       "gapMM": 76.838,
       "minMM": 0.3,
@@ -7029,6 +7209,24 @@
     {
       "side": "top",
       "a": "C_TFT3",
+      "b": "R_SDA",
+      "gapMM": 39.423,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TFT3",
+      "b": "R_SCL",
+      "gapMM": 39.423,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TFT3",
       "b": "R_3V3_SEL1",
       "gapMM": 77.027,
       "minMM": 0.3,
@@ -7281,6 +7479,24 @@
     {
       "side": "top",
       "a": "C_TF2",
+      "b": "R_SDA",
+      "gapMM": 65.657,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TF2",
+      "b": "R_SCL",
+      "gapMM": 63.197,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TF2",
       "b": "R_3V3_SEL1",
       "gapMM": 27.928,
       "minMM": 0.3,
@@ -7524,6 +7740,24 @@
     {
       "side": "top",
       "a": "C_TF3",
+      "b": "R_SDA",
+      "gapMM": 67.18,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TF3",
+      "b": "R_SCL",
+      "gapMM": 64.77,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_TF3",
       "b": "R_3V3_SEL1",
       "gapMM": 23.626,
       "minMM": 0.3,
@@ -7758,6 +7992,24 @@
     {
       "side": "top",
       "a": "C_ENC1",
+      "b": "R_SDA",
+      "gapMM": 14.523,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_ENC1",
+      "b": "R_SCL",
+      "gapMM": 14.542,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_ENC1",
       "b": "R_3V3_SEL1",
       "gapMM": 99.152,
       "minMM": 0.3,
@@ -7983,6 +8235,24 @@
     {
       "side": "top",
       "a": "C_ENC2",
+      "b": "R_SDA",
+      "gapMM": 18.918,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_ENC2",
+      "b": "R_SCL",
+      "gapMM": 18.641,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_ENC2",
       "b": "R_3V3_SEL1",
       "gapMM": 97.514,
       "minMM": 0.3,
@@ -8199,6 +8469,24 @@
     {
       "side": "top",
       "a": "C_HALL",
+      "b": "R_SDA",
+      "gapMM": 37.35,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_HALL",
+      "b": "R_SCL",
+      "gapMM": 34.875,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_HALL",
       "b": "R_3V3_SEL1",
       "gapMM": 64.517,
       "minMM": 0.3,
@@ -8406,6 +8694,24 @@
     {
       "side": "top",
       "a": "C_LDO_IN",
+      "b": "R_SDA",
+      "gapMM": 6.138,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_IN",
+      "b": "R_SCL",
+      "gapMM": 3.638,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_IN",
       "b": "R_3V3_SEL1",
       "gapMM": 79.044,
       "minMM": 0.3,
@@ -8604,6 +8910,24 @@
     {
       "side": "top",
       "a": "C_LDO_IN2",
+      "b": "R_SDA",
+      "gapMM": 3.385,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_IN2",
+      "b": "R_SCL",
+      "gapMM": 1.035,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_IN2",
       "b": "R_3V3_SEL1",
       "gapMM": 82.149,
       "minMM": 0.3,
@@ -8793,6 +9117,24 @@
     {
       "side": "top",
       "a": "C_LDO_OUT",
+      "b": "R_SDA",
+      "gapMM": 12.653,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_OUT",
+      "b": "R_SCL",
+      "gapMM": 10.157,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_OUT",
       "b": "R_3V3_SEL1",
       "gapMM": 73.064,
       "minMM": 0.3,
@@ -8973,6 +9315,24 @@
     {
       "side": "top",
       "a": "C_LDO_OUT2",
+      "b": "R_SDA",
+      "gapMM": 9.847,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_OUT2",
+      "b": "R_SCL",
+      "gapMM": 7.353,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_LDO_OUT2",
       "b": "R_3V3_SEL1",
       "gapMM": 76.428,
       "minMM": 0.3,
@@ -9144,6 +9504,24 @@
     {
       "side": "top",
       "a": "R_LDO_IN",
+      "b": "R_SDA",
+      "gapMM": 14.314,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_LDO_IN",
+      "b": "R_SCL",
+      "gapMM": 11.813,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_LDO_IN",
       "b": "R_3V3_SEL1",
       "gapMM": 75.08,
       "minMM": 0.3,
@@ -9306,6 +9684,24 @@
     {
       "side": "top",
       "a": "C_BL",
+      "b": "R_SDA",
+      "gapMM": 32.25,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_BL",
+      "b": "R_SCL",
+      "gapMM": 31.854,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_BL",
       "b": "R_3V3_SEL1",
       "gapMM": 70.339,
       "minMM": 0.3,
@@ -9459,6 +9855,24 @@
     {
       "side": "top",
       "a": "C_EC11A",
+      "b": "R_SDA",
+      "gapMM": 15.999,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_EC11A",
+      "b": "R_SCL",
+      "gapMM": 15.02,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_EC11A",
       "b": "R_3V3_SEL1",
       "gapMM": 91.605,
       "minMM": 0.3,
@@ -9603,6 +10017,24 @@
     {
       "side": "top",
       "a": "C_EC11B",
+      "b": "R_SDA",
+      "gapMM": 15.02,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_EC11B",
+      "b": "R_SCL",
+      "gapMM": 14.412,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "C_EC11B",
       "b": "R_3V3_SEL1",
       "gapMM": 93.503,
       "minMM": 0.3,
@@ -9738,6 +10170,24 @@
     {
       "side": "top",
       "a": "R_TFT_CS",
+      "b": "R_SDA",
+      "gapMM": 37.832,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_CS",
+      "b": "R_SCL",
+      "gapMM": 37.962,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_CS",
       "b": "R_3V3_SEL1",
       "gapMM": 81.017,
       "minMM": 0.3,
@@ -9864,6 +10314,24 @@
     {
       "side": "top",
       "a": "R_TFT_RST",
+      "b": "R_SDA",
+      "gapMM": 45.831,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_RST",
+      "b": "R_SCL",
+      "gapMM": 45.938,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_RST",
       "b": "R_3V3_SEL1",
       "gapMM": 81.013,
       "minMM": 0.3,
@@ -9981,6 +10449,24 @@
     {
       "side": "top",
       "a": "R_TFT_BL",
+      "b": "R_SDA",
+      "gapMM": 41.831,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_BL",
+      "b": "R_SCL",
+      "gapMM": 41.949,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TFT_BL",
       "b": "R_3V3_SEL1",
       "gapMM": 81.013,
       "minMM": 0.3,
@@ -10089,6 +10575,24 @@
     {
       "side": "top",
       "a": "R_EC11_A",
+      "b": "R_SDA",
+      "gapMM": 17.447,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_A",
+      "b": "R_SCL",
+      "gapMM": 16.173,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_A",
       "b": "R_3V3_SEL1",
       "gapMM": 89.862,
       "minMM": 0.3,
@@ -10188,6 +10692,24 @@
     {
       "side": "top",
       "a": "R_EC11_B",
+      "b": "R_SDA",
+      "gapMM": 18.966,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_B",
+      "b": "R_SCL",
+      "gapMM": 17.447,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_B",
       "b": "R_3V3_SEL1",
       "gapMM": 88.028,
       "minMM": 0.3,
@@ -10278,6 +10800,24 @@
     {
       "side": "top",
       "a": "R_EC11_SW",
+      "b": "R_SDA",
+      "gapMM": 20.677,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_SW",
+      "b": "R_SCL",
+      "gapMM": 18.966,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_EC11_SW",
       "b": "R_3V3_SEL1",
       "gapMM": 86.227,
       "minMM": 0.3,
@@ -10359,6 +10899,24 @@
     {
       "side": "top",
       "a": "R_K1",
+      "b": "R_SDA",
+      "gapMM": 17.833,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_K1",
+      "b": "R_SCL",
+      "gapMM": 15.336,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_K1",
       "b": "R_3V3_SEL1",
       "gapMM": 69.675,
       "minMM": 0.3,
@@ -10431,6 +10989,24 @@
     {
       "side": "top",
       "a": "R_BZ_PD",
+      "b": "R_SDA",
+      "gapMM": 2.949,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_BZ_PD",
+      "b": "R_SCL",
+      "gapMM": 2.325,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_BZ_PD",
       "b": "R_3V3_SEL1",
       "gapMM": 88.812,
       "minMM": 0.3,
@@ -10494,6 +11070,24 @@
     {
       "side": "top",
       "a": "R_BZ_SER",
+      "b": "R_SDA",
+      "gapMM": 2.325,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_BZ_SER",
+      "b": "R_SCL",
+      "gapMM": 2.432,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_BZ_SER",
       "b": "R_3V3_SEL1",
       "gapMM": 92.194,
       "minMM": 0.3,
@@ -10548,6 +11142,24 @@
     {
       "side": "top",
       "a": "R_TF_CS",
+      "b": "R_SDA",
+      "gapMM": 70.625,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TF_CS",
+      "b": "R_SCL",
+      "gapMM": 68.136,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TF_CS",
       "b": "R_3V3_SEL1",
       "gapMM": 32.585,
       "minMM": 0.3,
@@ -10593,6 +11205,24 @@
     {
       "side": "top",
       "a": "R_TF_MISO",
+      "b": "R_SDA",
+      "gapMM": 67.639,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TF_MISO",
+      "b": "R_SCL",
+      "gapMM": 65.151,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_TF_MISO",
       "b": "R_3V3_SEL1",
       "gapMM": 33.269,
       "minMM": 0.3,
@@ -10631,6 +11261,105 @@
       "a": "R_TF_MISO",
       "b": "U_LDO",
       "gapMM": 54.931,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "R_SCL",
+      "gapMM": 0.514,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "R_3V3_SEL1",
+      "gapMM": 89.019,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "R_3V3_SEL2",
+      "gapMM": 17.813,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "JP1",
+      "gapMM": 21.937,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "L_ENC",
+      "gapMM": 13.196,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SDA",
+      "b": "U_LDO",
+      "gapMM": 9.066,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SCL",
+      "b": "R_3V3_SEL1",
+      "gapMM": 86.828,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SCL",
+      "b": "R_3V3_SEL2",
+      "gapMM": 15.313,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SCL",
+      "b": "JP1",
+      "gapMM": 19.453,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SCL",
+      "b": "L_ENC",
+      "gapMM": 13.09,
+      "minMM": 0.3,
+      "rule": "top SMD-SMD 0.3mm",
+      "ok": true
+    },
+    {
+      "side": "top",
+      "a": "R_SCL",
+      "b": "U_LDO",
+      "gapMM": 6.565,
       "minMM": 0.3,
       "rule": "top SMD-SMD 0.3mm",
       "ok": true
@@ -11224,7 +11953,7 @@
       "side": "hole",
       "a": "H1_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 61.472,
+      "gapMM": 61.571,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -11799,6 +12528,24 @@
     {
       "side": "hole",
       "a": "H1_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 93.755,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 92,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H1_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 20.955,
       "minMM": 1,
@@ -11872,7 +12619,7 @@
       "side": "hole",
       "a": "H2_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 95.779,
+      "gapMM": 95.332,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -12447,6 +13194,24 @@
     {
       "side": "hole",
       "a": "H2_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 82.667,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 80.236,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H2_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 65.073,
       "minMM": 1,
@@ -12520,7 +13285,7 @@
       "side": "hole",
       "a": "H3_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 15.921,
+      "gapMM": 16.3,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -13095,6 +13860,24 @@
     {
       "side": "hole",
       "a": "H3_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 68.861,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 68.205,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H3_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 56.772,
       "minMM": 1,
@@ -13168,7 +13951,7 @@
       "side": "hole",
       "a": "H4_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 61.243,
+      "gapMM": 60.542,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -13743,6 +14526,24 @@
     {
       "side": "hole",
       "a": "H4_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 27.082,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 25.368,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H4_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 83.98,
       "minMM": 1,
@@ -13816,7 +14617,7 @@
       "side": "hole",
       "a": "H5_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 10.393,
+      "gapMM": 10.965,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -14391,6 +15192,24 @@
     {
       "side": "hole",
       "a": "H5_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 66.142,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H5_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 66.251,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H5_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 84.352,
       "minMM": 1,
@@ -14464,7 +15283,7 @@
       "side": "hole",
       "a": "H6_SCREWHEAD",
       "b": "J_TFT",
-      "gapMM": 60.044,
+      "gapMM": 59.328,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -15032,6 +15851,24 @@
       "a": "H6_SCREWHEAD",
       "b": "R_TF_MISO",
       "gapMM": 76.759,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H6_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 19.141,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø6mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H6_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 19.512,
       "minMM": 1,
       "rule": "mounting-hole(Ø6mm head) 1.0mm",
       "ok": true
@@ -15678,6 +16515,24 @@
     {
       "side": "hole",
       "a": "H7_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 81.277,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H7_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 79.565,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H7_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 21.173,
       "minMM": 1,
@@ -16301,6 +17156,24 @@
       "a": "H8_SCREWHEAD",
       "b": "R_TF_MISO",
       "gapMM": 21.182,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H8_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 64.091,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H8_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 61.906,
       "minMM": 1,
       "rule": "mounting-hole(Ø5mm head) 1.0mm",
       "ok": true
@@ -16938,6 +17811,24 @@
     {
       "side": "hole",
       "a": "H9_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 58.613,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H9_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 58.613,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H9_SCREWHEAD",
       "b": "R_3V3_SEL1",
       "gapMM": 76.06,
       "minMM": 1,
@@ -17561,6 +18452,24 @@
       "a": "H10_SCREWHEAD",
       "b": "R_TF_MISO",
       "gapMM": 67.152,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H10_SCREWHEAD",
+      "b": "R_SDA",
+      "gapMM": 30.613,
+      "minMM": 1,
+      "rule": "mounting-hole(Ø5mm head) 1.0mm",
+      "ok": true
+    },
+    {
+      "side": "hole",
+      "a": "H10_SCREWHEAD",
+      "b": "R_SCL",
+      "gapMM": 30.613,
       "minMM": 1,
       "rule": "mounting-hole(Ø5mm head) 1.0mm",
       "ok": true

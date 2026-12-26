@@ -55,10 +55,26 @@ const DEV = {
   r0805_10k: LC('0805W8F1002T5E', 'C38522'),    // 10k 0805 1%
   r0805_1k: LC('0805W8F1001T5E', 'C17513'),     // 1k 0805 1%
   r0805_0: LC('0805W8F0000T5E', 'C17477'),      // 0Ω 0805
+  r0805_4k7: LC('RC0805FR-074K7L', 'C60816'),   // 4.7k 0805 1%（同 power-shield-beta 已验证料号）
   bead: LC('BLM21PG600SN1D', 'C18305'),         // 600Ω@100MHz 0805 磁珠
   ldo: LC('ME6211C33M5G-N', 'C82942'),          // 3.3V 500mA SOT-23-5（DNP）
 };
 
+
+// ===================== 已确认模块参数 / 底层镜像坐标常量 =====================
+// 屏模块（用户 2026-12-26 确认）：PCB 37.10×62.00、4×Ø2.5 孔距 28×58、8pin 2.54、
+//   pin1=GND 2=VCC 3=SCL/SCK 4=SDA/MOSI 5=RST 6=DC 7=CS 8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA（BL 经 1k→Q2）。
+//   屏幕装在底层、正面朝用户（底层视图）：底视 pin1 在左、距屏左边 9.3mm；
+//   顶视坐标左右镜像：x_top = 屏右边 x=43.10 - x_bottom。故顶视 pin1 = 43.10-9.30 = 33.80，pin8=16.02（中心 x=24.91）。
+const DISP = { pcbW: 37.1, pcbH: 62.0, holeDx: 28.0, holeDy: 58.0, holeDrill: 2.7, pin1Offset: 9.3, pinRowFromTop: 5.4, moduleLeft: 6.0, moduleTop: 8.0 };
+const DISP_RIGHT = DISP.moduleLeft + DISP.pcbW;                    // 43.10
+const J_TFT_PIN1_TOP = DISP_RIGHT - DISP.pin1Offset;               // 33.80（顶视；底视 9.30）
+const J_TFT_CENTER_X = J_TFT_PIN1_TOP - 3.5 * 2.54;                // 24.91（place angle=180：pin1=center+8.89）
+const J_TFT_Y = 86.60;
+// TF 模块（占位 x45..79,y14..40）：正面朝用户/底层视图 pin1 在左的常规模块方向 → tf.mirror=true
+//   顶视 pin1 = 中心 54.35 + 2.5×2.54 = 60.70，pin6 = 48.00；实物确认 pin1 在另一侧时把 mirror 改 false 即可一键改回。
+const TFP = { envelopeMM: { x1: 45, x2: 79, y1: 14, y2: 40 }, placeholder: true, mirror: true, pitchMM: 2.54, pinCount: 6, centerX: 54.35, y: 16.00 };
+const J_TF_PIN1_TOP = TFP.centerX + (TFP.mirror ? 1 : -1) * (TFP.pinCount - 1) / 2 * TFP.pitchMM;
 const parts = [];
 function part(def) { parts.push(def); return def.id; }
 
@@ -96,15 +112,15 @@ part({
 // 包络 x=6.00..43.10, y=30.00..92.00；J_TFT 1×8 H8.5 底层 y=86.60，pin1 x=15.30
 part({
   id: 'J_TFT', ...DEV.hdr8f, side: 'bottom', autoNC: true, value: 'KH-2.54FH-1X8P-H8.5',
-  name: 'ST7789V2 2.0" 240×320 屏座 1×8 2.54（底层用户面；pin1 方焊盘在左；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL）',
-  pinoutSource: 'ui-board v1 同款屏（display/2.0寸-机械图与引脚.png）：37.10×62.00、孔距 28×58、pin1 距左 9.3mm；待实物复核',
+  name: 'ST7789V2 2.0" 240×320 屏座 1×8 2.54（底层用户面；顶视 pin1 方焊盘 x=33.80（底层视图左端，距屏左边 9.3mm，镜像 43.10-x）；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL）',
+  pinoutSource: '用户 2026-12-26 确认：PCB 37.10×62.00、孔距 28×58、pin1=GND/2=VCC/3=SCL(SCK)/4=SDA(MOSI)/5=RST/6=DC/7=CS/8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经 1k→Q2、N16R8；屏在底层正面朝用户，底视 pin1 在左距左 9.3mm → 顶视 x=43.10-9.30=33.80',
   pins: { 1: 'GND', 2: '3V3', 3: 'SPI2_SCK', 4: 'SPI2_MOSI', 5: 'TFT_RST', 6: 'TFT_DC', 7: 'TFT_CS', 8: 'TFT_BL' },
 });
-// TF 模块 1×6 H8.5 底层 y=16.00，pin1 x=48.00（待实物确认针序/尺寸）
+// TF 模块 1×6 H8.5 底层 y=16.00；tf.mirror=true → 顶视 pin1 x=60.70 / pin6 x=48.00（待实物确认 C-1）
 part({
   id: 'J_TF', ...DEV.hdr6f, side: 'bottom', autoNC: true, value: 'KH-2.54FH-1X6P-H8.5',
-  name: 'TF 卡模块座 1×6 2.54（底层；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；包络 x45..79,y14..40 占位待实测）',
-  pinoutSource: 'README §4.3 J_TF 针序（MISO/MOSI/SCK/CS/3V3/GND）；模块针序/外形待实物确认（占位）',
+  name: 'TF 卡模块座 1×6 2.54（底层；顶视 pin1 x=60.70（底层视图 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；包络 x45..79,y14..40 占位、尺寸/针序/正面 pin1 方向待实物确认 C-1）',
+  pinoutSource: 'README §4.3 J_TF 针序（MISO/MOSI/SCK/CS/3V3/GND）；按底层视图 pin1 在左（tf.mirror=true）镜像为顶视 pin1=60.70→pin6=48.00；如实物 pin1 在另一侧把 design/gen 的 tf.mirror 改 false 一键改回',
   pins: { 1: 'SPI2_MISO', 2: 'SPI2_MOSI', 3: 'SPI2_SCK', 4: 'TF_CS', 5: '3V3', 6: 'GND' },
 });
 part({
@@ -223,6 +239,9 @@ r10('R_K1', 'K1 上拉 10k', 'K1', '3V3');
 r10('R_BZ_PD', 'BZ(GPIO46 strapping) 强制 10k 下拉', 'BZ', 'GND');
 r10('R_TF_CS', 'TF_CS 上拉 10k（DNP，模块自带时可不贴）', 'TF_CS', '3V3');
 r10('R_TF_MISO', 'SPI2_MISO 上拉 10k（DNP）', 'SPI2_MISO', '3V3');
+// S-1：I2C 板载上拉预留（4.7k 0805，默认 DNP；AS5600 模块自带上拉时可不贴）
+part({ id: 'R_SDA', ...DEV.r0805_4k7, side: 'top', autoNC: true, value: '4.7kΩ 0805 1%（DNP）', name: 'I2C SDA 上拉 4.7k（→3V3，DNP 默认不贴；依赖 AS5600 模块自带上拉，M1 实物核对）', pins: { 1: 'SDA', 2: '3V3' } });
+part({ id: 'R_SCL', ...DEV.r0805_4k7, side: 'top', autoNC: true, value: '4.7kΩ 0805 1%（DNP）', name: 'I2C SCL 上拉 4.7k（→3V3，DNP 默认不贴；依赖 AS5600 模块自带上拉，M1 实物核对）', pins: { 1: 'SCL', 2: '3V3' } });
 part({ id: 'R_BZ_SER', ...DEV.r0805_1k, side: 'top', autoNC: true, value: '1kΩ 0805 1%', name: 'BZ 串阻 1k（GPIO46→J_BZ.1）', pins: { 1: 'BZ', 2: 'BZ_OUT' } });
 part({ id: 'R_LDO_IN', ...DEV.r0805_0, side: 'top', autoNC: true, value: '0Ω 0805（默认贴）', name: 'U_LDO 输入 0Ω 隔离（5V→LDO_VIN；细线到 SOT-23-5 引脚）', pins: { 1: '5V', 2: 'LDO_VIN' } });
 part({ id: 'R_3V3_SEL1', ...DEV.r0805_0, side: 'top', autoNC: true, value: '0Ω 0805（默认贴）', name: '3V3 选择：J1.5 3V3_IN → 板 3V3（默认贴）', pins: { 1: '3V3_IN', 2: '3V3' } });
@@ -245,7 +264,7 @@ const P_MM = {
   // 顶层：S3 排母（行距 25.40，pin1 在右 x=63.17 → 中心 x=36.50，angle 180）
   J_S3_UP: [36.50, 67.70, 180], J_S3_DN: [36.50, 42.30, 180],
   // 底层用户面：屏座 / TF 座 / EC11 / K1 / J_BZ
-  J_TFT: [24.19, 86.60, 0], J_TF: [54.35, 16.00, 0],
+  J_TFT: [J_TFT_CENTER_X, J_TFT_Y, 180], J_TF: [TFP.centerX, TFP.y, TFP.mirror ? 180 : 0],
   EC11: [82.0, 76.0, 180], K1: [82.0, 60.0, 0], J_BZ: [95.5, 90.0, 180],
   // 底层原有连接器
   J1: [16.76, 6.35, 0], J2: [49.02, 6.35, 0], J3: [70.87, 6.35, 0], J9: [85.60, 6.35, 0],
@@ -269,6 +288,7 @@ const P_MM = {
   R_EC11_A: [91.6, 80.0, 0], R_EC11_B: [91.6, 77.5, 0], R_EC11_SW: [91.6, 75.0, 0],
   R_K1: [69.0, 72.0, 0], R_BZ_PD: [79.5, 88.0, 0], R_BZ_SER: [79.5, 92.0, 0],
   R_TF_CS: [63.2, 19.5, 0], R_TF_MISO: [63.2, 22.5, 0],
+  R_SDA: [73.5, 91.8, 0], R_SCL: [73.5, 89.3, 0],
   R_3V3_SEL1: [27.5, 11.5, 0], R_3V3_SEL2: [73.5, 72.0, 0], JP1: [67.5, 68.0, 0],
   L_ENC: [90.5, 88.0, 0], U_LDO: [73.5, 80.0, 0],
   // 安装孔 M3
@@ -288,7 +308,7 @@ const blocks = [
   { title: 'DISPLAY ST7789V2 2.0" + TOUCH? + SPI2', parts: ['J_TFT', 'C_TFT2', 'C_TFT3', 'C_TFT1', 'C7', 'R_TFT_CS', 'R_TFT_RST', 'R_TFT_BL', 'C_BL'] },
   { title: 'TF CARD (SPI2 SHARED) + EC11 + K1 + BUZZER', parts: ['J_TF', 'C_TF2', 'C_TF3', 'C_TF4', 'R_TF_CS', 'R_TF_MISO', 'EC11', 'R_EC11_A', 'R_EC11_B', 'R_EC11_SW', 'C_EC11A', 'C_EC11B', 'K1', 'R_K1', 'J_BZ', 'R_BZ_PD', 'R_BZ_SER'] },
   { title: 'POWER INPUT J1 + DECOUPLING', parts: ['J1', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C8', 'C_5V1', 'C_5V2', 'C_5V3', 'R_3V3_SEL1'] },
-  { title: '3V3 LDO OPTION + JP1 + AS5600 FILTER', parts: ['U_LDO', 'R_LDO_IN', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2', 'R_3V3_SEL2', 'JP1', 'L_ENC', 'C_ENC1', 'C_ENC2', 'C_HALL'] },
+  { title: '3V3 LDO OPTION + JP1 + AS5600 FILTER', parts: ['U_LDO', 'R_LDO_IN', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2', 'R_3V3_SEL2', 'JP1', 'L_ENC', 'C_ENC1', 'C_ENC2', 'C_HALL', 'R_SDA', 'R_SCL'] },
   { title: 'MOTOR: IRLB8721 + FLYBACK + GATE', parts: ['Q1', 'D1', 'R_G', 'R_PD', 'J3', 'J9'] },
   { title: 'SIGNAL CONNECTORS (v2.9 KEEP)', parts: ['J2', 'J4', 'J5', 'J6', 'J7', 'J8', 'R_SER', 'C_SER', 'J13', 'J14', 'J15'] },
   { title: 'MOUNTING HOLES', parts: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'] },
@@ -351,16 +371,16 @@ const design = {
     version: 'v0.1',
     source: 'docs/pcb/esp32-s3-screen/README.md (V1.4, c243415)',
     placeholderNotes: [
-      'TF 模块包络 x=45..79,y=14..40 与 J_TF 针序：待实物确认',
-      '屏模块沿用 ui-board 同款参数（37.1×62、孔距 28×58、pin1 距左 9.3）：待实物确认',
+      'TF 模块包络 x=45..79,y=14..40 与 J_TF 针序/正面 pin1 方向：待实物确认（C-1）；已按底层视图 pin1 在左设 tf.mirror=true（顶视 pin1=60.70），实物不符改 tf.mirror=false 即可',
+      '屏模块用户已确认（37.10×62.00、孔距 28×58、8pin pin1=GND/2=VCC/3=SCL-SCK/4=SDA-MOSI/5=RST/6=DC/7=CS/8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）；底层用户面 pin1 底视在左距左 9.3mm → 顶视 pin1 x=33.80/pin8 x=16.02（镜像 43.10-x）',
       'YD-ESP32-S3 排母行距 25.40、pin1 右端 x=63.17：到货实物万用表复核',
       'Q1 移至 x=61.0（避开天线禁布区 L1~L3 x≥65,y 44.5..65.5）；D1 移至 (69.0,46.5)、J14/J15 移至 x=83.5 互相避让（pin1 x=80.96 vs README 81.46）；J7 y=95.0 防封装出板边；J_BZ 移至 (95.5,90) 避 J7 终端本体',
       '全部 SMD（含 C_SER/C1/C3/C5/C7/新增去耦与上拉）放顶层（≤2mm 可在模块/屏包络下）；电解/轴向电阻/端子/TO-220 在底层',
     ],
   },
-  display: { pcbW: 37.1, pcbH: 62.0, holeDx: 28.0, holeDy: 58.0, holeDrill: 2.7, pin1Offset: 9.3, pinRowFromTop: 5.4, moduleLeft: 6.0, moduleTop: 8.0 },
+  display: DISP,
   s3: { pcbW: 27.94, pcbH: 57.15, totalLen: 63.39, antennaExtend: 6.24, rowPitch: 25.40, rowY: [67.70, 42.30], pin1X: 63.17, moduleX: [7.93, 65.08], moduleY: [41.03, 68.97], antennaX: [65.08, 71.32], antennaY: [46.0, 64.0], keepoutMM: { x1: 65.0, x2: 72.5, y1: 44.5, y2: 65.5 } },
-  tf: { envelopeMM: { x1: 45, x2: 79, y1: 14, y2: 40 }, placeholder: true },
+  tf: TFP,
   board: { width: 3937, height: 3937, layers: 4 },
   sheet: { schematic: 'Schematic1', name: 'P1' },
   powers: { GND: 'down', '24V': 'up', '12V': 'up', '5V': 'up', ADJ: 'up', '3V3': 'up' },

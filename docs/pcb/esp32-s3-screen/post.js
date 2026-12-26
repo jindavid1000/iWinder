@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* post.js — esp32-s3-screen 后处理（build.js 之后、pour.js 之后运行一次）：
- *  1) EC11 固定脚 6/7 焊盘 150×150（消除 D010 -3.9mil 环宽）；J_TFT pin1 改方焊盘 RECT；
+ *  1) EC11 固定脚 6/7 焊盘 150×150（消除 D010 -3.9mil 环宽）；J_TFT pin1 改方焊盘 RECT（底层视图 pin1 在左，顶视 x=33.80）；
  *  2) 去掉 EC11/K1 库封装丝印（压焊盘 → 用自定义丝印标注），PCB 与 sch 里的 FOOTPRINT 文档同步清；
  *  3) 翻背面件（parts[].side=bottom → COMPONENT layerId=2；ATTR 改底层丝印 layer 4, mirror=false）；
  *  4) 隐藏全部位号（用丝印替代）；
@@ -70,11 +70,12 @@ T('U_LDO DNP', 74.0, 83.2, 20);
 T('JP1', 67.5, 66.3, 20);
 T('RPWM', 51.0, 44.2, 18); T('RPD', 51.0, 53.0, 18);
 T('Q1 G-D-S', 61.0, 52.7, 20);
+T('R_SDA/SCL 4.7k DNP', 80.1, 86.4, 18);
 
 // 底层：J_TFT 脚名（下方 y=84.6）+ 标题
 const TFT_NAMES = ['GND', 'VCC', 'SCK', 'MOSI', 'RST', 'DC', 'CS', 'BL'];
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 84.6, 20); });
-B('J_TFT ST7789V2 2.0"', 24.2, 82.9, 24);
+B('J_TFT ST7789V2 2.0"', 24.9, 82.9, 24);
 // J_TF 脚名（下方 y=13.5）+ 标题
 const TF_NAMES = ['MISO', 'MOSI', 'SCK', 'CS', '3V3', 'GND'];
 TF_NAMES.forEach((nm, i) => { const [x] = P('J_TF', i + 1); B(nm, x, 13.5, 20); });

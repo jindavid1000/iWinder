@@ -6,8 +6,8 @@
  *     顶层：SMD↔SMD ≥0.3mm；其它 ≥1.0mm；
  *     插头包络：J8 +1.0mm、J14/J15 +3.56mm、J13 8×15mm 居中（同 esp32-shield v2.9 口径）。
  *  2) 架空包络禁高件（只查底层，底层才有高件）：
- *     屏包络 x=6.00..43.10, y=30.00..92.00：除 J_TFT、屏 4 孔(H7..H10) 外底层器件必须在外（间隙 ≥0.5mm）；
- *     TF 包络 x=45..79, y=14..40（占位待实测）：除 J_TF、H7..H10 外底层器件必须在外（间隙 ≥0.5mm）；
+ *     屏包络 x=6.00..43.10, y=30.00..92.00（用户确认屏参数）：除 J_TFT、屏 4 孔(H7..H10) 外底层器件必须在外（间隙 ≥0.5mm）；
+ *     TF 包络 x=45..79, y=14..40（占位待实测；J_TF tf.mirror=true 待实物确认）：除 J_TF、H7..H10 外底层器件必须在外（间隙 ≥0.5mm）；
  *     S3 模块包络 x=7.93..65.08, y=41.03..68.97（顶层）：除 J_S3_UP/J_S3_DN 与 ≤2mm 的 SMD 外不得有高件
  *     （全部顶层 SMD 视为 ≤2mm；安装孔 H1..H10 不得落在包络内）；
  *     天线投影区 x=65..72.5, y=44.5..65.5：L1/L4/L3 禁铜（route.js 实施；此处核对无 THT 焊盘落入）。
@@ -160,7 +160,7 @@ const result = {
   boardMM: [board.width / MM, board.height / MM],
   envelopes: {
     screenMM: boxMM(screenBox), tfMM: boxMM(tfBox), s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox),
-    note: 'TF 包络为占位（待实物实测）；屏参数沿用 ui-board；S3 旋转 90° pin1 右端',
+    note: 'TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {
