@@ -1,0 +1,11460 @@
+{
+  "name": "esp32-s3-screen",
+  "meta": {
+    "version": "v0.1",
+    "source": "docs/pcb/esp32-s3-screen/README.md (V1.4, c243415)",
+    "placeholderNotes": [
+      "TF 模块包络 x=45..79,y=14..40 与 J_TF 针序：待实物确认",
+      "屏模块沿用 ui-board 同款参数（37.1×62、孔距 28×58、pin1 距左 9.3）：待实物确认",
+      "YD-ESP32-S3 排母行距 25.40、pin1 右端 x=63.17：到货实物万用表复核",
+      "Q1 移至 x=61.0（避开天线禁布区 L1~L3 x≥65,y 44.5..65.5）；D1 移至 (69.0,46.5)、J14/J15 移至 x=83.5 互相避让（pin1 x=80.96 vs README 81.46）；J7 y=95.0 防封装出板边；J_BZ 移至 (95.5,90) 避 J7 终端本体",
+      "全部 SMD（含 C_SER/C1/C3/C5/C7/新增去耦与上拉）放顶层（≤2mm 可在模块/屏包络下）；电解/轴向电阻/端子/TO-220 在底层"
+    ]
+  },
+  "display": {
+    "pcbW": 37.1,
+    "pcbH": 62,
+    "holeDx": 28,
+    "holeDy": 58,
+    "holeDrill": 2.7,
+    "pin1Offset": 9.3,
+    "pinRowFromTop": 5.4,
+    "moduleLeft": 6,
+    "moduleTop": 8
+  },
+  "s3": {
+    "pcbW": 27.94,
+    "pcbH": 57.15,
+    "totalLen": 63.39,
+    "antennaExtend": 6.24,
+    "rowPitch": 25.4,
+    "rowY": [
+      67.7,
+      42.3
+    ],
+    "pin1X": 63.17,
+    "moduleX": [
+      7.93,
+      65.08
+    ],
+    "moduleY": [
+      41.03,
+      68.97
+    ],
+    "antennaX": [
+      65.08,
+      71.32
+    ],
+    "antennaY": [
+      46,
+      64
+    ],
+    "keepoutMM": {
+      "x1": 65,
+      "x2": 72.5,
+      "y1": 44.5,
+      "y2": 65.5
+    }
+  },
+  "tf": {
+    "envelopeMM": {
+      "x1": 45,
+      "x2": 79,
+      "y1": 14,
+      "y2": 40
+    },
+    "placeholder": true
+  },
+  "board": {
+    "width": 3937,
+    "height": 3937,
+    "layers": 4
+  },
+  "sheet": {
+    "schematic": "Schematic1",
+    "name": "P1"
+  },
+  "powers": {
+    "GND": "down",
+    "24V": "up",
+    "12V": "up",
+    "5V": "up",
+    "ADJ": "up",
+    "3V3": "up"
+  },
+  "nets": {
+    "24V": {
+      "width": 80
+    },
+    "12V": {
+      "width": 80
+    },
+    "ADJ": {
+      "width": 80
+    },
+    "MOTOR_NEG": {
+      "width": 80
+    },
+    "5V": {
+      "width": 60
+    },
+    "3V3": {
+      "width": 50
+    },
+    "GND": {
+      "width": 20
+    }
+  },
+  "blocks": [
+    {
+      "title": "ESP32-S3 YD-ESP32-S3-COREBOARD V1.4 (44PIN 2x22)",
+      "parts": [
+        "J_S3_UP",
+        "J_S3_DN"
+      ]
+    },
+    {
+      "title": "DISPLAY ST7789V2 2.0\" + TOUCH? + SPI2",
+      "parts": [
+        "J_TFT",
+        "C_TFT2",
+        "C_TFT3",
+        "C_TFT1",
+        "C7",
+        "R_TFT_CS",
+        "R_TFT_RST",
+        "R_TFT_BL",
+        "C_BL"
+      ]
+    },
+    {
+      "title": "TF CARD (SPI2 SHARED) + EC11 + K1 + BUZZER",
+      "parts": [
+        "J_TF",
+        "C_TF2",
+        "C_TF3",
+        "C_TF4",
+        "R_TF_CS",
+        "R_TF_MISO",
+        "EC11",
+        "R_EC11_A",
+        "R_EC11_B",
+        "R_EC11_SW",
+        "C_EC11A",
+        "C_EC11B",
+        "K1",
+        "R_K1",
+        "J_BZ",
+        "R_BZ_PD",
+        "R_BZ_SER"
+      ]
+    },
+    {
+      "title": "POWER INPUT J1 + DECOUPLING",
+      "parts": [
+        "J1",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C8",
+        "C_5V1",
+        "C_5V2",
+        "C_5V3",
+        "R_3V3_SEL1"
+      ]
+    },
+    {
+      "title": "3V3 LDO OPTION + JP1 + AS5600 FILTER",
+      "parts": [
+        "U_LDO",
+        "R_LDO_IN",
+        "C_LDO_IN",
+        "C_LDO_IN2",
+        "C_LDO_OUT",
+        "C_LDO_OUT2",
+        "R_3V3_SEL2",
+        "JP1",
+        "L_ENC",
+        "C_ENC1",
+        "C_ENC2",
+        "C_HALL"
+      ]
+    },
+    {
+      "title": "MOTOR: IRLB8721 + FLYBACK + GATE",
+      "parts": [
+        "Q1",
+        "D1",
+        "R_G",
+        "R_PD",
+        "J3",
+        "J9"
+      ]
+    },
+    {
+      "title": "SIGNAL CONNECTORS (v2.9 KEEP)",
+      "parts": [
+        "J2",
+        "J4",
+        "J5",
+        "J6",
+        "J7",
+        "J8",
+        "R_SER",
+        "C_SER",
+        "J13",
+        "J14",
+        "J15"
+      ]
+    },
+    {
+      "title": "MOUNTING HOLES",
+      "parts": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8",
+        "H9",
+        "H10"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "J_S3_UP",
+      "ic": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+      "lcsc": "C56435446",
+      "side": "top",
+      "autoNC": true,
+      "value": "排母1×22P 2.54 H8.5",
+      "name": "YD-ESP32-S3 上排（原 J1/左排）1×22 排母；pin1=3V3 在右端 x=63.17mm（天线端）",
+      "pinoutSource": "YD-ESP32-S3-SCH-V1.4 原理图网表 + ESP32-S3-Metric.pdf（README §2.2 逐脚表）；到货实物万用表复核",
+      "pins": {
+        "1": "S3_3V3",
+        "2": "S3_3V3",
+        "3": "NC",
+        "4": "MOTOR_PWM",
+        "5": "SERVO_PWM",
+        "6": "STEP_PULSE",
+        "7": "STEP_DIR",
+        "8": "STEP_EN",
+        "9": "LIM_L",
+        "10": "LIM_R",
+        "11": "HALL_SIG",
+        "12": "SDA",
+        "13": "NC",
+        "14": "BZ",
+        "15": "SCL",
+        "16": "VBAT_SENSE",
+        "17": "SPI2_MOSI",
+        "18": "SPI2_SCK",
+        "19": "SPI2_MISO",
+        "20": "TFT_DC",
+        "21": "5V",
+        "22": "GND"
+      }
+    },
+    {
+      "id": "J_S3_DN",
+      "ic": "YXY-PM2.54-1X22PIN-DIP-H8.5Y",
+      "lcsc": "C56435446",
+      "side": "top",
+      "autoNC": true,
+      "value": "排母1×22P 2.54 H8.5",
+      "name": "YD-ESP32-S3 下排（原 J2/右排）1×22 排母；pin1=GND 在右端 x=63.17mm",
+      "pinoutSource": "YD-ESP32-S3-SCH-V1.4 原理图网表 + ESP32-S3-Metric.pdf（README §2.2 逐脚表）；到货实物万用表复核",
+      "pins": {
+        "1": "GND",
+        "2": "NC",
+        "3": "NC",
+        "4": "TFT_CS",
+        "5": "TFT_RST",
+        "6": "EC11_A",
+        "7": "EC11_B",
+        "8": "EC11_SW",
+        "9": "TF_CS",
+        "10": "NC",
+        "11": "NC",
+        "12": "NC",
+        "13": "NC",
+        "14": "NC",
+        "15": "NC",
+        "16": "NC",
+        "17": "K1",
+        "18": "TFT_BL",
+        "19": "NC",
+        "20": "NC",
+        "21": "GND",
+        "22": "GND"
+      }
+    },
+    {
+      "id": "J_TFT",
+      "ic": "KH-2.54FH-1X8P-H8.5",
+      "lcsc": "C2905417",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KH-2.54FH-1X8P-H8.5",
+      "name": "ST7789V2 2.0\" 240×320 屏座 1×8 2.54（底层用户面；pin1 方焊盘在左；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL）",
+      "pinoutSource": "ui-board v1 同款屏（display/2.0寸-机械图与引脚.png）：37.10×62.00、孔距 28×58、pin1 距左 9.3mm；待实物复核",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "SPI2_SCK",
+        "4": "SPI2_MOSI",
+        "5": "TFT_RST",
+        "6": "TFT_DC",
+        "7": "TFT_CS",
+        "8": "TFT_BL"
+      }
+    },
+    {
+      "id": "J_TF",
+      "ic": "KH-2.54FH-1X6P-H8.5",
+      "lcsc": "C2905416",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KH-2.54FH-1X6P-H8.5",
+      "name": "TF 卡模块座 1×6 2.54（底层；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；包络 x45..79,y14..40 占位待实测）",
+      "pinoutSource": "README §4.3 J_TF 针序（MISO/MOSI/SCK/CS/3V3/GND）；模块针序/外形待实物确认（占位）",
+      "pins": {
+        "1": "SPI2_MISO",
+        "2": "SPI2_MOSI",
+        "3": "SPI2_SCK",
+        "4": "TF_CS",
+        "5": "3V3",
+        "6": "GND"
+      }
+    },
+    {
+      "id": "EC11",
+      "ic": "EC11B152442D-STEC11B03",
+      "lcsc": "C2830186",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "EC11B152442D",
+      "name": "EC11 带按压旋转编码器（底层用户面；(82,76)；A=EC11_A(GPIO42) B=EC11_B(GPIO41) SW=EC11_SW(GPIO40)，C/E=GND）",
+      "pinoutSource": "立创系统库 C2830186（EC11B152442D-STEC11B03）：A/B/C 编码，D/E 开关，6/7 固定脚",
+      "pins": {
+        "6": "NC",
+        "7": "NC",
+        "A": "EC11_A",
+        "B": "EC11_B",
+        "C": "GND",
+        "D": "EC11_SW",
+        "E": "GND"
+      }
+    },
+    {
+      "id": "K1",
+      "ic": "Key_TH_6x6x5.5",
+      "lcsc": "C2837515",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "6×6×5.5 轻触",
+      "name": "K1 6×6 轻触键（返回/急停；1=K1(GPIO47)，4=GND，2/3 未用）",
+      "pinoutSource": "ui-board v1 同料号 C2837515：1/3 同侧、2/4 同侧",
+      "pins": {
+        "1": "K1",
+        "2": "NC",
+        "3": "NC",
+        "4": "GND"
+      }
+    },
+    {
+      "id": "J_BZ",
+      "ic": "YXY-PZ2.54-1X3PIN-DIP",
+      "lcsc": "C56434580",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "排针1X3 2.54（DNP）",
+      "name": "可选蜂鸣器座 1×3（DNP；1=BZ_OUT 2=GND 3=3V3；板上 10k 下拉 + 1k 串阻）",
+      "pins": {
+        "1": "BZ_OUT",
+        "2": "GND",
+        "3": "3V3"
+      }
+    },
+    {
+      "id": "J1",
+      "ic": "KF2EDGV-5.08-6P",
+      "lcsc": "C441358",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-6P",
+      "name": "电源输入 5.08mm 6P（与电源帽板 J3 总线针序一致：1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND）",
+      "pins": {
+        "1": "24V",
+        "2": "12V",
+        "3": "5V",
+        "4": "ADJ",
+        "5": "3V3_IN",
+        "6": "GND"
+      }
+    },
+    {
+      "id": "J2",
+      "ic": "KF2EDGV-5.08-6P",
+      "lcsc": "C441358",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-6P",
+      "name": "步进驱动 DRV8825 6P（1=24V 2=GND 3=3V3 4=STEP_EN 5=STEP_DIR 6=STEP_PULSE）",
+      "pins": {
+        "1": "24V",
+        "2": "GND",
+        "3": "3V3",
+        "4": "STEP_EN",
+        "5": "STEP_DIR",
+        "6": "STEP_PULSE"
+      }
+    },
+    {
+      "id": "J3",
+      "ic": "KF2EDGV-5.08-2P",
+      "lcsc": "C441354",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-2P",
+      "name": "收线电机 2P（1=12V 2=MOTOR_NEG）",
+      "pins": {
+        "1": "12V",
+        "2": "MOTOR_NEG"
+      }
+    },
+    {
+      "id": "J4",
+      "ic": "KF2EDGV-5.08-3P",
+      "lcsc": "C441355",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-3P",
+      "name": "左限位 3P（1=3V3 2=LIM_L 3=GND）",
+      "pins": {
+        "1": "3V3",
+        "2": "LIM_L",
+        "3": "GND"
+      }
+    },
+    {
+      "id": "J5",
+      "ic": "KF2EDGV-5.08-3P",
+      "lcsc": "C441355",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-3P",
+      "name": "右限位 3P（1=3V3 2=LIM_R 3=GND）",
+      "pins": {
+        "1": "3V3",
+        "2": "LIM_R",
+        "3": "GND"
+      }
+    },
+    {
+      "id": "J6",
+      "ic": "KF2EDGV-5.08-3P",
+      "lcsc": "C441355",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-3P",
+      "name": "料盘霍尔 3P（1=3V3 2=HALL_SIG 3=GND）",
+      "pins": {
+        "1": "3V3",
+        "2": "HALL_SIG",
+        "3": "GND"
+      }
+    },
+    {
+      "id": "J7",
+      "ic": "KF2EDGV-5.08-4P",
+      "lcsc": "C441356",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-4P",
+      "name": "AS5600 磁编码器 4P（1=ENC_3V3(经 L_ENC 磁珠) 2=SDA 3=SCL 4=GND）",
+      "pins": {
+        "1": "ENC_3V3",
+        "2": "SDA",
+        "3": "SCL",
+        "4": "GND"
+      }
+    },
+    {
+      "id": "J8",
+      "ic": "YXY-PZ2.54-1X3PIN-DIP",
+      "lcsc": "C56434580",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "YXY-PZ2.54-1X3PIN-DIP",
+      "name": "舵机 3Pin 排针（1=SERVO_F 2=ADJ 3=GND）",
+      "pins": {
+        "1": "SERVO_F",
+        "2": "ADJ",
+        "3": "GND"
+      }
+    },
+    {
+      "id": "J9",
+      "ic": "KF2EDGV-5.08-3P",
+      "lcsc": "C441355",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "KF2EDGV-5.08-3P",
+      "name": "备用 L298N 3P（1=12V 2=GND 3=MOTOR_PWM）",
+      "pins": {
+        "1": "12V",
+        "2": "GND",
+        "3": "MOTOR_PWM"
+      }
+    },
+    {
+      "id": "J14",
+      "ic": "YXY-PZ2.54-1X3PIN-DIP",
+      "lcsc": "C56434580",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "YXY-PZ2.54-1X3PIN-DIP",
+      "name": "左限位 3Pin 排针（与 J4 并联；1=3V3 2=GND 3=LIM_L）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "LIM_L"
+      }
+    },
+    {
+      "id": "J15",
+      "ic": "YXY-PZ2.54-1X3PIN-DIP",
+      "lcsc": "C56434580",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "YXY-PZ2.54-1X3PIN-DIP",
+      "name": "右限位 3Pin 排针（与 J5 并联；1=3V3 2=GND 3=LIM_R）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "LIM_R"
+      }
+    },
+    {
+      "id": "J13",
+      "ic": "YXY-PZ2.54-1X2PIN-DIP",
+      "lcsc": "C56434579",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "YXY-PZ2.54-1X2PIN-DIP（DNP）",
+      "name": "电池电压检测 2Pin 排针（可选/DNP；1=VBAT_SENSE(GPIO10) 2=GND；VBAT/11≤2.3V）",
+      "pins": {
+        "1": "VBAT_SENSE",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "Q1",
+      "ic": "IRLB8721PBF",
+      "lcsc": "C153222",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "IRLB8721PBF",
+      "name": "IRLB8721PBF N-MOS TO-220 直焊（1=G 2=D 3=S；底层；x=61 避开天线禁布区 x≥65）",
+      "pins": {
+        "1": "MOS_GATE",
+        "2": "MOTOR_NEG",
+        "3": "GND"
+      }
+    },
+    {
+      "id": "D1",
+      "ic": "1N5822_C2476",
+      "lcsc": "C2476",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "1N5822",
+      "name": "1N5822 续流二极管（1=A MOTOR_NEG 2=K 12V；底层 (69.5,46.5)）",
+      "polarity": {
+        "2": "+"
+      },
+      "pins": {
+        "1": "MOTOR_NEG",
+        "2": "12V"
+      }
+    },
+    {
+      "id": "R_G",
+      "ic": "CFR-25JB-52-150R",
+      "lcsc": "C1365790",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "150Ω 1/4W ±5%",
+      "name": "MOS 栅极串联电阻 150Ω（MOTOR_PWM→MOS_GATE）",
+      "pins": {
+        "1": "MOTOR_PWM",
+        "2": "MOS_GATE"
+      }
+    },
+    {
+      "id": "R_PD",
+      "ic": "CFR-25JB-52-10K",
+      "lcsc": "C5618323",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "10kΩ 1/4W ±5%",
+      "name": "MOS 栅极下拉电阻 10kΩ（MOS_GATE→GND）",
+      "pins": {
+        "1": "MOS_GATE",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R_SER",
+      "ic": "RN1/4W0RT/BA1",
+      "lcsc": "C410698",
+      "side": "bottom",
+      "autoNC": true,
+      "value": "0Ω 1/4W（默认直通）",
+      "name": "舵机信号串联电阻（默认 0Ω 直通，可换 1kΩ；SERVO_PWM→SERVO_F）",
+      "pins": {
+        "1": "SERVO_PWM",
+        "2": "SERVO_F"
+      }
+    },
+    {
+      "id": "C_SER",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 50V X7R 0805（DNP）",
+      "name": "舵机信号对地滤波电容 100nF（DNP；SERVO_F→GND）",
+      "pins": {
+        "1": "SERVO_F",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C1",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 50V X7R 0805",
+      "name": "24V 去耦 100nF",
+      "pins": {
+        "1": "24V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C2",
+      "ic": "100UF50VF120GF",
+      "lcsc": "C46867072",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "100µF/50V",
+      "name": "24V 电解 100µF/50V",
+      "pins": {
+        "1": "24V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C3",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 50V X7R 0805",
+      "name": "12V 去耦 100nF",
+      "pins": {
+        "1": "12V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C4",
+      "ic": "220uF25V6.3x12KM",
+      "lcsc": "C49332845",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "220µF/25V",
+      "name": "12V 电解 220µF/25V",
+      "pins": {
+        "1": "12V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C5",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 50V X7R 0805",
+      "name": "ADJ 去耦 100nF",
+      "pins": {
+        "1": "ADJ",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C6",
+      "ic": "KNH2220UF35V149EC0020",
+      "lcsc": "C2944314",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "220µF/35V（DNP 步进版）",
+      "name": "ADJ 电解 220µF/35V（DNP）",
+      "pins": {
+        "1": "ADJ",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C7",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 50V X7R 0805",
+      "name": "3V3 去耦 100nF（J_TFT.2 旁）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C8",
+      "ic": "100uF16V6.3x11KM",
+      "lcsc": "C49304900",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "100µF/16V",
+      "name": "3V3 主储能 100µF/16V（屏右侧包络外 x=47）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_5V1",
+      "ic": "100uF16V6.3x11KM",
+      "lcsc": "C49304900",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "100µF/16V",
+      "name": "5V 入口储能 100µF/16V（包装包络外）",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TFT1",
+      "ic": "100uF16V6.3x11KM",
+      "lcsc": "C49304900",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "100µF/16V",
+      "name": "屏 VCC 储能 100µF/16V（屏包络外）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TF4",
+      "ic": "100uF16V6.3x11KM",
+      "lcsc": "C49304900",
+      "side": "bottom",
+      "autoNC": true,
+      "polarity": {
+        "1": "+"
+      },
+      "value": "100µF/16V（DNP 选贴）",
+      "name": "TF 3V3 储能 100µF/16V（DNP，TF 包络外）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_5V2",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "5V 中频去耦（贴 S3 5Vin 针）",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_5V3",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "5Vin 高频去耦",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TFT2",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "屏 VCC 去耦（贴 J_TFT.2）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TFT3",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "屏 VCC 高频去耦",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TF2",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "TF 3V3 去耦（贴 J_TF.5）",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_TF3",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "TF 3V3 高频去耦",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_ENC1",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "AS5600 3V3 滤波（L_ENC 后）",
+      "pins": {
+        "1": "ENC_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_ENC2",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "AS5600 3V3 高频滤波",
+      "pins": {
+        "1": "ENC_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_HALL",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "霍尔 J6 去耦",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_LDO_IN",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "U_LDO 输入 10µF（LDO_VIN）",
+      "pins": {
+        "1": "LDO_VIN",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_LDO_IN2",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "U_LDO 输入 100nF（LDO_VIN）",
+      "pins": {
+        "1": "LDO_VIN",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_LDO_OUT",
+      "ic": "CL31A106KBHNNNE",
+      "lcsc": "C13585",
+      "side": "top",
+      "autoNC": true,
+      "value": "10µF/16V X5R 1206",
+      "name": "U_LDO 输出 10µF",
+      "pins": {
+        "1": "LDO_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_LDO_OUT2",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805",
+      "name": "U_LDO 输出 100nF",
+      "pins": {
+        "1": "LDO_3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_BL",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805（DNP）",
+      "name": "背光 BL 边沿滤波（DNP）",
+      "pins": {
+        "1": "TFT_BL",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_EC11A",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805（DNP）",
+      "name": "EC11 A 相消抖（DNP）",
+      "pins": {
+        "1": "EC11_A",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_EC11B",
+      "ic": "CC0805KRX7R9BB104",
+      "lcsc": "C49678",
+      "side": "top",
+      "autoNC": true,
+      "value": "100nF 0805（DNP）",
+      "name": "EC11 B 相消抖（DNP）",
+      "pins": {
+        "1": "EC11_B",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R_TFT_CS",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "TFT_CS 上拉 10k（→3V3）",
+      "pins": {
+        "1": "TFT_CS",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_TFT_RST",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "TFT_RST 上拉 10k（→3V3）",
+      "pins": {
+        "1": "TFT_RST",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_TFT_BL",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "TFT_BL 下拉 10k（→GND，默认背光灭）",
+      "pins": {
+        "1": "TFT_BL",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R_EC11_A",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "EC11_A 上拉 10k",
+      "pins": {
+        "1": "EC11_A",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_EC11_B",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "EC11_B 上拉 10k",
+      "pins": {
+        "1": "EC11_B",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_EC11_SW",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "EC11_SW 上拉 10k",
+      "pins": {
+        "1": "EC11_SW",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_K1",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "K1 上拉 10k",
+      "pins": {
+        "1": "K1",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_BZ_PD",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "BZ(GPIO46 strapping) 强制 10k 下拉",
+      "pins": {
+        "1": "BZ",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R_TF_CS",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "TF_CS 上拉 10k（DNP，模块自带时可不贴）",
+      "pins": {
+        "1": "TF_CS",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_TF_MISO",
+      "ic": "0805W8F1002T5E",
+      "lcsc": "C38522",
+      "side": "top",
+      "autoNC": true,
+      "value": "10kΩ 0805 1%",
+      "name": "SPI2_MISO 上拉 10k（DNP）",
+      "pins": {
+        "1": "SPI2_MISO",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_BZ_SER",
+      "ic": "0805W8F1001T5E",
+      "lcsc": "C17513",
+      "side": "top",
+      "autoNC": true,
+      "value": "1kΩ 0805 1%",
+      "name": "BZ 串阻 1k（GPIO46→J_BZ.1）",
+      "pins": {
+        "1": "BZ",
+        "2": "BZ_OUT"
+      }
+    },
+    {
+      "id": "R_LDO_IN",
+      "ic": "0805W8F0000T5E",
+      "lcsc": "C17477",
+      "side": "top",
+      "autoNC": true,
+      "value": "0Ω 0805（默认贴）",
+      "name": "U_LDO 输入 0Ω 隔离（5V→LDO_VIN；细线到 SOT-23-5 引脚）",
+      "pins": {
+        "1": "5V",
+        "2": "LDO_VIN"
+      }
+    },
+    {
+      "id": "R_3V3_SEL1",
+      "ic": "0805W8F0000T5E",
+      "lcsc": "C17477",
+      "side": "top",
+      "autoNC": true,
+      "value": "0Ω 0805（默认贴）",
+      "name": "3V3 选择：J1.5 3V3_IN → 板 3V3（默认贴）",
+      "pins": {
+        "1": "3V3_IN",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "R_3V3_SEL2",
+      "ic": "0805W8F0000T5E",
+      "lcsc": "C17477",
+      "side": "top",
+      "autoNC": true,
+      "value": "0Ω 0805（DNP）",
+      "name": "3V3 选择：U_LDO 输出 → 板 3V3（DNP；与 R_3V3_SEL1 只贴一个）",
+      "pins": {
+        "1": "LDO_3V3",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "JP1",
+      "ic": "0805W8F0000T5E",
+      "lcsc": "C17477",
+      "side": "top",
+      "autoNC": true,
+      "value": "0Ω 0805（DNP 跳线）",
+      "name": "JP1 3V3_SRC 焊盘跳线（DNP 断开；短接时板 3V3 由 YD 板载 LDO 供电）",
+      "pins": {
+        "1": "S3_3V3",
+        "2": "3V3"
+      }
+    },
+    {
+      "id": "L_ENC",
+      "ic": "BLM21PG600SN1D",
+      "lcsc": "C18305",
+      "side": "top",
+      "autoNC": true,
+      "value": "BLM21PG600SN1D 600Ω@100MHz",
+      "name": "AS5600 3V3 磁珠滤波（3V3→ENC_3V3）",
+      "pins": {
+        "1": "3V3",
+        "2": "ENC_3V3"
+      }
+    },
+    {
+      "id": "U_LDO",
+      "ic": "ME6211C33M5G-N",
+      "lcsc": "C82942",
+      "side": "top",
+      "autoNC": true,
+      "value": "ME6211C33M5G-N（DNP）",
+      "name": "3.3V LDO 备选 500mA SOT-23-5（DNP；1=VIN 2=GND 3=CE 4=NC 5=VOUT）",
+      "pins": {
+        "1": "LDO_VIN",
+        "2": "GND",
+        "3": "LDO_VIN",
+        "4": "NC",
+        "5": "LDO_3V3"
+      }
+    },
+    {
+      "id": "H1",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H2",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H3",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H4",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H5",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H6",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M3",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            160,
+            160,
+            126
+          ]
+        ],
+        "outline": [
+          -80,
+          -80,
+          80,
+          80
+        ]
+      },
+      "side": "top",
+      "value": "M3",
+      "name": "⌀3.2 安装孔 M3",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H7",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M25",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            150,
+            150,
+            106
+          ]
+        ],
+        "outline": [
+          -75,
+          -75,
+          75,
+          75
+        ]
+      },
+      "side": "top",
+      "value": "M2.5",
+      "name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H8",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M25",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            150,
+            150,
+            106
+          ]
+        ],
+        "outline": [
+          -75,
+          -75,
+          75,
+          75
+        ]
+      },
+      "side": "top",
+      "value": "M2.5",
+      "name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H9",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M25",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            150,
+            150,
+            106
+          ]
+        ],
+        "outline": [
+          -75,
+          -75,
+          75,
+          75
+        ]
+      },
+      "side": "top",
+      "value": "M2.5",
+      "name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+      "pins": {
+        "1": "NC"
+      }
+    },
+    {
+      "id": "H10",
+      "symbol": {
+        "name": "MOUNT_HOLE",
+        "designator": "H",
+        "pins": [
+          "1"
+        ]
+      },
+      "footprint": {
+        "name": "MOUNT_HOLE_M25",
+        "designator": "H",
+        "pads": [
+          [
+            1,
+            0,
+            0,
+            150,
+            150,
+            106
+          ]
+        ],
+        "outline": [
+          -75,
+          -75,
+          75,
+          75
+        ]
+      },
+      "side": "top",
+      "value": "M2.5",
+      "name": "屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱）",
+      "pins": {
+        "1": "NC"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J_S3_UP": [
+        200,
+        300,
+        0
+      ],
+      "J_S3_DN": [
+        370,
+        300,
+        0
+      ],
+      "J_TFT": [
+        200,
+        700,
+        0
+      ],
+      "C_TFT2": [
+        370,
+        700,
+        0
+      ],
+      "C_TFT3": [
+        540,
+        700,
+        0
+      ],
+      "C_TFT1": [
+        710,
+        700,
+        0
+      ],
+      "C7": [
+        880,
+        700,
+        0
+      ],
+      "R_TFT_CS": [
+        1050,
+        700,
+        0
+      ],
+      "R_TFT_RST": [
+        200,
+        980,
+        0
+      ],
+      "R_TFT_BL": [
+        370,
+        980,
+        0
+      ],
+      "C_BL": [
+        540,
+        980,
+        0
+      ],
+      "J_TF": [
+        200,
+        1380,
+        0
+      ],
+      "C_TF2": [
+        370,
+        1380,
+        0
+      ],
+      "C_TF3": [
+        540,
+        1380,
+        0
+      ],
+      "C_TF4": [
+        710,
+        1380,
+        0
+      ],
+      "R_TF_CS": [
+        880,
+        1380,
+        0
+      ],
+      "R_TF_MISO": [
+        1050,
+        1380,
+        0
+      ],
+      "EC11": [
+        200,
+        1660,
+        0
+      ],
+      "R_EC11_A": [
+        370,
+        1660,
+        0
+      ],
+      "R_EC11_B": [
+        540,
+        1660,
+        0
+      ],
+      "R_EC11_SW": [
+        710,
+        1660,
+        0
+      ],
+      "C_EC11A": [
+        880,
+        1660,
+        0
+      ],
+      "C_EC11B": [
+        1050,
+        1660,
+        0
+      ],
+      "K1": [
+        200,
+        1940,
+        0
+      ],
+      "R_K1": [
+        370,
+        1940,
+        0
+      ],
+      "J_BZ": [
+        540,
+        1940,
+        0
+      ],
+      "R_BZ_PD": [
+        710,
+        1940,
+        0
+      ],
+      "R_BZ_SER": [
+        880,
+        1940,
+        0
+      ],
+      "J1": [
+        200,
+        2340,
+        0
+      ],
+      "C1": [
+        370,
+        2340,
+        0
+      ],
+      "C2": [
+        540,
+        2340,
+        0
+      ],
+      "C3": [
+        710,
+        2340,
+        0
+      ],
+      "C4": [
+        880,
+        2340,
+        0
+      ],
+      "C5": [
+        1050,
+        2340,
+        0
+      ],
+      "C6": [
+        200,
+        2620,
+        0
+      ],
+      "C8": [
+        370,
+        2620,
+        0
+      ],
+      "C_5V1": [
+        540,
+        2620,
+        0
+      ],
+      "C_5V2": [
+        710,
+        2620,
+        0
+      ],
+      "C_5V3": [
+        880,
+        2620,
+        0
+      ],
+      "R_3V3_SEL1": [
+        1050,
+        2620,
+        0
+      ],
+      "U_LDO": [
+        200,
+        3020,
+        0
+      ],
+      "R_LDO_IN": [
+        370,
+        3020,
+        0
+      ],
+      "C_LDO_IN": [
+        540,
+        3020,
+        0
+      ],
+      "C_LDO_IN2": [
+        710,
+        3020,
+        0
+      ],
+      "C_LDO_OUT": [
+        880,
+        3020,
+        0
+      ],
+      "C_LDO_OUT2": [
+        1050,
+        3020,
+        0
+      ],
+      "R_3V3_SEL2": [
+        200,
+        3300,
+        0
+      ],
+      "JP1": [
+        370,
+        3300,
+        0
+      ],
+      "L_ENC": [
+        540,
+        3300,
+        0
+      ],
+      "C_ENC1": [
+        710,
+        3300,
+        0
+      ],
+      "C_ENC2": [
+        880,
+        3300,
+        0
+      ],
+      "C_HALL": [
+        1050,
+        3300,
+        0
+      ],
+      "Q1": [
+        200,
+        3700,
+        0
+      ],
+      "D1": [
+        370,
+        3700,
+        0
+      ],
+      "R_G": [
+        540,
+        3700,
+        0
+      ],
+      "R_PD": [
+        710,
+        3700,
+        0
+      ],
+      "J3": [
+        880,
+        3700,
+        0
+      ],
+      "J9": [
+        1050,
+        3700,
+        0
+      ],
+      "J2": [
+        200,
+        4100,
+        0
+      ],
+      "J4": [
+        370,
+        4100,
+        0
+      ],
+      "J5": [
+        540,
+        4100,
+        0
+      ],
+      "J6": [
+        710,
+        4100,
+        0
+      ],
+      "J7": [
+        880,
+        4100,
+        0
+      ],
+      "J8": [
+        1050,
+        4100,
+        0
+      ],
+      "R_SER": [
+        200,
+        4380,
+        0
+      ],
+      "C_SER": [
+        370,
+        4380,
+        0
+      ],
+      "J13": [
+        540,
+        4380,
+        0
+      ],
+      "J14": [
+        710,
+        4380,
+        0
+      ],
+      "J15": [
+        880,
+        4380,
+        0
+      ],
+      "H1": [
+        200,
+        4780,
+        0
+      ],
+      "H2": [
+        370,
+        4780,
+        0
+      ],
+      "H3": [
+        540,
+        4780,
+        0
+      ],
+      "H4": [
+        710,
+        4780,
+        0
+      ],
+      "H5": [
+        880,
+        4780,
+        0
+      ],
+      "H6": [
+        1050,
+        4780,
+        0
+      ],
+      "H7": [
+        200,
+        5060,
+        0
+      ],
+      "H8": [
+        370,
+        5060,
+        0
+      ],
+      "H9": [
+        540,
+        5060,
+        0
+      ],
+      "H10": [
+        710,
+        5060,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "S3_3V3",
+        "points": [
+          [
+            180,
+            405
+          ],
+          [
+            165,
+            405
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "S3_3V3",
+        "points": [
+          [
+            180,
+            395
+          ],
+          [
+            165,
+            395
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_PWM",
+        "points": [
+          [
+            180,
+            375
+          ],
+          [
+            165,
+            375
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SERVO_PWM",
+        "points": [
+          [
+            180,
+            365
+          ],
+          [
+            165,
+            365
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_PULSE",
+        "points": [
+          [
+            180,
+            355
+          ],
+          [
+            165,
+            355
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_DIR",
+        "points": [
+          [
+            180,
+            345
+          ],
+          [
+            165,
+            345
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_EN",
+        "points": [
+          [
+            180,
+            335
+          ],
+          [
+            165,
+            335
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_L",
+        "points": [
+          [
+            180,
+            325
+          ],
+          [
+            165,
+            325
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_R",
+        "points": [
+          [
+            180,
+            315
+          ],
+          [
+            165,
+            315
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "HALL_SIG",
+        "points": [
+          [
+            180,
+            305
+          ],
+          [
+            165,
+            305
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SDA",
+        "points": [
+          [
+            180,
+            295
+          ],
+          [
+            165,
+            295
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "BZ",
+        "points": [
+          [
+            180,
+            275
+          ],
+          [
+            165,
+            275
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SCL",
+        "points": [
+          [
+            180,
+            265
+          ],
+          [
+            165,
+            265
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "VBAT_SENSE",
+        "points": [
+          [
+            180,
+            255
+          ],
+          [
+            165,
+            255
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MOSI",
+        "points": [
+          [
+            180,
+            245
+          ],
+          [
+            165,
+            245
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_SCK",
+        "points": [
+          [
+            180,
+            235
+          ],
+          [
+            165,
+            235
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MISO",
+        "points": [
+          [
+            180,
+            225
+          ],
+          [
+            165,
+            225
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_DC",
+        "points": [
+          [
+            180,
+            215
+          ],
+          [
+            165,
+            215
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            180,
+            205
+          ],
+          [
+            165,
+            205
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            180,
+            195
+          ],
+          [
+            165,
+            195
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            350,
+            405
+          ],
+          [
+            335,
+            405
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_CS",
+        "points": [
+          [
+            350,
+            375
+          ],
+          [
+            335,
+            375
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_RST",
+        "points": [
+          [
+            350,
+            365
+          ],
+          [
+            335,
+            365
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_A",
+        "points": [
+          [
+            350,
+            355
+          ],
+          [
+            335,
+            355
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_B",
+        "points": [
+          [
+            350,
+            345
+          ],
+          [
+            335,
+            345
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_SW",
+        "points": [
+          [
+            350,
+            335
+          ],
+          [
+            335,
+            335
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TF_CS",
+        "points": [
+          [
+            350,
+            325
+          ],
+          [
+            335,
+            325
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "K1",
+        "points": [
+          [
+            350,
+            245
+          ],
+          [
+            335,
+            245
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_BL",
+        "points": [
+          [
+            350,
+            235
+          ],
+          [
+            335,
+            235
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            350,
+            205
+          ],
+          [
+            335,
+            205
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            350,
+            195
+          ],
+          [
+            335,
+            195
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            180,
+            735
+          ],
+          [
+            165,
+            735
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            180,
+            725
+          ],
+          [
+            165,
+            725
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_SCK",
+        "points": [
+          [
+            180,
+            715
+          ],
+          [
+            165,
+            715
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MOSI",
+        "points": [
+          [
+            180,
+            705
+          ],
+          [
+            165,
+            705
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_RST",
+        "points": [
+          [
+            180,
+            695
+          ],
+          [
+            165,
+            695
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_DC",
+        "points": [
+          [
+            180,
+            685
+          ],
+          [
+            165,
+            685
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_CS",
+        "points": [
+          [
+            180,
+            675
+          ],
+          [
+            165,
+            675
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_BL",
+        "points": [
+          [
+            180,
+            665
+          ],
+          [
+            165,
+            665
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MISO",
+        "points": [
+          [
+            180,
+            1405
+          ],
+          [
+            165,
+            1405
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MOSI",
+        "points": [
+          [
+            180,
+            1395
+          ],
+          [
+            165,
+            1395
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_SCK",
+        "points": [
+          [
+            180,
+            1385
+          ],
+          [
+            165,
+            1385
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TF_CS",
+        "points": [
+          [
+            180,
+            1375
+          ],
+          [
+            165,
+            1375
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            180,
+            1365
+          ],
+          [
+            165,
+            1365
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            180,
+            1355
+          ],
+          [
+            165,
+            1355
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_SW",
+        "points": [
+          [
+            190,
+            1690
+          ],
+          [
+            175,
+            1690
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            210,
+            1690
+          ],
+          [
+            225,
+            1690
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            200,
+            1630
+          ],
+          [
+            200,
+            1615
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_B",
+        "points": [
+          [
+            210,
+            1630
+          ],
+          [
+            225,
+            1630
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_A",
+        "points": [
+          [
+            190,
+            1630
+          ],
+          [
+            175,
+            1630
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            220,
+            1935
+          ],
+          [
+            235,
+            1935
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "K1",
+        "points": [
+          [
+            180,
+            1945
+          ],
+          [
+            165,
+            1945
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "BZ_OUT",
+        "points": [
+          [
+            520,
+            1950
+          ],
+          [
+            505,
+            1950
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            520,
+            1940
+          ],
+          [
+            505,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            520,
+            1930
+          ],
+          [
+            505,
+            1930
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "24V",
+        "points": [
+          [
+            180,
+            2365
+          ],
+          [
+            165,
+            2365
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            180,
+            2355
+          ],
+          [
+            165,
+            2355
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            180,
+            2345
+          ],
+          [
+            165,
+            2345
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ADJ",
+        "points": [
+          [
+            180,
+            2335
+          ],
+          [
+            165,
+            2335
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3_IN",
+        "points": [
+          [
+            180,
+            2325
+          ],
+          [
+            165,
+            2325
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            180,
+            2315
+          ],
+          [
+            165,
+            2315
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "24V",
+        "points": [
+          [
+            180,
+            4125
+          ],
+          [
+            165,
+            4125
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            180,
+            4115
+          ],
+          [
+            165,
+            4115
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            180,
+            4105
+          ],
+          [
+            165,
+            4105
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_EN",
+        "points": [
+          [
+            180,
+            4095
+          ],
+          [
+            165,
+            4095
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_DIR",
+        "points": [
+          [
+            180,
+            4085
+          ],
+          [
+            165,
+            4085
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "STEP_PULSE",
+        "points": [
+          [
+            180,
+            4075
+          ],
+          [
+            165,
+            4075
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            860,
+            3705
+          ],
+          [
+            845,
+            3705
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_NEG",
+        "points": [
+          [
+            860,
+            3695
+          ],
+          [
+            845,
+            3695
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            350,
+            4110
+          ],
+          [
+            335,
+            4110
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_L",
+        "points": [
+          [
+            350,
+            4100
+          ],
+          [
+            335,
+            4100
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            350,
+            4090
+          ],
+          [
+            335,
+            4090
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            520,
+            4110
+          ],
+          [
+            505,
+            4110
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_R",
+        "points": [
+          [
+            520,
+            4100
+          ],
+          [
+            505,
+            4100
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            520,
+            4090
+          ],
+          [
+            505,
+            4090
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            690,
+            4110
+          ],
+          [
+            675,
+            4110
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "HALL_SIG",
+        "points": [
+          [
+            690,
+            4100
+          ],
+          [
+            675,
+            4100
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            690,
+            4090
+          ],
+          [
+            675,
+            4090
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ENC_3V3",
+        "points": [
+          [
+            860,
+            4115
+          ],
+          [
+            845,
+            4115
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SDA",
+        "points": [
+          [
+            860,
+            4105
+          ],
+          [
+            845,
+            4105
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SCL",
+        "points": [
+          [
+            860,
+            4095
+          ],
+          [
+            845,
+            4095
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            860,
+            4085
+          ],
+          [
+            845,
+            4085
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SERVO_F",
+        "points": [
+          [
+            1030,
+            4110
+          ],
+          [
+            1015,
+            4110
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ADJ",
+        "points": [
+          [
+            1030,
+            4100
+          ],
+          [
+            1015,
+            4100
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1030,
+            4090
+          ],
+          [
+            1015,
+            4090
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            1030,
+            3710
+          ],
+          [
+            1015,
+            3710
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1030,
+            3700
+          ],
+          [
+            1015,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_PWM",
+        "points": [
+          [
+            1030,
+            3690
+          ],
+          [
+            1015,
+            3690
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            690,
+            4390
+          ],
+          [
+            675,
+            4390
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            690,
+            4380
+          ],
+          [
+            675,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_L",
+        "points": [
+          [
+            690,
+            4370
+          ],
+          [
+            675,
+            4370
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            860,
+            4390
+          ],
+          [
+            845,
+            4390
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            860,
+            4380
+          ],
+          [
+            845,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LIM_R",
+        "points": [
+          [
+            860,
+            4370
+          ],
+          [
+            845,
+            4370
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "VBAT_SENSE",
+        "points": [
+          [
+            520,
+            4385
+          ],
+          [
+            505,
+            4385
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            520,
+            4375
+          ],
+          [
+            505,
+            4375
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOS_GATE",
+        "points": [
+          [
+            160,
+            3700
+          ],
+          [
+            145,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_NEG",
+        "points": [
+          [
+            200,
+            3740
+          ],
+          [
+            200,
+            3755
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            200,
+            3660
+          ],
+          [
+            200,
+            3645
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_NEG",
+        "points": [
+          [
+            350,
+            3700
+          ],
+          [
+            335,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            390,
+            3700
+          ],
+          [
+            405,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOTOR_PWM",
+        "points": [
+          [
+            520,
+            3700
+          ],
+          [
+            505,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOS_GATE",
+        "points": [
+          [
+            560,
+            3700
+          ],
+          [
+            575,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            3700
+          ],
+          [
+            745,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "MOS_GATE",
+        "points": [
+          [
+            690,
+            3700
+          ],
+          [
+            675,
+            3700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SERVO_PWM",
+        "points": [
+          [
+            180,
+            4380
+          ],
+          [
+            165,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SERVO_F",
+        "points": [
+          [
+            220,
+            4380
+          ],
+          [
+            235,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            390,
+            4380
+          ],
+          [
+            405,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SERVO_F",
+        "points": [
+          [
+            350,
+            4380
+          ],
+          [
+            335,
+            4380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            390,
+            2340
+          ],
+          [
+            405,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "24V",
+        "points": [
+          [
+            350,
+            2340
+          ],
+          [
+            335,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "24V",
+        "points": [
+          [
+            520,
+            2340
+          ],
+          [
+            505,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            560,
+            2340
+          ],
+          [
+            575,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            2340
+          ],
+          [
+            745,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            690,
+            2340
+          ],
+          [
+            675,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "points": [
+          [
+            860,
+            2340
+          ],
+          [
+            845,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            2340
+          ],
+          [
+            915,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1070,
+            2340
+          ],
+          [
+            1085,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ADJ",
+        "points": [
+          [
+            1030,
+            2340
+          ],
+          [
+            1015,
+            2340
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ADJ",
+        "points": [
+          [
+            180,
+            2620
+          ],
+          [
+            165,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            220,
+            2620
+          ],
+          [
+            235,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            700
+          ],
+          [
+            915,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            860,
+            700
+          ],
+          [
+            845,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            350,
+            2620
+          ],
+          [
+            335,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            390,
+            2620
+          ],
+          [
+            405,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            520,
+            2620
+          ],
+          [
+            505,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            560,
+            2620
+          ],
+          [
+            575,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            690,
+            700
+          ],
+          [
+            675,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            700
+          ],
+          [
+            745,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            690,
+            1380
+          ],
+          [
+            675,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            1380
+          ],
+          [
+            745,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            695,
+            2620
+          ],
+          [
+            680,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            725,
+            2620
+          ],
+          [
+            740,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            2620
+          ],
+          [
+            915,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            860,
+            2620
+          ],
+          [
+            845,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            355,
+            700
+          ],
+          [
+            340,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            385,
+            700
+          ],
+          [
+            400,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            560,
+            700
+          ],
+          [
+            575,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            520,
+            700
+          ],
+          [
+            505,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            355,
+            1380
+          ],
+          [
+            340,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            385,
+            1380
+          ],
+          [
+            400,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            560,
+            1380
+          ],
+          [
+            575,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            520,
+            1380
+          ],
+          [
+            505,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ENC_3V3",
+        "points": [
+          [
+            695,
+            3300
+          ],
+          [
+            680,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            725,
+            3300
+          ],
+          [
+            740,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            3300
+          ],
+          [
+            915,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ENC_3V3",
+        "points": [
+          [
+            860,
+            3300
+          ],
+          [
+            845,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1070,
+            3300
+          ],
+          [
+            1085,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1030,
+            3300
+          ],
+          [
+            1015,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_VIN",
+        "points": [
+          [
+            525,
+            3020
+          ],
+          [
+            510,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            555,
+            3020
+          ],
+          [
+            570,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            3020
+          ],
+          [
+            745,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_VIN",
+        "points": [
+          [
+            690,
+            3020
+          ],
+          [
+            675,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_3V3",
+        "points": [
+          [
+            865,
+            3020
+          ],
+          [
+            850,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            895,
+            3020
+          ],
+          [
+            910,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1070,
+            3020
+          ],
+          [
+            1085,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_3V3",
+        "points": [
+          [
+            1030,
+            3020
+          ],
+          [
+            1015,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            560,
+            980
+          ],
+          [
+            575,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_BL",
+        "points": [
+          [
+            520,
+            980
+          ],
+          [
+            505,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            1660
+          ],
+          [
+            915,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_A",
+        "points": [
+          [
+            860,
+            1660
+          ],
+          [
+            845,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1070,
+            1660
+          ],
+          [
+            1085,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_B",
+        "points": [
+          [
+            1030,
+            1660
+          ],
+          [
+            1015,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1070,
+            700
+          ],
+          [
+            1085,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_CS",
+        "points": [
+          [
+            1030,
+            700
+          ],
+          [
+            1015,
+            700
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            220,
+            980
+          ],
+          [
+            235,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_RST",
+        "points": [
+          [
+            180,
+            980
+          ],
+          [
+            165,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            390,
+            980
+          ],
+          [
+            405,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TFT_BL",
+        "points": [
+          [
+            350,
+            980
+          ],
+          [
+            335,
+            980
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            390,
+            1660
+          ],
+          [
+            405,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_A",
+        "points": [
+          [
+            350,
+            1660
+          ],
+          [
+            335,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            560,
+            1660
+          ],
+          [
+            575,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_B",
+        "points": [
+          [
+            520,
+            1660
+          ],
+          [
+            505,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            730,
+            1660
+          ],
+          [
+            745,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "EC11_SW",
+        "points": [
+          [
+            690,
+            1660
+          ],
+          [
+            675,
+            1660
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            390,
+            1940
+          ],
+          [
+            405,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "K1",
+        "points": [
+          [
+            350,
+            1940
+          ],
+          [
+            335,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            730,
+            1940
+          ],
+          [
+            745,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "BZ",
+        "points": [
+          [
+            690,
+            1940
+          ],
+          [
+            675,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            900,
+            1380
+          ],
+          [
+            915,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "TF_CS",
+        "points": [
+          [
+            860,
+            1380
+          ],
+          [
+            845,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1070,
+            1380
+          ],
+          [
+            1085,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "SPI2_MISO",
+        "points": [
+          [
+            1030,
+            1380
+          ],
+          [
+            1015,
+            1380
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "BZ_OUT",
+        "points": [
+          [
+            900,
+            1940
+          ],
+          [
+            915,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "BZ",
+        "points": [
+          [
+            860,
+            1940
+          ],
+          [
+            845,
+            1940
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_VIN",
+        "points": [
+          [
+            390,
+            3020
+          ],
+          [
+            405,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            350,
+            3020
+          ],
+          [
+            335,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1070,
+            2620
+          ],
+          [
+            1085,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3_IN",
+        "points": [
+          [
+            1030,
+            2620
+          ],
+          [
+            1015,
+            2620
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            220,
+            3300
+          ],
+          [
+            235,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_3V3",
+        "points": [
+          [
+            180,
+            3300
+          ],
+          [
+            165,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            390,
+            3300
+          ],
+          [
+            405,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "S3_3V3",
+        "points": [
+          [
+            350,
+            3300
+          ],
+          [
+            335,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "ENC_3V3",
+        "points": [
+          [
+            560,
+            3300
+          ],
+          [
+            575,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            520,
+            3300
+          ],
+          [
+            505,
+            3300
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_VIN",
+        "points": [
+          [
+            150,
+            3030
+          ],
+          [
+            135,
+            3030
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            150,
+            3020
+          ],
+          [
+            135,
+            3020
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_VIN",
+        "points": [
+          [
+            150,
+            3010
+          ],
+          [
+            135,
+            3010
+          ]
+        ],
+        "sheet": 1
+      },
+      {
+        "net": "LDO_3V3",
+        "points": [
+          [
+            250,
+            3030
+          ],
+          [
+            265,
+            3030
+          ]
+        ],
+        "sheet": 1
+      }
+    ],
+    "flags": [
+      {
+        "net": "24V",
+        "at": [
+          165,
+          2365
+        ],
+        "kind": "up",
+        "sheet": 1
+      },
+      {
+        "net": "12V",
+        "at": [
+          165,
+          2355
+        ],
+        "kind": "up",
+        "sheet": 1
+      },
+      {
+        "net": "5V",
+        "at": [
+          165,
+          2345
+        ],
+        "kind": "up",
+        "sheet": 1
+      },
+      {
+        "net": "ADJ",
+        "at": [
+          165,
+          2335
+        ],
+        "kind": "up",
+        "sheet": 1
+      },
+      {
+        "net": "GND",
+        "at": [
+          165,
+          2315
+        ],
+        "kind": "down",
+        "sheet": 1
+      },
+      {
+        "net": "3V3",
+        "at": [
+          165,
+          4105
+        ],
+        "kind": "up",
+        "sheet": 1
+      }
+    ]
+  },
+  "pcb": {
+    "mode": "routed",
+    "place": {
+      "J_S3_UP": [
+        1437.01,
+        2665.36,
+        180
+      ],
+      "J_S3_DN": [
+        1437.01,
+        1665.36,
+        180
+      ],
+      "J_TFT": [
+        952.36,
+        3409.45,
+        0
+      ],
+      "J_TF": [
+        2139.76,
+        629.92,
+        0
+      ],
+      "EC11": [
+        3228.35,
+        2992.13,
+        180
+      ],
+      "K1": [
+        3228.35,
+        2362.21,
+        0
+      ],
+      "J_BZ": [
+        3759.84,
+        3543.31,
+        180
+      ],
+      "J1": [
+        659.84,
+        250,
+        0
+      ],
+      "J2": [
+        1929.92,
+        250,
+        0
+      ],
+      "J3": [
+        2790.16,
+        250,
+        0
+      ],
+      "J9": [
+        3370.08,
+        250,
+        0
+      ],
+      "J4": [
+        3650,
+        759.84,
+        90
+      ],
+      "J5": [
+        3650,
+        1420.08,
+        90
+      ],
+      "J6": [
+        3650,
+        2079.92,
+        90
+      ],
+      "J7": [
+        3129.92,
+        3740.16,
+        180
+      ],
+      "J8": [
+        2204.73,
+        3779.53,
+        180
+      ],
+      "J14": [
+        3287.4,
+        1850.39,
+        180
+      ],
+      "J15": [
+        3287.4,
+        1555.12,
+        180
+      ],
+      "J13": [
+        1102.36,
+        905.51,
+        0
+      ],
+      "Q1": [
+        2401.58,
+        2279.53,
+        180
+      ],
+      "D1": [
+        2716.54,
+        1830.71,
+        0
+      ],
+      "R_G": [
+        2007.88,
+        1830.71,
+        0
+      ],
+      "R_PD": [
+        2007.88,
+        2007.88,
+        0
+      ],
+      "R_SER": [
+        2007.88,
+        3503.94,
+        0
+      ],
+      "C2": [
+        795.28,
+        688.98,
+        0
+      ],
+      "C4": [
+        1161.42,
+        688.98,
+        0
+      ],
+      "C6": [
+        1476.38,
+        688.98,
+        0
+      ],
+      "C8": [
+        1850.39,
+        3248.03,
+        0
+      ],
+      "C_TFT1": [
+        2149.61,
+        3248.03,
+        0
+      ],
+      "C_5V1": [
+        2452.76,
+        3248.03,
+        0
+      ],
+      "C_TF4": [
+        3267.72,
+        826.77,
+        0
+      ],
+      "C1": [
+        669.29,
+        925.2,
+        0
+      ],
+      "C3": [
+        984.25,
+        818.9,
+        0
+      ],
+      "C5": [
+        1417.32,
+        846.46,
+        0
+      ],
+      "C7": [
+        767.72,
+        3562.99,
+        0
+      ],
+      "C_SER": [
+        2007.88,
+        3661.42,
+        0
+      ],
+      "C_5V2": [
+        492.13,
+        2814.96,
+        0
+      ],
+      "C_5V3": [
+        692.91,
+        2814.96,
+        0
+      ],
+      "C_TFT2": [
+        984.25,
+        3562.99,
+        0
+      ],
+      "C_TFT3": [
+        1188.98,
+        3562.99,
+        0
+      ],
+      "C_TF2": [
+        2263.78,
+        984.25,
+        0
+      ],
+      "C_TF3": [
+        2047.25,
+        984.25,
+        0
+      ],
+      "C_ENC1": [
+        3641.73,
+        3629.92,
+        0
+      ],
+      "C_ENC2": [
+        3779.53,
+        3405.51,
+        0
+      ],
+      "C_HALL": [
+        3248.03,
+        2079.92,
+        0
+      ],
+      "C_LDO_IN": [
+        2716.54,
+        3287.4,
+        0
+      ],
+      "C_LDO_IN2": [
+        2716.54,
+        3405.51,
+        0
+      ],
+      "C_LDO_OUT": [
+        2692.91,
+        3031.5,
+        0
+      ],
+      "C_LDO_OUT2": [
+        2716.54,
+        3149.61,
+        0
+      ],
+      "R_LDO_IN": [
+        2893.7,
+        2972.44,
+        0
+      ],
+      "C_BL": [
+        1496.06,
+        3287.4,
+        0
+      ],
+      "C_EC11A": [
+        3606.3,
+        3248.03,
+        0
+      ],
+      "C_EC11B": [
+        3606.3,
+        3346.46,
+        0
+      ],
+      "R_TFT_CS": [
+        1259.84,
+        3720.47,
+        0
+      ],
+      "R_TFT_RST": [
+        944.88,
+        3720.47,
+        0
+      ],
+      "R_TFT_BL": [
+        1102.36,
+        3720.47,
+        0
+      ],
+      "R_EC11_A": [
+        3606.3,
+        3149.61,
+        0
+      ],
+      "R_EC11_B": [
+        3606.3,
+        3051.18,
+        0
+      ],
+      "R_EC11_SW": [
+        3606.3,
+        2952.76,
+        0
+      ],
+      "R_K1": [
+        2716.54,
+        2834.65,
+        0
+      ],
+      "R_BZ_PD": [
+        3129.92,
+        3464.57,
+        0
+      ],
+      "R_BZ_SER": [
+        3129.92,
+        3622.05,
+        0
+      ],
+      "R_TF_CS": [
+        2488.19,
+        767.72,
+        0
+      ],
+      "R_TF_MISO": [
+        2488.19,
+        885.83,
+        0
+      ],
+      "R_3V3_SEL1": [
+        1082.68,
+        452.76,
+        0
+      ],
+      "R_3V3_SEL2": [
+        2893.7,
+        2834.65,
+        0
+      ],
+      "JP1": [
+        2657.48,
+        2677.17,
+        0
+      ],
+      "L_ENC": [
+        3562.99,
+        3464.57,
+        0
+      ],
+      "U_LDO": [
+        2893.7,
+        3149.61,
+        0
+      ],
+      "H1": [
+        100,
+        840.16,
+        0
+      ],
+      "H2": [
+        3835.04,
+        290.16,
+        0
+      ],
+      "H3": [
+        100,
+        2700,
+        0
+      ],
+      "H4": [
+        3835.04,
+        2700,
+        0
+      ],
+      "H5": [
+        100,
+        3835.04,
+        0
+      ],
+      "H6": [
+        3835.04,
+        3835.04,
+        0
+      ],
+      "H7": [
+        415.35,
+        1259.84,
+        0
+      ],
+      "H8": [
+        1517.72,
+        1259.84,
+        0
+      ],
+      "H9": [
+        415.35,
+        3543.31,
+        0
+      ],
+      "H10": [
+        1517.72,
+        3543.31,
+        0
+      ]
+    },
+    "rules": {
+      "clearance": 10,
+      "trackWidth": 8,
+      "edgeClearance": 12,
+      "minDrill": 12,
+      "minRing": 4,
+      "minAngle": 45
+    },
+    "tracks": [
+      {
+        "net": "24V",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            625,
+            905
+          ],
+          [
+            625,
+            865
+          ],
+          [
+            640,
+            850
+          ],
+          [
+            640,
+            845
+          ],
+          [
+            645,
+            840
+          ],
+          [
+            645,
+            835
+          ],
+          [
+            700,
+            780
+          ],
+          [
+            700,
+            735
+          ],
+          [
+            720,
+            715
+          ]
+        ]
+      },
+      {
+        "net": "24V",
+        "layer": 16,
+        "width": 80,
+        "points": [
+          [
+            195,
+            285
+          ],
+          [
+            310,
+            400
+          ],
+          [
+            410,
+            400
+          ],
+          [
+            450,
+            440
+          ],
+          [
+            455,
+            440
+          ],
+          [
+            700,
+            685
+          ]
+        ]
+      },
+      {
+        "net": "24V",
+        "layer": 2,
+        "width": 80,
+        "points": [
+          [
+            1380,
+            260
+          ],
+          [
+            1370,
+            270
+          ],
+          [
+            1365,
+            270
+          ],
+          [
+            1360,
+            275
+          ],
+          [
+            1350,
+            275
+          ],
+          [
+            1265,
+            360
+          ],
+          [
+            1260,
+            360
+          ],
+          [
+            1255,
+            365
+          ],
+          [
+            1035,
+            365
+          ],
+          [
+            735,
+            665
+          ]
+        ]
+      },
+      {
+        "net": "12V",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            940,
+            795
+          ],
+          [
+            940,
+            760
+          ],
+          [
+            945,
+            760
+          ],
+          [
+            945,
+            755
+          ],
+          [
+            950,
+            755
+          ],
+          [
+            950,
+            750
+          ],
+          [
+            965,
+            735
+          ],
+          [
+            1005,
+            735
+          ],
+          [
+            1040,
+            700
+          ],
+          [
+            1085,
+            700
+          ]
+        ]
+      },
+      {
+        "net": "12V",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            395,
+            285
+          ],
+          [
+            510,
+            400
+          ],
+          [
+            725,
+            400
+          ],
+          [
+            955,
+            630
+          ],
+          [
+            955,
+            725
+          ],
+          [
+            965,
+            735
+          ]
+        ]
+      },
+      {
+        "net": "12V",
+        "layer": 2,
+        "width": 80,
+        "points": [
+          [
+            2645,
+            270
+          ],
+          [
+            2475,
+            440
+          ],
+          [
+            2080,
+            440
+          ],
+          [
+            2075,
+            445
+          ],
+          [
+            1440,
+            445
+          ],
+          [
+            1435,
+            450
+          ],
+          [
+            1315,
+            450
+          ],
+          [
+            1310,
+            455
+          ],
+          [
+            1305,
+            455
+          ],
+          [
+            1300,
+            460
+          ],
+          [
+            1280,
+            460
+          ],
+          [
+            1120,
+            620
+          ],
+          [
+            1120,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "12V",
+        "layer": 2,
+        "width": 80,
+        "points": [
+          [
+            3120,
+            240
+          ],
+          [
+            3100,
+            240
+          ],
+          [
+            3060,
+            200
+          ],
+          [
+            3055,
+            200
+          ],
+          [
+            3000,
+            145
+          ],
+          [
+            2985,
+            145
+          ],
+          [
+            2980,
+            140
+          ],
+          [
+            2975,
+            140
+          ],
+          [
+            2970,
+            135
+          ],
+          [
+            2805,
+            135
+          ],
+          [
+            2725,
+            215
+          ]
+        ]
+      },
+      {
+        "net": "12V",
+        "layer": 2,
+        "width": 80,
+        "points": [
+          [
+            3035,
+            1780
+          ],
+          [
+            3035,
+            1645
+          ],
+          [
+            3050,
+            1630
+          ],
+          [
+            3050,
+            1615
+          ],
+          [
+            3055,
+            1610
+          ],
+          [
+            3055,
+            1595
+          ],
+          [
+            3060,
+            1590
+          ],
+          [
+            3060,
+            1570
+          ],
+          [
+            3065,
+            1565
+          ],
+          [
+            3065,
+            1555
+          ],
+          [
+            3070,
+            1550
+          ],
+          [
+            3070,
+            1540
+          ],
+          [
+            3075,
+            1535
+          ],
+          [
+            3075,
+            1180
+          ],
+          [
+            3080,
+            1175
+          ],
+          [
+            3080,
+            1170
+          ],
+          [
+            3090,
+            1160
+          ],
+          [
+            3090,
+            370
+          ],
+          [
+            3160,
+            300
+          ]
+        ]
+      },
+      {
+        "net": "ADJ",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            1370,
+            825
+          ],
+          [
+            1370,
+            780
+          ],
+          [
+            1375,
+            775
+          ],
+          [
+            1375,
+            765
+          ],
+          [
+            1380,
+            760
+          ],
+          [
+            1380,
+            755
+          ],
+          [
+            1385,
+            750
+          ],
+          [
+            1385,
+            745
+          ],
+          [
+            1415,
+            715
+          ]
+        ]
+      },
+      {
+        "net": "ADJ",
+        "layer": 16,
+        "width": 80,
+        "points": [
+          [
+            795,
+            285
+          ],
+          [
+            910,
+            400
+          ],
+          [
+            1120,
+            400
+          ],
+          [
+            1400,
+            680
+          ]
+        ]
+      },
+      {
+        "net": "ADJ",
+        "layer": 2,
+        "width": 80,
+        "points": [
+          [
+            2195,
+            3755
+          ],
+          [
+            2195,
+            3720
+          ],
+          [
+            2105,
+            3630
+          ],
+          [
+            2095,
+            3630
+          ],
+          [
+            1990,
+            3525
+          ],
+          [
+            1985,
+            3525
+          ],
+          [
+            1870,
+            3410
+          ],
+          [
+            1725,
+            3410
+          ],
+          [
+            1720,
+            3405
+          ],
+          [
+            1455,
+            3405
+          ],
+          [
+            1370,
+            3320
+          ],
+          [
+            890,
+            3320
+          ],
+          [
+            300,
+            2730
+          ],
+          [
+            300,
+            1600
+          ],
+          [
+            510,
+            1390
+          ],
+          [
+            525,
+            1390
+          ],
+          [
+            915,
+            1000
+          ],
+          [
+            1225,
+            1000
+          ],
+          [
+            1340,
+            885
+          ]
+        ]
+      },
+      {
+        "net": "ADJ",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            1340,
+            885
+          ],
+          [
+            1355,
+            870
+          ]
+        ]
+      },
+      {
+        "net": "MOTOR_NEG",
+        "layer": 1,
+        "width": 80,
+        "points": [
+          [
+            2395,
+            2250
+          ],
+          [
+            2395,
+            1885
+          ]
+        ]
+      },
+      {
+        "net": "MOTOR_NEG",
+        "layer": 16,
+        "width": 80,
+        "points": [
+          [
+            2855,
+            285
+          ],
+          [
+            2755,
+            385
+          ],
+          [
+            2260,
+            385
+          ],
+          [
+            2255,
+            390
+          ],
+          [
+            1970,
+            390
+          ],
+          [
+            1800,
+            560
+          ],
+          [
+            1800,
+            565
+          ],
+          [
+            1795,
+            570
+          ],
+          [
+            1795,
+            575
+          ],
+          [
+            1590,
+            780
+          ],
+          [
+            1550,
+            780
+          ],
+          [
+            1375,
+            955
+          ],
+          [
+            1270,
+            955
+          ],
+          [
+            1225,
+            1000
+          ],
+          [
+            915,
+            1000
+          ],
+          [
+            525,
+            1390
+          ],
+          [
+            510,
+            1390
+          ],
+          [
+            300,
+            1600
+          ],
+          [
+            300,
+            1730
+          ],
+          [
+            325,
+            1755
+          ],
+          [
+            1590,
+            1755
+          ],
+          [
+            1750,
+            1915
+          ],
+          [
+            2330,
+            1915
+          ],
+          [
+            2360,
+            1885
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 60,
+        "points": [
+          [
+            455,
+            2785
+          ],
+          [
+            455,
+            2735
+          ],
+          [
+            465,
+            2725
+          ],
+          [
+            465,
+            2700
+          ],
+          [
+            475,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 60,
+        "points": [
+          [
+            630,
+            2795
+          ],
+          [
+            630,
+            2775
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 2,
+        "width": 60,
+        "points": [
+          [
+            630,
+            2775
+          ],
+          [
+            540,
+            2775
+          ],
+          [
+            530,
+            2765
+          ],
+          [
+            465,
+            2765
+          ],
+          [
+            460,
+            2760
+          ],
+          [
+            455,
+            2760
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 60,
+        "points": [
+          [
+            2380,
+            3240
+          ],
+          [
+            2345,
+            3240
+          ],
+          [
+            2255,
+            3150
+          ],
+          [
+            2100,
+            3150
+          ],
+          [
+            2095,
+            3145
+          ],
+          [
+            1780,
+            3145
+          ],
+          [
+            1775,
+            3140
+          ],
+          [
+            930,
+            3140
+          ],
+          [
+            655,
+            2865
+          ],
+          [
+            655,
+            2835
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 60,
+        "points": [
+          [
+            2835,
+            2995
+          ],
+          [
+            2835,
+            3010
+          ],
+          [
+            2830,
+            3015
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 2,
+        "width": 60,
+        "points": [
+          [
+            2830,
+            3015
+          ],
+          [
+            2820,
+            3015
+          ],
+          [
+            2750,
+            3085
+          ],
+          [
+            2535,
+            3085
+          ],
+          [
+            2425,
+            3195
+          ],
+          [
+            2425,
+            3210
+          ],
+          [
+            2410,
+            3225
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 2,
+        "width": 60,
+        "points": [
+          [
+            550,
+            300
+          ],
+          [
+            550,
+            1240
+          ]
+        ]
+      },
+      {
+        "net": "5V",
+        "layer": 1,
+        "width": 60,
+        "points": [
+          [
+            550,
+            1240
+          ],
+          [
+            550,
+            1365
+          ],
+          [
+            310,
+            1605
+          ],
+          [
+            310,
+            2450
+          ],
+          [
+            465,
+            2605
+          ],
+          [
+            465,
+            2625
+          ],
+          [
+            480,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3190,
+            2060
+          ],
+          [
+            3190,
+            1875
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 16,
+        "width": 50,
+        "points": [
+          [
+            3165,
+            1580
+          ],
+          [
+            3165,
+            1825
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 16,
+        "width": 50,
+        "points": [
+          [
+            3600,
+            1890
+          ],
+          [
+            3490,
+            1890
+          ],
+          [
+            3455,
+            1925
+          ],
+          [
+            3190,
+            1925
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            3600,
+            1230
+          ],
+          [
+            3485,
+            1345
+          ],
+          [
+            3375,
+            1345
+          ],
+          [
+            3345,
+            1375
+          ],
+          [
+            3335,
+            1375
+          ],
+          [
+            3215,
+            1495
+          ],
+          [
+            3215,
+            1530
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2715,
+            2655
+          ],
+          [
+            2745,
+            2655
+          ],
+          [
+            2750,
+            2650
+          ],
+          [
+            2755,
+            2650
+          ],
+          [
+            2785,
+            2620
+          ],
+          [
+            2880,
+            2620
+          ],
+          [
+            2895,
+            2605
+          ],
+          [
+            2895,
+            2340
+          ],
+          [
+            3040,
+            2195
+          ],
+          [
+            3090,
+            2195
+          ],
+          [
+            3185,
+            2100
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2920,
+            2810
+          ],
+          [
+            2920,
+            2700
+          ],
+          [
+            2885,
+            2665
+          ],
+          [
+            2885,
+            2625
+          ],
+          [
+            2880,
+            2620
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 16,
+        "width": 50,
+        "points": [
+          [
+            3225,
+            850
+          ],
+          [
+            3235,
+            860
+          ],
+          [
+            3235,
+            865
+          ],
+          [
+            3240,
+            870
+          ],
+          [
+            3240,
+            875
+          ],
+          [
+            3325,
+            960
+          ],
+          [
+            3350,
+            960
+          ],
+          [
+            3600,
+            1210
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2740,
+            2810
+          ],
+          [
+            2740,
+            2725
+          ],
+          [
+            2715,
+            2700
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2545,
+            865
+          ],
+          [
+            2695,
+            865
+          ],
+          [
+            2705,
+            855
+          ],
+          [
+            2860,
+            855
+          ],
+          [
+            2865,
+            850
+          ],
+          [
+            3175,
+            850
+          ],
+          [
+            3180,
+            845
+          ],
+          [
+            3185,
+            845
+          ],
+          [
+            3195,
+            835
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3630,
+            2930
+          ],
+          [
+            3630,
+            2900
+          ],
+          [
+            3610,
+            2880
+          ],
+          [
+            3035,
+            2880
+          ],
+          [
+            3030,
+            2875
+          ],
+          [
+            2970,
+            2875
+          ],
+          [
+            2950,
+            2855
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2540,
+            790
+          ],
+          [
+            2540,
+            865
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3630,
+            3030
+          ],
+          [
+            3630,
+            2975
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2225,
+            1015
+          ],
+          [
+            2270,
+            1060
+          ],
+          [
+            2395,
+            1060
+          ],
+          [
+            2510,
+            945
+          ],
+          [
+            2510,
+            940
+          ],
+          [
+            2515,
+            935
+          ],
+          [
+            2515,
+            910
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            3620,
+            600
+          ],
+          [
+            3505,
+            715
+          ],
+          [
+            3505,
+            805
+          ],
+          [
+            3350,
+            960
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3665,
+            3125
+          ],
+          [
+            3665,
+            3075
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2015,
+            960
+          ],
+          [
+            2015,
+            935
+          ],
+          [
+            2035,
+            915
+          ],
+          [
+            2140,
+            915
+          ],
+          [
+            2155,
+            930
+          ],
+          [
+            2155,
+            935
+          ],
+          [
+            2175,
+            955
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            2300,
+            655
+          ],
+          [
+            2310,
+            665
+          ],
+          [
+            2310,
+            670
+          ],
+          [
+            2315,
+            675
+          ],
+          [
+            2315,
+            685
+          ],
+          [
+            2335,
+            705
+          ],
+          [
+            2340,
+            705
+          ],
+          [
+            2345,
+            710
+          ],
+          [
+            2405,
+            710
+          ],
+          [
+            2420,
+            725
+          ],
+          [
+            2515,
+            725
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            2515,
+            725
+          ],
+          [
+            2515,
+            745
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3535,
+            3440
+          ],
+          [
+            3535,
+            3415
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            3535,
+            3415
+          ],
+          [
+            3610,
+            3340
+          ],
+          [
+            3610,
+            3250
+          ],
+          [
+            3680,
+            3180
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            3680,
+            3180
+          ],
+          [
+            3675,
+            3180
+          ],
+          [
+            3665,
+            3170
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            2110,
+            3225
+          ],
+          [
+            2120,
+            3215
+          ],
+          [
+            2120,
+            3210
+          ],
+          [
+            2125,
+            3205
+          ],
+          [
+            2125,
+            3195
+          ],
+          [
+            2145,
+            3175
+          ],
+          [
+            2150,
+            3175
+          ],
+          [
+            2155,
+            3170
+          ],
+          [
+            2170,
+            3170
+          ],
+          [
+            2220,
+            3120
+          ],
+          [
+            2375,
+            3120
+          ],
+          [
+            2380,
+            3115
+          ],
+          [
+            2395,
+            3115
+          ],
+          [
+            2495,
+            3015
+          ],
+          [
+            2520,
+            3015
+          ],
+          [
+            2740,
+            2795
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 2,
+        "width": 50,
+        "points": [
+          [
+            3850,
+            3520
+          ],
+          [
+            3835,
+            3505
+          ],
+          [
+            3835,
+            3490
+          ],
+          [
+            3830,
+            3485
+          ],
+          [
+            3830,
+            3480
+          ],
+          [
+            3820,
+            3470
+          ],
+          [
+            3810,
+            3470
+          ],
+          [
+            3745,
+            3405
+          ],
+          [
+            3675,
+            3405
+          ],
+          [
+            3610,
+            3340
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 16,
+        "width": 50,
+        "points": [
+          [
+            1810,
+            3270
+          ],
+          [
+            1825,
+            3285
+          ],
+          [
+            1825,
+            3300
+          ],
+          [
+            1845,
+            3320
+          ],
+          [
+            2005,
+            3320
+          ],
+          [
+            2075,
+            3250
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            1870,
+            280
+          ],
+          [
+            1985,
+            395
+          ],
+          [
+            2075,
+            395
+          ],
+          [
+            2120,
+            440
+          ],
+          [
+            2130,
+            440
+          ],
+          [
+            2265,
+            575
+          ],
+          [
+            2265,
+            590
+          ],
+          [
+            2280,
+            605
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            1140,
+            430
+          ],
+          [
+            1220,
+            430
+          ],
+          [
+            1280,
+            370
+          ],
+          [
+            1290,
+            370
+          ],
+          [
+            1295,
+            365
+          ],
+          [
+            1705,
+            365
+          ],
+          [
+            1790,
+            280
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            1315,
+            3700
+          ],
+          [
+            1315,
+            3650
+          ],
+          [
+            1395,
+            3570
+          ],
+          [
+            1395,
+            3450
+          ],
+          [
+            1420,
+            3425
+          ],
+          [
+            1615,
+            3425
+          ],
+          [
+            1780,
+            3260
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            1160,
+            3585
+          ],
+          [
+            1160,
+            3620
+          ],
+          [
+            1170,
+            3630
+          ],
+          [
+            1255,
+            3630
+          ],
+          [
+            1275,
+            3650
+          ],
+          [
+            1315,
+            3650
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            945,
+            3595
+          ],
+          [
+            955,
+            3605
+          ],
+          [
+            960,
+            3605
+          ],
+          [
+            995,
+            3640
+          ],
+          [
+            1100,
+            3640
+          ],
+          [
+            1120,
+            3620
+          ],
+          [
+            1120,
+            3590
+          ],
+          [
+            1125,
+            3585
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            1000,
+            3700
+          ],
+          [
+            1000,
+            3640
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            715,
+            3435
+          ],
+          [
+            715,
+            3455
+          ],
+          [
+            745,
+            3485
+          ],
+          [
+            835,
+            3485
+          ],
+          [
+            840,
+            3490
+          ],
+          [
+            855,
+            3490
+          ],
+          [
+            875,
+            3510
+          ],
+          [
+            875,
+            3515
+          ],
+          [
+            895,
+            3535
+          ]
+        ]
+      },
+      {
+        "net": "3V3",
+        "layer": 1,
+        "width": 50,
+        "points": [
+          [
+            735,
+            3540
+          ],
+          [
+            735,
+            3495
+          ],
+          [
+            745,
+            3485
+          ]
+        ]
+      },
+      {
+        "net": "3V3_IN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1025,
+            430
+          ],
+          [
+            1025,
+            355
+          ],
+          [
+            970,
+            300
+          ]
+        ]
+      },
+      {
+        "net": "LDO_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2655,
+            3060
+          ],
+          [
+            2655,
+            3130
+          ]
+        ]
+      },
+      {
+        "net": "LDO_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2850,
+            3195
+          ],
+          [
+            2720,
+            3195
+          ],
+          [
+            2705,
+            3180
+          ],
+          [
+            2705,
+            3175
+          ],
+          [
+            2700,
+            3170
+          ]
+        ]
+      },
+      {
+        "net": "LDO_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2835,
+            2855
+          ],
+          [
+            2720,
+            2970
+          ],
+          [
+            2685,
+            2970
+          ],
+          [
+            2655,
+            3000
+          ]
+        ]
+      },
+      {
+        "net": "S3_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2410,
+            2655
+          ],
+          [
+            2460,
+            2655
+          ]
+        ]
+      },
+      {
+        "net": "S3_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2600,
+            2655
+          ],
+          [
+            2515,
+            2655
+          ]
+        ]
+      },
+      {
+        "net": "ENC_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3555,
+            3660
+          ],
+          [
+            3545,
+            3670
+          ],
+          [
+            3540,
+            3670
+          ],
+          [
+            3480,
+            3730
+          ]
+        ]
+      },
+      {
+        "net": "ENC_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3600,
+            3485
+          ],
+          [
+            3600,
+            3600
+          ]
+        ]
+      },
+      {
+        "net": "ENC_3V3",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3715,
+            3430
+          ],
+          [
+            3640,
+            3430
+          ],
+          [
+            3635,
+            3435
+          ],
+          [
+            3630,
+            3435
+          ],
+          [
+            3625,
+            3440
+          ],
+          [
+            3620,
+            3440
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_SCK",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            790,
+            3385
+          ],
+          [
+            790,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_SCK",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2080,
+            655
+          ],
+          [
+            1965,
+            770
+          ],
+          [
+            1965,
+            1295
+          ],
+          [
+            1640,
+            1620
+          ],
+          [
+            1640,
+            1795
+          ],
+          [
+            795,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_MOSI",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            895,
+            3385
+          ],
+          [
+            895,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_MOSI",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1980,
+            655
+          ],
+          [
+            1965,
+            670
+          ],
+          [
+            1965,
+            685
+          ],
+          [
+            1940,
+            710
+          ],
+          [
+            1940,
+            720
+          ],
+          [
+            1885,
+            775
+          ],
+          [
+            1885,
+            1250
+          ],
+          [
+            1880,
+            1255
+          ],
+          [
+            1880,
+            1480
+          ],
+          [
+            1740,
+            1620
+          ],
+          [
+            1740,
+            1790
+          ],
+          [
+            1710,
+            1820
+          ],
+          [
+            1710,
+            1825
+          ],
+          [
+            895,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_MISO",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2430,
+            865
+          ],
+          [
+            2315,
+            750
+          ],
+          [
+            2035,
+            750
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_MISO",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            2035,
+            750
+          ],
+          [
+            2015,
+            750
+          ],
+          [
+            1945,
+            680
+          ],
+          [
+            1940,
+            680
+          ],
+          [
+            1920,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "SPI2_MISO",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            695,
+            2640
+          ],
+          [
+            710,
+            2625
+          ],
+          [
+            710,
+            2610
+          ],
+          [
+            735,
+            2585
+          ],
+          [
+            735,
+            2575
+          ],
+          [
+            790,
+            2520
+          ],
+          [
+            790,
+            2045
+          ],
+          [
+            795,
+            2040
+          ],
+          [
+            795,
+            1850
+          ],
+          [
+            935,
+            1710
+          ],
+          [
+            935,
+            1590
+          ],
+          [
+            1025,
+            1500
+          ],
+          [
+            1025,
+            1495
+          ],
+          [
+            1860,
+            660
+          ]
+        ]
+      },
+      {
+        "net": "SDA",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1410,
+            2680
+          ],
+          [
+            1510,
+            2780
+          ],
+          [
+            2005,
+            2780
+          ],
+          [
+            2010,
+            2785
+          ],
+          [
+            2225,
+            2785
+          ],
+          [
+            2520,
+            3080
+          ],
+          [
+            2530,
+            3080
+          ],
+          [
+            3180,
+            3730
+          ]
+        ]
+      },
+      {
+        "net": "SCL",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1110,
+            2680
+          ],
+          [
+            1225,
+            2795
+          ],
+          [
+            1560,
+            2795
+          ],
+          [
+            2060,
+            3295
+          ],
+          [
+            2125,
+            3295
+          ],
+          [
+            2130,
+            3300
+          ],
+          [
+            2550,
+            3300
+          ],
+          [
+            2980,
+            3730
+          ]
+        ]
+      },
+      {
+        "net": "TFT_CS",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1205,
+            3700
+          ],
+          [
+            1205,
+            3680
+          ]
+        ]
+      },
+      {
+        "net": "TFT_CS",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1205,
+            3680
+          ],
+          [
+            1205,
+            3435
+          ]
+        ]
+      },
+      {
+        "net": "TFT_CS",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2175,
+            1690
+          ],
+          [
+            2160,
+            1705
+          ],
+          [
+            2160,
+            1720
+          ],
+          [
+            2135,
+            1745
+          ],
+          [
+            2135,
+            1755
+          ],
+          [
+            2080,
+            1810
+          ],
+          [
+            2080,
+            2285
+          ],
+          [
+            2075,
+            2290
+          ],
+          [
+            2075,
+            2385
+          ],
+          [
+            1840,
+            2620
+          ],
+          [
+            1840,
+            2750
+          ],
+          [
+            1785,
+            2805
+          ],
+          [
+            1785,
+            2815
+          ]
+        ]
+      },
+      {
+        "net": "TFT_CS",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1785,
+            2815
+          ],
+          [
+            1215,
+            3385
+          ]
+        ]
+      },
+      {
+        "net": "TFT_RST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            925,
+            3700
+          ],
+          [
+            925,
+            3650
+          ]
+        ]
+      },
+      {
+        "net": "TFT_RST",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            925,
+            3650
+          ],
+          [
+            925,
+            3645
+          ],
+          [
+            980,
+            3590
+          ],
+          [
+            980,
+            3575
+          ],
+          [
+            985,
+            3570
+          ],
+          [
+            985,
+            3445
+          ],
+          [
+            990,
+            3440
+          ],
+          [
+            990,
+            3435
+          ]
+        ]
+      },
+      {
+        "net": "TFT_RST",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2075,
+            1690
+          ],
+          [
+            2060,
+            1705
+          ],
+          [
+            2060,
+            1720
+          ],
+          [
+            2035,
+            1745
+          ],
+          [
+            2035,
+            1755
+          ],
+          [
+            1980,
+            1810
+          ],
+          [
+            1980,
+            2280
+          ],
+          [
+            1640,
+            2620
+          ],
+          [
+            1640,
+            2750
+          ],
+          [
+            1615,
+            2775
+          ],
+          [
+            1615,
+            2785
+          ],
+          [
+            1555,
+            2845
+          ]
+        ]
+      },
+      {
+        "net": "TFT_RST",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1555,
+            2845
+          ],
+          [
+            1015,
+            3385
+          ]
+        ]
+      },
+      {
+        "net": "TFT_DC",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1090,
+            3385
+          ],
+          [
+            760,
+            3055
+          ]
+        ]
+      },
+      {
+        "net": "TFT_DC",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            760,
+            3055
+          ],
+          [
+            760,
+            2855
+          ],
+          [
+            595,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1435,
+            3310
+          ],
+          [
+            1385,
+            3360
+          ],
+          [
+            1380,
+            3360
+          ],
+          [
+            1375,
+            3365
+          ],
+          [
+            1370,
+            3365
+          ],
+          [
+            1365,
+            3370
+          ],
+          [
+            1360,
+            3370
+          ],
+          [
+            1330,
+            3400
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1080,
+            3745
+          ],
+          [
+            1080,
+            3755
+          ],
+          [
+            1085,
+            3760
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1085,
+            3760
+          ],
+          [
+            1155,
+            3690
+          ],
+          [
+            1155,
+            3570
+          ],
+          [
+            1290,
+            3435
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            795,
+            1690
+          ],
+          [
+            795,
+            1840
+          ],
+          [
+            805,
+            1850
+          ],
+          [
+            805,
+            2005
+          ],
+          [
+            810,
+            2010
+          ],
+          [
+            810,
+            2320
+          ],
+          [
+            815,
+            2325
+          ],
+          [
+            815,
+            2570
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            815,
+            2570
+          ],
+          [
+            815,
+            2600
+          ],
+          [
+            835,
+            2620
+          ],
+          [
+            835,
+            2705
+          ],
+          [
+            845,
+            2715
+          ],
+          [
+            870,
+            2715
+          ],
+          [
+            990,
+            2835
+          ],
+          [
+            995,
+            2835
+          ],
+          [
+            1355,
+            3195
+          ]
+        ]
+      },
+      {
+        "net": "TFT_BL",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1355,
+            3195
+          ],
+          [
+            1365,
+            3195
+          ],
+          [
+            1435,
+            3265
+          ]
+        ]
+      },
+      {
+        "net": "TF_CS",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2430,
+            745
+          ],
+          [
+            2400,
+            745
+          ],
+          [
+            2395,
+            740
+          ],
+          [
+            2390,
+            740
+          ],
+          [
+            2380,
+            730
+          ],
+          [
+            2375,
+            730
+          ],
+          [
+            2370,
+            725
+          ],
+          [
+            2365,
+            725
+          ],
+          [
+            2360,
+            720
+          ],
+          [
+            2355,
+            720
+          ],
+          [
+            2350,
+            715
+          ],
+          [
+            2345,
+            715
+          ],
+          [
+            2340,
+            710
+          ],
+          [
+            2335,
+            710
+          ],
+          [
+            2330,
+            705
+          ],
+          [
+            2320,
+            705
+          ],
+          [
+            2315,
+            700
+          ],
+          [
+            2310,
+            700
+          ],
+          [
+            2305,
+            695
+          ],
+          [
+            2300,
+            695
+          ],
+          [
+            2295,
+            690
+          ],
+          [
+            2255,
+            690
+          ],
+          [
+            2210,
+            645
+          ]
+        ]
+      },
+      {
+        "net": "TF_CS",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1695,
+            1640
+          ],
+          [
+            1810,
+            1525
+          ],
+          [
+            1810,
+            1135
+          ],
+          [
+            2255,
+            690
+          ]
+        ]
+      },
+      {
+        "net": "STEP_PULSE",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2420,
+            300
+          ],
+          [
+            2305,
+            415
+          ],
+          [
+            2305,
+            475
+          ],
+          [
+            2275,
+            505
+          ]
+        ]
+      },
+      {
+        "net": "STEP_PULSE",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2275,
+            505
+          ],
+          [
+            2225,
+            505
+          ],
+          [
+            2140,
+            590
+          ],
+          [
+            2140,
+            2495
+          ],
+          [
+            1995,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "STEP_DIR",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2180,
+            260
+          ],
+          [
+            2065,
+            375
+          ],
+          [
+            1885,
+            375
+          ]
+        ]
+      },
+      {
+        "net": "STEP_DIR",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1885,
+            375
+          ],
+          [
+            1885,
+            535
+          ],
+          [
+            1840,
+            580
+          ],
+          [
+            1840,
+            585
+          ],
+          [
+            1835,
+            590
+          ],
+          [
+            1835,
+            1225
+          ],
+          [
+            1910,
+            1300
+          ]
+        ]
+      },
+      {
+        "net": "STEP_DIR",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1910,
+            1300
+          ],
+          [
+            1910,
+            1595
+          ],
+          [
+            1935,
+            1620
+          ],
+          [
+            1935,
+            2590
+          ],
+          [
+            1930,
+            2595
+          ],
+          [
+            1930,
+            2600
+          ],
+          [
+            1925,
+            2605
+          ],
+          [
+            1925,
+            2610
+          ],
+          [
+            1895,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "STEP_EN",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1980,
+            260
+          ],
+          [
+            1895,
+            345
+          ],
+          [
+            1870,
+            345
+          ],
+          [
+            1855,
+            360
+          ],
+          [
+            1855,
+            370
+          ],
+          [
+            1845,
+            380
+          ]
+        ]
+      },
+      {
+        "net": "STEP_EN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1845,
+            380
+          ],
+          [
+            1845,
+            465
+          ],
+          [
+            1840,
+            470
+          ],
+          [
+            1840,
+            545
+          ],
+          [
+            1820,
+            565
+          ],
+          [
+            1820,
+            570
+          ],
+          [
+            1815,
+            575
+          ],
+          [
+            1815,
+            1345
+          ],
+          [
+            1840,
+            1370
+          ]
+        ]
+      },
+      {
+        "net": "STEP_EN",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1840,
+            1370
+          ],
+          [
+            1840,
+            1780
+          ]
+        ]
+      },
+      {
+        "net": "STEP_EN",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1840,
+            1780
+          ],
+          [
+            1840,
+            1785
+          ],
+          [
+            1845,
+            1790
+          ],
+          [
+            1845,
+            1795
+          ],
+          [
+            1850,
+            1800
+          ],
+          [
+            1850,
+            2580
+          ],
+          [
+            1835,
+            2595
+          ],
+          [
+            1835,
+            2600
+          ],
+          [
+            1795,
+            2640
+          ]
+        ]
+      },
+      {
+        "net": "SERVO_PWM",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1815,
+            3475
+          ],
+          [
+            1930,
+            3360
+          ],
+          [
+            1930,
+            3305
+          ],
+          [
+            1945,
+            3290
+          ],
+          [
+            1945,
+            3270
+          ],
+          [
+            2015,
+            3200
+          ]
+        ]
+      },
+      {
+        "net": "SERVO_PWM",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2015,
+            3200
+          ],
+          [
+            2015,
+            2750
+          ],
+          [
+            2075,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "SERVO_F",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1990,
+            3685
+          ],
+          [
+            2045,
+            3740
+          ],
+          [
+            2050,
+            3740
+          ],
+          [
+            2055,
+            3745
+          ],
+          [
+            2060,
+            3745
+          ],
+          [
+            2065,
+            3750
+          ],
+          [
+            2070,
+            3750
+          ],
+          [
+            2075,
+            3755
+          ],
+          [
+            2080,
+            3755
+          ]
+        ]
+      },
+      {
+        "net": "SERVO_F",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2185,
+            3515
+          ],
+          [
+            2170,
+            3530
+          ],
+          [
+            2155,
+            3530
+          ],
+          [
+            2130,
+            3555
+          ],
+          [
+            2120,
+            3555
+          ],
+          [
+            2065,
+            3610
+          ],
+          [
+            2015,
+            3610
+          ],
+          [
+            2005,
+            3620
+          ],
+          [
+            2005,
+            3625
+          ],
+          [
+            1990,
+            3640
+          ]
+        ]
+      },
+      {
+        "net": "MOTOR_PWM",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            2180,
+            2640
+          ],
+          [
+            2065,
+            2525
+          ],
+          [
+            2065,
+            2140
+          ],
+          [
+            1905,
+            1980
+          ]
+        ]
+      },
+      {
+        "net": "MOTOR_PWM",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1905,
+            1980
+          ],
+          [
+            1905,
+            1945
+          ],
+          [
+            1810,
+            1850
+          ]
+        ]
+      },
+      {
+        "net": "MOTOR_PWM",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            3520,
+            260
+          ],
+          [
+            3405,
+            375
+          ],
+          [
+            3295,
+            375
+          ],
+          [
+            3265,
+            405
+          ],
+          [
+            3260,
+            405
+          ],
+          [
+            2580,
+            1085
+          ],
+          [
+            2575,
+            1085
+          ],
+          [
+            2040,
+            1620
+          ],
+          [
+            2040,
+            1705
+          ],
+          [
+            2030,
+            1715
+          ],
+          [
+            1950,
+            1715
+          ],
+          [
+            1855,
+            1810
+          ],
+          [
+            1840,
+            1810
+          ],
+          [
+            1825,
+            1825
+          ]
+        ]
+      },
+      {
+        "net": "MOS_GATE",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1825,
+            2010
+          ],
+          [
+            1920,
+            2010
+          ],
+          [
+            1935,
+            1995
+          ],
+          [
+            1935,
+            1880
+          ],
+          [
+            1905,
+            1850
+          ]
+        ]
+      },
+      {
+        "net": "MOS_GATE",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1905,
+            1850
+          ],
+          [
+            2175,
+            1850
+          ],
+          [
+            2190,
+            1835
+          ]
+        ]
+      },
+      {
+        "net": "MOS_GATE",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2470,
+            2235
+          ],
+          [
+            2355,
+            2120
+          ],
+          [
+            2355,
+            1995
+          ],
+          [
+            2335,
+            1975
+          ],
+          [
+            2335,
+            1965
+          ],
+          [
+            2220,
+            1850
+          ]
+        ]
+      },
+      {
+        "net": "LIM_L",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3630,
+            805
+          ],
+          [
+            3630,
+            840
+          ],
+          [
+            3540,
+            930
+          ],
+          [
+            3540,
+            1085
+          ],
+          [
+            3535,
+            1090
+          ],
+          [
+            3535,
+            1405
+          ],
+          [
+            3530,
+            1410
+          ],
+          [
+            3530,
+            1690
+          ],
+          [
+            3395,
+            1825
+          ]
+        ]
+      },
+      {
+        "net": "LIM_L",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1705,
+            2645
+          ],
+          [
+            1740,
+            2610
+          ],
+          [
+            2090,
+            2610
+          ],
+          [
+            2095,
+            2605
+          ]
+        ]
+      },
+      {
+        "net": "LIM_L",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2095,
+            2605
+          ],
+          [
+            2855,
+            2605
+          ],
+          [
+            2870,
+            2590
+          ],
+          [
+            2870,
+            2385
+          ],
+          [
+            3380,
+            1875
+          ]
+        ]
+      },
+      {
+        "net": "LIM_R",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            3600,
+            1430
+          ],
+          [
+            3585,
+            1445
+          ],
+          [
+            3570,
+            1445
+          ],
+          [
+            3545,
+            1470
+          ],
+          [
+            3535,
+            1470
+          ],
+          [
+            3480,
+            1525
+          ],
+          [
+            3425,
+            1525
+          ],
+          [
+            3410,
+            1540
+          ]
+        ]
+      },
+      {
+        "net": "LIM_R",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1595,
+            2640
+          ],
+          [
+            1710,
+            2525
+          ],
+          [
+            1710,
+            2440
+          ],
+          [
+            1760,
+            2390
+          ],
+          [
+            1760,
+            2385
+          ],
+          [
+            2010,
+            2135
+          ]
+        ]
+      },
+      {
+        "net": "LIM_R",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2010,
+            2135
+          ],
+          [
+            2010,
+            2110
+          ],
+          [
+            2110,
+            2010
+          ]
+        ]
+      },
+      {
+        "net": "LIM_R",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2110,
+            2010
+          ],
+          [
+            2255,
+            1865
+          ],
+          [
+            2255,
+            1845
+          ],
+          [
+            2345,
+            1755
+          ],
+          [
+            2530,
+            1755
+          ],
+          [
+            2550,
+            1735
+          ],
+          [
+            3200,
+            1735
+          ],
+          [
+            3365,
+            1570
+          ]
+        ]
+      },
+      {
+        "net": "HALL_SIG",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            3615,
+            2115
+          ],
+          [
+            3405,
+            2325
+          ],
+          [
+            3325,
+            2325
+          ],
+          [
+            3145,
+            2505
+          ],
+          [
+            2955,
+            2505
+          ],
+          [
+            2865,
+            2595
+          ],
+          [
+            2650,
+            2595
+          ],
+          [
+            2530,
+            2715
+          ],
+          [
+            1545,
+            2715
+          ],
+          [
+            1510,
+            2680
+          ]
+        ]
+      },
+      {
+        "net": "VBAT_SENSE",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            995,
+            2640
+          ],
+          [
+            995,
+            1820
+          ]
+        ]
+      },
+      {
+        "net": "VBAT_SENSE",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            995,
+            1820
+          ],
+          [
+            995,
+            1750
+          ],
+          [
+            1035,
+            1710
+          ],
+          [
+            1035,
+            940
+          ]
+        ]
+      },
+      {
+        "net": "EC11_SW",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3550,
+            2975
+          ],
+          [
+            3535,
+            2990
+          ],
+          [
+            3535,
+            3005
+          ],
+          [
+            3510,
+            3030
+          ],
+          [
+            3510,
+            3040
+          ],
+          [
+            3505,
+            3045
+          ],
+          [
+            3505,
+            3090
+          ],
+          [
+            3345,
+            3250
+          ]
+        ]
+      },
+      {
+        "net": "EC11_SW",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1810,
+            1680
+          ],
+          [
+            1905,
+            1775
+          ],
+          [
+            1965,
+            1775
+          ]
+        ]
+      },
+      {
+        "net": "EC11_SW",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1965,
+            1775
+          ],
+          [
+            1965,
+            1855
+          ],
+          [
+            1970,
+            1860
+          ],
+          [
+            1970,
+            2175
+          ],
+          [
+            1975,
+            2180
+          ],
+          [
+            1975,
+            2260
+          ],
+          [
+            2105,
+            2390
+          ]
+        ]
+      },
+      {
+        "net": "EC11_SW",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2105,
+            2390
+          ],
+          [
+            2340,
+            2625
+          ],
+          [
+            2340,
+            2710
+          ],
+          [
+            2345,
+            2715
+          ],
+          [
+            2565,
+            2715
+          ],
+          [
+            2575,
+            2725
+          ]
+        ]
+      },
+      {
+        "net": "EC11_SW",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            2575,
+            2725
+          ],
+          [
+            2590,
+            2725
+          ],
+          [
+            2960,
+            3095
+          ],
+          [
+            3125,
+            3095
+          ],
+          [
+            3295,
+            3265
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3550,
+            3125
+          ],
+          [
+            3550,
+            3115
+          ],
+          [
+            3545,
+            3110
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            3545,
+            3110
+          ],
+          [
+            3515,
+            3080
+          ],
+          [
+            3515,
+            2920
+          ],
+          [
+            3335,
+            2740
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3585,
+            3225
+          ],
+          [
+            3585,
+            3170
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2010,
+            1680
+          ],
+          [
+            2055,
+            1725
+          ],
+          [
+            2105,
+            1725
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            2105,
+            1725
+          ],
+          [
+            2855,
+            1725
+          ],
+          [
+            2870,
+            1740
+          ],
+          [
+            2870,
+            1940
+          ],
+          [
+            2980,
+            2050
+          ],
+          [
+            2980,
+            2055
+          ],
+          [
+            3155,
+            2230
+          ],
+          [
+            3155,
+            2390
+          ]
+        ]
+      },
+      {
+        "net": "EC11_A",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            3155,
+            2390
+          ],
+          [
+            3155,
+            2515
+          ],
+          [
+            3315,
+            2675
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3565,
+            3030
+          ],
+          [
+            3565,
+            3010
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            3565,
+            3010
+          ],
+          [
+            3510,
+            2955
+          ],
+          [
+            3510,
+            2920
+          ],
+          [
+            3500,
+            2910
+          ],
+          [
+            3325,
+            2910
+          ],
+          [
+            3150,
+            2735
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3560,
+            3325
+          ],
+          [
+            3560,
+            3300
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            3560,
+            3300
+          ],
+          [
+            3560,
+            3230
+          ],
+          [
+            3580,
+            3210
+          ],
+          [
+            3580,
+            3100
+          ],
+          [
+            3585,
+            3095
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3585,
+            3095
+          ],
+          [
+            3585,
+            3075
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1905,
+            1645
+          ],
+          [
+            1915,
+            1635
+          ],
+          [
+            1920,
+            1635
+          ],
+          [
+            1925,
+            1630
+          ],
+          [
+            1930,
+            1630
+          ],
+          [
+            1945,
+            1615
+          ],
+          [
+            2530,
+            1615
+          ],
+          [
+            2535,
+            1620
+          ],
+          [
+            2750,
+            1620
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2750,
+            1620
+          ],
+          [
+            2870,
+            1740
+          ],
+          [
+            2870,
+            2265
+          ],
+          [
+            2880,
+            2275
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            2880,
+            2275
+          ],
+          [
+            2880,
+            2410
+          ],
+          [
+            2945,
+            2475
+          ]
+        ]
+      },
+      {
+        "net": "EC11_B",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2945,
+            2475
+          ],
+          [
+            2945,
+            2505
+          ],
+          [
+            3115,
+            2675
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2690,
+            2810
+          ],
+          [
+            2690,
+            2765
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2690,
+            2765
+          ],
+          [
+            2740,
+            2715
+          ],
+          [
+            2780,
+            2715
+          ],
+          [
+            2890,
+            2605
+          ],
+          [
+            2890,
+            2575
+          ],
+          [
+            2975,
+            2490
+          ],
+          [
+            2975,
+            2420
+          ],
+          [
+            3020,
+            2375
+          ],
+          [
+            3020,
+            2365
+          ],
+          [
+            3085,
+            2300
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            895,
+            1690
+          ],
+          [
+            910,
+            1705
+          ],
+          [
+            910,
+            1720
+          ],
+          [
+            935,
+            1745
+          ],
+          [
+            935,
+            1755
+          ],
+          [
+            965,
+            1785
+          ],
+          [
+            965,
+            1850
+          ],
+          [
+            1030,
+            1915
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 16,
+        "width": 10,
+        "points": [
+          [
+            1030,
+            1915
+          ],
+          [
+            1350,
+            2235
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            1350,
+            2235
+          ],
+          [
+            1735,
+            2620
+          ],
+          [
+            1735,
+            2705
+          ],
+          [
+            1745,
+            2715
+          ],
+          [
+            1955,
+            2715
+          ],
+          [
+            1985,
+            2745
+          ]
+        ]
+      },
+      {
+        "net": "K1",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            1985,
+            2745
+          ],
+          [
+            2550,
+            2745
+          ],
+          [
+            2560,
+            2755
+          ],
+          [
+            2605,
+            2755
+          ],
+          [
+            2660,
+            2810
+          ]
+        ]
+      },
+      {
+        "net": "BZ",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3075,
+            3440
+          ],
+          [
+            2960,
+            3325
+          ],
+          [
+            2910,
+            3325
+          ],
+          [
+            2820,
+            3235
+          ],
+          [
+            2575,
+            3235
+          ],
+          [
+            2540,
+            3200
+          ],
+          [
+            2410,
+            3200
+          ],
+          [
+            2405,
+            3195
+          ],
+          [
+            2370,
+            3195
+          ],
+          [
+            2280,
+            3105
+          ],
+          [
+            2125,
+            3105
+          ],
+          [
+            2120,
+            3100
+          ],
+          [
+            1805,
+            3100
+          ],
+          [
+            1800,
+            3095
+          ],
+          [
+            1625,
+            3095
+          ],
+          [
+            1210,
+            2680
+          ]
+        ]
+      },
+      {
+        "net": "BZ",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3075,
+            3600
+          ],
+          [
+            3075,
+            3485
+          ]
+        ]
+      },
+      {
+        "net": "BZ_OUT",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            3185,
+            3600
+          ],
+          [
+            3305,
+            3600
+          ],
+          [
+            3335,
+            3570
+          ],
+          [
+            3465,
+            3570
+          ]
+        ]
+      },
+      {
+        "net": "BZ_OUT",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            3465,
+            3570
+          ],
+          [
+            3635,
+            3570
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2070,
+            3685
+          ],
+          [
+            2180,
+            3685
+          ],
+          [
+            2215,
+            3720
+          ],
+          [
+            2255,
+            3720
+          ],
+          [
+            2265,
+            3730
+          ],
+          [
+            2265,
+            3735
+          ],
+          [
+            2290,
+            3760
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            730,
+            905
+          ],
+          [
+            845,
+            790
+          ],
+          [
+            845,
+            730
+          ],
+          [
+            860,
+            715
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1045,
+            840
+          ],
+          [
+            1115,
+            840
+          ],
+          [
+            1120,
+            845
+          ],
+          [
+            1120,
+            860
+          ],
+          [
+            1135,
+            875
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1480,
+            825
+          ],
+          [
+            1480,
+            755
+          ],
+          [
+            1490,
+            745
+          ],
+          [
+            1490,
+            735
+          ],
+          [
+            1510,
+            715
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            785,
+            3585
+          ],
+          [
+            785,
+            3605
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            785,
+            3605
+          ],
+          [
+            640,
+            3460
+          ],
+          [
+            640,
+            3450
+          ],
+          [
+            630,
+            3440
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            530,
+            2825
+          ],
+          [
+            500,
+            2825
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            500,
+            2825
+          ],
+          [
+            455,
+            2825
+          ],
+          [
+            415,
+            2785
+          ],
+          [
+            415,
+            2710
+          ],
+          [
+            395,
+            2690
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            730,
+            2795
+          ],
+          [
+            730,
+            2775
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 20,
+        "points": [
+          [
+            730,
+            2775
+          ],
+          [
+            725,
+            2775
+          ],
+          [
+            655,
+            2845
+          ],
+          [
+            605,
+            2845
+          ],
+          [
+            600,
+            2850
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            600,
+            2850
+          ],
+          [
+            585,
+            2850
+          ],
+          [
+            580,
+            2845
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1020,
+            3535
+          ],
+          [
+            1020,
+            3520
+          ],
+          [
+            1015,
+            3515
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 20,
+        "points": [
+          [
+            1015,
+            3515
+          ],
+          [
+            990,
+            3515
+          ],
+          [
+            940,
+            3565
+          ],
+          [
+            855,
+            3565
+          ],
+          [
+            850,
+            3570
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            850,
+            3570
+          ],
+          [
+            830,
+            3570
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1205,
+            3540
+          ],
+          [
+            1205,
+            3515
+          ],
+          [
+            1200,
+            3510
+          ],
+          [
+            1095,
+            3510
+          ],
+          [
+            1070,
+            3535
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2350,
+            955
+          ],
+          [
+            2350,
+            875
+          ],
+          [
+            2370,
+            855
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            2370,
+            855
+          ],
+          [
+            2380,
+            845
+          ],
+          [
+            2380,
+            655
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2110,
+            1005
+          ],
+          [
+            2110,
+            1025
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            2110,
+            1025
+          ],
+          [
+            2170,
+            1025
+          ],
+          [
+            2200,
+            995
+          ],
+          [
+            2285,
+            995
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2285,
+            995
+          ],
+          [
+            2300,
+            995
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3730,
+            3600
+          ],
+          [
+            3740,
+            3590
+          ],
+          [
+            3740,
+            3585
+          ],
+          [
+            3755,
+            3570
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3795,
+            3430
+          ],
+          [
+            3795,
+            3460
+          ],
+          [
+            3790,
+            3465
+          ],
+          [
+            3790,
+            3470
+          ],
+          [
+            3785,
+            3475
+          ],
+          [
+            3785,
+            3505
+          ],
+          [
+            3770,
+            3520
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3285,
+            2060
+          ],
+          [
+            3285,
+            1875
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2755,
+            3315
+          ],
+          [
+            2745,
+            3325
+          ],
+          [
+            2740,
+            3325
+          ],
+          [
+            2735,
+            3330
+          ],
+          [
+            2725,
+            3330
+          ],
+          [
+            2710,
+            3345
+          ],
+          [
+            2705,
+            3345
+          ],
+          [
+            2700,
+            3350
+          ],
+          [
+            2605,
+            3350
+          ],
+          [
+            2520,
+            3265
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2735,
+            3385
+          ],
+          [
+            2735,
+            3360
+          ],
+          [
+            2715,
+            3340
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2780,
+            3060
+          ],
+          [
+            2780,
+            3115
+          ],
+          [
+            2800,
+            3135
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 20,
+        "points": [
+          [
+            2800,
+            3135
+          ],
+          [
+            2770,
+            3165
+          ],
+          [
+            2770,
+            3290
+          ],
+          [
+            2730,
+            3330
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2780,
+            3130
+          ],
+          [
+            2785,
+            3125
+          ],
+          [
+            2790,
+            3125
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1560,
+            3305
+          ],
+          [
+            1655,
+            3305
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 20,
+        "points": [
+          [
+            1655,
+            3305
+          ],
+          [
+            1855,
+            3305
+          ],
+          [
+            1890,
+            3270
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3670,
+            3270
+          ],
+          [
+            3705,
+            3270
+          ],
+          [
+            3795,
+            3360
+          ],
+          [
+            3795,
+            3385
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3635,
+            3325
+          ],
+          [
+            3635,
+            3270
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            1155,
+            3745
+          ],
+          [
+            1155,
+            3760
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            1155,
+            3760
+          ],
+          [
+            1155,
+            3510
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            3150,
+            3440
+          ],
+          [
+            3150,
+            3320
+          ],
+          [
+            3140,
+            3310
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 20,
+        "points": [
+          [
+            2895,
+            3120
+          ],
+          [
+            2895,
+            3140
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 16,
+        "width": 20,
+        "points": [
+          [
+            2895,
+            3140
+          ],
+          [
+            2805,
+            3140
+          ],
+          [
+            2800,
+            3135
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2925,
+            3085
+          ],
+          [
+            2925,
+            3075
+          ],
+          [
+            2915,
+            3065
+          ],
+          [
+            2870,
+            3065
+          ],
+          [
+            2870,
+            3070
+          ],
+          [
+            2865,
+            3075
+          ],
+          [
+            2865,
+            3080
+          ],
+          [
+            2860,
+            3085
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2915,
+            2995
+          ],
+          [
+            2915,
+            3065
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2680,
+            3300
+          ],
+          [
+            2700,
+            3300
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2700,
+            3300
+          ],
+          [
+            2700,
+            3345
+          ],
+          [
+            2715,
+            3360
+          ],
+          [
+            2745,
+            3360
+          ],
+          [
+            2790,
+            3315
+          ],
+          [
+            2790,
+            3310
+          ],
+          [
+            2795,
+            3305
+          ],
+          [
+            2795,
+            3185
+          ],
+          [
+            2830,
+            3150
+          ],
+          [
+            2830,
+            3105
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2830,
+            3105
+          ],
+          [
+            2850,
+            3105
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 1,
+        "width": 10,
+        "points": [
+          [
+            2700,
+            3430
+          ],
+          [
+            2720,
+            3450
+          ],
+          [
+            2750,
+            3450
+          ],
+          [
+            2760,
+            3460
+          ]
+        ]
+      },
+      {
+        "net": "LDO_VIN",
+        "layer": 2,
+        "width": 10,
+        "points": [
+          [
+            2760,
+            3460
+          ],
+          [
+            2760,
+            3430
+          ],
+          [
+            2745,
+            3415
+          ],
+          [
+            2745,
+            3360
+          ]
+        ]
+      }
+    ],
+    "vias": [
+      {
+        "net": "ADJ",
+        "at": [
+          1340,
+          885
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "5V",
+        "at": [
+          630,
+          2775
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "5V",
+        "at": [
+          455,
+          2760
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "5V",
+        "at": [
+          2830,
+          3015
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "5V",
+        "at": [
+          550,
+          1240
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          3190,
+          1925
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          3350,
+          960
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          2515,
+          725
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          3535,
+          3415
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          3680,
+          3180
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "3V3",
+        "at": [
+          2740,
+          2795
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "SPI2_MISO",
+        "at": [
+          2035,
+          750
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_CS",
+        "at": [
+          1205,
+          3680
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_CS",
+        "at": [
+          1785,
+          2815
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_RST",
+        "at": [
+          925,
+          3650
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_RST",
+        "at": [
+          1555,
+          2845
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_DC",
+        "at": [
+          760,
+          3055
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_BL",
+        "at": [
+          1085,
+          3760
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_BL",
+        "at": [
+          815,
+          2570
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TFT_BL",
+        "at": [
+          1355,
+          3195
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "TF_CS",
+        "at": [
+          2255,
+          690
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_PULSE",
+        "at": [
+          2275,
+          505
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_DIR",
+        "at": [
+          1885,
+          375
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_DIR",
+        "at": [
+          1910,
+          1300
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_EN",
+        "at": [
+          1845,
+          380
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_EN",
+        "at": [
+          1840,
+          1370
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "STEP_EN",
+        "at": [
+          1840,
+          1780
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "SERVO_PWM",
+        "at": [
+          2015,
+          3200
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "MOTOR_PWM",
+        "at": [
+          1905,
+          1980
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "MOS_GATE",
+        "at": [
+          1905,
+          1850
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LIM_L",
+        "at": [
+          2095,
+          2605
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LIM_R",
+        "at": [
+          2010,
+          2135
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LIM_R",
+        "at": [
+          2110,
+          2010
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "VBAT_SENSE",
+        "at": [
+          995,
+          1820
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_SW",
+        "at": [
+          1965,
+          1775
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_SW",
+        "at": [
+          2105,
+          2390
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_SW",
+        "at": [
+          2575,
+          2725
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_A",
+        "at": [
+          3545,
+          3110
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_A",
+        "at": [
+          2105,
+          1725
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_A",
+        "at": [
+          3155,
+          2390
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          3565,
+          3010
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          3560,
+          3300
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          3585,
+          3095
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          2750,
+          1620
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          2880,
+          2275
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "EC11_B",
+        "at": [
+          2945,
+          2475
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "K1",
+        "at": [
+          2690,
+          2765
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "K1",
+        "at": [
+          1030,
+          1915
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "K1",
+        "at": [
+          1350,
+          2235
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "K1",
+        "at": [
+          1985,
+          2745
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "BZ_OUT",
+        "at": [
+          3465,
+          3570
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          785,
+          3605
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          500,
+          2825
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          730,
+          2775
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          600,
+          2850
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1015,
+          3515
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          850,
+          3570
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2370,
+          855
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2110,
+          1025
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2285,
+          995
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2800,
+          3135
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2730,
+          3330
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1655,
+          3305
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1155,
+          3760
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          1155,
+          3510
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "GND",
+        "at": [
+          2895,
+          3140
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LDO_VIN",
+        "at": [
+          2700,
+          3300
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LDO_VIN",
+        "at": [
+          2830,
+          3105
+        ],
+        "diameter": 24,
+        "drill": 12
+      },
+      {
+        "net": "LDO_VIN",
+        "at": [
+          2760,
+          3460
+        ],
+        "diameter": 24,
+        "drill": 12
+      }
+    ]
+  }
+}

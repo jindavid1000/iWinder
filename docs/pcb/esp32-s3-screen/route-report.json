@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-26T12:44:29.348Z",
+  "layers": [
+    1,
+    2,
+    16
+  ],
+  "gridMil": 5,
+  "tracks": 193,
+  "vias": 69,
+  "failed": 0,
+  "nets": [
+    {
+      "net": "24V",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "12V",
+      "pads": 6,
+      "routed": 6,
+      "failed": []
+    },
+    {
+      "net": "ADJ",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "MOTOR_NEG",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "5V",
+      "pads": 6,
+      "routed": 6,
+      "failed": []
+    },
+    {
+      "net": "3V3",
+      "pads": 30,
+      "routed": 30,
+      "failed": []
+    },
+    {
+      "net": "3V3_IN",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "LDO_3V3",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "S3_3V3",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "ENC_3V3",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "SPI2_SCK",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SPI2_MOSI",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SPI2_MISO",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SDA",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "SCL",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "TFT_CS",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "TFT_RST",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "TFT_DC",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "TFT_BL",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "TF_CS",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "STEP_PULSE",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "STEP_DIR",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "STEP_EN",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "SERVO_PWM",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "SERVO_F",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "MOTOR_PWM",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "MOS_GATE",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "LIM_L",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "LIM_R",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "HALL_SIG",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "VBAT_SENSE",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "EC11_SW",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "EC11_A",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "EC11_B",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "K1",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "BZ",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "BZ_OUT",
+      "pads": 2,
+      "routed": 2,
+      "failed": []
+    },
+    {
+      "net": "GND",
+      "pads": 54,
+      "routed": 54,
+      "failed": []
+    },
+    {
+      "net": "LDO_VIN",
+      "pads": 5,
+      "routed": 5,
+      "failed": []
+    }
+  ]
+}

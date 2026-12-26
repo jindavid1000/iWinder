@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-26T12:45:42.595Z",
+  "layer": 15,
+  "layerName": "L2=Inner1 (GND plane)",
+  "net": "GND",
+  "insetMil": 20,
+  "outerRectMil": [
+    20,
+    20,
+    3917,
+    3917
+  ],
+  "antennaKeepoutHoleMil": [
+    2559.06,
+    1751.97,
+    2854.33,
+    2578.74
+  ],
+  "antennaKeepoutMM": {
+    "x1": 65,
+    "x2": 72.5,
+    "y1": 44.5,
+    "y2": 65.5
+  },
+  "note": "L2 完整地平面（天线投影区挖空）；实际填充由客户端重建并复核 DRC/pourFills"
+}
