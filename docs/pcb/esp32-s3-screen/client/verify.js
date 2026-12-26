@@ -23,7 +23,7 @@ const geo = readJson(path.join(dir, 'geo.json'));
 const MM = 39.3701;
 const BACK = new Set(design.parts.filter((p) => p.side === 'bottom').map((p) => p.id));
 const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
-const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO']);
+const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'R_SDA', 'R_SCL']);
 const MUST_FIT = ['J_S3_UP', 'J_S3_DN', 'J_TFT', 'J_TF', 'EC11', 'K1', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15',
   'Q1', 'D1', 'R_G', 'R_PD', 'R_SER', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'C8', 'C_TFT1', 'C_5V1', 'C_5V2', 'C_5V3', 'C_TFT2', 'C_TFT3', 'C_TF2', 'C_TF3',
   'C_ENC1', 'C_ENC2', 'C_HALL', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2', 'L_ENC',
@@ -56,6 +56,50 @@ for (const e of expectedPads) {
   else { padMismatch += 1; fail.push(`焊盘不符 ${e.ref}.${e.num}: 期望 (${e.x},${e.y}) ${e.net || 'NC'}，客户端 ${a ? `(${a.x},${a.y}) ${a.net || 'NC'} d=${bd.toFixed(2)}` : '未找到'}`); }
 }
 info(`焊盘核对：${expectedPads.length} 个，不符 ${padMismatch}；元件 ${padRes.components ? padRes.components.length : '?'}/${design.parts.length}`);
+
+// 1b) 底层 1×N 器件（S-2）坐标/网/镜像方向断言：由设计规格推导（屏 pin1 距左 9.3 + 镜像公式；TF tf.mirror 标志）
+const TFT_NETS = ['GND', '3V3', 'SPI2_SCK', 'SPI2_MOSI', 'TFT_RST', 'TFT_DC', 'TFT_CS', 'TFT_BL'];
+const TF_NETS = ['SPI2_MISO', 'SPI2_MOSI', 'SPI2_SCK', 'TF_CS', '3V3', 'GND'];
+function specBottomPads(ref) {
+  if (ref === 'J_TFT') {
+    const d = design.display || {}; const right = d.moduleLeft + d.pcbW; const pin1 = right - d.pin1Offset;
+    return TFT_NETS.map((net, i) => ({ num: i + 1, x: pin1 - i * 2.54, y: 86.60, net }));
+  }
+  if (ref === 'J_TF') {
+    const tf = design.tf || {}; const pitch = tf.pitchMM || 2.54, c = tf.centerX || 54.35, y = tf.y || 16.00, n = tf.pinCount || 6;
+    const dir = tf.mirror ? -1 : 1; const pin1 = c + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch;
+    return TF_NETS.map((net, i) => ({ num: i + 1, x: pin1 + dir * i * pitch, y, net }));
+  }
+  return [];
+}
+{
+  const d = design.display || {};
+  if (Math.abs(d.pcbW - 37.10) > 0.01 || Math.abs(d.pcbH - 62.00) > 0.01) fail.push(`display 屏尺寸 ${d.pcbW}×${d.pcbH} ≠ 37.10×62.00`);
+  const right = d.moduleLeft + d.pcbW;
+  if (Math.abs((right - (right - d.pin1Offset)) - 9.30) > 0.05) fail.push('屏底层视图 pin1 距左规格 ≠ 9.30mm');
+  const tf = design.tf || {};
+  if (typeof tf.mirror !== 'boolean') fail.push('design.tf.mirror 缺失');
+  if (tf.mirror !== true) fail.push('design.tf.mirror 当前应为 true（底层视图 pin1 在左；C-1 实物确认后再一键改）');
+  for (const ref of ['J_TFT', 'J_TF']) {
+    const part = design.parts.find((p) => p.id === ref);
+    if (!part || part.side !== 'bottom') fail.push(`${ref} 应在底层 side=bottom`);
+    const geoPads = (geo.footprints.find((f) => f.ref === ref) || { pads: [] }).pads;
+    for (const e of specBottomPads(ref)) {
+      if (!part || normNet((part.pins || {})[e.num]) !== e.net) fail.push(`design ${ref}.${e.num} 期望 ${e.net}`);
+      const gp = geoPads.find((q) => String(q.num) === String(e.num));
+      if (!gp) { fail.push(`geo 缺 ${ref}.${e.num}`); continue; }
+      if (Math.abs(gp.boardAt[0] / MM - e.x) > 0.05 || Math.abs(gp.boardAt[1] / MM - e.y) > 0.05) fail.push(`geo ${ref}.${e.num} @(${(gp.boardAt[0] / MM).toFixed(2)},${(gp.boardAt[1] / MM).toFixed(2)}) ≠ 规格 (${e.x},${e.y})`);
+      if (normNet(gp.net) !== e.net) fail.push(`geo ${ref}.${e.num} 网络 ${normNet(gp.net)} ≠ ${e.net}`);
+      const hit = actualPads.find((a) => Math.hypot(a.x - e.x * MM, a.y - e.y * MM) <= 0.6);
+      if (!hit) fail.push(`客户端 ${ref}.${e.num} 在 (${e.x},${e.y}) 未找到焊盘`);
+      else if (String(hit.num) !== String(e.num) || normNet(hit.net) !== e.net) fail.push(`客户端 ${ref}.${e.num} @规格位置是 ${hit.num}/${normNet(hit.net)}，期望 ${e.net}`);
+    }
+    const g1 = geoPads.find((q) => String(q.num) === '1'), gN = geoPads.find((q) => String(q.num) === String(geoPads.length));
+    if (ref === 'J_TFT' && g1 && gN && !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TFT 底层视图镜像方向错误：顶视 pin1 应在 pin8 右侧');
+    if (ref === 'J_TF' && tf.mirror && g1 && gN && !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TF 底层视图镜像方向错误：顶视 pin1 应在 pin6 右侧');
+  }
+  info(`底层 1×N 规格断言：J_TFT 顶视 pin1=33.80/pin8=16.02（底视 9.30mm 镜像）；J_TF tf.mirror=true 顶视 pin1=60.70/pin6=48.00`);
+}
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`元件数不符：${padRes.components ? padRes.components.length : '?'} ≠ ${design.parts.length}`);
 
 // 2) assembly side
@@ -186,16 +230,16 @@ if (zipped.length) {
     const c = raw.match(/^X(-?[\d.]+)Y(-?[\d.]+)/); if (c && cur) holes.push({ tool: cur, dia: tools[cur], x: Number(c[1]), y: Number(c[2]) });
   }
   const near = (holes2, x, y, tol = 0.05) => holes2.filter((q) => Math.abs(q.x - x) < tol && Math.abs(q.y - y) < tol);
-  // J_TFT 1x8 y=86.60, x=15.30..33.08
-  let okT = true; const tft = [];
-  for (let i = 0; i < 8; i += 1) { const hits = near(holes, 15.30 + i * 2.54, 86.60); if (!hits.length) okT = false; else tft.push(hits[0]); }
-  info(`DRL J_TFT 1×8 孔：${tft.length}/8（y=86.60, x=15.30..33.08）`);
-  if (!okT) fail.push('DRL J_TFT 8 孔位不符');
-  // J_TF 1x6 y=16.00, x=48.00..60.70
-  let okF = true; let nF = 0;
-  for (let i = 0; i < 6; i += 1) { const hits = near(holes, 48.00 + i * 2.54, 16.00); if (!hits.length) okF = false; else nF += 1; }
-  info(`DRL J_TF 1×6 孔：${nF}/6（y=16.00, x=48.00..60.70）`);
-  if (!okF) fail.push('DRL J_TF 6 孔位不符');
+  // J_TFT 1x8 底层镜像：底视 pin1 距屏左 9.30 → 顶视 pin1=33.80、pin8=16.02，y=86.60
+  let okT = true; const tft = []; const tftSpec = specBottomPads('J_TFT');
+  for (const e of tftSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okT = false; else tft.push(hits[0]); }
+  info(`DRL J_TFT 1×8 孔：${tft.length}/8（y=86.60, x=${tftSpec[0].x.toFixed(2)}..${tftSpec[7].x.toFixed(2)}，pin1=${tftSpec[0].x.toFixed(2)}）`);
+  if (!okT) fail.push('DRL J_TFT 8 孔位不符（应为顶视 pin1=33.80..pin8=16.02）');
+  // J_TF 1x6（tf.mirror=true → 顶视 pin1=60.70、pin6=48.00，y=16.00）
+  let okF = true; let nF = 0; const tfSpec = specBottomPads('J_TF');
+  for (const e of tfSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okF = false; else nF += 1; }
+  info(`DRL J_TF 1×6 孔：${nF}/6（y=16.00, x=${tfSpec[0].x.toFixed(2)}..${tfSpec[5].x.toFixed(2)}，pin1=${tfSpec[0].x.toFixed(2)}，tf.mirror=${design.tf && design.tf.mirror}）`);
+  if (!okF) fail.push('DRL J_TF 6 孔位不符（tf.mirror=true 应为顶视 pin1=60.70..pin6=48.00）');
   // J_S3 2x22：y=67.70 / 42.30，x=63.17-(k-1)*2.54
   let okS = true, nS = 0;
   for (const [yy, nm] of [[67.70, 'J_S3_UP'], [42.30, 'J_S3_DN']]) {

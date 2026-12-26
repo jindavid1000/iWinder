@@ -109,6 +109,7 @@ const PINS_EXPECT = {
   R_EC11_A: { 1: 'EC11_A', 2: '3V3' }, R_EC11_B: { 1: 'EC11_B', 2: '3V3' }, R_EC11_SW: { 1: 'EC11_SW', 2: '3V3' },
   R_K1: { 1: 'K1', 2: '3V3' }, R_BZ_PD: { 1: 'BZ', 2: 'GND' }, R_BZ_SER: { 1: 'BZ', 2: 'BZ_OUT' },
   R_TF_CS: { 1: 'TF_CS', 2: '3V3' }, R_TF_MISO: { 1: 'SPI2_MISO', 2: '3V3' },
+  R_SDA: { 1: 'SDA', 2: '3V3' }, R_SCL: { 1: 'SCL', 2: '3V3' },
   EC11: { A: 'EC11_A', B: 'EC11_B', C: 'GND', D: 'EC11_SW', E: 'GND' },
   K1: { 1: 'K1', 4: 'GND' },
 };
@@ -129,6 +130,25 @@ for (const [ref, exp] of Object.entries(PINS_EXPECT)) {
   if (JSON.stringify(s3pads) !== JSON.stringify(want)) fail.push(`S3_3V3 网络成员 ${JSON.stringify(s3pads)} ≠ ${JSON.stringify(want)}（3V3 默认 NC，仅 JP1 跳线可接）`);
 }
 
+// ---- 规格推导的底层 1×N 器件焊盘（S-2，不写死当前坐标，避免自证）----
+// 屏：用户确认正面 pin1 距屏左边 9.3mm；屏在底层正面朝用户 → 底视 pin1 在左，顶视镜像 x_top = 屏右边(43.10) - x_bottom。
+// TF：按底层视图 pin1 在左的常见模块方向锁定 tf.mirror=true（C-1 实物确认后改 design/gen 的 tf.mirror 一键切换）。
+function specBottomPads(ref) {
+  if (ref === 'J_TFT') {
+    const d = design.display || {};
+    const right = d.moduleLeft + d.pcbW;
+    const pin1 = right - d.pin1Offset;
+    return Array.from({ length: 8 }, (_, i) => ({ num: i + 1, x: pin1 - i * 2.54, y: 86.60, net: PINS_EXPECT.J_TFT[i + 1] }));
+  }
+  if (ref === 'J_TF') {
+    const tf = design.tf || {};
+    const pitch = tf.pitchMM || 2.54, c = tf.centerX || 54.35, y = tf.y || 16.00, n = tf.pinCount || 6;
+    const dir = tf.mirror ? -1 : 1;
+    const pin1 = c + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch;
+    return Array.from({ length: n }, (_, i) => ({ num: i + 1, x: pin1 + dir * i * pitch, y, net: PINS_EXPECT.J_TF[i + 1] }));
+  }
+  return [];
+}
 // 3) geo 焊盘逐脚
 for (const ref of ['J_S3_UP', 'J_S3_DN']) {
   const f = geo.footprints.find((x) => x.ref === ref);
@@ -156,8 +176,46 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
     if (!p) { fail.push(`geo 缺 ${ref}.${num}`); return; }
     if (Math.abs(p.boardAt[0] / MM - xmm) > 0.05 || Math.abs(p.boardAt[1] / MM - ymm) > 0.05) fail.push(`geo ${ref}.${num} @(${(p.boardAt[0] / MM).toFixed(2)},${(p.boardAt[1] / MM).toFixed(2)}) ≠ (${xmm},${ymm})`);
   };
-  chkPad('J_TFT', 1, 15.30, 86.60); chkPad('J_TFT', 8, 33.08, 86.60);
-  chkPad('J_TF', 1, 48.00, 16.00); chkPad('J_TF', 6, 60.70, 16.00);
+  // 底层 1×N 器件 pin1 按底层视图核对：断言值来自设计规格（屏 pin1 距左 9.3 + 镜像公式；TF tf.mirror 标志）
+  {
+    const disp = design.display || {};
+    if (Math.abs(disp.pcbW - 37.10) > 0.01 || Math.abs(disp.pcbH - 62.00) > 0.01) fail.push(`display 屏尺寸 ${disp.pcbW}×${disp.pcbH} ≠ 37.10×62.00（用户已确认）`);
+    const right = disp.moduleLeft + disp.pcbW;             // 43.10
+    const tftPin1 = right - disp.pin1Offset;               // 33.80
+    const backOffset = right - tftPin1;                    // 9.30（底视 pin1 距屏左）
+    if (Math.abs(backOffset - 9.30) > 0.05) fail.push(`底层视图 J_TFT pin1 距屏左 ${backOffset.toFixed(2)}mm ≠ 9.30mm（规格）`);
+    const tft = partOf('J_TFT');
+    if (!tft || tft.side !== 'bottom') fail.push('J_TFT 应在底层 side=bottom（屏正面朝用户）');
+    const tplace = design.pcb.place.J_TFT;
+    if (!tplace || Math.abs(tplace[1] / MM - 86.60) > 0.05) fail.push('J_TFT y 应=86.60mm');
+    for (const e of specBottomPads('J_TFT')) {
+      chkPad('J_TFT', e.num, e.x, e.y);
+      const p = geo.footprints.find((q) => q.ref === 'J_TFT').pads.find((q) => String(q.num) === String(e.num));
+      if (p && norm(p.net) !== e.net) fail.push(`geo J_TFT.${e.num} 网络 ${norm(p.net)} ≠ ${e.net}`);
+    }
+    const tftGeo = geo.footprints.find((q) => q.ref === 'J_TFT');
+    const g1 = tftGeo.pads.find((q) => String(q.num) === '1'), g8 = tftGeo.pads.find((q) => String(q.num) === '8');
+    if (g1 && g8 && !(g1.boardAt[0] > g8.boardAt[0])) fail.push('底层视图镜像方向错误：J_TFT 顶视 pin1 应在 pin8 右侧（pin1=33.80 > pin8=16.02）');
+    if (g1 && g8 && Math.abs(((g1.boardAt[0] + g8.boardAt[0]) / 2) / MM - 24.91) > 0.05) fail.push('J_TFT 行中心 x≠24.91mm');
+    if (g1 && Math.abs(g1.boardAt[0] / MM - 33.80) > 0.05) fail.push('J_TFT 顶视 pin1 x≠33.80mm（底视在左 9.3mm 镜像）');
+    if (g8 && Math.abs(g8.boardAt[0] / MM - 16.02) > 0.05) fail.push('J_TFT 顶视 pin8 x≠16.02mm');
+
+    const tf = design.tf || {};
+    if (typeof tf.mirror !== 'boolean') fail.push('design.tf.mirror 缺失（需参数化 true/false）');
+    if (tf.mirror !== true) fail.push('design.tf.mirror 当前应=true（底层视图 pin1 在左；C-1 实物确认在另一侧时改 false）');
+    const tfGeo = geo.footprints.find((q) => q.ref === 'J_TF');
+    const f1 = tfGeo.pads.find((q) => String(q.num) === '1'), f6 = tfGeo.pads.find((q) => String(q.num) === '6');
+    if (f1 && f6 && tf.mirror && !(f1.boardAt[0] > f6.boardAt[0])) fail.push('底层视图镜像方向错误：J_TF 顶视 pin1 应在 pin6 右侧（60.70 > 48.00）');
+    for (const e of specBottomPads('J_TF')) {
+      chkPad('J_TF', e.num, e.x, e.y);
+      const p = tfGeo.pads.find((q) => String(q.num) === String(e.num));
+      if (p && norm(p.net) !== e.net) fail.push(`geo J_TF.${e.num} 网络 ${norm(p.net)} ≠ ${e.net}`);
+    }
+    if (tf.mirror) {
+      if (f1 && Math.abs(f1.boardAt[0] / MM - 60.70) > 0.05) fail.push('J_TF 顶视 pin1 x≠60.70mm（tf.mirror=true）');
+      if (f6 && Math.abs(f6.boardAt[0] / MM - 48.00) > 0.05) fail.push('J_TF 顶视 pin6 x≠48.00mm（tf.mirror=true）');
+    }
+  }
   chkPad('J1', 1, 4.06, 6.35); chkPad('J1', 6, 29.46, 6.35);
   chkPad('J2', 1, 36.32, 6.35); chkPad('J2', 6, 61.72, 6.35);
   chkPad('J3', 1, 68.33, 6.35); chkPad('J3', 2, 73.41, 6.35);
@@ -208,9 +266,23 @@ if (!designOnly) {
       const want = TABLE[ref].pins[k];
       if (norm(p.net) !== want[1]) fail.push(`读回反向 ${ref}.${k} 期望 ${want[1]}，实际 ${norm(p.net)}`);
     }
+    // 底层 1×N 器件（S-2）客户端读回：layer=2；每脚坐标/网络按规格推导（屏镜像公式 / TF tf.mirror）核对
+    for (const ref of ['J_TFT', 'J_TF']) {
+      const comp = comps.find((c) => c.ref === ref);
+      if (!comp) { fail.push(`读回缺元件 ${ref}`); continue; }
+      if (Number(comp.layer) !== 2) fail.push(`读回 ${ref} layer=${comp.layer} ≠ 2（应在底层用户面）`);
+      for (const e of specBottomPads(ref)) {
+        const ex = e.x * MM, ey = e.y * MM;
+        const hit = cpads.find((p) => Math.hypot(p.x - ex, p.y - ey) <= 0.6);
+        if (!hit) { fail.push(`读回 ${ref}.${e.num} 在 (${ex.toFixed(2)},${ey.toFixed(2)}) 未找到焊盘`); continue; }
+        if (String(hit.num) !== String(e.num)) fail.push(`读回 ${ref}.${e.num} 位置上的焊盘号是 ${hit.num}`);
+        if (norm(hit.net) !== e.net) fail.push(`读回 ${ref}.${e.num} 期望网络 ${e.net}，实际 ${norm(hit.net)}`);
+      }
+    }
   }
 }
 if (fail.length) { console.error(`pincheck: FAIL（${fail.length}）`); for (const f of fail.slice(0, 60)) console.error('  ✗ ' + f); process.exit(1); }
 info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（上排=原J1左排, 下排=原J2右排, pin1 右端 x=63.17, 行距 25.40）`);
+info(`底层 1×N 镜像校验：J_TFT 底视 pin1 距屏左 9.30→顶视 pin1=33.80/pin8=16.02（中心 24.91）；J_TF tf.mirror=true → 顶视 pin1=60.70/pin6=48.00`);
 info(`24 路信号+5Vin+GND×4+3V3 NC/JP1+RST/UART0/USB/PSRAM/strapping NC 全对；S3_3V3 仅 J_S3_UP.1/.2+JP1.1`);
-info(`连接器/电源选择：J1..J9/J13/J14/J15/J_TFT/J_TF/J_BZ/J7/J8/JP1/R_3V3_SEL1/R_3V3_SEL2/R_LDO_IN/U_LDO/Q1/D1/R_G/R_PD/R_SER/L_ENC 网络一致${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致，两排 layer=1'}`);
+info(`连接器/电源选择：J1..J9/J13/J14/J15/J_TFT/J_TF/J_BZ/J7/J8/JP1/R_3V3_SEL1/R_3V3_SEL2/R_LDO_IN/R_SDA/R_SCL/U_LDO/Q1/D1/R_G/R_PD/R_SER/L_ENC 网络一致${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致，两排 layer=1'}`);
