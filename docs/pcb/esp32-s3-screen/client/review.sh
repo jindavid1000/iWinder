@@ -96,7 +96,7 @@ const m3=rd("08-model3d"); if (m3) console.log("3D 模型: "+m3.withModel+"/"+m3
 if (nc) console.log("NC 标记: 新打 "+nc.marked.length+" 已存在 "+nc.skipped.length+" 失败 "+nc.failed.length+"（期望共 "+expNc+"）；ERC "+nc.ercCount+" 条");
 if (nc && nc.ercCount) console.log("  ERC: "+JSON.stringify((nc.erc||[]).slice(0,6)));
 let body=null,silk=null; try{body=JSON.parse(fs.readFileSync("bodyclear.json","utf8"));}catch{} try{silk=JSON.parse(fs.readFileSync(out+"/silkcheck.json","utf8"));}catch{}
-if (body) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 bottom "+body.minGapMM.bottomSameSide+"mm / SMD "+body.minGapMM.topSMD+"mm / 电解↔端子 "+body.minGapMM.elcoTerminal+"mm / 屏包络↔底层 "+body.minGapMM.screenEnvelope+"mm / TF↔底层 "+body.minGapMM.tfEnvelope+"mm / 螺钉头↔器件 "+body.minGapMM.sleeveHead+"mm");
+if (body) console.log("本体间隙（bodyclear）: 违例 "+body.violations.length+" 对；最小 bottom "+body.minGapMM.bottomSameSide+"mm / SMD "+body.minGapMM.topSMD+"mm / 电解↔端子 "+body.minGapMM.elcoTerminal+"mm / 屏包络↔底层 "+body.minGapMM.screenEnvelope+"mm / TF竖插净空↔底层 "+body.minGapMM.tfClearance+"mm / 螺钉头↔器件 "+body.minGapMM.sleeveHead+"mm");
 if (silk&&silk.gerber) console.log("丝印可读性: mirror≠false "+silk.file.badMirror+" 条；Gerber 底层字 "+(silk.gerber.bottom.ok?"镜像字（板底可读）":"✗")+"，顶层字 "+(silk.gerber.top.ok?"正向字":"✗"));
 const bad=[];
 if (!info) bad.push("01-info 缺失");

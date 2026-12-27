@@ -79,7 +79,8 @@ function specBottomPads(ref) {
   if (Math.abs((right - (right - d.pin1Offset)) - 9.30) > 0.05) fail.push('屏底层视图 pin1 距左规格 ≠ 9.30mm');
   const tf = design.tf || {};
   if (typeof tf.mirror !== 'boolean') fail.push('design.tf.mirror 缺失');
-  if (tf.mirror !== true) fail.push('design.tf.mirror 当前应为 true（底层视图 pin1 在左；C-1 实物确认后再一键改）');
+  if (tf.mirror !== true) fail.push('design.tf.mirror 当前应为 true（底层视图 pin1 在左；用户图片 C-1 已确认，改另一侧才设 false）');
+  if (tf.mount !== 'vertical') fail.push(`design.tf.mount 应为 vertical（用户确认竖插），实际 ${tf.mount}`);
   for (const ref of ['J_TFT', 'J_TF']) {
     const part = design.parts.find((p) => p.id === ref);
     if (!part || part.side !== 'bottom') fail.push(`${ref} 应在底层 side=bottom`);
@@ -98,7 +99,7 @@ function specBottomPads(ref) {
     if (ref === 'J_TFT' && g1 && gN && !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TFT 底层视图镜像方向错误：顶视 pin1 应在 pin8 右侧');
     if (ref === 'J_TF' && tf.mirror && g1 && gN && !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TF 底层视图镜像方向错误：顶视 pin1 应在 pin6 右侧');
   }
-  info(`底层 1×N 规格断言：J_TFT 顶视 pin1=33.80/pin8=16.02（底视 9.30mm 镜像）；J_TF tf.mirror=true 顶视 pin1=60.70/pin6=48.00`);
+  info(`底层 1×N 规格断言：J_TFT 顶视 pin1=33.80/pin8=16.02（底视 9.30mm 镜像）；J_TF 竖插 tf.mirror=true 顶视 pin1=60.70/pin6=48.00（C-1 已关闭）`);
 }
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`元件数不符：${padRes.components ? padRes.components.length : '?'} ≠ ${design.parts.length}`);
 

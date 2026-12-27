@@ -595,8 +595,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 71760,
-  "generatedAt": "2026-12-26T16:37:16.006Z",
+  "elapsed_ms": 79895,
+  "generatedAt": "2026-12-27T02:55:26.302Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -615,50 +615,50 @@
           {
             "name": "K1($1I17)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "dfbe2a1318ca5c50"
+            "sheet": "db9c913eb5f8baea",
+            "id": "d364d046d18f3eb7"
           },
           {
             "name": "R_PD($1I34)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "2a05cbdf2301a58e"
+            "sheet": "db9c913eb5f8baea",
+            "id": "f3522c1c9a9fe48f"
           },
           {
             "name": "C_5V2($1I48)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "a05d1da41bbab8cc"
+            "sheet": "db9c913eb5f8baea",
+            "id": "6d559a199833fe6c"
           },
           {
             "name": "C_TFT2($1I50)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "a213c79c22c53cf2"
+            "sheet": "db9c913eb5f8baea",
+            "id": "1301f4514b534313"
           },
           {
             "name": "C_TF2($1I52)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "2c506afb3cbaf2ad"
+            "sheet": "db9c913eb5f8baea",
+            "id": "f51ec427b994cf38"
           },
           {
             "name": "C_ENC1($1I54)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "020c058bf2212115"
+            "sheet": "db9c913eb5f8baea",
+            "id": "dfdab17a7c7f3295"
           },
           {
             "name": "C_LDO_IN($1I57)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "cfcdff5df63eb5d6"
+            "sheet": "db9c913eb5f8baea",
+            "id": "71b166167abdd28f"
           },
           {
             "name": "C_LDO_OUT($1I59)",
             "designator": null,
-            "sheet": "45986cc158471a7a",
-            "id": "27672dd8b7d50a4a"
+            "sheet": "db9c913eb5f8baea",
+            "id": "410458970f0cad0d"
           }
         ]
       }

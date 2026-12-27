@@ -132,7 +132,7 @@ for (const [ref, exp] of Object.entries(PINS_EXPECT)) {
 
 // ---- 规格推导的底层 1×N 器件焊盘（S-2，不写死当前坐标，避免自证）----
 // 屏：用户确认正面 pin1 距屏左边 9.3mm；屏在底层正面朝用户 → 底视 pin1 在左，顶视镜像 x_top = 屏右边(43.10) - x_bottom。
-// TF：按底层视图 pin1 在左的常见模块方向锁定 tf.mirror=true（C-1 实物确认后改 design/gen 的 tf.mirror 一键切换）。
+// TF：用户确认竖插（C-1 已关闭），6 针顺序从图片确认 MISO/MOSI/SCK/CS/3V3/GND；底层视图 pin1 在左锁定 tf.mirror=true（可参数化改回）。
 function specBottomPads(ref) {
   if (ref === 'J_TFT') {
     const d = design.display || {};
@@ -202,7 +202,8 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
 
     const tf = design.tf || {};
     if (typeof tf.mirror !== 'boolean') fail.push('design.tf.mirror 缺失（需参数化 true/false）');
-    if (tf.mirror !== true) fail.push('design.tf.mirror 当前应=true（底层视图 pin1 在左；C-1 实物确认在另一侧时改 false）');
+    if (tf.mirror !== true) fail.push('design.tf.mirror 当前应=true（底层视图 pin1 在左；用户图片 C-1 已确认，改另一侧才设 false）');
+    if (tf.mount !== 'vertical') fail.push(`design.tf.mount 应为 vertical（用户确认竖插），实际 ${tf.mount}`);
     const tfGeo = geo.footprints.find((q) => q.ref === 'J_TF');
     const f1 = tfGeo.pads.find((q) => String(q.num) === '1'), f6 = tfGeo.pads.find((q) => String(q.num) === '6');
     if (f1 && f6 && tf.mirror && !(f1.boardAt[0] > f6.boardAt[0])) fail.push('底层视图镜像方向错误：J_TF 顶视 pin1 应在 pin6 右侧（60.70 > 48.00）');
@@ -283,6 +284,6 @@ if (!designOnly) {
 }
 if (fail.length) { console.error(`pincheck: FAIL（${fail.length}）`); for (const f of fail.slice(0, 60)) console.error('  ✗ ' + f); process.exit(1); }
 info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（上排=原J1左排, 下排=原J2右排, pin1 右端 x=63.17, 行距 25.40）`);
-info(`底层 1×N 镜像校验：J_TFT 底视 pin1 距屏左 9.30→顶视 pin1=33.80/pin8=16.02（中心 24.91）；J_TF tf.mirror=true → 顶视 pin1=60.70/pin6=48.00`);
+info(`底层 1×N 镜像校验：J_TFT 底视 pin1 距屏左 9.30→顶视 pin1=33.80/pin8=16.02（中心 24.91）；J_TF 竖插 tf.mirror=true → 顶视 pin1=60.70/pin6=48.00（C-1 已关闭）`);
 info(`24 路信号+5Vin+GND×4+3V3 NC/JP1+RST/UART0/USB/PSRAM/strapping NC 全对；S3_3V3 仅 J_S3_UP.1/.2+JP1.1`);
 info(`连接器/电源选择：J1..J9/J13/J14/J15/J_TFT/J_TF/J_BZ/J7/J8/JP1/R_3V3_SEL1/R_3V3_SEL2/R_LDO_IN/R_SDA/R_SCL/U_LDO/Q1/D1/R_G/R_PD/R_SER/L_ENC 网络一致${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致，两排 layer=1'}`);

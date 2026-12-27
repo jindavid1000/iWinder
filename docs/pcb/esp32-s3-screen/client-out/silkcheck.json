@@ -3,7 +3,7 @@
   "clientVersion": "4.1.128",
   "note": "底层丝印 mirror=false 才是 Gerber 镜像字、板底可读",
   "file": {
-    "bottomStrings": 86,
+    "bottomStrings": 87,
     "topStrings": 57,
     "bottomAttrs": 29,
     "badMirror": 0

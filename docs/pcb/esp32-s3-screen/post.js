@@ -76,10 +76,14 @@ T('R_SDA/SCL 4.7k DNP', 80.1, 86.4, 18);
 const TFT_NAMES = ['GND', 'VCC', 'SCK', 'MOSI', 'RST', 'DC', 'CS', 'BL'];
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 84.6, 20); });
 B('J_TFT ST7789V2 2.0"', 24.9, 82.9, 24);
-// J_TF 脚名（下方 y=13.5）+ 标题
+// J_TF 脚名（下方 y=13.5）+ 竖插说明标题 + 1 脚（MISO）标记（上方 y=17.6）
 const TF_NAMES = ['MISO', 'MOSI', 'SCK', 'CS', '3V3', 'GND'];
 TF_NAMES.forEach((nm, i) => { const [x] = P('J_TF', i + 1); B(nm, x, 13.5, 20); });
-B('J_TF TF 3V3', 54.35, 11.8, 22);
+{
+  const tfP1 = P('J_TF', 1);
+  B('1:MISO', tfP1[0], 17.6, 18);
+}
+B('TF(TF卡模块竖插) 3V3', 54.35, 11.8, 22);
 // 底边端子 J1/J2/J3/J9 脚名（y=3.6）+ 标题（y=1.8）
 const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [x] = P('J1', i + 1); B(nm, x, 3.6, 20); });
 const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [x] = P('J2', i + 1); B(nm, x, 3.6, 20); });

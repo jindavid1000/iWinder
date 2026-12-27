@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T16:51:14.371Z",
-  "project": "esp32-s3-screen v0.1 (M2 + REVIEW-2026-12-26 修复 B-1/B-2/S-1/S-2/S-3)",
+  "generatedAt": "2026-12-27T02:59:04.531Z",
+  "project": "esp32-s3-screen v0.1 (M2 + REVIEW-2026-12-26 修复 B-1/B-2/S-1/S-2/S-3 + TF 竖插修正 C-1 关闭)",
   "board": {
     "widthMM": 100,
     "heightMM": 100,
@@ -183,7 +183,7 @@
         "topSMD": 0.32,
         "elcoTerminal": 2.456,
         "screenEnvelope": 0.46,
-        "tfEnvelope": 0.563,
+        "tfClearance": 4.148,
         "sleeveHead": 1.041,
         "holeScreenLocked": 0.46
       },
@@ -195,11 +195,23 @@
           "y2": 92
         },
         "tfMM": {
-          "x1": 45,
-          "y1": 14.000000000000002,
-          "x2": 79,
-          "y2": 40
+          "x1": 46.5,
+          "y1": 14.5,
+          "x2": 62.2,
+          "y2": 17.5
         },
+        "tfMount": "vertical",
+        "tfKeepoutMMs": [
+          {
+            "name": "TF_HEADER_KEEPOUT(vertical)",
+            "box": {
+              "x1": 46.5,
+              "y1": 14.5,
+              "x2": 62.2,
+              "y2": 17.5
+            }
+          }
+        ],
         "s3ModuleMM": {
           "x1": 7.929999999999999,
           "y1": 41.03,
@@ -212,7 +224,7 @@
           "x2": 72.5,
           "y2": 65.5
         },
-        "note": "TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
+        "note": "TF 卡模块竖插（用户确认 C-1 关闭，垂直插入 J_TF 1×6 排母，PCB 平面垂直板面，不需要模块长宽）：取消 45..79×14..40 水平包络，仅保留 J_TF 排母沿针线 ±1.5mm 装配/焊接净空条带；tf.mirror=true 顶视 pin1=60.70/pin6=48.00；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
       }
     },
     "silkcheck": {
@@ -224,7 +236,7 @@
       "padInkTop": 0,
       "padInkBottom": 0
     },
-    "pincheck": "PASS (44pin hardcoded table + connectors/power selectors + 底层 1×N 镜像视图断言 J_TFT pin1=33.80/pin8=16.02、J_TF tf.mirror=true pin1=60.70/pin6=48.00，design+geo+client 07-padcheck 双向逐脚一致)",
+    "pincheck": "PASS (44pin hardcoded table + connectors/power selectors + tf.mount=vertical + 底层 1×N 镜像视图断言 J_TFT pin1=33.80/pin8=16.02、J_TF 竖插 tf.mirror=true pin1=60.70/pin6=48.00，design+geo+client 07-padcheck 双向逐脚一致)",
     "verify": "PASS (pads 231/231, netlist 39 nets match, BOM 35 rows UTF-8+LCSC+DNP 15, assembly side 81/81 (背面 29/正面 52), Gerber layers incl inner, DRL keys J_TFT pin1=33.80..pin8=16.02 / J_TF pin1=60.70..pin6=48.00)",
     "ncMarkers": {
       "expected": 28,
@@ -261,8 +273,9 @@
       "R_SCL"
     ],
     "placeholderItems": [
-      "TF 模块尺寸/针序/正面 pin1 方向 (x45..79,y14..40 占位；当前 tf.mirror=true 顶视 pin1=60.70/pin6=48.00，C-1 实物确认后不符改 design/gen tf.mirror=false)",
-      "屏资料用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80/pin8=16.02、8pin 序、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）",
+      "TF 卡模块竖插（用户确认 C-1 关闭）：垂直插入 J_TF 1×6 2.54 排母，模块 PCB 平面垂直板面，不需要关心模块长宽；针序图片确认 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（带板上上拉，3V3 直供）；tf.mount=vertical、tf.mirror=true 顶视 pin1=60.70/pin6=48.00；取消 45..79×14..40 水平包络，仅保留 J_TF 沿针线 ±1.5mm 净空（bodyclear 最小 4.148mm）",
+      "TF 竖插机械项按实物核对：模块高度/上方净空（建议 ≥20mm）、TF 卡插拔空间（≥卡宽+5mm）、卡槽朝向（排针一侧边/卡槽另一端，开口朝外避开屏/端子）、外壳开孔（建议宽≥15mm、高≥3mm）",
+      "屏资料用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80/pin8=16.02、8pin 序、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）；C-5 到货试插复核",
       "YD-ESP32-S3 排针到货实物逐脚复核（C-4）",
       "I2C 上拉：板载 R_SDA/R_SCL 4.7k DNP 预留，默认依赖 AS5600 模块自带上拉（M1 核对）",
       "USB-C 插头包络与 H3 螺钉头间隙约 0.1mm：外壳需宽开口，必要时右移/让位 H3（S-3）",
@@ -284,9 +297,45 @@
     "date": "2026-12-26",
     "source": "REVIEW-2026-12-26.md",
     "B-1": "J_TFT 底层按底层视图 pin1 在左镜像修正：place [24.91,86.60,180] → 顶视 pin1=33.80(GND)/pin8=16.02(TFT_BL)、行中心 24.91；重布 8 条 SPI2/TFT 网线并重新铺铜；方焊盘/脚名丝印随新坐标生成，底层丝印从板底可读",
-    "B-2": "J_TF 按底层视图 pin1 在左镜像（tf.mirror=true）：顶视 pin1=60.70(MISO)/pin6=48.00(GND)，y=16.00；参数化 design.tf.mirror 可一键改回；包络仍占位 x45..79,y14..40，TF 尺寸/针序/正面 pin1 方向待实物确认 C-1",
+    "B-2": "J_TF 按底层视图 pin1 在左镜像（tf.mirror=true）：顶视 pin1=60.70(MISO)/pin6=48.00(GND)，y=16.00；参数化 design.tf.mirror 可一键改回（后续 C-1 已关闭：用户确认竖插、针序图片确认，取消旧水平包络，见 tfVerticalFix）",
     "S-1": "新增板载 R_SDA/R_SCL 4.7k 0805 上拉到 3V3（顶层 (73.5,91.8)/(73.5,89.3)，LCSC C60816），默认 DNP；默认仍依赖 AS5600 模块上拉，M1 实物核对",
     "S-2": "pincheck/verify 更新 J_TFT/J_TF 断言并由规格推导（屏正面 pin1 距左 9.3mm + 镜像 x_top=43.10-x_bottom；TF tf.mirror 标志），新增底层 1×N 器件按底层视图核对 pin1 方向断言（design+geo+客户端读回）",
     "S-3": "USB-C 插头包络(y≈56.5..65.5)与 H3(2.54,68.58) Ø6 螺钉头间隙仅约 0.1mm：本版保留 H3 坐标并在 README/PROGRESS 记录风险（外壳左侧需宽开口、必要时右移/让位 H3）"
+  },
+  "tfVerticalFix": {
+    "date": "2026-12-27",
+    "source": "用户口径：TF 模块竖插、不需要关心模块长宽、6针顺序从图片直读",
+    "c1": "closed",
+    "design": {
+      "tf": {
+        "mount": "vertical",
+        "mirror": true,
+        "pitchMM": 2.54,
+        "pinCount": 6,
+        "centerX": 54.35,
+        "y": 16,
+        "clearanceMM": {
+          "yHalf": 1.5,
+          "xEnd": 1.5
+        }
+      }
+    },
+    "jtf": {
+      "pin1": {
+        "x": 60.7,
+        "y": 16,
+        "net": "SPI2_MISO"
+      },
+      "pin6": {
+        "x": 48,
+        "y": 16,
+        "net": "GND"
+      },
+      "layer": 2,
+      "rot": 180
+    },
+    "bodyclear": "取消 TF_ENVELOPE 45..79×14..40；改为 TF_HEADER_KEEPOUT(vertical) x=46.5..62.2,y=14.5..17.5（沿针线/垂直针线各 ±1.5mm），底层其它器件需在条带外 ≥0.5mm；最小 4.148mm；R_G/R_PD/C7/C8/C_TF4 不回挪",
+    "silkscreen": "底层 J_TF 每脚 MISO/MOSI/SCK/CS/3V3/GND + TF(TF卡模块竖插) 3V3 + 1:MISO 1脚标记（mirror=false，板底可读）",
+    "review2": "REVIEW-2026-12-26-2 条件 GO 的 C-1 已由本次更新关闭（未改 REVIEW 文件本身）；剩余 C-2/C-3/C-4/C-5 等"
   }
 }

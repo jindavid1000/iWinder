@@ -4,7 +4,8 @@
     "version": "v0.1",
     "source": "docs/pcb/esp32-s3-screen/README.md (V1.4, c243415)",
     "placeholderNotes": [
-      "TF 模块包络 x=45..79,y=14..40 与 J_TF 针序/正面 pin1 方向：待实物确认（C-1）；已按底层视图 pin1 在左设 tf.mirror=true（顶视 pin1=60.70），实物不符改 tf.mirror=false 即可",
+      "TF 模块竖插（用户确认，C-1 关闭）：垂直插入 1×6 2.54 排母、模块 PCB 垂直板面，不需要关心模块长宽；针序从图片确认 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（带板上上拉，3V3 直供）；tf.mount=vertical，仅保留 J_TF 排母沿针线 ±1.5mm 装配/焊接净空（不再有 45..79×14..40 水平包络）；tf.mirror=true 顶视 pin1=60.70/pin6=48.00",
+      "按旧 TF 水平包络已挪开的 R_G/R_PD/C7/C8/C_TF4 等本版不回挪，避免大改布局/重新布线风险（README §4.3 注明）",
       "屏模块用户已确认（37.10×62.00、孔距 28×58、8pin pin1=GND/2=VCC/3=SCL-SCK/4=SDA-MOSI/5=RST/6=DC/7=CS/8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）；底层用户面 pin1 底视在左距左 9.3mm → 顶视 pin1 x=33.80/pin8 x=16.02（镜像 43.10-x）",
       "YD-ESP32-S3 排母行距 25.40、pin1 右端 x=63.17：到货实物万用表复核",
       "Q1 移至 x=61.0（避开天线禁布区 L1~L3 x≥65,y 44.5..65.5）；D1 移至 (69.0,46.5)、J14/J15 移至 x=83.5 互相避让（pin1 x=80.96 vs README 81.46）；J7 y=95.0 防封装出板边；J_BZ 移至 (95.5,90) 避 J7 终端本体",
@@ -57,18 +58,16 @@
     }
   },
   "tf": {
-    "envelopeMM": {
-      "x1": 45,
-      "x2": 79,
-      "y1": 14,
-      "y2": 40
-    },
-    "placeholder": true,
+    "mount": "vertical",
     "mirror": true,
     "pitchMM": 2.54,
     "pinCount": 6,
     "centerX": 54.35,
-    "y": 16
+    "y": 16,
+    "clearanceMM": {
+      "yHalf": 1.5,
+      "xEnd": 1.5
+    }
   },
   "board": {
     "width": 3937,
@@ -329,8 +328,8 @@
       "side": "bottom",
       "autoNC": true,
       "value": "KH-2.54FH-1X6P-H8.5",
-      "name": "TF 卡模块座 1×6 2.54（底层；顶视 pin1 x=60.70（底层视图 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；包络 x45..79,y14..40 占位、尺寸/针序/正面 pin1 方向待实物确认 C-1）",
-      "pinoutSource": "README §4.3 J_TF 针序（MISO/MOSI/SCK/CS/3V3/GND）；按底层视图 pin1 在左（tf.mirror=true）镜像为顶视 pin1=60.70→pin6=48.00；如实物 pin1 在另一侧把 design/gen 的 tf.mirror 改 false 一键改回",
+      "name": "TF 卡模块座 1×6 2.54 排母（底层，模块竖插/垂直板面；顶视 pin1 x=60.70（底层视图 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND，C-1 已关闭）",
+      "pinoutSource": "用户 2026-12-26 图片确认 C-1：TF 模块竖插（垂直插入 1×6 2.54 排母，模块 PCB 平面垂直板面），6 针顺序 MISO/MOSI/SCK/CS/3V3/GND，带板上上拉，3V3 直供；底层视图 pin1 在左（tf.mirror=true）镜像为顶视 pin1=60.70→pin6=48.00；不需要实测模块长宽",
       "pins": {
         "1": "SPI2_MISO",
         "2": "SPI2_MOSI",
@@ -802,7 +801,7 @@
         "1": "+"
       },
       "value": "100µF/16V（DNP 选贴）",
-      "name": "TF 3V3 储能 100µF/16V（DNP，TF 包络外）",
+      "name": "TF 3V3 储能 100µF/16V（DNP，x=83,y=21；按旧水平包络放此，竖插后不回挪）",
       "pins": {
         "1": "3V3",
         "2": "GND"

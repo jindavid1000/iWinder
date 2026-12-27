@@ -7,7 +7,10 @@
  *     插头包络：J8 +1.0mm、J14/J15 +3.56mm、J13 8×15mm 居中（同 esp32-shield v2.9 口径）。
  *  2) 架空包络禁高件（只查底层，底层才有高件）：
  *     屏包络 x=6.00..43.10, y=30.00..92.00（用户确认屏参数）：除 J_TFT、屏 4 孔(H7..H10) 外底层器件必须在外（间隙 ≥0.5mm）；
- *     TF 包络 x=45..79, y=14..40（占位待实测；J_TF tf.mirror=true 待实物确认）：除 J_TF、H7..H10 外底层器件必须在外（间隙 ≥0.5mm）；
+ *     TF 卡模块（用户确认 C-1：竖插，垂直插入 J_TF 1×6 排母，PCB 平面垂直板面）：不再有 45..79×14..40 水平包络；
+ *       tf.mount=vertical 时只保留 J_TF 排母本体及沿针线净空条带（默认 x 两端 ±1.5mm、y ±1.5mm，可参数化）：
+ *       除 J_TF、H7..H10 外底层器件必须在该条带外（间隙 ≥0.5mm）；不再阻挡其它板面器件；
+ *       如将来改水平安装，设 tf.mount='horizontal' 并提供 tf.envelopeMM，恢复旧包络禁高件规则。
  *     S3 模块包络 x=7.93..65.08, y=41.03..68.97（顶层）：除 J_S3_UP/J_S3_DN 与 ≤2mm 的 SMD 外不得有高件
  *     （全部顶层 SMD 视为 ≤2mm；安装孔 H1..H10 不得落在包络内）；
  *     天线投影区 x=65..72.5, y=44.5..65.5：L1/L4/L3 禁铜（route.js 实施；此处核对无 THT 焊盘落入）。
@@ -94,12 +97,25 @@ const disp = design.display;
 const screenBox = mmBox(disp.moduleLeft, 92.0 - disp.pcbH, disp.moduleLeft + disp.pcbW, 92.0); // x6..43.1, y30..92
 const s3 = design.s3;
 const s3Box = mmBox(s3.moduleX[0], s3.moduleY[0], s3.moduleX[1], s3.moduleY[1]);
-const tfBox = mmBox(design.tf.envelopeMM.x1, design.tf.envelopeMM.y1, design.tf.envelopeMM.x2, design.tf.envelopeMM.y2);
+const tf = design.tf || {};
+let tfBoxes = [];
+if (tf.mount === 'horizontal' && tf.envelopeMM) {
+  tfBoxes = [{ name: 'TF_ENVELOPE(horizontal)', box: mmBox(tf.envelopeMM.x1, tf.envelopeMM.y1, tf.envelopeMM.x2, tf.envelopeMM.y2) }];
+} else {
+  const pitch = Number(tf.pitchMM) || 2.54, n = Number(tf.pinCount) || 6;
+  const c = Number(tf.centerX != null ? tf.centerX : 54.35), y = Number(tf.y != null ? tf.y : 16.00);
+  const clr = tf.clearanceMM || {};
+  const yHalf = clr.yHalf != null ? Number(clr.yHalf) : 1.5;
+  const xEnd = clr.xEnd != null ? Number(clr.xEnd) : 1.5;
+  const x1 = c - (n - 1) / 2 * pitch - xEnd, x2 = c + (n - 1) / 2 * pitch + xEnd;
+  tfBoxes = [{ name: 'TF_HEADER_KEEPOUT(vertical)', box: mmBox(x1, y - yHalf, x2, y + yHalf) }];
+}
+const tfBox = tfBoxes[0].box;
 const keepBox = mmBox(s3.keepoutMM.x1, s3.keepoutMM.y1, s3.keepoutMM.x2, s3.keepoutMM.y2);
 for (const r of botRefs) {
   if (r === 'J_TFT' || r === 'J_TF' || ALL_HOLES.includes(r)) continue;
   chk('envelope', Object.assign({ name: 'SCREEN_ENVELOPE' }, screenBox), Object.assign({ name: r }, boxes[r]), 0.5, 'screen envelope (bottom high-part exclusion) 0.5mm');
-  chk('envelope', Object.assign({ name: 'TF_ENVELOPE(placeholder)' }, tfBox), Object.assign({ name: r }, boxes[r]), 0.5, 'TF envelope (bottom high-part exclusion) 0.5mm');
+  for (const t of tfBoxes) chk('envelope', Object.assign({ name: t.name }, t.box), Object.assign({ name: r }, boxes[r]), 0.5, 'TF vertical header keepout (bottom assembly/solder) 0.5mm');
 }
 for (const r of topRefs) {
   if (r === 'J_S3_UP' || r === 'J_S3_DN') continue;
@@ -139,7 +155,8 @@ for (const h of ALL_HOLES) {
     // 模块包络也查
   }
   // 模块包络
-  for (const [nm, bx] of [['SCREEN_ENVELOPE', screenBox], ['TF_ENVELOPE', tfBox], ['S3_MODULE_ENVELOPE', s3Box]]) {
+  const envBoxes = [['SCREEN_ENVELOPE', screenBox], ...tfBoxes.map((t) => [t.name, t.box]), ['S3_MODULE_ENVELOPE', s3Box]];
+  for (const [nm, bx] of envBoxes) {
     if (HOLES_M25.includes(h) && nm === 'SCREEN_ENVELOPE') continue; // 屏 4 孔即挂在屏包络内
     let min = 1.0; let rule = `mounting-hole Ø6 head ↔ ${nm} 1.0mm`;
     if ((h === 'H1' || h === 'H3') && nm === 'SCREEN_ENVELOPE') { min = 0.45; rule = 'README-locked H1/H3↔screen envelope 0.46mm'; }
@@ -151,7 +168,7 @@ for (const h of ALL_HOLES) {
 const offBoard = [];
 const checkIn = (name, box) => { if (box.x1 < -1e-6 || box.y1 < -1e-6 || box.x2 > board.width + 1e-6 || box.y2 > board.height + 1e-6) offBoard.push({ ref: name, box: boxMM(box) }); };
 for (const [ref, b] of Object.entries(boxes)) checkIn(ref, b);
-checkIn('SCREEN_ENVELOPE', screenBox); checkIn('TF_ENVELOPE', tfBox); checkIn('S3_MODULE_ENVELOPE', s3Box);
+checkIn('SCREEN_ENVELOPE', screenBox); for (const t of tfBoxes) checkIn(t.name, t.box); checkIn('S3_MODULE_ENVELOPE', s3Box);
 for (const o of offBoard) violations.push({ side: 'box', a: o.ref, b: 'board-outline', gapMM: 0, minMM: 0, rule: 'body inside board' });
 
 const minOf = (ruleSubstr) => { const p = pairs.filter((x) => x.rule.includes(ruleSubstr)); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; };
@@ -159,13 +176,13 @@ const result = {
   mode: 'body-clearance', units: 'mm',
   boardMM: [board.width / MM, board.height / MM],
   envelopes: {
-    screenMM: boxMM(screenBox), tfMM: boxMM(tfBox), s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox),
-    note: 'TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端',
+    screenMM: boxMM(screenBox), tfMM: boxMM(tfBox), tfMount: tf.mount || 'vertical', tfKeepoutMMs: tfBoxes.map((t) => ({ name: t.name, box: boxMM(t.box) })), s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox),
+    note: 'TF 卡模块竖插（用户确认 C-1 关闭，垂直插入 J_TF 1×6 排母，PCB 平面垂直板面，不需要模块长宽）：取消 45..79×14..40 水平包络，仅保留 J_TF 排母沿针线 ±1.5mm 装配/焊接净空条带；tf.mirror=true 顶视 pin1=60.70/pin6=48.00；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {
     bottomSameSide: minOf('bottom same-side'), topSameSide: minOf('top same-side'), topSMD: minOf('top SMD-SMD'),
-    elcoTerminal: minOf('electrolytic-terminal'), screenEnvelope: minOf('screen envelope'), tfEnvelope: minOf('TF envelope'),
+    elcoTerminal: minOf('electrolytic-terminal'), screenEnvelope: minOf('screen envelope'), tfClearance: minOf('TF vertical header keepout'),
     sleeveHead: minOf('mounting-hole'), holeScreenLocked: 0.46,
   },
   violations, offBoard,
@@ -175,7 +192,7 @@ fs.writeFileSync(path.join(dir, 'bodyclear.json'), JSON.stringify(result, null, 
 if (jsonOnly) { process.stdout.write(JSON.stringify(result, null, 2) + '\n'); process.exit(violations.length ? 1 : 0); }
 if (!quiet) {
   console.log(`bodyclear: ${result.counts.pairs} 对（${result.counts.parts} 件：底层 ${botRefs.length} / 顶层 ${topRefs.length}）`);
-  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / top ${result.minGapMM.topSameSide}mm / SMD ${result.minGapMM.topSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen↔bottom ${result.minGapMM.screenEnvelope}mm / TF↔bottom ${result.minGapMM.tfEnvelope}mm / screw↔parts ${result.minGapMM.sleeveHead}mm`);
+  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / top ${result.minGapMM.topSameSide}mm / SMD ${result.minGapMM.topSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen↔bottom ${result.minGapMM.screenEnvelope}mm / TF竖插净空↔bottom ${result.minGapMM.tfClearance}mm / screw↔parts ${result.minGapMM.sleeveHead}mm`);
   for (const p of violations) console.log(`  ✗ ${p.side} ${p.a} ↔ ${p.b}：${p.gapMM} < ${p.minMM} [${p.rule}]`);
 }
 if (violations.length || offBoard.length) { console.log(`bodyclear: FAIL（${violations.length} 违例，${offBoard.length} 出板框）`); process.exit(1); }

@@ -17,7 +17,9 @@
  *   node route.js   （自动布线写入 pcb.tracks/vias）
  *
  * 待实物确认的占位参数（README §7 / 任务书）：
- *   - TF 模块包络 x=45..79, y=14..40 mm（未实测）；J_TF 针序按 MISO/MOSI/SCK/CS/3V3/GND。
+ *   - TF 卡模块：用户确认**竖插**（垂直插入底板 1×6 2.54 排母，模块 PCB 平面垂直板面），
+ *     不需要关心模块长宽；针序从用户图片直接读出 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（带板上上拉，3V3 直供），C-1 关闭。
+ *     不再有 34×26mm 水平包络；tf.mount='vertical' 只保留 J_TF 排母本体及沿针线 ±1.5mm 装配/焊接净空（bodyclear 参数化）。
  *   - 屏模块按 ui-board 同款：37.1×62、孔距 28×58、pin1 距左 9.3mm、4×M2.5 孔→板孔 Ø2.7。
  *   - YD-ESP32-S3 旋转 90° 后两个 Type-C 口朝左板边；排母行距 y=67.70 / 42.30、pin1 x=63.17（右端）。
  *   - N8R8/N16R8 与 PCB 无关；DCP3512 5V/3V3 带载、USB VBUS 防反灌属样机实测项，不影响本板布局。
@@ -71,9 +73,15 @@ const DISP_RIGHT = DISP.moduleLeft + DISP.pcbW;                    // 43.10
 const J_TFT_PIN1_TOP = DISP_RIGHT - DISP.pin1Offset;               // 33.80（顶视；底视 9.30）
 const J_TFT_CENTER_X = J_TFT_PIN1_TOP - 3.5 * 2.54;                // 24.91（place angle=180：pin1=center+8.89）
 const J_TFT_Y = 86.60;
-// TF 模块（占位 x45..79,y14..40）：正面朝用户/底层视图 pin1 在左的常规模块方向 → tf.mirror=true
-//   顶视 pin1 = 中心 54.35 + 2.5×2.54 = 60.70，pin6 = 48.00；实物确认 pin1 在另一侧时把 mirror 改 false 即可一键改回。
-const TFP = { envelopeMM: { x1: 45, x2: 79, y1: 14, y2: 40 }, placeholder: true, mirror: true, pitchMM: 2.54, pinCount: 6, centerX: 54.35, y: 16.00 };
+// TF 卡模块（用户确认 C-1：竖插，垂直插入底板 1×6 2.54 排母，模块 PCB 平面垂直板面；不关心模块长宽）
+//   针序从用户图片直读：1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（模块带板上上拉，3V3 直供）。
+//   底层视图 pin1 在左（常规模块方向）→ tf.mirror=true；顶视 pin1 = 中心 54.35 + 2.5×2.54 = 60.70，pin6 = 48.00。
+//   改水平安装或 pin1 在另一侧时：mount 改 'horizontal' 并加 envelopeMM（bodyclear 兼容分支），或 mirror 改 false。
+const TFP = {
+  mount: 'vertical', mirror: true, pitchMM: 2.54, pinCount: 6, centerX: 54.35, y: 16.00,
+  // 竖插净空：仅 J_TF 排母沿针线（x）两端 ±1.5mm、垂直针线（y）±1.5mm；参数化便于调整/将来改水平
+  clearanceMM: { yHalf: 1.5, xEnd: 1.5 },
+};
 const J_TF_PIN1_TOP = TFP.centerX + (TFP.mirror ? 1 : -1) * (TFP.pinCount - 1) / 2 * TFP.pitchMM;
 const parts = [];
 function part(def) { parts.push(def); return def.id; }
@@ -109,18 +117,18 @@ part({
 
 // ===================== 2) 屏 / TF / 用户输入（底层用户面） =====================
 // 屏模块 ST7789V2 2.0"（沿用 ui-board 参数）：PCB 37.1×62、孔距 28×58、pin1 距左 9.3、4×M2.5→板孔 Ø2.7
-// 包络 x=6.00..43.10, y=30.00..92.00；J_TFT 1×8 H8.5 底层 y=86.60，pin1 x=15.30
+// 包络 x=6.00..43.10, y=30.00..92.00；J_TFT 1×8 H8.5 底层 y=86.60，顶视 pin1 x=33.80
 part({
   id: 'J_TFT', ...DEV.hdr8f, side: 'bottom', autoNC: true, value: 'KH-2.54FH-1X8P-H8.5',
   name: 'ST7789V2 2.0" 240×320 屏座 1×8 2.54（底层用户面；顶视 pin1 方焊盘 x=33.80（底层视图左端，距屏左边 9.3mm，镜像 43.10-x）；1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL）',
   pinoutSource: '用户 2026-12-26 确认：PCB 37.10×62.00、孔距 28×58、pin1=GND/2=VCC/3=SCL(SCK)/4=SDA(MOSI)/5=RST/6=DC/7=CS/8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经 1k→Q2、N16R8；屏在底层正面朝用户，底视 pin1 在左距左 9.3mm → 顶视 x=43.10-9.30=33.80',
   pins: { 1: 'GND', 2: '3V3', 3: 'SPI2_SCK', 4: 'SPI2_MOSI', 5: 'TFT_RST', 6: 'TFT_DC', 7: 'TFT_CS', 8: 'TFT_BL' },
 });
-// TF 模块 1×6 H8.5 底层 y=16.00；tf.mirror=true → 顶视 pin1 x=60.70 / pin6 x=48.00（待实物确认 C-1）
+// TF 卡模块竖插（C-1 已确认）：J_TF 1×6 H8.5 底层 y=16.00；tf.mirror=true → 顶视 pin1 x=60.70 / pin6 x=48.00
 part({
   id: 'J_TF', ...DEV.hdr6f, side: 'bottom', autoNC: true, value: 'KH-2.54FH-1X6P-H8.5',
-  name: 'TF 卡模块座 1×6 2.54（底层；顶视 pin1 x=60.70（底层视图 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；包络 x45..79,y14..40 占位、尺寸/针序/正面 pin1 方向待实物确认 C-1）',
-  pinoutSource: 'README §4.3 J_TF 针序（MISO/MOSI/SCK/CS/3V3/GND）；按底层视图 pin1 在左（tf.mirror=true）镜像为顶视 pin1=60.70→pin6=48.00；如实物 pin1 在另一侧把 design/gen 的 tf.mirror 改 false 一键改回',
+  name: 'TF 卡模块座 1×6 2.54 排母（底层，模块竖插/垂直板面；顶视 pin1 x=60.70（底层视图 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND，C-1 已关闭）',
+  pinoutSource: '用户 2026-12-26 图片确认 C-1：TF 模块竖插（垂直插入 1×6 2.54 排母，模块 PCB 平面垂直板面），6 针顺序 MISO/MOSI/SCK/CS/3V3/GND，带板上上拉，3V3 直供；底层视图 pin1 在左（tf.mirror=true）镜像为顶视 pin1=60.70→pin6=48.00；不需要实测模块长宽',
   pins: { 1: 'SPI2_MISO', 2: 'SPI2_MOSI', 3: 'SPI2_SCK', 4: 'TF_CS', 5: '3V3', 6: 'GND' },
 });
 part({
@@ -202,7 +210,7 @@ part({ id: 'C8', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+
 // 5.2 新增电解：C_5V1（5V 入口，屏右侧外）、C_TFT1（屏 VCC 储能，包络外）、C_TF4（TF 3V3 选贴 DNP，包络外）
 part({ id: 'C_5V1', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V', name: '5V 入口储能 100µF/16V（包装包络外）', pins: { 1: '5V', 2: 'GND' } });
 part({ id: 'C_TFT1', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V', name: '屏 VCC 储能 100µF/16V（屏包络外）', pins: { 1: '3V3', 2: 'GND' } });
-part({ id: 'C_TF4', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V（DNP 选贴）', name: 'TF 3V3 储能 100µF/16V（DNP，TF 包络外）', pins: { 1: '3V3', 2: 'GND' } });
+part({ id: 'C_TF4', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V（DNP 选贴）', name: 'TF 3V3 储能 100µF/16V（DNP，x=83,y=21；按旧水平包络放此，竖插后不回挪）', pins: { 1: '3V3', 2: 'GND' } });
 
 // 5.3 新增陶瓷贴片去耦（10µF/16V 1206 + 100nF 0805）
 const smdCaps = [
@@ -371,7 +379,8 @@ const design = {
     version: 'v0.1',
     source: 'docs/pcb/esp32-s3-screen/README.md (V1.4, c243415)',
     placeholderNotes: [
-      'TF 模块包络 x=45..79,y=14..40 与 J_TF 针序/正面 pin1 方向：待实物确认（C-1）；已按底层视图 pin1 在左设 tf.mirror=true（顶视 pin1=60.70），实物不符改 tf.mirror=false 即可',
+      'TF 模块竖插（用户确认，C-1 关闭）：垂直插入 1×6 2.54 排母、模块 PCB 垂直板面，不需要关心模块长宽；针序从图片确认 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（带板上上拉，3V3 直供）；tf.mount=vertical，仅保留 J_TF 排母沿针线 ±1.5mm 装配/焊接净空（不再有 45..79×14..40 水平包络）；tf.mirror=true 顶视 pin1=60.70/pin6=48.00',
+      '按旧 TF 水平包络已挪开的 R_G/R_PD/C7/C8/C_TF4 等本版不回挪，避免大改布局/重新布线风险（README §4.3 注明）',
       '屏模块用户已确认（37.10×62.00、孔距 28×58、8pin pin1=GND/2=VCC/3=SCL-SCK/4=SDA-MOSI/5=RST/6=DC/7=CS/8=BL、VDD 1.65~3.3V、背光 4 LED 18~60mA、BL 经1k→Q2、N16R8）；底层用户面 pin1 底视在左距左 9.3mm → 顶视 pin1 x=33.80/pin8 x=16.02（镜像 43.10-x）',
       'YD-ESP32-S3 排母行距 25.40、pin1 右端 x=63.17：到货实物万用表复核',
       'Q1 移至 x=61.0（避开天线禁布区 L1~L3 x≥65,y 44.5..65.5）；D1 移至 (69.0,46.5)、J14/J15 移至 x=83.5 互相避让（pin1 x=80.96 vs README 81.46）；J7 y=95.0 防封装出板边；J_BZ 移至 (95.5,90) 避 J7 终端本体',

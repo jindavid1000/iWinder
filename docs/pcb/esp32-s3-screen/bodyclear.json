@@ -13,11 +13,23 @@
       "y2": 92
     },
     "tfMM": {
-      "x1": 45,
-      "y1": 14.000000000000002,
-      "x2": 79,
-      "y2": 40
+      "x1": 46.5,
+      "y1": 14.5,
+      "x2": 62.2,
+      "y2": 17.5
     },
+    "tfMount": "vertical",
+    "tfKeepoutMMs": [
+      {
+        "name": "TF_HEADER_KEEPOUT(vertical)",
+        "box": {
+          "x1": 46.5,
+          "y1": 14.5,
+          "x2": 62.2,
+          "y2": 17.5
+        }
+      }
+    ],
     "s3ModuleMM": {
       "x1": 7.929999999999999,
       "y1": 41.03,
@@ -30,7 +42,7 @@
       "x2": 72.5,
       "y2": 65.5
     },
-    "note": "TF 包络为占位（待实物实测；J_TF tf.mirror=true 顶视 pin1=60.70，待实物确认 C-1）；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
+    "note": "TF 卡模块竖插（用户确认 C-1 关闭，垂直插入 J_TF 1×6 排母，PCB 平面垂直板面，不需要模块长宽）：取消 45..79×14..40 水平包络，仅保留 J_TF 排母沿针线 ±1.5mm 装配/焊接净空条带；tf.mirror=true 顶视 pin1=60.70/pin6=48.00；屏参数用户已确认（37.10×62.00、孔距 28×58、pin1 底视距左 9.3→顶视 33.80）；S3 旋转 90° pin1 右端"
   },
   "counts": {
     "parts": 81,
@@ -44,7 +56,7 @@
     "topSMD": 0.32,
     "elcoTerminal": 2.456,
     "screenEnvelope": 0.46,
-    "tfEnvelope": 0.563,
+    "tfClearance": 4.148,
     "sleeveHead": 1.041,
     "holeScreenLocked": 0.46
   },
@@ -11465,11 +11477,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "EC11",
-      "gapMM": 27.75,
+      "gapMM": 52.025,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11483,11 +11495,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "K1",
-      "gapMM": 16.85,
+      "gapMM": 42.348,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11501,11 +11513,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J_BZ",
-      "gapMM": 50.2,
+      "gapMM": 76.927,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11519,11 +11531,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J1",
-      "gapMM": 13.355,
+      "gapMM": 14.935,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11537,11 +11549,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J2",
-      "gapMM": 3.648,
+      "gapMM": 4.148,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11555,11 +11567,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J3",
-      "gapMM": 3.673,
+      "gapMM": 5.421,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11573,11 +11585,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J9",
-      "gapMM": 3.673,
+      "gapMM": 16.2,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11591,11 +11603,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J4",
-      "gapMM": 9.733,
+      "gapMM": 26.533,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11609,11 +11621,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J5",
-      "gapMM": 9.733,
+      "gapMM": 28.656,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11627,11 +11639,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J6",
-      "gapMM": 10.98,
+      "gapMM": 38.273,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11645,11 +11657,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J7",
-      "gapMM": 50.998,
+      "gapMM": 73.829,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11663,11 +11675,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J8",
-      "gapMM": 54.603,
+      "gapMM": 77.103,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11681,11 +11693,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J14",
-      "gapMM": 5.631,
+      "gapMM": 33.034,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11699,11 +11711,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J15",
-      "gapMM": 0.563,
+      "gapMM": 26.944,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11717,11 +11729,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "J13",
-      "gapMM": 14.358,
+      "gapMM": 16.387,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11735,11 +11747,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "Q1",
-      "gapMM": 14.679,
+      "gapMM": 37.179,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11753,11 +11765,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "D1",
-      "gapMM": 3.573,
+      "gapMM": 26.073,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11771,11 +11783,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "R_G",
-      "gapMM": 5.173,
+      "gapMM": 27.673,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11789,11 +11801,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "R_PD",
-      "gapMM": 9.673,
+      "gapMM": 32.173,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11807,11 +11819,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "R_SER",
-      "gapMM": 47.623,
+      "gapMM": 70.123,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11825,11 +11837,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C2",
-      "gapMM": 20.635,
+      "gapMM": 22.135,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11843,11 +11855,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C4",
-      "gapMM": 12.223,
+      "gapMM": 13.723,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11861,11 +11873,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C6",
-      "gapMM": 4.223,
+      "gapMM": 5.723,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11879,11 +11891,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C8",
-      "gapMM": 39.223,
+      "gapMM": 61.723,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11897,11 +11909,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C_TFT1",
-      "gapMM": 39.223,
+      "gapMM": 61.723,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11915,11 +11927,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C_5V1",
-      "gapMM": 39.223,
+      "gapMM": 61.723,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -11933,11 +11945,11 @@
     },
     {
       "side": "envelope",
-      "a": "TF_ENVELOPE(placeholder)",
+      "a": "TF_HEADER_KEEPOUT(vertical)",
       "b": "C_TF4",
-      "gapMM": 0.723,
+      "gapMM": 17.524,
       "minMM": 0.5,
-      "rule": "TF envelope (bottom high-part exclusion) 0.5mm",
+      "rule": "TF vertical header keepout (bottom assembly/solder) 0.5mm",
       "ok": true
     },
     {
@@ -12600,10 +12612,10 @@
     {
       "side": "hole",
       "a": "H1_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 39.46,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 40.969,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -13266,10 +13278,10 @@
     {
       "side": "hole",
       "a": "H2_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 15.832,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 32.474,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -13932,10 +13944,10 @@
     {
       "side": "hole",
       "a": "H3_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 47.026,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 63.162,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -14598,10 +14610,10 @@
     {
       "side": "hole",
       "a": "H4_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 29.863,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 57.872,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -15264,10 +15276,10 @@
     {
       "side": "hole",
       "a": "H5_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 67.213,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 87.137,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -15930,10 +15942,10 @@
     {
       "side": "hole",
       "a": "H6_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 56.55,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 83.382,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -16578,10 +16590,10 @@
     {
       "side": "hole",
       "a": "H7_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 31.95,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 35.537,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -17226,10 +17238,10 @@
     {
       "side": "hole",
       "a": "H8_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 3.95,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 13.18,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -17874,10 +17886,10 @@
     {
       "side": "hole",
       "a": "H9_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 57.246,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 77.582,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
@@ -18522,10 +18534,10 @@
     {
       "side": "hole",
       "a": "H10_SCREWHEAD",
-      "b": "TF_ENVELOPE",
-      "gapMM": 47.664,
+      "b": "TF_HEADER_KEEPOUT(vertical)",
+      "gapMM": 70.212,
       "minMM": 1,
-      "rule": "mounting-hole Ø6 head ↔ TF_ENVELOPE 1.0mm",
+      "rule": "mounting-hole Ø6 head ↔ TF_HEADER_KEEPOUT(vertical) 1.0mm",
       "ok": true
     },
     {
