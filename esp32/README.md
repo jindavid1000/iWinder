@@ -7,26 +7,29 @@
 仅以编译好的固件形式在 [Releases](../../releases) 发布。
 
 因此本目录**无法独立编译成可用固件**。如需使用固件，请直接下载 Releases 中的
-`.bin` 烧录；如需商业授权或算法合作，见项目 README。
+`.bin` 烧录；如需商业授权或算法合作，见项目 README。下文出现的 `pio run` 命令**仅适用于拥有完整源码（含闭源核心与授权模块）的开发者/维护者**，普通用户请直接烧录发布固件。
 
-## 电池电量检测（可选）
+## 电池电量检测（硬件已预留；当前发布固件不含此功能）
 
-适用于带电池的电源 BETA 板；**默认关闭**（`BATTERY_SENSE_ENABLE 0`），老硬件和
-现有固件行为不变。
+硬件已预留（BETA 板 J9 分压 → 扩展板 J13 → J10.5 / GPIO35）。**当前发布固件
+`firmware/iWinder_full.bin` / `release/*.bin` 不含电池检测**（`BATTERY_SENSE_ENABLE=0`），
+且本仓库不含闭源核心、无法自行编译；需要电池电量显示时须使用维护者提供的
+`BATTERY_SENSE_ENABLE=1` 编译固件（待发布/由维护者提供）。在此之前 **J13/J9 可先不焊/不接线**，
+老硬件和现有固件行为不变。
 
 ### 硬件接法
 
 - BETA 板上 `VBAT` 经 **100k / 10k 分压**：`VBAT_S = VBAT / 11`
   （6S 满电 25.2V → 2.29V，低于 ESP32 ADC 3.3V 上限）。
 - 分压后的 `VBAT_S` 经 ESP32 扩展板新排针 **J13 信号针 → GPIO35**
-  （`ADC1_CH7`，即 J10 第 13 针，输入专用脚）；**J13 另一针 → GND**。
+  （`ADC1_CH7`，即 J10 第 5 针（J10.5，x=1300），输入专用脚）；**J13 另一针 → GND**。
 - GPIO35 仅支持输入，内部无上拉；使用 ADC1，WiFi 开启时仍可正常采样。
 
 ### 配置项（`esp32/include/config.h`）
 
 | 宏 | 默认 | 说明 |
 |---|---|---|
-| `BATTERY_SENSE_ENABLE` | `0` | 置 `1` 启用采样与上报；`0` 时不采样、status 中无电池字段 |
+| `BATTERY_SENSE_ENABLE` | `0` | 置 `1` 启用采样与上报（需用完整源码重新编译；当前发布固件为 `0`、不含此功能）；`0` 时不采样、status 中无电池字段 |
 | `PIN_VBAT_SENSE` | `35` | `VBAT_S` 输入引脚（GPIO35 / ADC1_CH7） |
 | `BATTERY_CELLS_DEFAULT` | `5` | 电池串数（6S 电池改为 `6`） |
 | `VBAT_DIVIDER_RATIO` | `11.0f` | 分压比 `(100k + 10k) / 10k = 11` |
@@ -56,7 +59,7 @@ Web UI 状态区多一行「电池：20.42 V · 78%」，APP 控制页在硬件�
 
 ### 校准方法
 
-1. 启用后先烧录 `pio run -e esp32 -t upload`（或 `esp32-stepper-t8`）。
+1. 由维护者/开发者用完整源码以 `BATTERY_SENSE_ENABLE=1` 编译并烧录（`pio run -e esp32 -t upload` 或 `esp32-stepper-t8`；本目录外围源码无法独立编译）。
 2. 用**万用表实测**电池总电压（或 `VBAT_S` 对 GND 电压），对比 `status` 中的 `vbat` /
    Web 或 APP 显示值。
 3. 若读数整体偏高/偏低：按比例调整 `VBAT_DIVIDER_RATIO`（例如实测 20.00V、上报 20.40V，
