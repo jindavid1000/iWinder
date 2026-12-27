@@ -140,7 +140,7 @@ QQ 交流群：1103884695
 
 给绕线器加一块独立的 **UI 板**，相当于「硬件版 APP」：自带一颗 **ESP32 DevKit V1**（和绕线器同款），通过 WiFi 连绕线器 AP（或同一局域网），走现有 TCP JSON 协议。**不改原固件**（`esp32/`）、不改手机 APP，**可以和手机同时连接**绕线器。
 
-- **硬件**：`docs/pcb/ui-board/` 的 **80×80 mm** UI 板 + **2.0 寸 ST7789V2 240×320** 屏 + EC11 旋转编码器 + K1 轻触键 + DevKit V1 30pin 同款模块座。5V 来自电源帽板 **J5** 或扩展板 **J1.3**（扩展板 v3.0 起 J1.3 同时接 J10.15 给 ESP32 VIN 供电，从 J1.3 取 5V 时注意把这路算进总电流）；背光电阻 **`R_BL` 默认必焊**（0Ω）。
+- **硬件**：`docs/pcb/ui-board/` 的 **80×80 mm** UI 板 + **2.0 寸 ST7789V2 240×320** 屏 + EC11 旋转编码器 + K1 轻触键 + DevKit V1 30pin 同款模块座。5V 主路径从电源帽板/BETA **J5（5V SPARE，2P）** 取；若从扩展板 **J1.3** 取：J1.3 = 5V→ESP32 VIN（v3.0 起），且扩展板 J1 已被帽板 J3 6P 总线占满，不能同时插两个 6P，需 Y 型分线/并线且不能拔掉总线。屏背光 4 LED 最大 60mA（屏逻辑 6~10mA + 背光，3V3 峰值约 70~80mA，另加可选蜂鸣器），DevKit 板载 LDO 同时供 ESP32+屏背光 60mA，WiFi 峰值下发烫/压降需实测；背光电阻 **`R_BL` 默认必焊**（0Ω）。J_ADC 仅硬件预留，当前 UI 固件未采样 ADC，电池显示来自绕线器 `status.vbat`（缺失隐藏）；J_BZ 必须用 3 脚带三极管驱动的无源蜂鸣器模块（J_BZ 1=BZ(GPIO27)/2=GND/3=3V3，市售模块针序不一），禁止 GPIO27 直驱裸电磁蜂鸣器。
 - **固件**：PlatformIO 工程在 `ui/firmware/`；烧录 `cd ui/firmware && pio run -e esp32 -t upload`。首次上电没有 WiFi 凭据时自动进 **WiFi 设置向导**，配网后可保存多台绕线器 profile。
 - **文档**：使用 / 装配 / 烧录手册见 [`docs/local-ui/README.md`](docs/local-ui/README.md)；页面视觉稿见 [`docs/local-ui/mockups/`](docs/local-ui/mockups/)；模拟器实测截图见 [`docs/local-ui/screenshots/`](docs/local-ui/screenshots/)。
 

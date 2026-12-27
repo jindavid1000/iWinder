@@ -1,7 +1,7 @@
 Designator,Value/Device,LCSC,Footprint,Qty,Assembly,Notes
 J_TFT,"排母 1X8 2.54mm 塑高8.5mm（KH-2.54FH-1X8P-H8.5）",C2905417,HDR-TH_8P-P2.54-V-F,1,正面,"2.0寸 ST7789V2 屏幕座，pin1 方焊盘；1=GND 2=VCC 3=SCL 4=SDA 5=RST 6=DC 7=CS 8=BL；pin1 距模块左边9.3mm"
-J10,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"DevKit V1 上排 y=52.70=右列 JR：pin1=GPIO23(右端40.56) … pin15=3V3(左端5.00)；USB 朝板左"
-J11,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"DevKit V1 下排 y=27.30=左列 JL：pin1=EN(右端40.56) … pin15=VIN(左端5.00，接5V)"
+J10,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"DevKit V1 上排 y=52.70=右列 JR：pin1=GPIO23(远离 USB 的 pin1 端 40.56) … pin15=3V3(靠 USB 的 pin15 端 5.00)；USB 朝板左"
+J11,"排母 1X15 2.54mm",C54104,HDR-TH_15P-P2.54-V-F,1,背面,"DevKit V1 下排 y=27.30=左列 JL：pin1=EN(远离 USB 的 pin1 端 40.56) … pin15=VIN(靠 USB 的 pin15 端 5.00，接5V)"
 U1,"EC11B152442D 带按压旋转编码器",C2830186,SW-TH_EC11B152442D-STEC11B03,1,正面,"5 信号脚+2 固定脚；A=GPIO32 B=GPIO33 SW=GPIO25 C/E=GND"
 K1,"6×6×5.5 轻触按键",C2837515,SW-TH_4P-L6.0-W6.0-P4.50-LS6.5,1,正面,"1=GPIO26，4=GND；2/3 未用"
 J1,"KF2EDGV-5.08-2P 5V 电源端子",C441354,CONN-TH_P5.08_KF2EDGV-5.08-2P,1,正面,"1=5V，2=GND；出线口朝下板边；配对插头 KF2EDGK-5.08-2P C440880"
