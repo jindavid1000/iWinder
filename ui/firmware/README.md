@@ -42,11 +42,17 @@
 | TFT MOSI | 23 | EC11 B | 33 |
 | TFT CS | 5 | EC11 按键 | 25 |
 | TFT DC | 17 | K1（返回 / 长按 0.8s 急停） | 26 |
-| TFT RST | 16 | 蜂鸣器（可选，LEDC ch4） | 27 |
-| TFT BL（经 R_BL 0Ω） | 22 | 预留 ADC（输入仅 0~3.3V） | 34 / 35 |
+| TFT RST | 16 | 蜂鸣器（可选，LEDC ch4；**3 脚带三极管驱动模块**） | 27 |
+| TFT BL（经 R_BL 0Ω） | 22 | 预留 ADC（**仅硬件预留，固件未采样 ADC**；输入仅 0~3.3V） | 34 / 35 |
 
 引脚宏集中在 `src/drivers/board_pins.h`；改引脚只改这里与 PLAN §2.2。
-供电从电源帽板 `J5（5V SPARE）` 或扩展板 `J1.3（5V 备用针）` 取；屏幕 VCC 用 3.3V（DevKit 板载 LDO）。
+供电主路径从电源帽板 `J5（5V SPARE，2P）` 取；若从扩展板 `J1.3` 取：J1.3 = 5V→ESP32 VIN（v3.0 起），而扩展板 J1 已被帽板 J3 6P 总线占满，不能同时插两个 6P，需 Y 型分线/并线且不能拔掉总线。屏幕 VCC 用 3.3V（DevKit 板载 LDO）。
+
+硬件约束（与 UI 板 README 一致）：
+- **蜂鸣器（E8/W12）**：J_BZ 针序 `1=BZ(GPIO27) 2=GND 3=3V3`；必须用 **3 脚带三极管驱动的无源蜂鸣器模块**，禁止 GPIO27 直驱裸电磁蜂鸣器（无三极管/续流二极管会烧 IO 且驱动不了）。市售 3 脚模块针序不一（VCC/GND/IO 等），逐根核对针序，必要时改线，不要用 3P 一体杜邦头直插。
+- **J_ADC（E2）**：仅硬件预留，当前 UI 固件未采样 ADC；电池显示来自绕线器 `status.vbat`/`batteryPct`（缺失隐藏）。
+- **屏背光与 LDO（E10/W9）**：屏逻辑 6~10mA + 背光 4 LED 最大 60mA（3V3 峰值约 70~80mA，另加可选蜂鸣器）；DevKit 板载 LDO 同时供 ESP32+屏背光 60mA，WiFi 峰值下发烫/压降需实测。
+- **天线净空（W8）**：DevKit 天线下方整板铺铜/走线可能影响 WiFi，列入实测项与下一版 keepout 建议。
 避开 GPIO 0/2/12/15（strapping）、1/3（UART0）、6~11（flash 不引出）、EN；GPIO 21 留空（I²C 备用）。
 
 ## 构建 / 烧录
@@ -155,7 +161,7 @@ ui/firmware/
 - `--bench` 是 macOS host headless（`lv_refr_now` 软渲染，无 SDL vsync）的回归基线（W4c：0.577 ms / 3173.7 fps / 0.004 ms），**ESP32 真机性能需上板复测**。
 - 主页内容区 240×244 很紧：页脚（目标速度/默认速度）按规格省略；错误条显示时会更挤（W4c 已压到 244px 不溢出）。
 - 预设满 10 组时无法重命名（设备只有 load/save/delete 无 rename；UI 提示「预设已满」，需先删一组）。
-- `J_ADC` 电池采样固件未实现（GPIO 34/35 仅预留；电池显示来自 `status.vbat`/`batteryPct`，缺失隐藏）。
+- `J_ADC` 仅硬件预留，当前 UI 固件未采样 ADC（GPIO 34/35 仅预留；电池显示来自绕线器 `status.vbat`/`batteryPct`，缺失隐藏）。
 - UDP 8888 发现只在 ESP32 上跑（WiFiUDP）；模拟器用 `--host` 直连或脚本注入设备。
 - ESP 上 TCP connect 是同步阻塞 800ms（每轮退避重连），SPI flush 也阻塞；真机手感待上板实测。
 - 工程改文案后不要手改 `fonts/*.c/.h`；`gen_font.py` 生成物确定性可复现。
@@ -164,7 +170,7 @@ ui/firmware/
 
 1. **上电/内存**：串口 `[UI] ...` 正常、`printMemory` 各阶段 `heap_caps_get_free_size` 余量（目标 WiFi+TCP+多页切换后 ≥40KB、长时间 status 碎片率）；反复切页 100 次/长时间 500ms status 不 OOM/不重启；`LV_ASSERT_HANDLER` 实测。
 2. **屏幕/背光**：屏幕 240×320 方向/颜色/花屏/偏移；`R_BL` 焊 0Ω 后 GPIO22 HIGH=亮；LEDC PWM 20% 调暗与 0% 熄屏的亮度/极性；7 pin 无 BL 屏黑帧兜底；刷新耗时（阻塞 SPI 40MHz）。
-3. **输入/供电/机构**：EC11 方向与 10 圈计数线性度、按压手感；K1 短按返回、长按 0.8s 急停时序；蜂鸣器滴声；5V（J5/扩展板 J1.3）在电机/舵机启动瞬间不 brownout；USB+外部 5V 同接安全性；FPC/排母/螺丝/外壳干涉。
+3. **输入/供电/机构**：EC11 方向与 10 圈计数线性度、按压手感；K1 短按返回、长按 0.8s 急停时序；蜂鸣器滴声（3 脚带三极管驱动模块，核对 J_BZ 针序/改线）；5V（主路径帽板 J5 5V SPARE；若用扩展板 J1.3 需 Y 型分线/并线、不能拔 6P 总线）在电机/舵机启动瞬间不 brownout；USB+外部 5V 同接安全性；FPC/排母/螺丝/外壳干涉；**DevKit 板载 LDO 在亮屏（背光 4 LED 最大 60mA）+ WiFi 峰值下的温升/3V3 压降**；**天线下方铺铜/走线对 WiFi RSSI/距离的影响（下一版 keepout）**。
 4. **WiFi/向导**：真 AP 扫描/认证、错误密码原因、15s 超时、重启后 NVS 保持；首次保存 profile 的 IP 是否正确（UDP 发现/连接页手动 IP）；NVS 损坏/清除后回向导。
 5. **TCP/协议/真绕线器**：WiFi 掉线→UI 断线显示与重连；上电自动连已保存 TCP；500ms status 刷新帧率/按键延迟（P95 记入 PROGRESS）；菜单 500ms 后焦点不被重置；参数/预设/`factory_reset` 真机生效；`calibrate_servo` 真机走完 `servo_calib`→`servo_calib_result` 回写；`BATTERY_SENSE_ENABLE=1` 的 vbat/batteryPct 显示；`licensed=false` 拒绝启动；手机 APP 与 UI 板同时在线；未授权/错误 Toast 文案。
-6. **性能**：真机复测 UI-SPEC §9.1 三指标（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms）；模块/3V3 LDO 温升与整板 5V 电流。
+6. **性能**：真机复测 UI-SPEC §9.1 三指标（主页 status 刷新 ≤100ms、列表滚动 ≥15fps、按键反馈 ≤50ms）；模块/3V3 LDO 温升与整板 5V 电流（屏逻辑 6~10mA + 背光最大 60mA，3V3 峰值约 70~80mA；5V 按平均 0.3~0.4A / 峰值 0.5A 预留）；天线下方铺铜下 WiFi RSSI/距离实测。
