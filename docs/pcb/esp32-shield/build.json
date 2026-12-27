@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/lugworm/docs/pcb/esp32-shield/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/lugworm/docs/pcb/esp32-shield/design.json",
   "name": "esp32-shield-30p",
   "schematic": {
     "parts": 32,
@@ -18,7 +18,7 @@
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 150,
+    "tracks": 151,
     "vias": 28,
     "board": {
       "width": 3937,
@@ -252,31 +252,18 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 57740,
-  "generatedAt": "2026-12-24T10:44:36.186Z",
+  "elapsed_ms": 57427,
+  "generatedAt": "2026-12-27T04:52:23.399Z",
   "issues": [],
   "schDrc": {
     "passed": true,
     "counts": {
       "fatalError": 0,
       "error": 0,
-      "warn": 2
+      "warn": 1
     },
-    "total": 2,
+    "total": 1,
     "violations": [
-      {
-        "type": "warn",
-        "rule": "SHOWDANDLING",
-        "net": null,
-        "primitives": [
-          {
-            "name": "$1N17",
-            "designator": null,
-            "sheet": "f9737bd4ba2cd903",
-            "id": "315770ff6e59d34a"
-          }
-        ]
-      },
       {
         "type": "warn",
         "rule": "ATTRMATCHCODE",
@@ -285,8 +272,8 @@
           {
             "name": "R_PD($1I23)",
             "designator": null,
-            "sheet": "f9737bd4ba2cd903",
-            "id": "d3a49fd6aa4a337f"
+            "sheet": "b7e2b79196d6eddf",
+            "id": "938ad3fb14fcd79c"
           }
         ]
       }
@@ -387,7 +374,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/lugworm/docs/pcb/esp32-shield/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
@@ -440,6 +427,12 @@
           {
             "code": "L010",
             "level": "warn",
+            "msg": "wire endpoint 1465,330 touches nothing",
+            "at": "1465,330"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
             "msg": "wire endpoint 1765,460 touches nothing",
             "at": "1765,460"
           },
@@ -466,12 +459,6 @@
             "level": "warn",
             "msg": "wire endpoint 1765,340 touches nothing",
             "at": "1765,340"
-          },
-          {
-            "code": "L010",
-            "level": "warn",
-            "msg": "wire endpoint 1765,330 touches nothing",
-            "at": "1765,330"
           },
           {
             "code": "L010",
@@ -917,6 +904,12 @@
       {
         "code": "L010",
         "level": "warn",
+        "msg": "wire endpoint 1465,330 touches nothing",
+        "at": "1465,330"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
         "msg": "wire endpoint 1765,460 touches nothing",
         "at": "1765,460"
       },
@@ -943,12 +936,6 @@
         "level": "warn",
         "msg": "wire endpoint 1765,340 touches nothing",
         "at": "1765,340"
-      },
-      {
-        "code": "L010",
-        "level": "warn",
-        "msg": "wire endpoint 1765,330 touches nothing",
-        "at": "1765,330"
       },
       {
         "code": "L010",
@@ -1363,7 +1350,7 @@
     "score": 84,
     "counts": {
       "pads": 104,
-      "tracks": 150,
+      "tracks": 151,
       "vias": 28,
       "pours": 0
     }

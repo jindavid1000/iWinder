@@ -40,6 +40,8 @@
  *     client/verify.js 再从导出的 DRL 核对 ⌀1.6 孔落在 Q1 三个焊盘上。
  *   - 摆放跟随 gen.js v2.5：J8 y 2560（标签/标题上移到排针上方）、D1 y 1850（位号写在下方、阴极带随焊盘）、H2/H4 x 3835。
  *   - 丝印小改：J1.3 `5V` → `5V 备用`（两面）；C2 脚 2 旁补 `−`（两面，与库封装画线的 `+` 对称）；板名 v2.5。
+ * v3.0（2026-12-27）：5V 接 ESP32 VIN——J1.3 丝印 `5V 备用` → `5V→VIN`（两面同位，底层 mirror=false 自动）；板名 `v3.0`；
+ *   J10.15 针名按 design.json pins 自动显示 `VIN 5V`、J11.15 显示 `3V3 NC`（顶层针名条数/坐标不变，仅文字内容变化）；其它丝印不动。
  * design.json 没有丝印字段，build.js --force 会重写 proj/，所以每次 build 后都要重跑本脚本。
  * 记录格式按 docs/pcb/tools/easyeda-eprj3-skill/docs/format-reference.md（STRING / POLY），
  * ticket 取文件内最大值 +1 递增，id 为未用过的 16 位十六进制串（post-lib.js）。
@@ -60,7 +62,7 @@ const STROKE = 6;
 const FS_J1 = 50;         // v2.2：J1 POWER IN 每针标注 + 标题字号（两面）——电源输入要一眼看清
 const STROKE_BIG = 8;     // ≥ FS_J1 的字都用 8 mil 线宽
 const FS_BIG = 60;        // 板名
-const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v2.9';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
+const BOARD_NAME = 'iWinder ESP32-SHIELD 30P v3.0';   // 板名丝印；查重用 BOARD_NAME_RE（旧版 v1 的板名也认）+ SILK_MARK
 const WIDE_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;   // 全角字（汉字等）：drc.js stringRect 按 0.6em/字 × 0.7em 行高算，汉字要另算（见 rectOf）
 const EM_W = 0.6;         // 与 drc.js stringRect 相同的字宽估算
 const EM_H = 0.7;
@@ -136,8 +138,8 @@ const TITLE_Y = 452;
 const TERMS_BOTTOM = [
   // v2.3：J1 6P 的首末孔中点是 660，但 C2 的 1 脚标记在 (820.6, 477..499)，50mil 标题居中 660 会写到 840、紧贴那个标记像上标；
   // 标题中心仍放 560（v2.2 的位置，跨在 12V/5V 针上方），右缘 740 离标记 75mil
-// v2.5：J1.3 的 5V 是备用针（本板无 5V 负载，电源板 J3.3 仍带电），丝印写明「5V 备用」（复核 W6）
-  ['J1', ['24V', '12V', '5V 备用', 'ADJ', '3V3', 'GND'], 'J1 POWER IN', 560],
+// v2.5：J1.3 的 5V 是备用针；v3.0：5V 接 J10.15（ESP32 VIN），两面丝印改「5V→VIN」（50mil 字宽约 180~200mil，居中 x=560，左右离 12V/ADJ 各 50mil 以上）
+  ['J1', ['24V', '12V', '5V→VIN', 'ADJ', '3V3', 'GND'], 'J1 POWER IN', 560],
   ['J2', ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP'], 'J2 STEPPER DRV8825'],
   ['J3', ['M+ 12V', 'M- MOTOR'], 'J3 MOTOR'],
   ['J9', ['12V', 'GND', 'PWM_IO4'], 'J9 L298N SPARE'],

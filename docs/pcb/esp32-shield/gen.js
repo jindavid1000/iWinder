@@ -38,6 +38,15 @@
  *   底层 x=1300 上行（经 J10.5 同网通孔焊盘）到 y=2480 → 左行到 x=1100 → 上行到 y=2700 → 左进 J13.1 (1070,2700)；
  *   J13.2 (1170,2700) = GND 接底层铺铜。丝印只放底层（板底可读，mirror=false 为主；原正面旧 J13 丝印删除），板名 v2.9。
  *
+ *
+ * v3.0（2026-12-27）：5V 改接 ESP32 VIN（用户原话「为什么 esp32 扩展板上写的 5v 备用？5v 不是要接到 esp32vin 吗」）：
+ *   - 5V 网 = J1.3 + J10.15（ESP32 DevKit VIN）；DevKit 板载 LDO 从 5V 得到自己的 3V3，只给 ESP32 用，5V 网无其它负载。
+ *   - 3V3 网 = J1.5 + J2.3 + J4/J5/J6/J7.1 + J14/J15.1 + C7/C8（模块 3.3V 给传感器 / DRV8825 逻辑供电）；
+ *     J11.15（ESP32 的 3V3 脚）从 3V3 网移除并标 NC（不外部供电，避免与模块 3.3V 并联）。
+ *   - 走线：5V 60mil 从 J1.3 (560,250) 经底层 x=560 上到 y=1150 → 过孔 (560,1150) → 顶层左行到 x=210 →
+ *     上行跨过 J11 排母左端（x=210，避开 J11.15 焊盘与 H1）到 y=2290 → 右进 J10.15 (300,2290)。
+ *   - 丝印：J1.3 `5V 备用` → `5V→VIN`（两面）；J10.15 标 `VIN 5V`、J11.15 标 `3V3 NC`（按 design.json pins 自动生成）；板名 v3.0。
+ *   - 器件 / BOM / 摆放 / 板尺寸（100×71.12mm）/ bodyclear 均不变。
  * v2.8（2026-12-22）：新增两个 endstop 3P 2.54 排针 J14（LIMIT-L）/ J15（LIMIT-R），与 J4/J5 5.08 端子并联都可用：
  *   器件同 J8 = YXY-PZ2.54-1X3PIN-DIP（C56434580），底面 layer 2（背面朝上直接插 2.54 母头）；
  *   针序按用户确认「正-负-信号」：1=3V3 2=GND 3=LIM_L / LIM_R（J4/J5 端子保持 1=3V3 2=LIM_L/R 3=GND 不变）。
@@ -98,18 +107,18 @@ part({
   id: 'J10', ...DEV.hdr15,
   name: 'ESP32 DevKit V1 30pin 排母·左列（USB 端）', value: '排母1X15P 2.54mm',
   pinoutSource: '公开 ESP32 DevKit V1 30pin 引脚图（USB 朝下/天线朝上时左列自上而下 EN..VIN）；引脚功能来自 esp32/include/config.h',
-  pins: { 5: 'VBAT_S', 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND' },
+  pins: { 5: 'VBAT_S', 6: 'LIM_R', 7: 'STEP_EN', 8: 'STEP_DIR', 9: 'STEP_PULSE', 10: 'HALL_SIG', 11: 'LIM_L', 14: 'GND', 15: '5V' },
   autoNC: true,
 });
 part({
   id: 'J11', ...DEV.hdr15,
   name: 'ESP32 DevKit V1 30pin 排母·右列', value: '排母1X15P 2.54mm',
   pinoutSource: '同上（右列自上而下 GPIO23..3V3）',
-  pins: { 2: 'SCL', 5: 'SDA', 8: 'SERVO_SIG', 11: 'PWM_IO4', 14: 'GND', 15: '3V3' },
+  pins: { 2: 'SCL', 5: 'SDA', 8: 'SERVO_SIG', 11: 'PWM_IO4', 14: 'GND' },   // v3.0：15=3V3 脚移除→NC（autoNC）
   autoNC: true,
 });
 
-// v2.3：J1 6P，针序与电源板 J3（6P）一致：1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND；5V 为纯过针（本板无 5V 负载，只留旗标不布线）
+// v2.3：J1 6P，针序与电源板 J3（6P）一致：1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND；v3.0 起 5V 接 J10.15（ESP32 VIN），3V3 仍供传感器/DRV8825 逻辑
 part({ id: 'J1', ...DEV.kf6,
   name: '电源输入 5.08mm 插拔式端子（与电源板 J3 6P 总线针序一致）', value: 'KF2EDGV-5.08-6P', pins: { 1: '24V', 2: '12V', 3: '5V', 4: 'ADJ', 5: '3V3', 6: 'GND' } });
 part({ id: 'J2', ...DEV.kf6,
