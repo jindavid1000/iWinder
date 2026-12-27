@@ -8,7 +8,7 @@
  *      J1 DC 母座 + J2~J7 端子留顶层（layer 1）。几何按 layout.js 的底面规则（先按 y 镜像再旋转 angle）反解过，翻面后焊盘落点不变。
  *   2) 丝印（全部按 layout.js 模型的几何算，两面 STRING 一律 mirror=false：4.1.128 的 Gerber 里 mirror=false 才是镜像字、板底可读）：
  *      顶面（layer 3，端子面 = 工作面）：内列每个端子每孔网络名（竖排，在排母焊点与内列本体之间的窄条）+ 1 号孔 "1"；
- *        内列位号+用途（竖排，贴内列本体背面）；外列 J3 每孔网络名 24V/12V/5V/ADJ/3V3/GND（竖排，贴 J3 本体背面）+ 1 号孔 "1"（写在 24V 标签上方：
+ *        内列位号+用途（竖排，贴内列本体背面）；外列 J3 每孔网络名 VSYS/12V/5V/ADJ/3V3/GND（竖排，贴 J3 本体背面）+ 1 号孔 "1"（写在 VSYS 标签上方：
  *        v3.3 J3 顶到板顶，本体上沿外只有 42mil）；「J3 ->ESP32 J1」+ 板名（分行）+「此板扣在模块右侧排针上 · 底面朝下」横排在 J3 本体下方、
  *        母座上沿之上的空白区（v3.2 是在 J3 上方）。
  *      v3.1/v3.2 母座 J1（外列下方，v3.2 起 angle=180 插口朝右）：本体上沿 ↔ J3 本体下沿之间的条里横排「J1 24V IN」（silkcheck 对照字，不要改）+「DC 5.5×2.5」
@@ -81,7 +81,7 @@ for (const t of inner) {
   vertical(top, Math.round(gapX1 + 6 + textH(FS) / 2), Math.round((t.pins[1][1] + t.pins[2][1]) / 2), `${t.ref} ${L.TERM_USE[t.ref][0]}`, FS);
 }
 for (const t of outer) for (const q of t.pinList) vertical(top, xOuterLabel, q.y, L.NET_LABEL[q.net], FS);
-// 外列 1 号孔标记：v3.2 写在本体上沿外；v3.3 J3 本体上沿离板顶只有 42mil（字框要 ≥20mil 留边），改写在 1 号孔标签（24V）正上方、与标签同 x
+// 外列 1 号孔标记：v3.2 写在本体上沿外；v3.3 J3 本体上沿离板顶只有 42mil（字框要 ≥20mil 留边），改写在 1 号孔标签（VSYS）正上方、与标签同 x
 for (const t of outer) {
   const p1 = t.pinList.find((q) => q.num === 1);
   const yAbove = t.body.y2 + 6 + textH(FS) / 2;

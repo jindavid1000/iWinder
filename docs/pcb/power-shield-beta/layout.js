@@ -34,7 +34,7 @@
  *   板框变成 L 形：电池区 x 0 → W、y 0 → dy（59.96 × 40 mm），帽板 x dx → W、y dy → H；整板外廓 2361 × 3937 mil = 59.99 × 100.0 mm。
  *   帽板里的全部显式 mil 参数（cap.place / exitLines / gapLines / lanes / jack.at）在本文件里读入时 + (dx, dy)，module-geometry.json 的 cap 段与 v3.5 逐字相同。
  *   电路改动：母座 1 号脚 24V → VA（适配器输入：充电器输入 + D_A 阳极）；原 24V 网络改名 VSYS（J2.1 / J3.1 = D_A / D_B 阴极），帽板里只保留 yB 车道 → L4 → J3.1 这段（从 beta.vsysLaneX 起），
- *   J2.1 与车道的供电来自电池区（beta.tracks）。丝印标签 VSYS 仍写「24V」（NET_LABEL），帽板丝印文字不变。
+ *   J2.1 与车道的供电来自电池区（beta.tracks）。丝印标签 VSYS 改写「VSYS」（NET_LABEL），J2 标题改「VSYS OUT」（W16：实际网络 20.5~29.6V 未稳压，不是 24V）。
  *   电池区的摆放 / 走线 / 校验在 beta.js（读 module-geometry.json 的 beta 段）。
  */
 const fs = require('fs');
@@ -61,7 +61,7 @@ const VPLUS_OF_GROUP = { ADJ: 'H1', '12V': 'H3', '5V': 'H5', '3V3': 'H7' };
 const GND_OF_GROUP = { ADJ: 'H2', '12V': 'H4', '5V': 'H6', '3V3': 'H8' };
 const GROUPS = ['ADJ', '12V', '5V', '3V3'];            // 模块上自上而下的组序
 const GROUP_LABEL = { ADJ: '+ADJ', '12V': '12V', '5V': '5V', '3V3': '3.3V' };
-const NET_LABEL = { '3V3': '3V3', '5V': '5V', '12V': '12V', ADJ: 'ADJ', VSYS: '24V', GND: 'GND' };   // v3.3：端子每针标注与总线名一致，写 3V3；BETA：VSYS 的丝印仍写 24V（帽板丝印不变）
+const NET_LABEL = { '3V3': '3V3', '5V': '5V', '12V': '12V', ADJ: 'ADJ', VSYS: 'VSYS', GND: 'GND' };   // v3.3：端子每针标注与总线名一致，写 3V3；BETA W16：VSYS 丝印写 VSYS（不写 24V，非稳压）
 const PIN_COUNT = 4;
 const JACK = 'J1';                                   // DC 5.5×2.5 母座（不是端子）
 const JACK_PINS = { 1: 'VA', 2: 'GND', 3: 'GND' };       // XKB DC-005I-5A-2.5：1 中心针，2 套筒，3 开关脚（未插时与 2 闭合）；BETA：中心针 = VA（适配器输入），不再是 24V/VSYS
@@ -70,14 +70,14 @@ const TERM_ORDER = ['J2', 'J3', 'J4', 'J5', 'J6', 'J7'];        // 5.08 插拔�
 const TOP_ORDER = [JACK, ...TERM_ORDER];                        // 顶面全部器件
 const TERM_PINS = {
   J2: { 1: 'VSYS', 2: 'GND' },                           // BETA：原 24V 网络 = VSYS（D_A / D_B 阴极）
-  J3: { 1: 'VSYS', 2: '12V', 3: '5V', 4: 'ADJ', 5: '3V3', 6: 'GND' },   // 总线针序 = ESP32 扩展板 J1（1 号针名义仍是 24V，丝印写 24V）
+  J3: { 1: 'VSYS', 2: '12V', 3: '5V', 4: 'ADJ', 5: '3V3', 6: 'GND' },   // 总线针序 = ESP32 扩展板 J1（1 号针 = VSYS，丝印写 VSYS）
   J4: { 1: 'ADJ', 2: 'GND' },
   J5: { 1: '5V', 2: 'GND' },
   J6: { 1: '12V', 2: 'GND' },
   J7: { 1: '3V3', 2: 'GND' }
 };
 const TERM_USE = {
-  J2: ['24V OUT', '→模块输入端子'],
+  J2: ['VSYS OUT', '→模块输入端子'],
   J3: ['->ESP32 J1', '→ESP32扩展板J1'],
   J4: ['ADJ OUT', '→ADJ 输出'],
   J5: ['5V SPARE', '备用'],

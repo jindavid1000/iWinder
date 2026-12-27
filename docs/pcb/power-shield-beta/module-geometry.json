@@ -368,11 +368,11 @@
     "edgeClearance": 12
   },
   "design": {
-    "boardName": "iWinder POWER-SHIELD BETA DCP3512 + Battery v1",
+    "boardName": "iWinder POWER-SHIELD BETA DCP3512 + Battery v3.1",
     "boardNameLines": [
       "iWinder",
       "POWER-SHIELD BETA",
-      "DCP3512 + Battery v1"
+      "DCP3512 + Battery v3.1"
     ],
     "topNote": "此板扣在模块右侧排针上 · 底面朝下",
     "topNoteLines": [

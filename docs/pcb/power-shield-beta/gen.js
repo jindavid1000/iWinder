@@ -45,7 +45,7 @@ for (const k of L.HEADERS) {
   });
 }
 const TERM_NAME = {
-  J2: '24V(VSYS) 输出→模块输入', J3: '→ESP32 扩展板 J1（24V/12V/5V/ADJ/3V3/GND）',
+  J2: 'VSYS(≈20.5~29.6V，非稳压) 输出→模块输入', J3: '→ESP32 扩展板 J1（24V/12V/5V/ADJ/3V3/GND）',
   J4: 'ADJ 输出', J5: '5V 备用', J6: '12V 备用', J7: '3.3V 备用'
 };
 // J1：DC 5.5×2.5 母座——BETA：1 中心针 = VA（适配器 → 充电器输入 + D_A），2 套筒 GND，3 开关脚 GND（未插时与 2 闭合，厂商图纸）
@@ -93,7 +93,7 @@ const SCH = Object.assign(
 );
 const blocks = [
   { title: 'DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4', parts: L.HEADERS },
-  { title: 'ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES', parts: ['J4', 'J3', 'J1', 'J2', 'J6', 'J5', 'J7', 'J10'] },
+  { title: 'ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 20.5~29.6V, FROM D_A/D_B, NOT REGULATED 24V) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES', parts: ['J4', 'J3', 'J1', 'J2', 'J6', 'J5', 'J7', 'J10'] },
   { title: 'BATTERY (5S/6S Li-ion WITH BMS) + NO FUSE (BAT+ DIRECT TO VB, v3.1) + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7', parts: ['J8', 'DA', 'DB', 'R4', 'D7'] },
   { title: 'CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF', parts: ['U1', 'L1', 'D1', 'C1', 'C12', 'C13', 'C2', 'C3', 'C4', 'SW1', 'R2', 'R3', 'RV1', 'R1', 'D4', 'D5', 'R19', 'R22', 'C10', 'D6'] },
   { title: 'CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k + C9 100nF INTEGRATOR (fz=15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / R8 1.8k TL431 bias / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k), CC 0.30~2.97A', parts: ['U2', 'R5', 'R6', 'R7', 'U3', 'U4', 'C8', 'R8', 'R9', 'RV2', 'R10', 'C7', 'C5', 'Q1', 'Q2', 'R12', 'R14', 'R16', 'R17', 'LED1', 'LED2', 'R20', 'R21', 'C9'] },

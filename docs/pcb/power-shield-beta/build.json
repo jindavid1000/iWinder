@@ -1,12 +1,12 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/stargazer/docs/pcb/power-shield-beta/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/stargazer/docs/pcb/power-shield-beta/design.json",
   "name": "power-shield-beta",
   "schematic": {
     "parts": 69,
     "blocks": [
       "DCP3512 MODULE OUTPUT SOCKETS (BOTTOM SIDE, ON MODULE PINS) 8x 1x4",
-      "ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 24V, FROM D_A/D_B) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES",
+      "ADAPTER IN (DC 5.5x2.5 JACK J1 = VA, 24V only) / J10 CHG 6S IN (28~30V = VA) / VSYS OUT (= 20.5~29.6V, FROM D_A/D_B, NOT REGULATED 24V) / POWER BUS J3 -> ESP32-SHIELD J1 + SPARES",
       "BATTERY (5S/6S Li-ion WITH BMS) + NO FUSE (BAT+ DIRECT TO VB, v3.1) + POWER ORING D_A (VA) / D_B (VB) -> VSYS + CURRENT SENSE R4 0.05R + CLAMP D7",
       "CHARGER XL4015 CC/CV (BOTTOM): VIN = VA, VC C10 1uF, SW -> L1 47uH -> VCHG -> D6 SS54 -> VB, CV = SW1 5S/6S + RV1 + R1 + R22, CC OR-DIODE D4 via R19 10k -> FB, D5 5.1V CLAMP, VB bulk C13 47uF",
       "CURRENT SENSE x10 (U2A) / CC SET TL431 + RV2 0.30~2.97A (U2B) + R20 100k + C9 100nF INTEGRATOR (fz=15.9Hz) / R21 1M PULLDOWN / C7 1nF on VREF / R8 1.8k TL431 bias / 5V LDO U4 78L05 (C8 10uF) / CC-CV LED DRIVER Q1 Q2 (V5, R12/R17 2.2k, R14 10k, R16 100k), CC 0.30~2.97A",
@@ -518,8 +518,8 @@
       "lcsc": "C723460"
     }
   ],
-  "elapsed_ms": 77321,
-  "generatedAt": "2026-12-23T14:14:13.633Z",
+  "elapsed_ms": 79108,
+  "generatedAt": "2026-12-27T08:51:18.663Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -538,68 +538,68 @@
           {
             "name": "H1($1I2)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "4d403d75c5232bb3"
+            "sheet": "40bbc4ba52be8105",
+            "id": "baa21817bcfb0a69"
           },
           {
             "name": "H2($1I3)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "ae284dc55a7bbe42"
+            "sheet": "40bbc4ba52be8105",
+            "id": "4e02d4c9bfec62d9"
           },
           {
             "name": "H3($1I4)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "011a07691ce1e127"
+            "sheet": "40bbc4ba52be8105",
+            "id": "03182c7765b9ff40"
           },
           {
             "name": "H4($1I5)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "1cfc8edd187aa48e"
+            "sheet": "40bbc4ba52be8105",
+            "id": "3095e799862f1d8e"
           },
           {
             "name": "H5($1I6)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "5113fb4b1b184b0b"
+            "sheet": "40bbc4ba52be8105",
+            "id": "02ee7507baefeef0"
           },
           {
             "name": "H6($1I7)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "d85236478b2f8845"
+            "sheet": "40bbc4ba52be8105",
+            "id": "fe83344f761c173a"
           },
           {
             "name": "H7($1I8)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "762a2e74646e6c97"
+            "sheet": "40bbc4ba52be8105",
+            "id": "2144b182486cf0e1"
           },
           {
             "name": "H8($1I9)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "effc2fb09ac02edc"
+            "sheet": "40bbc4ba52be8105",
+            "id": "9ab639c66edf4b40"
           },
           {
             "name": "D4($1I39)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "75b228544c192714"
+            "sheet": "40bbc4ba52be8105",
+            "id": "84eb7d2120528d4a"
           },
           {
             "name": "R4($1I48)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "06af89960bd55348"
+            "sheet": "40bbc4ba52be8105",
+            "id": "5d350a6c90f67b8d"
           },
           {
             "name": "C8($1I66)",
             "designator": null,
-            "sheet": "4271af9ec2db486b",
-            "id": "4cf46f2bf8876b61"
+            "sheet": "40bbc4ba52be8105",
+            "id": "f08e4549a7a0480c"
           }
         ]
       }
@@ -797,7 +797,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/iwinder-pcb/docs/pcb/power-shield-beta/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/stargazer/docs/pcb/power-shield-beta/proj/sch/Schematic1/P1.esch2",
         "findings": [],
         "score": 100,
         "counts": {
@@ -1969,7 +1969,7 @@
     }
   },
   "post": {
-    "appliedAt": "2026-12-23T14:14:14.525Z",
+    "appliedAt": "2026-12-27T08:51:19.575Z",
     "flippedToBottom": [
       "H1",
       "H2",
@@ -2148,7 +2148,7 @@
         "added": [
           {
             "ticket": 3411,
-            "id": "a0b9329890528f8e",
+            "id": "7b1d0a3c574b62b1",
             "path": [
               -440.945,
               197.807,
@@ -2263,7 +2263,7 @@
     },
     "silkTop": [
       {
-        "text": "24V",
+        "text": "VSYS",
         "x": 1540,
         "y": 1715,
         "size": 36,
@@ -2279,7 +2279,7 @@
       {
         "text": "1",
         "x": 1540,
-        "y": 1658,
+        "y": 1647,
         "size": 36,
         "angle": 0
       },
@@ -2368,7 +2368,7 @@
         "angle": 0
       },
       {
-        "text": "J2 24V OUT",
+        "text": "J2 VSYS OUT",
         "x": 1888,
         "y": 1815,
         "size": 36,
@@ -2403,7 +2403,7 @@
         "angle": 90
       },
       {
-        "text": "24V",
+        "text": "VSYS",
         "x": 1990,
         "y": 3795,
         "size": 36,
@@ -2447,7 +2447,7 @@
       {
         "text": "1",
         "x": 1990,
-        "y": 3852,
+        "y": 3863,
         "size": 36,
         "angle": 0
       },
@@ -2508,7 +2508,7 @@
         "angle": 0
       },
       {
-        "text": "DCP3512 + Battery v1",
+        "text": "DCP3512 + Battery v3.1",
         "x": 2273,
         "y": 2436,
         "size": 40,
@@ -2713,8 +2713,8 @@
         "angle": 0
       },
       {
-        "text": "24V",
-        "x": 1814,
+        "text": "VSYS",
+        "x": 1822,
         "y": 1715,
         "size": 24,
         "angle": 0
@@ -2727,8 +2727,8 @@
         "angle": 0
       },
       {
-        "text": "24V",
-        "x": 2282,
+        "text": "VSYS",
+        "x": 2290,
         "y": 3795,
         "size": 24,
         "angle": 0

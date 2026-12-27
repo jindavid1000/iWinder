@@ -63,7 +63,7 @@ let perPin = { checked: 0, missing: [] };
 {
   const L = require('../layout.js');
   const model = L.buildModel(L.loadParams(), L.loadLibGeo());
-  const labelsOf = (net) => net === 'VSYS' ? ['24V', 'VSYS'] : net === 'BAT_GND' ? ['BAT−', 'BAT-', 'BAT_GND'] : [String(net)];
+  const labelsOf = (net) => net === 'VSYS' ? ['VSYS'] : net === 'BAT_GND' ? ['BAT−', 'BAT-', 'BAT_GND'] : [String(net)];
   const want = [];
   // 端子每针（J2~J7 + J3 6P + J8/J9/J10）
   for (const ref of L.TERM_ORDER) for (const q of model.term[ref].pinList) want.push({ ref, num: q.num, net: q.net, x: q.x, y: q.y, labels: labelsOf(q.net) });
