@@ -140,7 +140,7 @@ QQ 交流群：1103884695
 
 给绕线器加一块独立的 **UI 板**，相当于「硬件版 APP」：自带一颗 **ESP32 DevKit V1**（和绕线器同款），通过 WiFi 连绕线器 AP（或同一局域网），走现有 TCP JSON 协议。**不改原固件**（`esp32/`）、不改手机 APP，**可以和手机同时连接**绕线器。
 
-- **硬件**：`docs/pcb/ui-board/` 的 **80×80 mm** UI 板 + **2.0 寸 ST7789V2 240×320** 屏 + EC11 旋转编码器 + K1 轻触键 + DevKit V1 30pin 同款模块座。5V 来自电源帽板 **J5** 或扩展板 **J1.3**；背光电阻 **`R_BL` 默认必焊**（0Ω）。
+- **硬件**：`docs/pcb/ui-board/` 的 **80×80 mm** UI 板 + **2.0 寸 ST7789V2 240×320** 屏 + EC11 旋转编码器 + K1 轻触键 + DevKit V1 30pin 同款模块座。5V 来自电源帽板 **J5** 或扩展板 **J1.3**（扩展板 v3.0 起 J1.3 同时接 J10.15 给 ESP32 VIN 供电，从 J1.3 取 5V 时注意把这路算进总电流）；背光电阻 **`R_BL` 默认必焊**（0Ω）。
 - **固件**：PlatformIO 工程在 `ui/firmware/`；烧录 `cd ui/firmware && pio run -e esp32 -t upload`。首次上电没有 WiFi 凭据时自动进 **WiFi 设置向导**，配网后可保存多台绕线器 profile。
 - **文档**：使用 / 装配 / 烧录手册见 [`docs/local-ui/README.md`](docs/local-ui/README.md)；页面视觉稿见 [`docs/local-ui/mockups/`](docs/local-ui/mockups/)；模拟器实测截图见 [`docs/local-ui/screenshots/`](docs/local-ui/screenshots/)。
 
@@ -194,8 +194,9 @@ QQ 交流群：1103884695
 
 | 电源模块输出 | 连接 |
 |-------------|------|
-| 3.3V | ESP32 3V3 脚、霍尔传感器 VCC、Endstop 信号公共端、AS5600 VCC |
-| 5V | 舵机 VCC |
+| 3.3V | 霍尔传感器 VCC、Endstop 信号公共端、AS5600 VCC、DRV8825 逻辑（扩展板 J1.5，模块 3.3V；不给 ESP32 3V3 脚——J11.15 为 NC） |
+| 5V | ESP32 VIN（扩展板 J1.3→J10.15，DevKit 板载 LDO 从 5V 产生 ESP32 自己用的 3.3V） |
+| ADJ | 舵机 VCC（扩展板 J1.4→J8.2，电压在电源板 ADJ 电位器上按舵机额定调） |
 | 12V | 电机供电：MOS 方案——电机正极，电机两端并联 1N5822 续流二极管（负极朝 12V 端），电机负极接 IRLB8721 漏极（D），源极（S）接 GND，栅极经 150Ω 接 GPIO4、10kΩ 下拉到 GND；L298N 方案——接模块 +12V 输入 |
 | GND | 所有模块共地 |
 
