@@ -62,12 +62,11 @@ const useHi = (M + 1) > 31;
 // ---------- 焊盘表 ----------
 const holeRefs = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
-// 底层翻转镜像：EasyEDA 把 layer 2 元件的封装本地 Y 轴镜像（本地 (lx,ly)→(lx,-ly)）。
-// 所有底层件里只有 EC11 / K1 的焊盘 local y ≠ 0；其余 THT 焊盘 local y=0 镜像后不变。
-// 本脚本、post.js、verify.js 统一用「有效焊盘坐标」（镜像后的真实铜箔位置）。
-const MIRROR_REFS = new Set(['EC11', 'K1']);
+const THT = new Set(design.tht || design.parts.filter((p) => p.side === 'bottom').map((p) => p.id));
+// 底层翻转镜像（rev B）：EasyEDA 对 layer 2 元件把封装本地 Y 镜像（本地 (lx,ly)→(lx,-ly)）。
+// 所有 side=bottom 器件统一按此换算有效焊盘坐标（本地 Y=0 的焊盘不变；U_LDO/Q1 等非对称封装生效）。
 function effPad(ref, bx, by) {
-  if (!MIRROR_REFS.has(ref)) return [bx, by];
+  if (sideOf[ref] !== 'bottom') return [bx, by];
   const [cx, cy, ang] = design.pcb.place[ref];
   const a = (Number(ang) || 0) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
   const dx = bx - cx, dy = by - cy;
@@ -75,9 +74,20 @@ function effPad(ref, bx, by) {
   return [cx + lx * c + ly * sn, cy + lx * sn - ly * c];
 }
 const pads = [];
+const padHaloOf = new Map();
 for (const f of geo.footprints) {
-  // 通孔件：底层装配（端子/电解/EC11/K1/Q1/D1/轴向电阻/屏座/TF座）+ 安装孔 + 顶层 S3 排母
-  const tht = sideOf[f.ref] === 'bottom' || holeRefs.has(f.ref) || f.ref === 'J_S3_UP' || f.ref === 'J_S3_DN';
+  // 同封装焊盘最小中心距（mil）
+  let minD = Infinity;
+  for (let i = 0; i < f.pads.length; i += 1) for (let j = i + 1; j < f.pads.length; j += 1) {
+    const d = Math.hypot(f.pads[i].boardAt[0] - f.pads[j].boardAt[0], f.pads[i].boardAt[1] - f.pads[j].boardAt[1]);
+    if (d > 0.01 && d < minD) minD = d;
+  }
+  padHaloOf.set(f.ref, minD >= 70 ? (CLEAR + HW_MIN + 5) : (CLEAR + HW_MIN));
+}
+for (const f of geo.footprints) {
+  // rev B：THT 清单由 design.tht 给出（通孔焊盘在 L1/L3/L4）；其余为背面 SMD（仅 L4）
+  const tht = THT.has(f.ref) || holeRefs.has(f.ref);
+  const smdLayers = sideOf[f.ref] === 'bottom' ? [1] : [0];
   for (const p of f.pads) {
     let w = p.width, h = p.height;
     const [x, y] = effPad(f.ref, p.boardAt[0], p.boardAt[1]);
@@ -88,7 +98,8 @@ for (const f of geo.footprints) {
       ref: f.ref, num: String(p.num), net: isNC(p.net) ? '' : p.net, x, y, w, h, tht, shape,
       r: (shape === 'ELLIPSE' || shape === 'OVAL') ? Math.min(w, h) / 2 : null,
       x1: x - w / 2, x2: x + w / 2, y1: y - h / 2, y2: y + h / 2,
-      layers: tht ? [0, 1, 2] : [0],
+      layers: tht ? [0, 1, 2] : smdLayers,
+      halo: tht ? (CLEAR + HW_MIN) : padHaloOf.get(f.ref),
     });
   }
 }
@@ -155,9 +166,13 @@ for (const l of [0, 1, 2]) {
   markRect(PERM, [0, 1, 2], k.x1 * 39.3701, k.y1 * 39.3701, k.x2 * 39.3701, k.y2 * 39.3701, CLEAR + HW_MIN);
 }
 // 焊盘
+// rev B：背面 SMD 焊盘只在本层（L4）可出线；对常规间距 SMD 焊盘（同封装最小焊盘中心距 ≥70mil：
+// 0805/1206/磁珠等）给其他网络加一圈出线保护晕（halo +13mil，共 28mil），防止先布网络贴住焊盘堵死出线；
+// 细间距封装（U_I2C SOP 1.27mm、U_LDO SOT-23-5 0.95mm，中心距 <70mil）保持 15mil，否则相邻焊盘保护晕互相覆盖。
 for (const p of pads) {
-  if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, CLEAR + HW_MIN);
-  else markRect(netIdxOf.get(p.net), p.layers, p.x1, p.y1, p.x2, p.y2, CLEAR + HW_MIN);
+  const padExtra = p.halo || (CLEAR + HW_MIN);
+  if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
+  else markRect(netIdxOf.get(p.net), p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
 }
 // 过孔禁放区（距任意焊盘 <12mil）
 const padProx = new Uint8Array(N);
@@ -214,38 +229,33 @@ function edt(mask) {
 function buildAllowed(netName) {
   const k = netIdxOf.get(netName);
   const hw = widthOf(netName) / 2;
-  const needed = hw > HW_MIN ? Math.ceil((hw + 5) / STEP) : 0;  // 额外膨胀格数
+  // 宽线网络：障碍位图里焊盘/走线已按 CLEAR+HW_MIN(=15mil) 膨胀；宽线中心线需再离最近障碍格 ≥ ceil(hw/STEP) 格，
+  // 使铜边到焊盘/走线铜边 clearance ≥ CLEAR(10mil)（5mil 网格+取整裕量）。
+  const needed = hw > HW_MIN ? Math.ceil(hw / STEP) : 0;
   const kLo = k < 32 ? (1 << k) : 0, kHi = k >= 32 ? (1 << (k - 32)) : 0;
   const allowed = [];
+  const d2s = [];
   for (let l = 0; l < 3; l += 1) {
     const loA = lo[l], hiA = hi[l];
     const a = new Uint8Array(N);
-    if (needed === 0) {
-      for (let c = 0; c < N; c += 1) if (((loA[c] & ~kLo) | (hiA[c] & ~kHi)) === 0) a[c] = 1;
-    } else {
-      const mask = new Uint8Array(N);
-      for (let c = 0; c < N; c += 1) mask[c] = ((loA[c] & ~kLo) | (hiA[c] & ~kHi)) ? 1 : 0;
-      const d2 = edt(mask);
-      const lim = needed * needed;
-      for (let c = 0; c < N; c += 1) a[c] = d2[c] >= lim ? 1 : 0;
-    }
+    const mask = new Uint8Array(N);
+    for (let c = 0; c < N; c += 1) mask[c] = ((loA[c] & ~kLo) | (hiA[c] & ~kHi)) ? 1 : 0;
+    const d2 = edt(mask);
+    d2s.push(d2);
+    if (needed === 0) { for (let c = 0; c < N; c += 1) if (!mask[c]) a[c] = 1; }
+    else { const lim = needed * needed; for (let c = 0; c < N; c += 1) a[c] = d2[c] >= lim ? 1 : 0; }
     allowed.push(a);
   }
-  // 过孔允许：所有层都允许 + 距焊盘 ≥12mil；hw=5 时额外需要 5×5 邻域均允许
+  // 过孔允许（rev B 修正）：过孔铜半径 VIA_R=12mil，需与异网铜保持 CLEAR(10mil)；
+  // 障碍位图已按异网铜+15mil 膨胀，因此过孔中心需离最近障碍格 ≥3 格（15mil），
+  // 否则 60mil 宽线（半宽 30）与 24mil 过孔会只剩 8mil 间距（D001）。
   const viaOK = new Uint8Array(N);
-  const R = hw > HW_MIN ? 0 : 2;
-  for (let iy = R; iy < NY - R; iy += 1) {
-    for (let ix = R; ix < NX - R; ix += 1) {
+  for (let iy = 0; iy < NY; iy += 1) {
+    for (let ix = 0; ix < NX; ix += 1) {
       const c = iy * NX + ix;
       if (padProx[c]) continue;
       let ok = 1;
-      for (let l = 0; l < 3 && ok; l += 1) {
-        const a = allowed[l];
-        if (R === 0) { if (!a[c]) ok = 0; }
-        else {
-          for (let dy = -R; dy <= R && ok; dy += 1) for (let dx = -R; dx <= R; dx += 1) if (!a[c + dy * NX + dx]) { ok = 0; break; }
-        }
-      }
+      for (let l = 0; l < 3 && ok; l += 1) if (d2s[l][c] < 9) ok = 0;
       if (ok) viaOK[c] = 1;
     }
   }
@@ -254,6 +264,12 @@ function buildAllowed(netName) {
 
 // ---------- A* ----------
 const S = 3 * N;
+// rev B：过孔间距/复用（客户端 DRC Hole-to-Hole：同网两过孔中心太近也会报错）
+const viaNear = new Uint8Array(N);       // 距任一已放 via 中心 <35mil 的格
+const viaExact = new Int32Array(N).fill(-1); // 该格上已有 via 的网号（允许本网复用，不重复放孔）
+let CUR_NET_IDX = -1;
+const LP = 4;       // 底层 (L4) 走线代价倍率：鼓励 SMD 短出线后尽快过孔到 L1/L3
+const VIA_COST = 6; // 过孔换层代价（格）
 const gScore = new Float32Array(S);
 const parent = new Int32Array(S);
 const closedArr = new Uint8Array(S);
@@ -330,19 +346,23 @@ function findPath(startPad, allowed, viaOK, bbox) {
       const nx = ix + dx, ny = iy + dy;
       if (nx < 0 || ny < 0 || nx >= NX || ny >= NY) continue;
       const nc = ny * NX + nx;
-      if (!a[nc]) continue;
+      // 允许进入目标焊盘格（即使该格因宽线邻焊盘间距被 needed 判为不允许）；普通格必须 allowed
+      if (!a[nc] && !goalMasks[l][nc]) continue;
       if (d >= 4) { if (!a[iy * NX + nx] || !a[ny * NX + ix]) continue; }
-      const ng = g + (d < 4 ? 1 : 1.41421356);
+      // rev B：底层 L4 只用于 SMD 焊盘短出线；长距离走线优先换到 L1/L3（L4 格代价 ×LP），避免底面走线堵死 SMD 出线
+      const ng = g + (d < 4 ? 1 : 1.41421356) * (l === 1 ? LP : 1);
       const ns = l * N + nc;
       if (ng < gScore[ns] && !closedArr[ns]) { gScore[ns] = ng; parent[ns] = s; heapPush(ng + heur(nc) / STEP * 1.0, ns); }
     }
     // 过孔换层
-    if (viaOK[cell]) {
+    if (viaOK[cell] && (!viaNear[cell] || viaExact[cell] === CUR_NET_IDX)) {
       for (let l2 = 0; l2 < 3; l2 += 1) {
         if (l2 === l) continue;
         const ns = l2 * N + cell;
-        if (goalMasks[l2][cell]) { parent[ns] = s; gScore[ns] = g + 8; found = ns; heapSize = 0; break; }
-        const ng = g + 8;
+        if (goalMasks[l2][cell]) { parent[ns] = s; gScore[ns] = g + VIA_COST; found = ns; heapSize = 0; break; }
+        // 换层后目标层该格必须能容纳本网线宽（allowed），否则过孔附近会贴到异网铜（D001）
+        if (!allowed[l2][cell]) continue;
+        const ng = g + VIA_COST;
         if (ng < gScore[ns] && !closedArr[ns]) { gScore[ns] = ng; parent[ns] = s; heapPush(ng + heur(cell) / STEP, ns); }
       }
       if (found >= 0) break;
@@ -409,7 +429,19 @@ function emitPath(net, path) {
         // 换层：过孔在 pc 位置
         flush();
         const pix = pc % NX, piy = (pc - pix) / NX; const vx = pix * STEP, vy = piy * STEP;
-        vias.push({ net, at: [Math.round(vx * 100) / 100, Math.round(vy * 100) / 100], diameter: VIA_D, drill: VIA_DRILL });
+        const vcell = piy * NX + pix;
+        if (viaExact[vcell] !== netIdxOf.get(net)) {
+          vias.push({ net, at: [Math.round(vx * 100) / 100, Math.round(vy * 100) / 100], diameter: VIA_D, drill: VIA_DRILL });
+          viaExact[vcell] = netIdxOf.get(net);
+          // 标记半径 35mil 过孔近邻区（同网复用需同格；异网/同网异位均不得再放 via，避免 Hole-to-Hole）
+          const R = 35, r2 = R * R;
+          const ix0 = Math.max(0, Math.floor((vx - R) / STEP)), ix1 = Math.min(NX - 1, Math.ceil((vx + R) / STEP));
+          const iy0 = Math.max(0, Math.floor((vy - R) / STEP)), iy1 = Math.min(NY - 1, Math.ceil((vy + R) / STEP));
+          for (let iy2 = iy0; iy2 <= iy1; iy2 += 1) for (let ix2 = ix0; ix2 <= ix1; ix2 += 1) {
+            const ddx = ix2 * STEP - vx, ddy = iy2 * STEP - vy;
+            if (ddx * ddx + ddy * ddy < r2) viaNear[iy2 * NX + ix2] = 1;
+          }
+        }
         markDisk(netIdxOf.get(net), [0, 1, 2], vx, vy, VIA_R + CLEAR + HW_MIN);
         for (let l2 = 0; l2 < 3; l2 += 1) goalMasks[l2][pc] = 1;
         curL = l; pts = [[x, y]];
@@ -427,10 +459,13 @@ function emitPath(net, path) {
 }
 
 const ORDER = [
-  '24V', '12V', 'ADJ', 'MOTOR_NEG', '5V', '3V3', '3V3_IN', 'LDO_3V3', 'S3_3V3', 'ENC_3V3',
-  'SPI2_SCK', 'SPI2_MOSI', 'SPI2_MISO', 'SDA', 'SCL', 'TFT_CS', 'TFT_RST', 'TFT_DC', 'TFT_BL', 'TF_CS',
-  'STEP_PULSE', 'STEP_DIR', 'STEP_EN', 'SERVO_PWM', 'SERVO_F', 'MOTOR_PWM', 'MOS_GATE',
-  'LIM_L', 'LIM_R', 'HALL_SIG', 'VBAT_SENSE', 'EC11_SW', 'EC11_A', 'EC11_B', 'K1', 'BZ', 'BZ_OUT', 'GND',
+  '24V', '12V', 'ADJ', 'MOTOR_NEG', '5V', '3V3', 'GND',
+  '3V3_IN', 'LDO_VIN',
+  'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7',
+  'KEY_START_PAUSE', 'KEY_STOP', 'KEY_MENU', 'K1', 'EC11_A', 'EC11_B', 'EC11_SW', 'BZ', 'BZ_OUT',
+  'TFT_CS', 'TFT_RST', 'TFT_DC', 'TFT_BL', 'TF_CS', 'SPI2_SCK', 'SPI2_MOSI', 'SPI2_MISO', 'SDA', 'SCL',
+  'STEP_PULSE', 'STEP_DIR', 'STEP_EN', 'SERVO_PWM', 'SERVO_F', 'MOTOR_PWM', 'MOS_GATE', 'LIM_L', 'LIM_R', 'HALL_SIG', 'VBAT_SENSE',
+  'S3_3V3', 'LDO_3V3', 'ENC_3V3',
 ];
 const ordered = [...new Set([...ORDER.filter((n) => netNames.includes(n)), ...netNames])];
 
@@ -456,6 +491,7 @@ for (const net of ordered) {
     markGoalPad(start);
     queue = list.filter((p) => p !== start).sort((a, b) => Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y));
   }
+  CUR_NET_IDX = netIdxOf.get(net);
   const { allowed, viaOK } = buildAllowed(net);
   if (process.env.DEBUG_NET === net) {
     // dump allowed map around R_EC11_SW (x 3450..3650, y 2850..3350)
@@ -482,7 +518,29 @@ for (const net of ordered) {
     const bbox = goalBBox();
     if (bbox[2] < 0) { failList.push(`${pad.ref}.${pad.num}(no goal)`); failCount += 1; continue; }
     const res = findPath(pad, allowed, viaOK, bbox);
-    if (!res) { failList.push(`${pad.ref}.${pad.num}`); failCount += 1; continue; }
+    if (!res) {
+      failList.push(`${pad.ref}.${pad.num}`); failCount += 1;
+      if (process.env.DEBUG_FAIL) {
+        console.log('FAILPAD', net, pad.ref+'.'+pad.num, 'at', (pad.x/STEP).toFixed(1),(pad.y/STEP).toFixed(1),'layers',pad.layers.join(','),'startCells',startCells.length,'allowed@start', pad.layers.map(l=>startCells.map(c=>allowed[l][c]?1:0).join('')).join('|'), 'bbox', bbox.join(','));
+        for (const l of pad.layers) for (const c of startCells) { const bits=[]; for (let k=0;k<=M;k++){ let on = k<32 ? !!(lo[l][c] & (1<<k)) : !!(hi[l][c] & (1<<(k-32))); if(on) bits.push(k===M?'PERM':netNames[k]); } console.log('   cell',c,'layer',l,'x',(c%NX)*STEP,'y',Math.floor(c/NX)*STEP,'bits',bits.join(',')); }
+        const cx=Math.round(pad.x/STEP), cy=Math.round(pad.y/STEP);
+        for (const l of pad.layers) {
+          for (let iy=cy+40; iy>=cy-40; iy-=2) {
+            let line='';
+            for (let ix=cx-40; ix<=cx+40; ix+=1) {
+              const c=iy*NX+ix; let ch=allowed[l][c]?'.':'#';
+              if (goalMasks[l][c]) ch='G';
+              if (ix===cx && iy===cy) ch='S';
+              // mark pad interiors
+              for (const pp of pads) if (pp.layers.includes(l) && ix*STEP>=pp.x1 && ix*STEP<=pp.x2 && iy*STEP>=pp.y1 && iy*STEP<=pp.y2) ch = pp.net===net ? 'o' : 'X';
+              line+=ch;
+            }
+            console.log(String(iy*STEP).padStart(5), line);
+          }
+        }
+      }
+      continue;
+    }
     emitPath(net, res.path);
     // 起点焊盘所有单元也标记 goal（后续同网焊盘可直接接该焊盘）
     markGoalPad(pad);

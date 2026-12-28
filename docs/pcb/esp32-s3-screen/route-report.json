@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T02:54:06.244Z",
+  "generatedAt": "2026-12-28T12:13:49.629Z",
   "layers": [
     1,
     2,
     16
   ],
   "gridMil": 5,
-  "tracks": 209,
-  "vias": 82,
+  "tracks": 506,
+  "vias": 318,
   "failed": 0,
   "nets": [
     {
@@ -42,8 +42,14 @@
     },
     {
       "net": "3V3",
-      "pads": 32,
-      "routed": 32,
+      "pads": 45,
+      "routed": 45,
+      "failed": []
+    },
+    {
+      "net": "GND",
+      "pads": 81,
+      "routed": 81,
       "failed": []
     },
     {
@@ -53,51 +59,111 @@
       "failed": []
     },
     {
-      "net": "LDO_3V3",
+      "net": "LDO_VIN",
+      "pads": 5,
+      "routed": 5,
+      "failed": []
+    },
+    {
+      "net": "P0",
       "pads": 4,
       "routed": 4,
       "failed": []
     },
     {
-      "net": "S3_3V3",
-      "pads": 3,
-      "routed": 3,
-      "failed": []
-    },
-    {
-      "net": "ENC_3V3",
+      "net": "P1",
       "pads": 4,
       "routed": 4,
       "failed": []
     },
     {
-      "net": "SPI2_SCK",
+      "net": "P2",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "P3",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "P4",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "P5",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "P6",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "P7",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "KEY_START_PAUSE",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "KEY_STOP",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "KEY_MENU",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "K1",
       "pads": 3,
       "routed": 3,
       "failed": []
     },
     {
-      "net": "SPI2_MOSI",
+      "net": "EC11_A",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "EC11_B",
+      "pads": 4,
+      "routed": 4,
+      "failed": []
+    },
+    {
+      "net": "EC11_SW",
       "pads": 3,
       "routed": 3,
       "failed": []
     },
     {
-      "net": "SPI2_MISO",
+      "net": "BZ",
       "pads": 3,
       "routed": 3,
       "failed": []
     },
     {
-      "net": "SDA",
-      "pads": 3,
-      "routed": 3,
-      "failed": []
-    },
-    {
-      "net": "SCL",
-      "pads": 3,
-      "routed": 3,
+      "net": "BZ_OUT",
+      "pads": 2,
+      "routed": 2,
       "failed": []
     },
     {
@@ -128,6 +194,36 @@
       "net": "TF_CS",
       "pads": 3,
       "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SPI2_SCK",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SPI2_MOSI",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SPI2_MISO",
+      "pads": 3,
+      "routed": 3,
+      "failed": []
+    },
+    {
+      "net": "SDA",
+      "pads": 5,
+      "routed": 5,
+      "failed": []
+    },
+    {
+      "net": "SCL",
+      "pads": 5,
+      "routed": 5,
       "failed": []
     },
     {
@@ -197,51 +293,21 @@
       "failed": []
     },
     {
-      "net": "EC11_SW",
+      "net": "S3_3V3",
       "pads": 3,
       "routed": 3,
       "failed": []
     },
     {
-      "net": "EC11_A",
+      "net": "LDO_3V3",
       "pads": 4,
       "routed": 4,
       "failed": []
     },
     {
-      "net": "EC11_B",
+      "net": "ENC_3V3",
       "pads": 4,
       "routed": 4,
-      "failed": []
-    },
-    {
-      "net": "K1",
-      "pads": 3,
-      "routed": 3,
-      "failed": []
-    },
-    {
-      "net": "BZ",
-      "pads": 3,
-      "routed": 3,
-      "failed": []
-    },
-    {
-      "net": "BZ_OUT",
-      "pads": 2,
-      "routed": 2,
-      "failed": []
-    },
-    {
-      "net": "GND",
-      "pads": 54,
-      "routed": 54,
-      "failed": []
-    },
-    {
-      "net": "LDO_VIN",
-      "pads": 5,
-      "routed": 5,
       "failed": []
     }
   ]
