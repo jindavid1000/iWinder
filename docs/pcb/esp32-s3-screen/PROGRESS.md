@@ -1,7 +1,7 @@
 # esp32-s3-screen · M2 生成记录（v0.1）
 
-> 依据：`README.md`（V1.4，commit c243415）。本目录为嘉立创 EDA 专业版 4.1.128 脚本化工程（无头生成/导出）。
-> 状态：**M2 + REVIEW-2026-12-26 修复（B-1/B-2/S-1/S-2/S-3）+ TF 模块竖插修正（C-1 关闭）完成，门禁全绿（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、silkcheck/pincheck/verify 通过）**。最新器件 81（底层 29/顶层 52）、焊盘 231、39 网；J_TFT 顶视 pin1=33.80/pin8=16.02，J_TF 顶视 pin1=60.70/pin6=48.00（`tf.mount="vertical"`、`tf.mirror=true`，C-1 已关闭）。最新记录见文末「TF 模块竖插修正（C-1 关闭，2026-12-27）」。
+> 依据：`README.md`（V1.4，commit c243415；2026-12-27 起追加 **rev B 改版规格**，取代 rev A）。本目录为嘉立创 EDA 专业版 4.1.128 脚本化工程（无头生成/导出）。
+> 状态：**当前 `proj/`/脚本/`client-out/`/BOM = rev A PCB（commit `7a53242`，被 rev B 取代）**；rev A 的 M2 + REVIEW-2026-12-26 修复 + TF 竖插修正（C-1 关闭）已完成、门禁全绿。**2026-12-27 rev B 改版只更新文档/规格（README/PROGRESS），不改 `proj/`/`gen.js`/`design.json`；PCB rev B 重画下一阶段另派**（记录见文末 §9）。最新器件 81（底层 29/顶层 52）、焊盘 231、39 网；J_TFT 顶视 pin1=33.80/pin8=16.02，J_TF 顶视 pin1=60.70/pin6=48.00（`tf.mount="vertical"`、`tf.mirror=true`，C-1 已关闭）。最新记录见文末「TF 模块竖插修正（C-1 关闭，2026-12-27）」。
 
 ## 1. 生成了什么
 
@@ -160,3 +160,39 @@ sh client/review.sh  # 无头客户端复核 + 导出全套 client-out + 客户�
 - **S-3**：USB 插头包络与 H3 螺钉头 0.1mm 间隙/外壳宽开口实体核对。
 - **TF 竖插机械项（非 C-1 电气项）**：模块高度/上方净空、TF 卡插拔空间、卡槽朝向、外壳开孔按实物核对。
 - **S-4/S-5**：Q1 本体在天线投影下方的 WiFi 对比；屏/TF 丝印已随坐标重生成并复核。
+
+---
+
+## 9. rev B 改版规格（2026-12-27，仅文档/规格；PCB 重画下一阶段另派）
+
+> 用户新要求（2026-12-27）：正面/背面分区；引脚余量（新增 3 键 + PCF8574 I2C 扩展）；仍 4 层 100×100（优先 100×100）；顶层正面不再镜像。本阶段**只改 `docs/pcb/esp32-s3-screen/` 内文档（README.md / PROGRESS.md）**；**不改 `proj/` 工程、不改 `gen.js`/`design.json`/`route.js`/`post.js`/`bodyclear.js`/`client/*`/`bom-*.csv`/`client-out/`**；不改其他四块板、`ui/*`、`firmware/*`。**现有 PCB（commit `7a53242`）标为 rev A，被本次 rev B 规格取代。**
+
+### 9.1 改版要点（README rev B）
+
+- **正面/背面分区**：正面（顶层 L1，用户面）= 只放屏幕和屏幕控制件（ST7789V2 2.0" 屏模块 + J_TFT 1×8 排母 + 4×M2.5 屏孔 + EC11 + K1 + 新增 3 键）；其余全部在背面（底层 L4）：YD-ESP32-S3 模块 + 2×22 排母、TF 竖插 1×6 排母、J1~J9/J13/J14/J15/J7/J8、Q1/D1/R_G/R_PD/R_SER/C_SER、C1~C8 电解、J_BZ、电源/JP1/U_LDO、PCF8574/I2C 扩展、**全部 SMD 去耦/上拉/串阻**（全部背面靠过孔，正面不放 SMD）。
+- **新增 3 键（正面，对 GND + 10k 上拉 + 20ms 去抖）**：`KEY_START_PAUSE=GPIO38`（全局启动/暂停：运行→暂停、暂停→继续；经现有命令队列，遵循授权/状态拦截；空闲/完成态按启动）、`KEY_STOP=GPIO19`（全局停止，与 stop/急停同路径，通知；原 USB-OTG D−）、`KEY_MENU=GPIO20`（全局打开主菜单/主页；原 USB-OTG D+）。原有 EC11 A/B/SW=42/41/40（旋转+按压=确认）、K1=GPIO47（短按返回/长按 0.8s 急停）不变。放弃原生 USB-OTG 口（OTG 口禁用/禁止插；烧录/日志仍走 CH343P UART0=GPIO43/44）；固件不得初始化 USB-OTG/USB-Serial-JTAG。
+- **I2C 扩展**：8 位 I2C GPIO 扩展 **PCF8574（SOP-16，A2/A1/A0=GND，地址 0x20，与 AS5600 0x36 不冲突）** 挂在现有 I2C（SDA=GPIO8/SCL=GPIO9）；**本版默认必焊**（可降本 DNP，排针/上拉保留）；P0..P7 → 背面 **J_IO 1×8 2.54 排针**，另背面 **J_I2C 1×4 排针（3V3/SDA/SCL/GND）**（均默认必焊）；**R_SDA/R_SCL 4.7k 由 DNP 改默认必焊**。注意 PCF8574 标准 I2C 上限 100kHz（AS5600 原设 400kHz）→ 建议共享 I2C 统一 100kHz/或确认料号兼容（待确认）。
+- **引脚余量**：YD 44pin 已用 GPIO = `1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,38,39,40,41,42,46(可选BZ),47`（+48 板载 RGB），**安全可用 GPIO 已全部用尽**；不可用/保留：0/3/45 strapping、43/44 UART0、35/36/37 Octal PSRAM、48 板载 RGB、26~34 不在排针/被占用。后续扩展一律走 PCF8574/J_I2C。
+- **机械/布局**：**最终建议 100.0×100.0mm、4 层**（优先 100×100；仅当背面门禁失败才放宽 110×100，向右侧加宽 10mm，右边缘连接器/孔 x+10mm）。**顶层正面不再镜像**：`J_TFT pin1 = 屏板左边 6.00 + 9.30 = 15.30`（GND 方焊盘）、pin8 x=33.08（TFT_BL）、行中心 x=24.19、y=86.60、角度 0°（rev A 底层镜像 33.80/16.02 作废；pin 序 `1=GND 2=VCC 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL`）。正面按键草案：EC11 (62,78)、K1 (62,62)、KEY_STOP (80,86)、KEY_START_PAUSE (80,78)、KEY_MENU (80,70)（具体可调）。背面 S3 模块（L4）：2×22 排母行距 25.40、行 y=42.30(J1 左排)/67.70(J2 右排)（背面插装行对调），pin k 顶视 x=63.17−(k−1)×2.54，pin1 x=63.17（右/天线端）；底视 x'=100−x_top → pin1 底视 x'=36.83（左端），底视下排=J1、上排=J2；模块 PCB x=7.93..65.08, y=41.03..68.97，含天线到 x=71.32；天线 keepout x=65..72.5,y=44.5..65.5 全层禁铜/禁高件；模块投影内只允许 ≤2mm SMD/正面 THT 焊点。USB 两口物理朝左板边：背面顶视串口口（CH343P，烧录）y≈61.0（上口），OTG 口 y≈48.9（下口，禁用）；H3 与串口插头间隙 ≈0.08mm（S-3 仍在）。Q1/D1 移出模块/天线区：草案 Q1 (70,30)、D1 (70,20)。端子/安装孔 H1~H6/ J_TF 竖插坐标沿用；详见 README §4.3。
+- **文档同步**：README 架构/§2 引脚表（+3 键、PCF8574/J_IO/J_I2C、R_SDA/SCL 必焊、GPIO19/20/38 状态）/§3 电源（方案不变，3V3 峰值 ≈0.286A）/§4 机械与装配面（正/背面重排、坐标草案、镜像注意）/§5 BOM（+3 轻触键、PCF8574、1×8/1×4 排针、R_SDA/SCL 由 DNP 改必焊、装配面列）/§6 固件（新增按键语义、I2C 扩展预留、关闭 USB-OTG）/§7 风险与待确认（+OTG 关闭/PCF8574/背面密度/正面空间等）/文末「rev B 改版规格与 design 参数说明」。
+
+### 9.2 design 参数说明（下一阶段 rev B 重画写入 `design.json`/`gen.js` 的目标值；本阶段未改文件）
+
+- `board`: width=100.0mm, height=100.0mm, layers=4（mil 3937×3937）。
+- `display`: `{pcbW:37.1, pcbH:62, holeDx:28, holeDy:58, holeDrill:2.7, pin1Offset:9.3, pinRowFromTop:5.4, moduleLeft:6.0, moduleTop:30.0, side:"top"}`；J_TFT `{side:"top", angle:0, center:[24.19,86.60], pin1:[15.30,86.60], pin8:[33.08,86.60]}`。
+- `s3`: `{side:"bottom", rowPitch:25.40, rowY:[42.30,67.70], pin1X:63.17, moduleX:[7.93,65.08], moduleY:[41.03,68.97], antennaX:[65.08,71.32], antennaY:[46,64], keepoutMM:{x1:65,x2:72.5,y1:44.5,y2:65.5}, usb:{serialY:61.0,otgY:48.9,otgEnabled:false}}`；位号映射 `J_S3_DN(y=42.30)=YD J1`、`J_S3_UP(y=67.70)=YD J2`（背面行归属对调）。
+- `keys`: `{EC11:{a:42,b:41,sw:40,center:[62,78],side:"top"}, K1:{gpio:47,center:[62,62],side:"top"}, KEY_STOP:{gpio:19,center:[80,86],side:"top"}, KEY_START_PAUSE:{gpio:38,center:[80,78],side:"top"}, KEY_MENU:{gpio:20,center:[80,70],side:"top"}, pullup:"10k", debounceMs:20, activeLow:true}`。
+- `i2c`: `{sda:8, scl:9, as5600Addr:0x36, pcf8574:{addr:0x20, a:[0,0,0], package:"SOP-16", populate:true, side:"bottom", center:[54.0,31.5]}, R_SDA:{value:"4.7k", populate:true, side:"bottom", center:[60.0,33.0]}, R_SCL:{value:"4.7k", populate:true, side:"bottom", center:[62.0,33.0]}, J_IO:{pins:8, map:"P0..P7", populate:true, side:"bottom", center:[52.0,38.0], pin1:[43.11,38.0]}, J_I2C:{pins:4, map:["3V3","SDA","SCL","GND"], populate:true, side:"bottom", center:[36.0,38.0]}}`。
+- `assembly`: 正面 L1 = `LCD_MOD, J_TFT, 4×M2.5 屏孔, EC11, K1, KEY_STOP, KEY_START_PAUSE, KEY_MENU`；背面 L4 = 其余全部（含全部 SMD；S3 模块 + J_S3_UP/DN、J_TF + TF 竖插、J1~J9/J13~J15/J7/J8、J_BZ、Q1/D1/R_G/R_PD/R_SER/C_SER、C1~C8/C_5V1/C_TFT1/C_TF2/C_TF4、U_LDO/R_LDO_IN/R_3V3_SEL1/2/JP1、U_I2C/J_IO/J_I2C/R_SDA/R_SCL）。
+- 关键坐标覆盖（草案）：`Q1=(70,30)`、`D1=(70,20)`、`C2=(21,25)`、`C4=(31.5,23)`、`C6=(43,28)[DNP]`、`C8=(58,84)`、`C_TFT1=(46.5,84)`、`C_5V1=(9.5,30)`、`C_TFT2=(17.84,82)`、`C_TF2=(64.5,19)`、`C_TF4=(82.5,21.5)[DNP]`、`U_LDO=(15,33)[DNP]`、`J13=(26,34)`、`J_BZ=(95.5,90)`、`J14=(83.5,47)`、`J15=(83.5,39.5)`、`J7=(79.5,95)`、`J8=(56,96)`、`J_TF=(54.35,16)`、J1/J2/J3/J9=(16.76/49.02/70.87/85.60,6.35)、J4/J5/J6=(92.71,19.30/36.07/52.83)、H1~H6 不变；`JP1/R_3V3_SEL1/2` 草案 (58,44)/(57,45.5)/(59.5,45.5)（模块架空下）。**下一阶段以 `bodyclear`/DRC 门禁微调为准。**
+- 未改文件说明：`design.json`/`gen.js` 仍为 rev A（含 J_TFT 顶视 pin1=33.80、S3 在顶层、装配面底层29/顶层52 等）；`proj/`、`client-out/`、`bom-*.csv`、`gates-summary.json` 也仍为 rev A，下一阶段重画时统一更新。
+
+### 9.3 剩余待确认项（rev B）
+
+- **OTG 口关闭**：确认/拆除 YD 模块 OTG 口到 GPIO19/20 的 0Ω（或确认 stub 不影响按键）；外壳/丝印封堵 OTG 口；固件关闭 USB-OTG/USB-Serial-JTAG（`ARDUINO_USB_MODE` 具体宏下一阶段核实）。
+- **PCF8574**：具体 LCSC 料号（PCF8574T/D SOP-16，0x20）/封装/批次；I2C 速率（标准 100kHz vs AS5600 原 400kHz）；是否按默认必焊（推荐）或降本 DNP。
+- **100×100 背面布局**：Q1/D1/电解/I2C 扩展排针/电源新位置需下一阶段 `bodyclear`/DRC 验证（失败才放宽 110×100）。
+- **屏/控制件坐标**：J_TFT 已按顶层不镜像确定 pin1=15.30；EC11/K1/3 键坐标与键帽/外壳开孔待确认。
+- **USB 串口口/H3**：背面串口口（上口 y≈61.0）插头包络与 H3 螺钉头间隙 ≈0.08mm（S-3）实体核对，必要时 H3 右移 0.5~1mm/沉头。
+- **天线禁铜**：L1~L4 在 x=65..72.5,y=44.5..65.5 全层禁铜/禁高件；Q1/D1 已移出，样机比较 WiFi。
+- 沿用 rev A 待实物项：N8R8/N16R8、DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、YD 44pin 实物逐脚复核、TF 竖插机械项、屏试插 C-5。
