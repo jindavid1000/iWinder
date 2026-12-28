@@ -196,3 +196,48 @@ sh client/review.sh  # 无头客户端复核 + 导出全套 client-out + 客户�
 - **USB 串口口/H3**：背面串口口（上口 y≈61.0）插头包络与 H3 螺钉头间隙 ≈0.08mm（S-3）实体核对，必要时 H3 右移 0.5~1mm/沉头。
 - **天线禁铜**：L1~L4 在 x=65..72.5,y=44.5..65.5 全层禁铜/禁高件；Q1/D1 已移出，样机比较 WiFi。
 - 沿用 rev A 待实物项：N8R8/N16R8、DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、YD 44pin 实物逐脚复核、TF 竖插机械项、屏试插 C-5。
+
+---
+
+## 10. rev B 重画与导出完成（2026-12-28）
+
+> 依据：README rev B（b2be7a6）+ coordinator 补充（PCF8574 P0-P3 方向键、P4-P7 自定义键 F1-F4/CUSTOM1-4，J_IO 1×8/1×6 取消，J_I2C 1×4 唯一外接 IO）。只改 `docs/pcb/esp32-s3-screen/`；未动其他四板/`ui`/`firmware`。
+
+### 10.1 改动内容
+
+- **设计/装配面（gen.js/design.json）**：
+  - 正面 L1（用户面，顶层不镜像）：J_TFT (24.19,86.60,0°，pin1=15.30 方焊盘/pin8=33.08)、4×M2.5 屏孔 H7..H10、EC11 (62,78,180°)、K1 (60.3,62)、3 直连键 KEY_STOP(80,81.2)/KEY_START_PAUSE(80,73.9)/KEY_MENU(80,66.6)、4 方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT（PCF8574 P0-P3，(49,47.5/55/62.5/73)）、4 自定义键 F1-F4/CUSTOM1-4（PCF8574 P4-P7，(49,80.3)/(49,87.6)/(80,52)/(80,59.3)）；正面共 1 旋钮 + 12 键（K1+3+4+4），无任何 SMD。
+  - 背面 L4：S3 2×22 排母 side=bottom 行对调 J_S3_DN(36.5,42.30,180)=YD 左排 J1 / J_S3_UP(36.5,67.70,180)=YD 右排 J2；J_TF (54.35,16,180) tf.mirror=true 顶视 pin1=60.70/pin6=48.00；U_I2C PCF8574T SOP-16 C398075 (52.5,29.0) 必焊 0x20；J_I2C 1×4 C56434581 (36,38,0) pin1=32.19；**J_IO 取消**；R_SDA/R_SCL 4.7k (60.8,31.5/34.5) 必焊（去 DNP）；全部 SMD 去耦/上拉/串阻（含 8 键 10k 上拉 + 13 路可选 100nF DNP）在背面；Q1(73,30,180)/D1(72.5,20)/R_G(71.2,38.5)/R_PD(65,30,90)/C_5V1(13,16.5)/C6(42,22)/C8(55.5,84)/C_TFT1(30,80)/C_TF4(82.73,31.5)/J13(27.5,34)/J14/J15 x=83.0/J4/J5/J6 y=19.80/36.60/53.40 等微调见 README §8.3。
+  - 料号/新器件：DEV 新增 hdr6p C56434583（已随 J_IO 取消不再使用）、hdr8m C56434735（已取消）、hdr4m C56434581（J_I2C 使用）、pcf8574 PCF8574T C398075；THT 清单 `design.tht` 输出供 route/post/verify 共用。
+- **布线/铺铜（route.js/pour.js 复用）**：
+  - route.js：所有 side=bottom 器件按 EasyEDA 底层翻转「本地 Y 镜像」计算有效焊盘（含 U_LDO/U_I2C 等非对称封装）；SMD 仅 L4、THT 在 L1/L4/L3；SMD 焊盘出口保护晕（≥70mil 间距封装 +5mil，细间距 U_I2C 1.27mm/U_LDO 0.95mm 保持 15mil）；宽线所需间距公式修正为 `ceil(hw/STEP)`（保证 50mil 3V3 可出 1.27mm SOP 引脚）；L4 走线代价 ×4 鼓励 SMD 短出线后过孔到 L1/L3；过孔 Hole-to-Hole 近邻 35mil 禁放 + 同格复用；换层仅进入 allowed 格；允许进入目标焊盘格；ORDER 改为宽电源优先 24V/12V/ADJ/MOTOR_NEG/5V/3V3/GND → 3V3_IN/LDO_VIN → P0-P7/按键/信号；L2 GND 平面与天线挖空不变（pour.js）。
+  - 结果：506 tracks / 318 vias / failed 0（L1 164 / L4 174 / L3 168；route-report.json）。
+- **后处理（post.js）**：按 `design.tht` 区分 THT/SMD（SMD 底层焊盘也纳入底层丝印避让）；翻转 92 个 side=bottom 器件到 layer 2；EC11 固定脚 6/7 焊盘 150×150；J_TFT.1 方焊盘；清 EC11/K1/KEY_*/KA..F 库封装丝印；双面丝印重写（顶层 29 条：屏/J_TFT 脚名/EC11/K1/KEY/方向/自定义 F 键/板名/探针；底层 145 条：S3 44 脚名/J_TFT 脚名/J_TF/J1..J9/J13..J15/J7/J8/J_BZ/U_I2C/J_I2C/R_SDA/SCL/功率/电解/板名/探针）；丝印自检避开全部焊盘/过孔/丝印。
+- **门禁/脚本**：
+  - bodyclear.js：rev B 规则（正面屏包络仅约束顶层、背面 S3 包络内仅允许 ≤2mm SMD、天线 keepout 两面禁器件+焊盘、TF 竖插条带、M3/M2.5 螺钉头、同面间隙；底层器件 bbox 按本地 Y 镜像计算；J13 不设向上线束包络）；结果 116 件 / 5586 对 / 0 违例 / 0 出板框。
+  - client/pincheck.js：rev B 44 脚硬编码表（J_S3_DN=YD J1 / J_S3_UP=YD J2、side=bottom、pin1 右端 63.17/底视 36.83）；27 路信号；GPIO19/20/38=KEY_STOP/KEY_MENU/KEY_START_PAUSE；J_TFT 顶层不镜像 pin1=15.30；J_TF 背面 mirror=true pin1=60.70；J_I2C pin1=32.19；U_I2C 16 脚/PCF8574 0x20；J_IO 已取消断言；8 个 PCF 键（P0-P7）+ 10k 上拉 + 可选 100nF；R_SDA/R_SCL 必焊；design+geo+客户端 07-padcheck 三方一致。
+  - client/verify.js：effPad 全底面本地 Y 镜像；1×N 规格断言（J_TFT/J_TF/J_I2C，取消 J_IO）；DNP 24 项（R_SDA/SCL 不再 DNP）；MUST_FIT 加 8 个 PCF 键/8 个上拉/直连键；装配面 116（背面 92/正面 24）；网表 50 网；BOM/LCSC/Gerber/DRL（J_TFT 15.30..33.08、J_TF 60.70..48.00、S3 44 孔、M3×6、M2.5×4）。
+  - client/silkcheck.js：改用项目内 `client/drc-local` 的 pcbGeometry（共享 tool 版缺底层本地 Y 镜像，会把 U_LDO.2 误报压焊盘）；两面焊盘区 0 笔画。
+  - client/bomfix.js / make-boms.js / make-gates-summary.js：BOM DNP 24 项 + Assembly（正面 L1/背面 L4）+ 新器件/排针/方向/自定义键说明；新增 make-gates-summary.js 汇总根与 client-out 的 gates-summary.json。
+  - client/drc-local.js：本地副本加 D013 同面判定（双层装配投影重叠不报错；rev A 已含底层本地 Y 镜像补丁）。
+  - build.sh：修正原 `art()` 引号 bug；翻转前 stock DRC 无法建模底面 SMD（用 `design.pcb.place` 先摆顶层 + route 按真实装配面），改为结构门禁（validate/ERC/lint/schDrc/netcheck/audit）并打印说明；最终以 post.js 后本地 DRC（drc-local）+ 客户端 DRC 为准。
+- **README/PROGRESS/BOM**：README 顶部状态更新 + 新增 §8（最终布局/BOM/门禁/占位与待实物）；PROGRESS 新增 §10；4 个 `bom-*.csv` 重新生成；根与 `client-out/gates-summary.json` 更新。
+
+### 10.2 重跑命令与结果（全部 PASS）
+
+```sh
+cd docs/pcb/esp32-s3-screen
+export LCEDA_PRO_CLI="/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
+sh build.sh
+node make-boms.js
+sh client/review.sh
+node make-gates-summary.js
+```
+
+- `build.sh`：gen→geometry→gen→route 0 failed→pincheck --design-only PASS→build.js（validate 0 / erc 0 / lint 0 / schDrc 0 / netcheck OK / audit ok；翻转前 stock DRC 285E/3W 属模型差）→pour（L2 GND，天线挖空）→post（翻背面 92，+29 顶层/+145 底层 STRING，丝印微调 17 处，drc 0E/1W D007 NC 警告 validate 0E/0W）→**本地 DRC routed 100/100，0 错 0 警，score 100；pads 339 tracks 2156 vias 318 pours 1**→**bodyclear 0 违例 0 出板框**。
+- `client/review.sh`（无头 LCEDA-Pro 4.1.128）：importChanges true/saved true/元件 116→116/位置变化 0；铺铜重建 pours=1 poured=1 fills=163 GND 焊盘 81；**客户端 DRC（重建后）0 条（0E/0W）**；NC 48/48 已存在失败 0；ERC 1 条既有 ATTRMATCHCODE warn；**pincheck PASS**、**verify PASS**（焊盘 339/339、50 网一致、LCSC 106 件、BOM 37 行、装配面 116/116）、**silkcheck PASS**（底层 145/顶层 29/mirror 全 false、两面焊盘区 0 笔画）、本地 DRC（客户端保存后）0E/0W、**bodyclear PASS**、**GATE PASS**。
+- 导入/导出产物（`client-out/`，均为 rev B）：`esp32-s3-screen-gerber.zip`（GTL/GBL/GTS/GBS/GTO/GBO/GBP/GKO/GDL/G1/G2/GDD/DRL×2/FlyingProbe/说明）、`-bom.csv`、`-netlist-client.enet`、`-pickandplace.xlsx`、`-pcb.pdf`、`-schematic.pdf/.png`、`-pcb-top.png`/`-pcb-bottom.png`/`-pcb-bottom-view.png`、`01-info/02-import-drc/03-pour/04-nc-erc/07-padcheck/08-model3d`、`silkcheck.json`、`gates-summary.json`；根目录 `gates-summary.json` 同步。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
+
+### 10.3 已知占位 / 剩余待实物核对项
+
+- 沿用/新增待实物项见 README §8.5：YD 模块到货 N8R8/N16R8 与 44pin 实物逐脚复核；OTG 口 0Ω 拆除/禁止插与外壳封堵；H3 Ø6 螺钉头与串口插头 ≈0.08mm 间隙；PCF8574 到货封装/地址 0x20 与 I2C 100kHz 实测；8 个 PCF 键（KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT、F1-F4）+ K1 + 3 直连键键帽/外壳开孔与手感；EC11 旋钮孔；屏试插/线序；DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、USB VBUS 防反灌；TF 竖插机械与卡口；DNP/可选件（U_LDO/JP1/C6/C_TF4/C_SER/C_BL/C_EC11A/B/R_TF_CS/R_TF_MISO/13 个可选 100nF/J_BZ/J13）默认不贴；SPI2 22~33Ω 串阻与 TX0/RX0/RST 测试点未布（占位在 bom-optional.csv）；Q1/D1 移出天线区后的 WiFi/温升对比。
