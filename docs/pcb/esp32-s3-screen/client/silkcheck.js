@@ -92,7 +92,8 @@ else {
     info(`Gerber ${key === 'bottom' ? '底层 GBO' : '顶层 GTO'}「${c.text}」：范围内 ${inText.length} 字形，最左宽 ${w}mil/${left ? left.strokes : 0}段 → ${isN ? '镜像 N' : isJ ? '正向 J' : '认不出'}，期望 ${c.mirrored ? '镜像字' : '正向字'} → ${ok ? 'OK' : 'FAIL'}`);
     if (!ok) fail.push(`Gerber ${c.entry}「${c.text}」字形不符`);
   }
-  const { pcbGeometry } = require(path.join(TOOL, 'lib', 'drc'));
+  // 使用项目内 drc-local 的 pcbGeometry（已修底层器件本地 Y 镜像）；共享 tool 版对 U_LDO/U_I2C 等会算错焊盘坐标
+  const { pcbGeometry } = require(path.join(__dirname, 'drc-local'));
   const pg = pcbGeometry(PCB_FILE);
   const bottomRefs = new Set((JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8')).parts || []).filter((p) => p.side === 'bottom').map((p) => p.id));
   const examples = [];

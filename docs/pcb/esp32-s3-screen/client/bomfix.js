@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 'use strict';
 /* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 追加 Assembly(装配面) 与 DNP 列。
- * DNP = J_BZ(蜂鸣器排针)、J13(VBAT 排针可选)、C6(ADJ 电解步进版)、C_TF4(100µF 选贴)、C_SER(舵机滤波)、
- *       C_BL/C_EC11A/C_EC11B(可选滤波)、R_TF_CS/R_TF_MISO(模块自带时可不贴)、R_3V3_SEL2(备选 LDO 选择)、
- *       JP1(3V3_SRC 跳线，默认断开)、U_LDO(备选 3.3V LDO)、R_SDA/R_SCL(I2C 4.7k 上拉，默认 DNP)。 必焊：R_3V3_SEL1、R_LDO_IN、R_BZ_PD、R_BZ_SER、L_ENC 等。 */
+ * rev B：R_SDA/R_SCL 4.7k 改必焊（不在 DNP）；U_I2C/J_I2C/R_KA_xx/R_Fxx/R_KEY_xx/按键均必焊；
+ * DNP = J_BZ、J13、C6、C_TF4、C_SER、C_BL、C_EC11A/B、R_TF_CS/MISO、R_3V3_SEL2、JP1、U_LDO、
+ *       各按键可选 100nF 消抖 C_KEY_STOP/START_PAUSE/MENU、C_KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT、C_F1..C_F4。 */
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..');
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
 const file = path.join(dir, 'client-out', 'esp32-s3-screen-bom.csv');
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
-const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'R_SDA', 'R_SCL']);
+const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4']);
 const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
 const header = lines[0].split('\t');
 const iDes = header.findIndex((h) => h.trim() === 'Designator');

@@ -446,6 +446,8 @@ function checkGeometry(geo, opts) {
   for (let i = 0; i < fps.length; i += 1) {
     for (let j = i + 1; j < fps.length; j += 1) {
       if (fps[i].ref === fps[j].ref) continue;
+      // iWinder rev B 本地补丁：D013 只判同面封装本体重叠（双层装配：顶层按键/EC11 与底层 SMD 投影重叠正常，不冲突）
+      if ((fps[i].layer || 1) !== (fps[j].layer || 1)) continue;
       if (!G.rectsOverlap(fps[i].rect, fps[j].rect)) continue;
       add('D013', `footprints ${fps[i].ref} and ${fps[j].ref} overlap`, {
         refs: [fps[i].ref, fps[j].ref],
