@@ -14,7 +14,7 @@ const TOOL = path.join(__dirname, '..', 'tools', 'easyeda-eprj3-skill', 'scripts
 const E = require(path.join(TOOL, 'lib', 'eprj3'));
 
 const PCB_FILE = path.join(__dirname, 'proj', 'pcb', 'PCB1.epcb2');
-const BOARD = { width: 3937, height: 3937 };   // 与 gen.js design.board 一致（100×100mm）
+const BOARD = { width: 2441, height: 3937 };   // 与 gen.js design.board 一致（62×100mm rev C）
 
 class PcbDoc {
   constructor(file = PCB_FILE) {

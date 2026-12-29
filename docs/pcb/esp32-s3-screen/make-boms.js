@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* make-boms.js — 从 design.json 生成 bom-s3-screen.csv（一位号一行）+ 模块/插头/可选件清单（rev B 再补充）。
+/* make-boms.js — 从 design.json 生成 bom-s3-screen.csv（一位号一行）+ 模块/插头/可选件清单（rev C 62×100 窄板）。
  * 用法：node make-boms.js   （在 build.sh 之后运行；输出 4 个 CSV 到本目录） */
 const fs = require('fs');
 const path = require('path');
@@ -8,43 +8,46 @@ const dir = __dirname;
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
 const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO',
   'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4']);
-const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
+const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
 const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
 const sideName = (p) => (p.side === 'bottom' ? '背面 L4' : '正面 L1');
+const fmtMM = (v) => (Math.round(v / 39.3701 * 100) / 100);
+const scriptedPos = (p) => { const pl = design.pcb.place[p.id]; if (!pl) return ''; const ang = Number(pl[2]) || 0; return `（${sideName(p)} x=${fmtMM(pl[0])}, y=${fmtMM(pl[1])}${ang ? `, ${ang}°` : ''}）`; };
+const cleanNote = (n) => String(n || '').replace(/\s*[（(]\s*(?:正面|背面)?\s*(?:L[14]\s*)?\d+(?:\.\d+)?\s*[,，]\s*\d+(?:\.\d+)?(?:°)?\s*[)）]/g, '');
 const NOTES = {
-  J_S3_UP: '背面 L4 上排=YD 右排 J2（y=67.70，pin1=GND 顶视右端 x=63.17 / 底视左端 x\'=36.83）；1=GND 4=TFT_CS 5=TFT_RST 6=EC11_A 7=EC11_B 8=EC11_SW 9=TF_CS 10=KEY_START_PAUSE(GPIO38) 17=K1 18=TFT_BL 19=KEY_MENU(GPIO20) 20=KEY_STOP(GPIO19) 21/22=GND；2/3 TX/RX NC，11-13 PSRAM NC，14 GPIO0 NC，15 GPIO45 NC，16 GPIO48(板载RGB) NC',
-  J_S3_DN: '背面 L4 下排=YD 左排 J1（y=42.30，pin1=3V3 顶视右端 x=63.17 / 底视左端 x\'=36.83）；1/2=S3_3V3(NC/JP1) 4=MOTOR_PWM 5=SERVO_PWM 6=STEP_PULSE 7=STEP_DIR 8=STEP_EN 9=LIM_L 10=LIM_R 11=HALL_SIG 12=SDA 14=BZ 15=SCL 16=VBAT_SENSE 17=SPI2_MOSI 18=SPI2_SCK 19=SPI2_MISO 20=TFT_DC 21=5Vin 22=GND；3=RST NC，13=GPIO3 NC',
-  J_TFT: 'ST7789V2 2.0寸屏座 1×8 H8.5 正面 L1（顶层不镜像 angle=0；顶视 pin1 方焊盘 x=15.30（屏左 6.00+9.30），pin8 x=33.08，中心 x=24.19，y=86.60）；1=GND 2=VCC/3V3 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL',
-  J_TF: 'TF 卡模块座 1×6 H8.5 背面 L4（模块竖插/垂直板面，C-1 已关闭；tf.mirror=true 底视 pin1 在左 → 顶视 pin1 x=60.70/pin6 x=48.00，y=16.00）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（3V3 直供，模块带板上上拉）',
-  EC11: 'EC11 带按压编码器（正面 L1 (62,78) 180°，顶层不镜像）；A=GPIO42 B=GPIO41 SW=GPIO40 C/E=GND；10k 上拉在背面；旋钮 Ø15 包络 x54.5..69.5,y70.5..85.5',
-  K1: 'K1 6×6 轻触（正面 L1 (60.3,62) 60.3 避天线 keepout x=65；返回/急停，短按返回/长按 0.8s 急停）；1=GPIO47 4=GND；10k 上拉背面',
-  KEY_STOP: 'KEY_STOP 全局停止键（正面 L1 (80,81.2)；GPIO19；对 GND + 背面 10k 上拉 + 20ms 去抖 + 可选 100nF DNP）；1=KEY_STOP 4=GND',
-  KEY_START_PAUSE: 'KEY_START_PAUSE 启动/暂停键（正面 L1 (80,73.9)；GPIO38；经命令队列，遵循授权/状态拦截）；1=KEY_START_PAUSE 4=GND',
-  KEY_MENU: 'KEY_MENU 主菜单/主页键（正面 L1 (80,66.6)；GPIO20，原 USB D+）；1=KEY_MENU 4=GND',
-  KA_UP: 'KA_UP 上方向键（正面 L1 (49,47.5)；PCF8574 P0，0x20）；1=P0 4=GND + 背面 10k 上拉 P0→3V3 + 可选 100nF DNP',
-  KB_DOWN: 'KB_DOWN 下方向键（正面 L1 (49,55)；PCF8574 P1）；1=P1 4=GND + 10k 上拉 + 可选 100nF',
-  KC_LEFT: 'KC_LEFT 左方向键（正面 L1 (49,62.5)；PCF8574 P2）；1=P2 4=GND + 10k 上拉 + 可选 100nF',
-  KD_RIGHT: 'KD_RIGHT 右方向键（正面 L1 (49,73)；PCF8574 P3）；1=P3 4=GND + 10k 上拉 + 可选 100nF',
-  F1: 'F1 / CUSTOM1 自定义键（正面 L1 (49,80.3)；PCF8574 P4）；1=P4 4=GND + 10k 上拉 + 可选 100nF',
-  F2: 'F2 / CUSTOM2 自定义键（正面 L1 (49,87.6)；PCF8574 P5）；1=P5 4=GND + 10k 上拉 + 可选 100nF',
-  F3: 'F3 / CUSTOM3 自定义键（正面 L1 (80,52)；PCF8574 P6）；1=P6 4=GND + 10k 上拉 + 可选 100nF',
-  F4: 'F4 / CUSTOM4 自定义键（正面 L1 (80,59.3)；PCF8574 P7）；1=P7 4=GND + 10k 上拉 + 可选 100nF',
-  U_I2C: 'PCF8574T I2C 8 位 GPIO 扩展 SOP-16 背面 L4 (52.5,29.0)，必焊，地址 0x20（A2/A1/A0=GND，1=A0 2=A1 3=A2 8=VSS 13=INT NC 14=SCL 15=SDA 16=VDD/3V3）；P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7=自定义键 F1-F4（8 路全部板载）；I2C 100kHz 与 AS5600 0x36 共总线',
-  J_I2C: 'I2C 扩展排针 1×4 2.54 背面 L4 (36,38) angle=0：pin1 x=32.19(3V3) / 34.73(SDA) / 37.27(SCL) / 39.81(GND)；唯一外接 IO 排针（可接外部 I2C 或第二片 PCF8574 0x21-0x27）',
-  J_BZ: '蜂鸣器座 DNP 背面 (95.5,90)；1=BZ_OUT(GPIO46经R_BZ_SER 1k) 2=GND 3=3V3',
-  J1: '电源输入 6P 背面：1=24V 2=12V 3=5V 4=ADJ 5=3V3_IN 6=GND；配对插头 KF2EDGK-5.08-6P C440884',
+  J_S3_UP: '背面 L4 右列=YD 右排 J2（x=60.20，竖向 angle=90；pin1=GND 顶视下端 y=20.13 / pin22 上端 y=73.47）；1=GND 4=TFT_CS 5=TFT_RST 6=EC11_A 7=EC11_B 8=EC11_SW 9=TF_CS 10=KEY_START_PAUSE(GPIO38) 17=K1 18=TFT_BL 19=KEY_MENU(GPIO20) 20=KEY_STOP(GPIO19) 21/22=GND；2/3 TX/RX NC，11-13 PSRAM NC，14 GPIO0 NC，15 GPIO45 NC，16 GPIO48(板载RGB) NC',
+  J_S3_DN: '背面 L4 左列=YD 左排 J1（x=34.80，竖向 angle=90；pin1=3V3 顶视下端 y=20.13 / pin22 上端 y=73.47）；1/2=S3_3V3(NC/JP1) 4=MOTOR_PWM 5=SERVO_PWM 6=STEP_PULSE 7=STEP_DIR 8=STEP_EN 9=LIM_L 10=LIM_R 11=HALL_SIG 12=SDA 14=BZ 15=SCL 16=VBAT_SENSE 17=SPI2_MOSI 18=SPI2_SCK 19=SPI2_MISO 20=TFT_DC 21=5Vin 22=GND；3=RST NC，13=GPIO3 NC',
+  J_TFT: 'ST7789V2 2.0寸屏座 1×8 H8.5 正面 L1（顶层不镜像 angle=0；顶视 pin1 方焊盘 x=21.75（屏左 12.45+9.30），pin8 x=39.53，中心 x=30.64，y=76.60）；1=GND 2=VCC/3V3 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL',
+  J_TF: 'TF 卡模块座 1×6 H8.5 背面 L4（模块竖插/垂直板面，C-1 已关闭；tf.mirror=true 底视 pin1 在左 → 顶视 pin1 x=51.85/pin6 x=39.15，y=94.50 顶边）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（3V3 直供，模块带板上上拉）',
+  EC11: 'EC11 带按压编码器（正面 L1 (14,10) 180°，顶层不镜像）；A=GPIO42 B=GPIO41 SW=GPIO40 C/E=GND；10k 上拉在背面；旋钮 Ø15 包络 x6.5..21.5,y2.5..17.5',
+  K1: 'K1 6×6 轻触（正面 L1 右列 (54.5,23.5)；返回/急停，短按返回/长按 0.8s 急停）；1=GPIO47 4=GND；10k 上拉背面',
+  KEY_STOP: 'KEY_STOP 全局停止键（正面 L1 右列 (54.5,30.9)；GPIO19；对 GND + 背面 10k 上拉 + 20ms 去抖 + 可选 100nF DNP）；1=KEY_STOP 4=GND',
+  KEY_START_PAUSE: 'KEY_START_PAUSE 启动/暂停键（正面 L1 右列 (54.5,38.3)；GPIO38；经命令队列，遵循授权/状态拦截）；1=KEY_START_PAUSE 4=GND',
+  KEY_MENU: 'KEY_MENU 主菜单/主页键（正面 L1 右列 (54.5,75.3)；GPIO20，原 USB D+）；1=KEY_MENU 4=GND',
+  KA_UP: 'KA_UP 上方向键（正面 L1 上排 (14.5,87)；PCF8574 P0，0x20）；1=P0 4=GND + 背面 10k 上拉 P0→3V3 + 可选 100nF DNP',
+  KB_DOWN: 'KB_DOWN 下方向键（正面 L1 上排 (25.5,87)；PCF8574 P1）；1=P1 4=GND + 10k 上拉 + 可选 100nF',
+  KC_LEFT: 'KC_LEFT 左方向键（正面 L1 上排 (36.5,87)；PCF8574 P2）；1=P2 4=GND + 10k 上拉 + 可选 100nF',
+  KD_RIGHT: 'KD_RIGHT 右方向键（正面 L1 上排 (47.5,87)；PCF8574 P3）；1=P3 4=GND + 10k 上拉 + 可选 100nF',
+  F1: 'F1 / CUSTOM1 自定义键（正面 L1 右列 (54.5,45.7)；PCF8574 P4）；1=P4 4=GND + 10k 上拉 + 可选 100nF',
+  F2: 'F2 / CUSTOM2 自定义键（正面 L1 右列 (54.5,53.1)；PCF8574 P5）；1=P5 4=GND + 10k 上拉 + 可选 100nF',
+  F3: 'F3 / CUSTOM3 自定义键（正面 L1 右列 (54.5,60.5)；PCF8574 P6）；1=P6 4=GND + 10k 上拉 + 可选 100nF',
+  F4: 'F4 / CUSTOM4 自定义键（正面 L1 右列 (54.5,67.9)；PCF8574 P7）；1=P7 4=GND + 10k 上拉 + 可选 100nF',
+  U_I2C: 'PCF8574T I2C 8 位 GPIO 扩展 SOP-16 背面 L4 (43.0,61.0)，必焊，地址 0x20（A2/A1/A0=GND，1=A0 2=A1 3=A2 8=VSS 13=INT NC 14=SCL 15=SDA 16=VDD/3V3）；P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7=自定义键 F1-F4（8 路全部板载）；I2C 100kHz 与 AS5600 0x36 共总线',
+  J_I2C: 'I2C 扩展排针 1×4 2.54 背面 L4 (27.18,92.90) angle=0：pin1 x=23.37(3V3) / 25.91(SDA) / 28.45(SCL) / 30.99(GND)；唯一外接 IO 排针（可接外部 I2C 或第二片 PCF8574 0x21-0x27）',
+  J_BZ: '蜂鸣器座 DNP 背面 (4.5,88.8)；1=BZ_OUT(GPIO46经R_BZ_SER 1k) 2=GND 3=3V3',
+  J1: '电源输入 6P 背面左列 (5,22.18) 竖向：1=24V 2=12V 3=5V 4=ADJ 5=3V3_IN 6=GND；配对插头 KF2EDGK-5.08-6P C440884',
   J2: 'DRV8825 6P 背面：1=24V 2=GND 3=3V3 4=STEP_EN 5=STEP_DIR 6=STEP_PULSE',
   J3: '收线电机 2P 背面：1=12V 2=MOTOR_NEG',
-  J4: '左限位 3P 背面 (92.71,19.80)：1=3V3 2=LIM_L 3=GND', J5: '右限位 3P 背面 (92.71,36.60)：1=3V3 2=LIM_R 3=GND', J6: '料盘霍尔 3P 背面 (92.71,53.40)：1=3V3 2=HALL_SIG 3=GND',
-  J7: 'AS5600 4P 背面 (79.5,95)：1=ENC_3V3(经L_ENC磁珠) 2=SDA 3=SCL 4=GND', J8: '舵机 3P 背面 (56,96)：1=SERVO_F 2=ADJ 3=GND',
-  J9: '备用 L298N 3P 背面：1=12V 2=GND 3=MOTOR_PWM', J14: '左限位 3P 排针（并联J4）背面 (83.0,47)：1=3V3 2=GND 3=LIM_L',
-  J15: '右限位 3P 排针（并联J5）背面 (83.0,39.5)：1=3V3 2=GND 3=LIM_R', J13: '电池电压检测 2P 排针 DNP 背面 (27.5,34)：1=VBAT_SENSE(GPIO10) 2=GND（VBAT/11≤2.3V）',
-  Q1: 'IRLB8721PBF TO-220 直焊背面 (73,30) 180°（移出 S3 模块/天线 keepout）；1=G 2=D 3=S',
-  D1: '1N5822 续流背面 (72.5,20) 水平；1=A MOTOR_NEG 2=K 12V', R_G: 'MOS 栅极串阻 150Ω 背面 (71.2,38.5)', R_PD: 'MOS 栅极下拉 10kΩ 背面 (65,30) 90°',
-  R_SER: '舵机信号串阻 0Ω 背面 (40.5,96)', C_SER: '舵机信号滤波 100nF DNP 背面 (61.5,89.5)',
-  C2: '24V 电解 100µF/50V 背面 (21,25)', C4: '12V 电解 220µF/25V 背面 (31.5,23)', C6: 'ADJ 电解 220µF/35V DNP 背面 (42,22)',
-  C8: '3V3 主储能 100µF/16V 背面 (55.5,84)（避开 EC11 焊盘）', C_TFT1: '屏 VCC 储能 100µF/16V 背面 (30,80)（避开 J_TFT.8 焊盘/正面按键焊盘）',
-  C_5V1: '5V 入口储能 100µF/16V 背面 (13,16.5)（距 J1 端子 ≥2mm）', C_TF4: 'TF 3V3 储能 100µF/16V DNP 背面 (82.73,31.5)',
+  J4: '左限位 3P 背面中列 (17,55.25) 竖向：1=3V3 2=LIM_L 3=GND', J5: '右限位 3P 背面底边 (29.2,4.05)：1=3V3 2=LIM_R 3=GND', J6: '料盘霍尔 3P 背面底边 (45.8,4.05)：1=3V3 2=HALL_SIG 3=GND',
+  J7: 'AS5600 4P 背面中列 (17,35.95) 竖向：1=ENC_3V3(经L_ENC磁珠) 2=SDA 3=SCL 4=GND', J8: '舵机 3P 背面 (27,80.14)：1=SERVO_F 2=ADJ 3=GND',
+  J9: '备用 L298N 3P 背面：1=12V 2=GND 3=MOTOR_PWM', J14: '左限位 3P 排针（并联J4）背面 (35.05,95.95) 竖向：1=3V3 2=GND 3=LIM_L',
+  J15: '右限位 3P 排针（并联J5）背面 (28,96.8)：1=3V3 2=GND 3=LIM_R', J13: '电池电压检测 2P 排针 DNP 背面 (12,79.3) 竖向：1=VBAT_SENSE(GPIO10) 2=GND（VBAT/11≤2.3V）',
+  Q1: 'IRLB8721PBF TO-220 直焊背面 (26.5,13.0) 0°（S3 模块/天线 keepout 外，位于列 C 下方）；1=G 2=D 3=S',
+  D1: '1N5822 续流背面 (25.2,26.27) 竖向；1=A MOTOR_NEG 2=K 12V', R_G: 'MOS 栅极串阻 150Ω 背面 (45.5,98.35)', R_PD: 'MOS 栅极下拉 10kΩ 背面 (58.5,85.5) 90°',
+  R_SER: '舵机信号串阻 0Ω 背面 (53.5,85.5) 90°', C_SER: '舵机信号滤波 100nF DNP 背面 (auto)',
+  C2: '24V 电解 100µF/50V 背面 (27.2,40.57)', C4: '12V 电解 220µF/25V 背面 (26.3,49.03)', C6: 'ADJ 电解 220µF/35V DNP 背面 (26.3,56.64)',
+  C8: '3V3 主储能 100µF/16V 背面顶部 (10.08,96.5)', C_TFT1: '屏 VCC 储能 100µF/16V 背面顶部 (17.64,96.5)',
+  C_5V1: '5V 入口储能 100µF/16V 背面 (26.3,64.25)', C_TF4: 'TF 3V3 储能 100µF/16V DNP 背面 (26.3,71.86)',
   C_5V2: '5Vin 10µF/16V 1206 背面 (12.5,46 靠 J_S3_DN.21 5Vin 过孔)', C_5V3: '5Vin 100nF 背面 (12.5,49.5)', C_TFT2: '屏 VCC 10µF/16V 1206 背面 (17.84,82)', C_TFT3: '屏 VCC 100nF 背面 (17.84,78.5)',
   C_TF2: 'TF 3V3 10µF/16V 1206 背面 (61,46)', C_TF3: 'TF 3V3 100nF 背面 (61,49.5)', C_ENC1: 'AS5600 ENC_3V3 10µF/16V 1206 背面 (87.5,79)', C_ENC2: 'AS5600 ENC_3V3 100nF 背面 (87.5,74.5)',
   C_HALL: '霍尔 J6 100nF 背面 (13,63.5)', C_LDO_IN: 'U_LDO 输入 10µF 背面 (19,46)', C_LDO_IN2: 'U_LDO 输入 100nF 背面 (19,49.5)', C_LDO_OUT: 'U_LDO 输出 10µF 背面 (25.5,46)',
@@ -58,20 +61,21 @@ const NOTES = {
   C_KA_UP: 'KA_UP 可选 100nF DNP (P0→GND) 背面 (28,56.5)', C_KB_DOWN: 'KB_DOWN 可选 100nF DNP (P1→GND) 背面 (23,56.5)', C_KC_LEFT: 'KC_LEFT 可选 100nF DNP (P2→GND) 背面 (18,56.5)', C_KD_RIGHT: 'KD_RIGHT 可选 100nF DNP (P3→GND) 背面 (13,56.5)',
   C_F1: 'F1 可选 100nF DNP (P4→GND) 背面 (25.1,63.5)', C_F2: 'F2 可选 100nF DNP (P5→GND) 背面 (37,76.5)', C_F3: 'F3 可选 100nF DNP (P6→GND) 背面 (37,81)', C_F4: 'F4 可选 100nF DNP (P7→GND) 背面 (42.1,81)',
   R_BZ_PD: 'GPIO46(strapping) 强制 10k 下拉（必贴）背面 (36.5,46)', R_BZ_SER: 'GPIO46→J_BZ.1 串阻 1k 背面 (41.5,46)', R_TF_CS: 'TF_CS 上拉 10k DNP 背面 (38,56.5)',
-  R_TF_MISO: 'SPI2_MISO 上拉 10k DNP 背面 (33,56.5)', R_SDA: 'I2C SDA 上拉 4.7k 必焊（rev B 去 DNP）背面 (60.8,31.5) →3V3', R_SCL: 'I2C SCL 上拉 4.7k 必焊（rev B 去 DNP）背面 (60.8,34.5) →3V3', R_3V3_SEL1: '3V3 选择：J1.5 3V3_IN→板3V3（默认贴）背面 (24.4,13.5)',
+  R_TF_MISO: 'SPI2_MISO 上拉 10k DNP 背面 (33,56.5)', R_SDA: 'I2C SDA 上拉 4.7k 必焊（rev B 去 DNP）背面 (44.54,29.74) →3V3', R_SCL: 'I2C SCL 上拉 4.7k 必焊（rev B 去 DNP）背面 (54.44,31.54) →3V3', R_3V3_SEL1: '3V3 选择：J1.5 3V3_IN→板3V3（默认贴）背面 (24.4,13.5)',
   R_3V3_SEL2: '3V3 选择：U_LDO 输出→板3V3（DNP；与R_3V3_SEL1 只贴一个）背面 (21.2,32)', R_LDO_IN: 'U_LDO 输入 0Ω 隔离（5V→LDO_VIN）背面 (31,46)',
   JP1: 'JP1 3V3_SRC 焊盘跳线（DNP 断开；短接时板 3V3 由 YD 板载 LDO 供电，3V3 针默认 NC）背面 (31,49.5)',
-  L_ENC: 'AS5600 3V3 磁珠 600Ω@100MHz（3V3→ENC_3V3）背面 (87.5,84)', U_LDO: 'ME6211C33M5G-N 3.3V 500mA SOT-23-5 DNP 背面 (16.5,34.5)（1=VIN 2=GND 3=CE 4=NC 5=VOUT）',
-  H1: 'M3 Ø3.2 安装孔', H2: 'M3 Ø3.2 安装孔', H3: 'M3 Ø3.2 安装孔', H4: 'M3 Ø3.2 安装孔', H5: 'M3 Ø3.2 安装孔（上角）', H6: 'M3 Ø3.2 安装孔（上角）',
-  H7: '屏安装孔 M2.5→板孔 Ø2.7 (10.55,32.00)', H8: '屏安装孔 M2.5→板孔 Ø2.7 (38.55,32.00)',
-  H9: '屏安装孔 M2.5→板孔 Ø2.7 (10.55,90.00)', H10: '屏安装孔 M2.5→板孔 Ø2.7 (38.55,90.00)',
+  L_ENC: 'AS5600 3V3 磁珠 600Ω@100MHz（3V3→ENC_3V3）背面 (87.5,84)', U_LDO: 'ME6211C33M5G-N 3.3V 500mA SOT-23-5 DNP 背面 (39.30,37.18)（1=VIN 2=GND 3=CE 4=NC 5=VOUT）',
+  H1: 'M3 Ø3.2 安装孔（左下 2.60,2.60）', H2: 'M3 Ø3.2 安装孔（右下 59.40,2.60）', H3: 'M3 Ø3.2 安装孔（左上 2.60,97.40）', H4: 'M3 Ø3.2 安装孔（右上 59.40,97.40）',
+  H7: '屏安装孔 M2.5→板孔 Ø2.7 (17.00,22.00)', H8: '屏安装孔 M2.5→板孔 Ø2.7 (45.00,22.00)',
+  H9: '屏安装孔 M2.5→板孔 Ø2.7 (17.00,80.00)', H10: '屏安装孔 M2.5→板孔 Ø2.7 (45.00,80.00)',
 };
 
 // 1) bom-s3-screen.csv（全部 PCB 位号）
 {
   const rows = ['Designator,Value/Device,LCSC,Library Name,Footprint,Qty,Assembly,DNP,Notes'];
   for (const p of design.parts) {
-    rows.push([p.id, p.value || '', p.lcsc || '', p.ic || (p.symbol && p.symbol.name) || 'MOUNT_HOLE', p.footprint ? 'MOUNT_HOLE' : (p.ic || ''), 1, sideName(p), DNP.has(p.id) ? 'DNP' : '', NOTES[p.id] || p.name || ''].map(esc).join(','));
+    const note = (cleanNote(NOTES[p.id] || p.name || '') + ' ' + scriptedPos(p)).trim();
+    rows.push([p.id, p.value || '', p.lcsc || '', p.ic || (p.symbol && p.symbol.name) || 'MOUNT_HOLE', p.footprint ? 'MOUNT_HOLE' : (p.ic || ''), 1, sideName(p), DNP.has(p.id) ? 'DNP' : '', note].map(esc).join(','));
   }
   fs.writeFileSync(path.join(dir, 'bom-s3-screen.csv'), rows.join('\n') + '\n');
 }
@@ -83,20 +87,20 @@ const NOTES = {
     ['U_S3', 'YD-ESP32-S3-COREBOARD V1.4 开发板（ESP32-S3-WROOM-1；按 N16R8 高配采购，兼容 N8R8；到货看模组丝印确认）',
       '立创商城无标准料号；采购成品模块；丝印 YD-ESP32-S3-COREBOARD V1.4',
       '模块 PCB 27.94×57.15mm，含天线总长 63.39mm（伸出 6.24）；2×22 2.54 排针行距 25.40mm；无安装孔；双 Type-C（USB&OTG 禁用 + USB to serial/CH343P 烧录）；板载 LDO CJ6107A33GW、WS2812B(GPIO48)；N8R8/N16R8 与 PCB 无关', 1,
-      'rev B 模块装背面 L4（旋转 90°：USB 朝左板边、天线朝右），插 J_S3_UP/J_S3_DN 2×22 排母（H8.5 架空）；J_S3_DN(y=42.30)=YD 左排 J1，J_S3_UP(y=67.70)=YD 右排 J2；顶视 pin1 右端 x=63.17 / 底视 pin1 左端 x\'=36.83；OTG 口禁插（GPIO19/20 已改 KEY_STOP/KEY_MENU），烧录只用 CH343P 串口口（上口 y≈61.0）；到货实物万用表逐脚复核（README §2.2）'],
+      'rev C 模块装背面 L4（竖向 90°：USB 朝上、天线朝下，含天线 63.39 全在 62×100 板内），插 J_S3_UP/J_S3_DN 2×22 排母（H8.5 架空）；J_S3_DN(x=34.80)=YD 左排 J1，J_S3_UP(x=60.20)=YD 右排 J2；pin1 顶视下端 y=20.13 / pin22 上端 y=73.47；模块含天线包络 x33.53..61.47,y11.985..75.375；天线 keepout x37..58,y10.8..18.3；OTG 禁插（GPIO19/20 已改 KEY_STOP/KEY_MENU），烧录只用 CH343P 串口口（顶边 y≈75.3）；到货实物万用表逐脚复核（README §2.2）'],
     ['LCD_MOD', 'ST7789V2 2.0" 240×320 SPI TFT 模块（8pin）',
       '立创商城无标准料号；按 37.10×62.00mm、4×Ø2.5 孔距 28×58、1×8 2.54 排针 pin1 距左 9.3mm 采购',
       'PCB 37.10×62.00mm；240×320；8pin：1=GND 2=VCC 3=SCL/SCK 4=SDA/MOSI 5=RST 6=DC 7=CS 8=BL（BL 经1k→Q2，HIGH=亮）；VDD 1.65~3.3V；背光 4 LED 18~60mA；4×M2.5 孔距 28×58', 1,
-      'rev B 屏装正面 L1（正面朝用户，顶层不镜像）：包络 x=6..43.1,y=30..92；4×M2.5 + 8.5mm 铜柱架在 J_TFT 上方；顶视 pin1 x=15.30/pin8=33.08（6.00+9.30），中心 (24.19,86.60) angle=0'],
+      'rev C 屏装正面 L1（正面朝用户，顶层不镜像）：包络 x=12.45..49.55,y=20..82（板内边距≥1.5mm）；4×M2.5 + 8.5mm 铜柱架在 J_TFT 上方；顶视 pin1 x=21.75/pin8=39.53（12.45+9.30），中心 (30.64,76.60) angle=0'],
     ['TF_MOD', '现成 TF 卡模块（6pin 排针 MISO/MOSI/SCK/CS/3V3/GND，板上上拉，3.3V 直供；竖插）',
       '立创商城无标准料号；采购成品模块；严禁 5V 输入变种', '6pin 2.54 排针；模块竖插（垂直插入底板 1×6 排母，模块 PCB 平面垂直板面），不需要关心模块长宽；3V3 直通卡座、无板上 LDO/5V 脚；针序 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND', 1,
-      '竖插背面 L4 J_TF（y=16；tf.mirror=true 顶视 pin1 x=60.70/pin6 x=48.00，底视 pin1 在左）；与屏共享 SPI2 独立 CS；机械注意：模块高度/上方净空、卡槽朝向与插拔空间、外壳开孔按实物核对'],
+      '竖插背面 L4 J_TF（顶边 y=94.5；tf.mirror=true 顶视 pin1 x=51.85/pin6 x=39.15，底视 pin1 在左）；与屏共享 SPI2 独立 CS；机械注意：模块高度/上方净空、卡槽朝向与插拔空间、外壳开孔按实物核对'],
     ['BZ_MOD', '3.3V 3pin 有源/无源蜂鸣器模块（可选，DNP）', '随模块采购', '3pin 2.54：1=I/O(BZ_OUT) 2=GND 3=3V3；可选 2pin 方案另加三极管', 1,
       '默认不插；插 J_BZ（DNP）；GPIO46 为 strapping，板上强制 10k 下拉 + 1k 串阻'],
-    ['EC11_KNOB', 'EC11 旋钮帽（Φ15 推荐）', '市购', '适配 EC11 轴（15/20mm 轴长按实物选）', 1, 'EC11 在正面 L1 (62,78)；旋钮 Ø15 包络 x54.5..69.5,y70.5..85.5'],
+    ['EC11_KNOB', 'EC11 旋钮帽（Φ15 推荐）', '市购', '适配 EC11 轴（15/20mm 轴长按实物选）', 1, 'EC11 在正面 L1 (14,10)；旋钮 Ø15 包络 x6.5..21.5,y2.5..17.5'],
     ['KEY_CAPS', '6×6 轻触键帽（可选，K1 + 11 个按键共 12 个）', '市购', '适配 6×6 轻触（C2837515）', 12,
-      '正面 L1：K1 (60.3,62)；直连键 KEY_STOP(80,81.2)/KEY_START_PAUSE(80,73.9)/KEY_MENU(80,66.6)；方向键 KA_UP(49,47.5)/KB_DOWN(49,55)/KC_LEFT(49,62.5)/KD_RIGHT(49,73)；自定义键 F1(49,80.3)/F2(49,87.6)/F3(80,52)/F4(80,59.3)；共 1 旋钮 + 12 键'],
-    ['J_I2C_EXT', 'I2C 扩展排针 J_I2C 1×4 2.54（3V3/SDA/SCL/GND）', 'C56434581（PCB 必焊）', '1×4 2.54 直排针', 1, '背面 L4 (36,38)；唯一外接 IO 排针，可接外部 I2C 模块或第二片 PCF8574（0x21-0x27，需改地址跳线）；PCF8574 本体 P0-P7 已全部用于板载 8 个按键（KA_UP..KD_RIGHT + F1-F4）'],
+      '正面 L1：方向键上排 KA_UP(14.5,87)/KB_DOWN(25.5,87)/KC_LEFT(36.5,87)/KD_RIGHT(47.5,87)；右列 8 键 K1(54.5,23.5)/KEY_STOP(54.5,30.9)/KEY_START_PAUSE(54.5,38.3)/F1(54.5,45.7)/F2(54.5,53.1)/F3(54.5,60.5)/F4(54.5,67.9)/KEY_MENU(54.5,75.3)；共 1 旋钮 + 12 键'],
+    ['J_I2C_EXT', 'I2C 扩展排针 J_I2C 1×4 2.54（3V3/SDA/SCL/GND）', 'C56434581（PCB 必焊）', '1×4 2.54 直排针', 1, '背面 L4 (27.18,92.9)；唯一外接 IO 排针，可接外部 I2C 模块或第二片 PCF8574（0x21-0x27，需改地址跳线）；PCF8574 本体 P0-P7 已全部用于板载 8 个按键（KA_UP..KD_RIGHT + F1-F4）'],
   ];
   for (const r of data) rows.push(r.map(esc).join(','));
   fs.writeFileSync(path.join(dir, 'bom-modules.csv'), rows.join('\n') + '\n');
@@ -118,7 +122,7 @@ const NOTES = {
     ['J_BZ', '2.54mm 3P 杜邦插头（可选/DNP）', '', '', 1, '1=BZ_OUT 2=GND 3=3V3'],
     ['J_I2C', '2.54mm 4P 杜邦母头（I2C 外接）', '', '', 1, '1=3V3 2=SDA 3=SCL 4=GND；已有板上 R_SDA/R_SCL 4.7k 上拉，外接不要再并过多上拉'],
     ['屏固定', 'M2.5 螺丝 ×4 + M2.5 铜柱/隔离柱 8.5mm ×4', '', '', 4, '屏 4 孔 H7..H10（Ø2.7），正面 L1'],
-    ['外壳固定', 'M3 螺丝 ×6（配螺母/铜柱）', '', '', 6, 'H1..H6（Ø3.2）：(2.54,21.34)(97.41,7.37)(2.54,68.58)(97.41,68.58)(2.54,97.41)(97.41,97.41)'],
+    ['外壳固定', 'M3 螺丝 ×4（配螺母/铜柱）', '', '', 4, 'H1..H4（Ø3.2，四角）：(2.60,2.60)(59.40,2.60)(2.60,97.40)(59.40,97.40)'],
     ['总线', '排线/杜邦线若干', '', '', 1, 'S3 模块 Type-C 朝左板边；OTG 口禁用/不插；USB 与扩展板 5V 同接前先按 README §3.5 实测 D1/D2/D3/0Ω 通断'],
   ];
   for (const r of data) rows.push(r.map(esc).join(','));

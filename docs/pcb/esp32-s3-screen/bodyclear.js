@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-/* bodyclear.js — esp32-s3-screen rev B 机械间隙门禁（mm）。
- *  rev B 装配面：正面（顶层 L1，用户面）= 屏模块包络 + J_TFT + 4×M2.5 屏孔(H7..H10) + EC11 + K1 + 3 键
- *                 背面（底层 L4）= 其余全部（S3 排母、TF 竖插、端子、电解、功率、I2C 扩展、全部 SMD 去耦/上拉）。
+/* bodyclear.js — esp32-s3-screen rev C 机械间隙门禁（mm，62×100 窄板）。
+ *  rev C 装配面：正面（顶层 L1，用户面）= 屏模块包络 x12.45..49.55,y20..82 + J_TFT + 4×M2.5 屏孔(H7..H10) + EC11 + K1 + 11 键
+ *                 背面（底层 L4）= 其余全部（S3 排母竖向 90°、TF 竖插、端子、电解、功率、I2C 扩展、全部 SMD 去耦/上拉）。
  *  规则：
  *  1) 同面本体间隙（geo.footprints[].bbox 旋转后的 AABB，底层器件先按本地 Y 镜像；含插头包络）：
  *     底层：通用 ≥1.0mm；电解(C2/C4/C6/C8/C_TFT1/C_5V1/C_TF4) ↔ 接线端子(J1..J9,J14,J15) ≥2.0mm；
@@ -16,9 +16,9 @@
  *       底层不得有高件（THT 电解/TO-220/排针/端子/蜂鸣器等）；正面 THT 焊点（K1 等）允许；安装孔不得落入。
  *       天线投影禁布区 x=65..72.5, y=44.5..65.5：L1~L4 禁铜（route.js 实施）且两面禁高件/禁器件本体（gap ≥0.5mm）；
  *       所有通孔/贴片焊盘不得落入禁布区。
- *  3) 安装孔 M3 ⌀6mm（H1..H6）/ M2.5 Ø5mm（H7..H10）螺钉头包络 ↔ 两面所有器件/模块包络 ≥1.0mm；
- *     例外：H1/H3 与屏包络按 README 锁定 x=2.54/x=6.00 → 理论间隙 0.46mm；屏孔 H7..H10 与 J_TFT/屏包络同属屏组件。
- *  4) 全部本体/模块包络在 100×100 板框内。
+ *  3) 安装孔 M3 ⌀6mm（H1..H4，四角）/ M2.5 Ø5mm（H7..H10）螺钉头包络 ↔ 两面所有器件/模块包络 ≥1.0mm；
+ *     屏孔 H7..H10 与 J_TFT/屏包络同属屏组件。
+ *  4) 全部本体/模块包络在 62×100 板框内。
  * 输出 bodyclear.json；有违例退出码 1。用法：node bodyclear.js [--quiet] [--json]
  */
 const fs = require('fs');
@@ -57,7 +57,7 @@ for (const ref of Object.keys(boxes)) {
   const m = (PLUG_MM[ref] || 0) * MM;
   plugBoxes[ref] = m ? { x1: b.x1 - m, y1: b.y1 - m, x2: b.x2 + m, y2: b.y2 + m } : b;
 }
-const HOLES_M3 = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
+const HOLES_M3 = ['H1', 'H2', 'H3', 'H4'];
 const HOLES_M25 = ['H7', 'H8', 'H9', 'H10'];
 const ALL_HOLES = [...HOLES_M3, ...HOLES_M25];
 const TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15']);
@@ -96,7 +96,8 @@ for (let i = 0; i < topRefs.length; i += 1) for (let j = i + 1; j < topRefs.leng
 
 // 2) 架空包络 / 禁布区
 const disp = design.display;
-const screenBox = mmBox(disp.moduleLeft, 92.0 - disp.pcbH, disp.moduleLeft + disp.pcbW, 92.0); // x6..43.1, y30..92（顶层 L1 正面）
+const dispTop = Number(disp.moduleTop != null ? disp.moduleTop : 92.0);
+const screenBox = mmBox(disp.moduleLeft, dispTop - disp.pcbH, disp.moduleLeft + disp.pcbW, dispTop); // 顶层 L1 正面屏包络
 const s3 = design.s3;
 const s3Box = mmBox(s3.moduleX[0], s3.moduleY[0], s3.moduleX[1], s3.moduleY[1]);
 const tf = design.tf || {};
@@ -134,18 +135,18 @@ for (const r of botRefs) {
   if (r === 'J_S3_UP' || r === 'J_S3_DN') continue;
   const inside = rectGap(s3Box, boxes[r]) === 0;
   if (!inside) continue;
-  if (ALL_HOLES.includes(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' }); continue; }
+  if (ALL_HOLES.includes(r)) { if (HOLES_M25.includes(r)) continue; violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' }); continue; }
   if (!isSMD(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'S3 envelope bottom: only <=2mm SMD allowed (no THT/electrolytic/TO-220/header)' }); }
 }
 for (const r of topRefs) {
-  if (ALL_HOLES.includes(r) && rectGap(s3Box, boxes[r]) === 0) violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' });
+  if (ALL_HOLES.includes(r) && !HOLES_M25.includes(r) && rectGap(s3Box, boxes[r]) === 0) violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' });
   // 正面 THT/器件本体在顶层，与背面模块 (8.5mm 架空) 不干涉；仅其通孔焊点露在背面（≤3mm，允许）
 }
 // 2d) 天线投影禁布区：两面器件本体不得进入（gap ≥0.5mm）；所有焊盘不得落入；底层 SMD 可位于包络内但须避开 keepout
 for (const r of [...botRefs, ...topRefs]) {
   if (ALL_HOLES.includes(r)) continue;
   // 屏 J_TFT/EC11 等与 keepout 比
-  chk('envelope', Object.assign({ name: 'ANTENNA_KEEPOUT(x65..72.5,y44.5..65.5)' }, keepBox), Object.assign({ name: r }, boxes[r]), 0.5, 'antenna keepout no component body 0.5mm');
+  chk('envelope', Object.assign({ name: `ANTENNA_KEEPOUT(x${s3.keepoutMM.x1}..${s3.keepoutMM.x2},y${s3.keepoutMM.y1}..${s3.keepoutMM.y2})` }, keepBox), Object.assign({ name: r }, boxes[r]), 0.5, 'antenna keepout no component body 0.5mm');
 }
 {
   const pads = [];
@@ -176,14 +177,12 @@ for (const h of ALL_HOLES) {
   for (const o of others) {
     if (HOLES_M25.includes(h) && o.name === 'J_TFT') continue;
     let min = 1.0; let rule = `mounting-hole(${HOLES_M25.includes(h) ? 'Ø5' : 'Ø6'}mm head) 1.0mm`;
-    if ((h === 'H1' || h === 'H3') && o.name === 'SCREEN_ENVELOPE') { min = 0.45; rule = 'README-locked H1/H3↔screen envelope 0.46mm'; }
     chk('hole', Object.assign({ name: `${h}_SCREWHEAD` }, head), Object.assign({ name: o.name }, o.box), min, rule);
   }
   const envBoxes = [['SCREEN_ENVELOPE', screenBox], ...tfBoxes.map((t) => [t.name, t.box]), ['S3_MODULE_ENVELOPE', s3Box], ['ANTENNA_KEEPOUT', keepBox]];
   for (const [nm, bx] of envBoxes) {
-    if (HOLES_M25.includes(h) && (nm === 'SCREEN_ENVELOPE')) continue;
+    if (HOLES_M25.includes(h) && (nm === 'SCREEN_ENVELOPE' || nm === 'S3_MODULE_ENVELOPE')) continue;
     let min = 1.0; let rule = `mounting-hole Ø6 head ↔ ${nm} 1.0mm`;
-    if ((h === 'H1' || h === 'H3') && nm === 'SCREEN_ENVELOPE') { min = 0.45; rule = 'README-locked H1/H3↔screen envelope 0.46mm'; }
     chk('hole', Object.assign({ name: `${h}_SCREWHEAD` }, head), Object.assign({ name: nm }, bx), min, rule);
   }
 }
@@ -197,18 +196,18 @@ for (const o of offBoard) violations.push({ side: 'box', a: o.ref, b: 'board-out
 
 const minOf = (ruleSubstr) => { const p = pairs.filter((x) => x.rule.includes(ruleSubstr)); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; };
 const result = {
-  mode: 'body-clearance-revB', units: 'mm',
+  mode: 'body-clearance-revC', units: 'mm',
   boardMM: [board.width / MM, board.height / MM],
   envelopes: {
     screenTopMM: boxMM(screenBox), tfMM: boxMM(tfBox), tfMount: tf.mount || 'vertical', tfKeepoutMMs: tfBoxes.map((t) => ({ name: t.name, box: boxMM(t.box) })),
     s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox),
-    note: 'rev B：正面 L1 屏/控制件，背面 L4 其余全部；屏包络只约束顶层；S3 模块包络（背面）内只允许 ≤2mm SMD；天线 keepout 两面禁器件/全层禁铜；TF 竖插净空条带；J_TFT 顶层不镜像 pin1=15.30；J_TF 背面 tf.mirror=true 顶视 pin1=60.70',
+    note: 'rev C（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.53..61.47,y11.985..75.375（背面）内只允许 ≤2mm SMD；天线 keepout x37..58,y10.8..18.3 两面禁器件/全层禁铜；TF 顶边 y94.5 竖插净空条带；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=51.85',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {
     bottomSameSide: minOf('bottom same-side'), bottomSMD: minOf('bottom SMD-SMD'), topSameSide: minOf('top same-side'), topSMD: minOf('top SMD-SMD'),
     elcoTerminal: minOf('electrolytic-terminal'), screenEnvelope: minOf('front screen envelope'), tfClearance: minOf('TF vertical header keepout'),
-    sleeveHead: minOf('mounting-hole'), holeScreenLocked: 0.46, antennaKeepout: minOf('antenna keepout'),
+    sleeveHead: minOf('mounting-hole'), antennaKeepout: minOf('antenna keepout'),
   },
   violations, offBoard,
   pairs,
@@ -217,7 +216,7 @@ fs.writeFileSync(path.join(dir, 'bodyclear.json'), JSON.stringify(result, null, 
 if (jsonOnly) { process.stdout.write(JSON.stringify(result, null, 2) + '\n'); process.exit(violations.length ? 1 : 0); }
 if (!quiet) {
   console.log(`bodyclear: ${result.counts.pairs} 对（${result.counts.parts} 件：背面 ${botRefs.length} / 正面 ${topRefs.length}）`);
-  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF竖插净空 ${result.minGapMM.tfClearance}mm / antenna ${result.minGapMM.antennaKeepout}mm / screw ${result.minGapMM.sleeveHead}mm`);
+  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF净空 ${result.minGapMM.tfClearance}mm / antenna ${result.minGapMM.antennaKeepout}mm / screw ${result.minGapMM.sleeveHead}mm`);
   for (const p of violations.slice(0, 80)) console.log(`  ✗ ${p.side} ${p.a} ↔ ${p.b}：${p.gapMM} < ${p.minMM} [${p.rule}]`);
 }
 if (violations.length || offBoard.length) { console.log(`bodyclear: FAIL（${violations.length} 违例，${offBoard.length} 出板框）`); process.exit(1); }

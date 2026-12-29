@@ -16,11 +16,11 @@ const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
 const MM = 39.3701;
 const mm = (v) => Math.round(v * MM * 100) / 100;
 const FS = 24, STROKE = 6, LAYER_TOP = 3, LAYER_BOT = 4;
-const BOARD_NAME = 'iWinder S3-SCREEN v0.2 revB';
+const BOARD_NAME = 'iWinder S3-SCREEN v0.3 revC';
 const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), 'utf8'));
 const geo = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
-const holeRefs = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
+const holeRefs = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
 const THT = new Set(design.tht || []);
 const isTHT = (ref) => THT.has(ref) || holeRefs.has(ref);
 function effPad(ref, bx, by) {
@@ -46,99 +46,84 @@ const items = [];
 const T = (text, xmm, ymm, size = FS) => items.push({ layer: LAYER_TOP, text, x: mm(xmm), y: mm(ymm), size, stroke: STROKE });
 const B = (text, xmm, ymm, size = FS) => items.push({ layer: LAYER_BOT, text, x: mm(xmm), y: mm(ymm), size, stroke: STROKE });
 
-// 板名（两面）
-T(BOARD_NAME, 50.0, 2.4, 36);
-B(BOARD_NAME, 23.0, 95.0, 24);
-// silkcheck 可读性探针文本（与 ui-board 同一字符串，两面各一，用于 Gerber 镜像字验证）
-T('J1 5V IN', 16.76, 12.7, 24);
-B('J1 5V IN', 16.76, 12.2, 24);
+// 板名（两面）+ silkcheck 可读性探针文本（两面各一）
+T(BOARD_NAME, 31.0, 2.0, 20);
+B(BOARD_NAME, 31.0, 1.95, 14);
+T('J1 5V IN', 31.0, 45.0, 14);
+B('J1 5V IN', 55.5, 97.5, 24);
 
-// ===== 顶层（正面用户面）丝印：只标屏/按键/旋钮/用户操作/孔位/板名 =====
-// J_TFT 标题 + 每脚名（顶视左→右 1..8）+ 1 脚方焊盘标记
+// ===== 顶层（正面用户面）丝印：只标屏/按键/旋钮/孔位/板名 =====
 const TFT_NAMES = ['GND', 'VCC', 'SCK', 'MOSI', 'RST', 'DC', 'CS', 'BL'];
-TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); T(nm, x, 88.6, 20); });
-T('J_TFT ST7789V2 2.0"', 24.19, 83.6, 24);
-T('1', 13.9, 88.6, 18);
-// EC11 脚名（顶视不镜像：A/B/C 上排 y=85.25，D/E 下排 y=70.75）
+TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); T(nm, x, 79.2, 14); });
+T('J_TFT ST7789V2 2.0"', 30.64, 81.8, 16);
+{ const [x1] = P('J_TFT', 1); T('1', x1 - 1.1, 79.2, 14); }
+// EC11
+T('EC11', 14.0, 18.8, 16);
 {
   const ec = { A: P('EC11', 'A'), B: P('EC11', 'B'), C: P('EC11', 'C'), D: P('EC11', 'D'), E: P('EC11', 'E') };
-  T('A', ec.A[0], 87.5, 20); T('B', ec.B[0], 87.5, 20); T('GND', ec.C[0], 87.5, 20);
-  T('SW', ec.D[0], 69.2, 20); T('GND', ec.E[0], 69.2, 20);
+  T('A', ec.A[0], 19.9, 12); T('B', ec.B[0], 19.9, 12); T('GND', ec.C[0], 19.9, 12);
+  T('SW', ec.D[0], 0.8, 12); T('GND', ec.E[0], 0.8, 12);
 }
-// K1 + 3 直连键 + 4 方向键 + 4 自定义键（rev B 再补充：P0-P7 全部板载按键，共 1 旋钮+12 键）
-T('K1 返回/急停', 60.3, 57.2, 24);
-T('KEY_STOP 停止', 72.2, 81.2, 16);
-T('KEY_START/PAUSE 启动/暂停', 72.2, 73.9, 16);
-T('KEY_MENU 菜单', 72.2, 66.6, 16);
-// 左列 x=49：方向键 P0-P3 + 自定义键 F1/F2(P4/P5)（标签在键右侧 x=54.2）
-T('上', 54.2, 47.5, 20); T('下', 54.2, 55.0, 20); T('左', 54.2, 62.5, 20); T('右', 54.2, 73.0, 20);
-T('F1', 54.2, 80.3, 18); T('F2', 54.2, 87.6, 18);
-// 右列 x=80：自定义键 F3/F4(P6/P7)（标签在键左侧 x=72.2）
-T('F3', 72.2, 52.0, 18); T('F4', 72.2, 59.3, 18);
+// 正面按键：上排方向键 y=87；右列 8 键 x=54.5（K1/STOP/START/F1-F4/MENU）
+T('上', 14.5, 91.5, 14); T('下', 25.5, 91.5, 14); T('左', 36.5, 91.5, 14); T('右', 47.5, 91.5, 14);
+for (const [txt, y] of [['K1', 23.5], ['STOP', 30.9], ['START', 38.3], ['F1', 45.7], ['F2', 53.1], ['F3', 60.5], ['F4', 67.9], ['MENU', 75.3]]) {
+  T(txt, 60.3, y, 11);
+}
 
-// ===== 底层（背面）丝印：接线/排针脚名/背面器件/板名 =====
-// S3 排母每脚 GPIO 名（J_S3_UP=YD 右排 J2 y=67.70 脚名在上方；J_S3_DN=YD 左排 J1 y=42.30 脚名在下方）
+// ===== 底层（背面）丝印 =====
+// S3 排母 44 脚名（左列 J_S3_DN=YD J1 x=34.80 标签在右侧 x=36.7；右列 J_S3_UP=YD J2 x=60.20 标签在左侧 x=58.3）
 const UP_LABELS = ['GND', 'TX', 'RX', 'IO1', 'IO2', 'IO42', 'IO41', 'IO40', 'IO39', 'IO38', 'IO37', 'IO36', 'IO35', 'IO0', 'IO45', 'IO48', 'IO47', 'IO21', 'IO20', 'IO19', 'GND', 'GND'];
-for (let k = 1; k <= 22; k += 1) { const [x] = P('J_S3_UP', k); B(UP_LABELS[k - 1], x, 69.35, 20); }
 const DN_LABELS = ['3V3', '3V3', 'RST', 'IO4', 'IO5', 'IO6', 'IO7', 'IO15', 'IO16', 'IO17', 'IO18', 'IO8', 'IO3', 'IO46', 'IO9', 'IO10', 'IO11', 'IO12', 'IO13', 'IO14', '5Vin', 'GND'];
-for (let k = 1; k <= 22; k += 1) { const [x] = P('J_S3_DN', k); B(DN_LABELS[k - 1], x, 40.55, 20); }
-B('S3 YD-ESP32-S3 N16R8 44P', 20.0, 39.6, 20);
-B("OTG 禁用 DON'T PLUG", 5.4, 48.9, 16);
-B('SERIAL CH343P 烧录', 5.8, 61.0, 16);
-B('5Vin L21', 5.2, 41.8, 16);
-B('3V3 NC(JP1)', 52.5, 44.2, 16);
-B('JP1', 47.0, 48.0, 16);
-B('U_LDO DNP', 16.5, 38.7, 16);
+for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_UP', k); B(UP_LABELS[k - 1], 58.2, y, 11); }
+for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_DN', k); B(DN_LABELS[k - 1], 36.8, y, 11); }
+B('S3 YD-ESP32-S3 N16R8 44P 竖向', 41.0, 89.5, 12);
+B("OTG 禁用 DON'T PLUG", 45.0, 16.5, 10);
+B('SERIAL CH343P 烧录', 46.5, 76.6, 10);
 
-// J_TFT 背面脚名（背面丝印要求）+ 标题（正面另有完整标注）
-TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 84.6, 20); });
-B('J_TFT ST7789V2 2.0"', 24.5, 89.5, 20);
-// J_TF 脚名 + 竖插说明 + 1 脚 MISO 标记
+// J_TFT 背面脚名（背面丝印要求）+ 标题
+TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 74.6, 12); });
+B('J_TFT ST7789V2 2.0"', 30.64, 72.6, 12);
+// J_TF 脚名 + 竖插说明 + 1 脚标记（y=94.5，pin1 顶视 x=51.85）
 const TF_NAMES = ['MISO', 'MOSI', 'SCK', 'CS', '3V3', 'GND'];
-TF_NAMES.forEach((nm, i) => { const [x] = P('J_TF', i + 1); B(nm, x, 13.3, 20); });
-{ const tfP1 = P('J_TF', 1); B('1:MISO', tfP1[0], 18.3, 16); }
-B('TF(TF卡模块竖插) 3V3', 54.35, 11.6, 20);
-// 底边端子 J1/J2/J3/J9 脚名 + 标题
-const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [x] = P('J1', i + 1); B(nm, x, 3.6, 20); });
-const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [x] = P('J2', i + 1); B(nm, x, 3.6, 20); });
-const J3L = ['12V', 'M-']; J3L.forEach((nm, i) => { const [x] = P('J3', i + 1); B(nm, x, 3.6, 20); });
-const J9L = ['12V', 'GND', 'PWM']; J9L.forEach((nm, i) => { const [x] = P('J9', i + 1); B(nm, x, 3.6, 20); });
-B('J1 PWR', 16.76, 1.8, 22); B('J2 DRV8825', 49.02, 1.8, 22); B('J3 MOTOR', 70.87, 1.8, 22); B('J9', 85.6, 1.8, 22);
-// 右侧端子 J4/J5/J6 脚名（左侧 x=88.0）+ 标题
-const j4p = [1, 2, 3].map((n) => P('J4', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, 88.0, j4p[i][1], 20));
-const j5p = [1, 2, 3].map((n) => P('J5', n)); ['3V3', 'LIM_R', 'GND'].forEach((nm, i) => B(nm, 88.0, j5p[i][1], 20));
-const j6p = [1, 2, 3].map((n) => P('J6', n)); ['3V3', 'HALL', 'GND'].forEach((nm, i) => B(nm, 88.0, j6p[i][1], 20));
-B('J4', 92.71, 12.2, 22); B('J5', 92.71, 29.0, 22); B('J6', 92.71, 45.6, 22);
-// J_BZ 标注
-{ const jbz = [1, 2, 3].map((n) => P('J_BZ', n)); ['BZ', 'GND', '3V3'].forEach((nm, i) => B(nm, jbz[i][0], 87.4, 20)); }
-B('J_BZ DNP', 95.5, 86.2, 18);
-// J7 标注
-{ const j7p = [1, 2, 3, 4].map((n) => P('J7', n)); ['3V3', 'SDA', 'SCL', 'GND'].forEach((nm, i) => B(nm, j7p[i][0], 92.6, 18)); }
-B('J7 AS5600', 79.5, 98.0, 18);
-// J8 标注
-{ const j8p = [1, 2, 3].map((n) => P('J8', n)); ['SIG', 'ADJ', 'GND'].forEach((nm, i) => B(nm, j8p[i][0], 93.6, 18)); }
-B('J8 SERVO', 56.0, 98.0, 18);
-// J13 标注
-{ const j13p = [1, 2].map((n) => P('J13', n)); B('VBAT', j13p[0][0], 32.3, 18); B('GND', j13p[1][0], 32.3, 18); }
-B('J13 VBAT/11', 27.5, 30.4, 18);
-// J14/J15 标注
-{ const j14p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, j14p[i][0], 49.0, 18)); }
-{ const j15p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, j15p[i][0], 37.4, 18)); }
-// I2C 扩展：U_I2C / J_IO / J_I2C
-B('U_I2C PCF8574 0x20', 52.5, 22.5, 18);
-B('P0-P7 板载按键: P0-P3=方向 P4-P7=F1-F4', 52.5, 26.8, 12);
-{ const ji = P('J_I2C', 1); B('J_I2C', ji[0], 34.4, 16); }
-{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x] = P('J_I2C', k); B(jn[k - 1], x, 36.3, 16); } }
-B('R_SDA/SCL 4.7k', 60.8, 28.6, 16);
+TF_NAMES.forEach((nm, i) => { const [x] = P('J_TF', i + 1); B(nm, x, 92.6, 10); });
+{ const tfP1 = P('J_TF', 1); B('1', tfP1[0] + 1.0, 96.2, 10); }
+B('TF 竖插 3V3', 45.5, 91.7, 11);
+// 左列端子 J1/J2/J9 脚名（标签在右侧 x=10.2）+ 标题
+const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [, y] = P('J1', i + 1); B(nm, 10.3, y, 11); });
+const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [, y] = P('J2', i + 1); B(nm, 10.3, y, 11); });
+const J9L = ['12V', 'GND', 'PWM']; J9L.forEach((nm, i) => { const [, y] = P('J9', i + 1); B(nm, 10.3, y, 11); });
+B('J1 PWR', 5.0, 5.6, 14); B('J2 DRV8825', 5.0, 70.8, 11); B('J9 L298N', 5.0, 89.6, 11);
+// 第二列端子 J7/J4/J3 脚名（标签 x=21.4）
+{ const p = [1, 2, 3, 4].map((n) => P('J7', n)); ['3V3', 'SDA', 'SCL', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J7 AS5600', 14.0, 24.8, 10); }
+{ const p = [1, 2, 3].map((n) => P('J4', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J4 LIM_L', 13.5, 61.2, 10); }
+{ const p = [1, 2].map((n) => P('J3', n)); ['12V', 'M-'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J3 MOTOR', 13.5, 75.4, 10); }
+// 底边 J5/J6 脚名 + 标题
+{ const p = [1, 2, 3].map((n) => P('J5', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J5', 29.2, 0.95, 9); }
+{ const p = [1, 2, 3].map((n) => P('J6', n)); ['3V3', 'HALL', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J6', 45.8, 0.95, 9); }
+// 顶部/其他排针
+{ const p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, 37.6, p[i][1], 9)); B('J14', 37.6, 93.0, 9); }
+{ const p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, p[i][0], 99.2, 8)); }
+{ const p = [1, 2, 3].map((n) => P('J8', n)); ['SIG', 'ADJ', 'GND'].forEach((nm, i) => B(nm, p[i][0], 77.9, 9)); B('J8 SERVO', 27.0, 83.6, 10); }
+{ const p = [1, 2].map((n) => P('J13', n)); ['VBAT', 'GND'].forEach((nm, i) => B(nm, 15.2, p[i][1], 9)); B('J13 DNP', 12.0, 74.6, 9); }
+{ const p = [1, 2, 3].map((n) => P('J_BZ', n)); ['BZ', 'GND', '3V3'].forEach((nm, i) => B(nm, p[i][0], 91.4, 9)); B('J_BZ DNP', 4.5, 85.2, 9); }
+// I2C 扩展 + PCF8574
+B('U_I2C PCF8574 0x20', 43.0, 61.0, 11);
+B('P0-P7 板载按键', 43.0, 57.4, 9);
+B('J_I2C', 27.18, 89.6, 10);
+{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x, y] = P('J_I2C', k); B(jn[k - 1], x, 90.9, 8); } }
+B('R_SDA/SCL 4.7k', 49.5, 31.6, 9);
 // 功率/电解/去耦标注
-B('Q1 G-D-S', 73.0, 35.2, 18);
-B('D1', 72.5, 24.0, 16);
-B('R_G', 71.2, 38.5, 14);
-B('R_PD', 65.0, 30.0, 14);
-B('R_SER 0R', 40.5, 93.5, 16);
-B('100uF/50V', 21.0, 19.8, 16); B('220uF/25V', 31.5, 18.2, 16); B('220uF/35V', 42.0, 18.8, 16);
-B('100uF/16V', 30.0, 75.8, 16); B('100uF/16V', 55.5, 80.3, 16); B('100uF/16V', 13.0, 13.2, 16);
-B('100uF/16V DNP', 82.7, 35.4, 16);
+B('Q1 G-D-S', 26.5, 10.4, 9);
+B('D1', 25.2, 14.6, 9);
+B('R_G', 45.5, 96.3, 9);
+B('R_PD', 61.0, 85.5, 8);
+B('R_SER', 53.5, 83.6, 8);
+B('100uF/50V', 31.8, 40.6, 9);
+B('220uF/25V', 31.8, 49.0, 9);
+B('220uF/35V DNP', 31.8, 56.6, 8);
+B('100uF/16V', 31.8, 64.3, 9);
+B('100uF/16V DNP', 31.8, 71.9, 8);
+B('100uF/16V 3V3', 17.6, 91.6, 8);
 
 // ---------- 焊盘/过孔自检 ----------
 const EM_W = 0.6, EM_H = 0.7;
@@ -177,7 +162,7 @@ for (const s0 of items) {
     const c = conflicts(t, r, pads, accepted);
     if (!c) { s.x = t.x; s.y = t.y; s.rect = r; ok = true; if (dx || dy) moved.push(`${s.text}(${dx},${dy})mm`); break; }
   }
-  if (!ok) { problems.push(`silk "${s0.text}" L${s0.layer} @${(s0.x / MM).toFixed(1)},${(s0.y / MM).toFixed(1)} cannot be placed (${s0.x})`); continue; }
+  if (!ok) { problems.push(`silk "${s0.text}" L${s0.layer} @${(s0.x).toFixed(1)},${(s0.y).toFixed(1)} cannot be placed (${s0.x})`); continue; }
   accepted.push(s);
 }
 if (problems.length) { console.error('post.js: 丝印自检失败：'); for (const p of problems.slice(0, 60)) console.error('  ✗ ' + p); process.exit(1); }
@@ -233,7 +218,7 @@ function compOf(ref) {
 // 2) 去掉 EC11/K1 库封装丝印
 {
   const fpUuids = new Set();
-  for (const ref of ['EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU']) { const u = compOf(ref); if (u) fpUuids.add(u); }
+  for (const ref of ['EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4', 'J1', 'J_S3_DN', 'J_S3_UP']) { const u = compOf(ref); if (u) fpUuids.add(u); }
   let stripped = 0, dt2 = null, du2 = null;
   const lines2 = doc.lines.filter((l) => {
     const r = E.parseRecord(l); if (!r) return true;

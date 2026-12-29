@@ -6,7 +6,7 @@
  * 3) 客户端网表（jenet）↔ design.json 逐网络；LCSC 编号；
  * 4) BOM UTF-8 + Supplier Part + Assembly/DNP 列；DNP 清单硬编码核对，必焊件不得 DNP；
  * 5) Gerber 层齐全（4 层含内层铜 G1/G2 + GTL/GBL/GTS/GBS/GTO/GBO/GKO/DRL）；
- * 6) GKO 板框 100×100mm；DRL 关键孔位：J_S3 2×22 排母、J_TFT 8 孔、J_TF 6 孔、M3 Ø3.2×6、屏 M2.5 Ø2.7×4；
+ * 6) GKO 板框 62×100mm（rev C 窄板）；DRL 关键孔位：J_S3 2×22 排母（竖向 2 列）、J_TFT 8 孔、J_TF 6 孔、M3 Ø3.2×4、屏 M2.5 Ø2.7×4；
  * 7) 可选：检查 route-report.json failed=0。
  */
 const fs = require('fs');
@@ -22,7 +22,7 @@ const design = readJson(path.join(dir, 'design.json'));
 const geo = readJson(path.join(dir, 'geo.json'));
 const MM = 39.3701;
 const BACK = new Set(design.parts.filter((p) => p.side === 'bottom').map((p) => p.id));
-const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
+const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
 const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4']);
 const MUST_FIT = ['J_S3_UP', 'J_S3_DN', 'J_TFT', 'J_TF', 'EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'R_KEY_STOP', 'R_KEY_START_PAUSE', 'R_KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4', 'R_KA_UP', 'R_KB_DOWN', 'R_KC_LEFT', 'R_KD_RIGHT', 'R_F1', 'R_F2', 'R_F3', 'R_F4', 'U_I2C', 'J_I2C', 'R_SDA', 'R_SCL', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15',
   'Q1', 'D1', 'R_G', 'R_PD', 'R_SER', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'C8', 'C_TFT1', 'C_5V1', 'C_5V2', 'C_5V3', 'C_TFT2', 'C_TFT3', 'C_TF2', 'C_TF3',
@@ -64,10 +64,11 @@ const JI2C_NETS = ['3V3', 'SDA', 'SCL', 'GND'];
 function specPads(ref) {
   if (ref === 'J_TFT') {
     const d = design.display || {}; const pin1 = d.moduleLeft + d.pin1Offset;
-    return TFT_NETS.map((net, i) => ({ num: i + 1, x: pin1 + i * 2.54, y: 86.60, net }));
+    const yt = (d.moduleTop != null ? d.moduleTop : 82.0) - (d.pinRowFromTop != null ? d.pinRowFromTop : 5.4);
+    return TFT_NETS.map((net, i) => ({ num: i + 1, x: pin1 + i * 2.54, y: yt, net }));
   }
   if (ref === 'J_TF') {
-    const tf = design.tf || {}; const pitch = tf.pitchMM || 2.54, c = tf.centerX || 54.35, y = tf.y || 16.00, n = tf.pinCount || 6;
+    const tf = design.tf || {}; const pitch = tf.pitchMM || 2.54, c = tf.centerX || 45.50, y = tf.y || 94.50, n = tf.pinCount || 6;
     const dir = tf.mirror ? -1 : 1; const pin1 = c + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch;
     return TF_NETS.map((net, i) => ({ num: i + 1, x: pin1 + dir * i * pitch, y, net }));
   }
@@ -105,7 +106,7 @@ function specPads(ref) {
     if (ref === 'J_TF' && tf.mirror && g1 && gN && !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TF 背面视图方向错误：顶视 pin1 应在 pin6 右侧');
   }
   if (design.parts.some((p) => p.id === 'J_IO')) fail.push('J_IO 应已取消（P0-P7 全部板载按键，外接仅 J_I2C 1×4）');
-  info('1×N 规格断言：J_TFT side=top angle=0 顶视 pin1=15.30/pin8=33.08（不镜像）；J_TF 背面 tf.mirror=true 顶视 pin1=60.70/pin6=48.00；J_I2C pin1=32.19..39.81（唯一外接 IO 排针）');
+  info('1×N 规格断言：J_TFT side=top angle=0 顶视 pin1=21.75/pin8=39.53（不镜像）；J_TF 背面 tf.mirror=true 顶视 pin1=51.85/pin6=39.15（y=94.50）；J_I2C pin1=23.37..30.99（唯一外接 IO 排针）');
 }
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`元件数不符：${padRes.components ? padRes.components.length : '?'} ≠ ${design.parts.length}`);
 
@@ -225,7 +226,9 @@ if (zipped.length) {
   }
   const w = maxX - minX, h = maxY - minY;
   info(`GKO 板框：${w.toFixed(3)} × ${h.toFixed(3)} mm（原点 ${minX.toFixed(3)},${minY.toFixed(3)}）`);
-  if (Math.abs(w - 100) > 0.05 || Math.abs(h - 100) > 0.05 || Math.abs(minX) > 0.05 || Math.abs(minY) > 0.05) fail.push(`GKO 板框不是 100×100：${w.toFixed(3)}×${h.toFixed(3)}`);
+  if (Math.abs(w - 62) > 0.05 || Math.abs(h - 100) > 0.05 || Math.abs(minX) > 0.05 || Math.abs(minY) > 0.05) fail.push(`GKO 板框不是 62×100：${w.toFixed(3)}×${h.toFixed(3)}`);
+  if (Math.abs(design.board.width / MM - 62) > 0.02 || Math.abs(design.board.height / MM - 100) > 0.02) fail.push(`design.board 不是 62×100：${(design.board.width / MM).toFixed(3)}×${(design.board.height / MM).toFixed(3)}`);
+  { const d = design.display || {}; if (d.moduleLeft < 1.5 || d.moduleLeft + d.pcbW > 60.5 || d.moduleTop - d.pcbH < 1.5 || d.moduleTop > 98.5) fail.push('屏模块包络超出 62×100 板内边距≥1.5mm'); const s3 = design.s3 || {}; if (!s3.moduleX || !s3.moduleY || s3.moduleX[0] < 0 || s3.moduleX[1] > 62 || s3.moduleY[0] < 0 || s3.moduleY[1] > 100) fail.push('S3 模块含天线包络超出 62×100 板框'); }
 
   // DRL（4 层可能有多个 DRL 文件；逐个找 PTH/通孔）
   let drlAll = '';
@@ -237,30 +240,33 @@ if (zipped.length) {
     const c = raw.match(/^X(-?[\d.]+)Y(-?[\d.]+)/); if (c && cur) holes.push({ tool: cur, dia: tools[cur], x: Number(c[1]), y: Number(c[2]) });
   }
   const near = (holes2, x, y, tol = 0.05) => holes2.filter((q) => Math.abs(q.x - x) < tol && Math.abs(q.y - y) < tol);
-  // J_TFT 1x8 顶层不镜像：pin1=6.00+9.30=15.30、pin8=33.08，y=86.60
+  // J_TFT 1x8 顶层不镜像：rev C 屏 y19..81（moduleTop81）→ J_TFT y=75.6? 以 design.display 为准（当前 moduleTop=82 → y=76.60）
   let okT = true; const tft = []; const tftSpec = specPads('J_TFT');
   for (const e of tftSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okT = false; else tft.push(hits[0]); }
-  info(`DRL J_TFT 1×8 孔：${tft.length}/8（y=86.60, x=${tftSpec[0].x.toFixed(2)}..${tftSpec[7].x.toFixed(2)}，pin1=${tftSpec[0].x.toFixed(2)} 顶层不镜像）`);
-  if (!okT) fail.push('DRL J_TFT 8 孔位不符（应为顶视 pin1=15.30..pin8=33.08，顶层不镜像）');
-  // J_TF 1x6（tf.mirror=true → 顶视 pin1=60.70、pin6=48.00，y=16.00）
+  info(`DRL J_TFT 1×8 孔：${tft.length}/8（y=${tftSpec[0].y.toFixed(2)}, x=${tftSpec[0].x.toFixed(2)}..${tftSpec[7].x.toFixed(2)}，pin1=${tftSpec[0].x.toFixed(2)} 顶层不镜像）`);
+  if (!okT) fail.push(`DRL J_TFT 8 孔位不符（应为顶视 pin1=${tftSpec[0].x.toFixed(2)}..pin8=${tftSpec[7].x.toFixed(2)}, y=${tftSpec[0].y.toFixed(2)}，顶层不镜像）`);
+  // J_TF 1x6（tf.mirror=true → 顶视 pin1=51.85、pin6=39.15，y=94.50）
   let okF = true; let nF = 0; const tfSpec = specPads('J_TF');
   for (const e of tfSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okF = false; else nF += 1; }
-  info(`DRL J_TF 1×6 孔：${nF}/6（y=16.00, x=${tfSpec[0].x.toFixed(2)}..${tfSpec[5].x.toFixed(2)}，pin1=${tfSpec[0].x.toFixed(2)}，tf.mirror=${design.tf && design.tf.mirror}）`);
-  if (!okF) fail.push('DRL J_TF 6 孔位不符（tf.mirror=true 应为顶视 pin1=60.70..pin6=48.00）');
-  // J_S3 2x22：y=67.70 / 42.30，x=63.17-(k-1)*2.54
+  info(`DRL J_TF 1×6 孔：${nF}/6（y=${tfSpec[0].y.toFixed(2)}, x=${tfSpec[0].x.toFixed(2)}..${tfSpec[5].x.toFixed(2)}，pin1=${tfSpec[0].x.toFixed(2)}，tf.mirror=${design.tf && design.tf.mirror}）`);
+  if (!okF) fail.push(`DRL J_TF 6 孔位不符（tf.mirror=true 应为顶视 pin1=${tfSpec[0].x.toFixed(2)}..pin6=${tfSpec[5].x.toFixed(2)}, y=${tfSpec[0].y.toFixed(2)}）`);
+  // J_S3 2x22 竖向：左列 x=34.80（J_S3_DN=YD J1）/右列 x=60.20（J_S3_UP=YD J2），y=20.13+(k-1)*2.54
   let okS = true, nS = 0;
-  for (const [yy, nm] of [[67.70, 'J_S3_UP'], [42.30, 'J_S3_DN']]) {
-    for (let k = 1; k <= 22; k += 1) { const hits = near(holes, 63.17 - (k - 1) * 2.54, yy); if (!hits.length) okS = false; else nS += 1; }
+  const s3 = design.s3 || {};
+  const rowX = s3.rowX || [34.80, 60.20], pin1Y = s3.pin1Y != null ? s3.pin1Y : 20.13, stepY = s3.pinStepY || 2.54;
+  for (const [xx, nm] of [[rowX[0], 'J_S3_DN'], [rowX[1], 'J_S3_UP']]) {
+    for (let k = 1; k <= 22; k += 1) { const hits = near(holes, xx, pin1Y + (k - 1) * stepY); if (!hits.length) okS = false; else nS += 1; }
   }
-  info(`DRL YD-ESP32-S3 排母孔：${nS}/44（y=67.70/42.30, x=63.17..9.83）`);
+  info(`DRL YD-ESP32-S3 排母孔：${nS}/44（x=${rowX[0]}/${rowX[1]}, y=${pin1Y}..${(pin1Y + 21 * stepY).toFixed(2)}）`);
   if (!okS) fail.push('DRL YD-ESP32-S3 排母孔位不符');
-  // 安装孔：M3 Ø3.2×6（drill 3.2mm），屏 M2.5 Ø2.7×4（drill 2.69mm）
+  // 安装孔：M3 Ø3.2×4（rev C 四角；drill 3.2mm），屏 M2.5 Ø2.7×4（drill 2.69mm）
   const m3 = holes.filter((q) => Math.abs(q.dia - 3.2) < 0.03);
   const m25 = holes.filter((q) => Math.abs(q.dia - 2.7) < 0.03);
-  info(`DRL 安装孔：M3 Ø3.2 ${m3.length} 个（期望 6）；屏 M2.5 Ø2.7 ${m25.length} 个（期望 4）`);
-  if (m3.length !== 6) fail.push(`M3 安装孔数量 ${m3.length} ≠ 6`);
+  info(`DRL 安装孔：M3 Ø3.2 ${m3.length} 个（期望 4）；屏 M2.5 Ø2.7 ${m25.length} 个（期望 4）`);
+  if (m3.length !== 4) fail.push(`M3 安装孔数量 ${m3.length} ≠ 4`);
   if (m25.length !== 4) fail.push(`屏 M2.5 安装孔数量 ${m25.length} ≠ 4`);
-  for (const [x, y] of [[10.55, 32.00], [38.55, 32.00], [10.55, 90.00], [38.55, 90.00]]) if (!near(m25, x, y)) fail.push(`屏 M2.5 孔 (${x},${y}) 未找到`);
+  for (const [x, y] of [[17.00, 22.00], [45.00, 22.00], [17.00, 80.00], [45.00, 80.00]]) if (!near(m25, x, y)) fail.push(`屏 M2.5 孔 (${x},${y}) 未找到`);
+  for (const [x, y] of [[2.60, 2.60], [59.40, 2.60], [2.60, 97.40], [59.40, 97.40]]) if (!near(m3, x, y)) fail.push(`M3 孔 (${x},${y}) 未找到`);
   info(`DRL 孔总数 ${holes.length}，孔径集合 ${[...new Set(holes.map((q) => q.dia.toFixed(4)))].join('/')}`);
 }
 // 6) route-report

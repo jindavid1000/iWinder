@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-/* pincheck.js — YD-ESP32-S3 44pin 逐脚硬编码门禁（README rev B §2.2 / §2.3 / §4.3）。
+/* pincheck.js — YD-ESP32-S3 44pin 逐脚硬编码门禁（README rev C 62×100）。
  *
- * rev B 核对：
- *  1) design.json 的 J_S3_DN（背面下排 y=42.30 = YD 左排 J1）/ J_S3_UP（背面上排 y=67.70 = YD 右排 J2）
+ * rev C 核对：
+ *  1) design.json 的 J_S3_DN（背面左列 x=34.80 = YD 左排 J1）/ J_S3_UP（背面右列 x=60.20 = YD 右排 J2）
  *     pins ↔ 硬编码 44 脚表（27 路信号 + 5Vin + GND×4 + 3V3 S3_3V3/JP1 + RST/UART0/PSRAM/strapping/GPIO48 NC）；
  *     GPIO19/20/38 → KEY_STOP/KEY_MENU/KEY_START_PAUSE（原 USB-OTG/备用改按键）;
- *  2) design.pcb.place：两排均在背面（side=bottom）、y=42.30/67.70、行距 25.40、angle=180（顶视 pin1 在右端 x=63.17）；
- *  3) geo.json 焊盘逐脚：网络 + 坐标（x_k = 63.17-(k-1)*2.54）+ pin1 方焊盘；
+ *  2) design.pcb.place：两列均在背面（side=bottom）、x=34.80/60.20、列距 25.40、angle=90（pin1 顶视下端 y=20.13）；
+ *  3) geo.json 焊盘逐脚：网络 + 坐标（x=rowX, y_k = 20.13+(k-1)*2.54）+ pin1 方焊盘；
  *  4) 电源/选择/连接器/新器件门禁：J1 6P、JP1（S3_3V3 仅 J_S3_DN.1/.2+JP1.1）、R_3V3_SEL1/2、U_LDO、
  *     U_I2C(PCF8574T 0x20 SOP-16，A2/A1/A0=GND，P0..P7→J_IO，SDA/SCL/VDD/VSS)、J_IO 1×8、J_I2C 1×4、
  *     R_SDA/R_SCL 4.7k 必焊、新 3 键 KEY_STOP(GPIO19)/KEY_START_PAUSE(GPIO38)/KEY_MENU(GPIO20) + 10k 上拉 +
@@ -26,17 +26,17 @@ const geo = JSON.parse(fs.readFileSync(path.join(dir, 'geo.json'), 'utf8'));
 const MM = 39.3701;
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 
-// 硬编码 YD-ESP32-S3-COREBOARD V1.4 44pin 表（README rev B §2.2；模块装背面，行归属对调：
-//   J_S3_DN(y=42.30)=YD 左排 J1；J_S3_UP(y=67.70)=YD 右排 J2；pin1 顶视右端 x=63.17 / 底视左端 x'=36.83）
+// 硬编码 YD-ESP32-S3-COREBOARD V1.4 44pin 表（README §2.2；rev C 背面竖向 90°，含天线 63.39 全在 62×100 板内）：
+//   J_S3_DN(x=34.80)=YD 左排 J1；J_S3_UP(x=60.20)=YD 右排 J2；pin k 顶视 y=20.13+(k-1)*2.54)
 const TABLE = {
-  J_S3_DN: { row: '背面下排 = YD 左排 J1 y=42.30', y: 42.30, pins: {
+  J_S3_DN: { row: '背面左列 = YD 左排 J1 x=34.80', x: 34.80, pins: {
     1: ['3V3', 'S3_3V3'], 2: ['3V3', 'S3_3V3'], 3: ['RST(CHIP_PU)', 'NC'], 4: ['GPIO4', 'MOTOR_PWM'],
     5: ['GPIO5', 'SERVO_PWM'], 6: ['GPIO6', 'STEP_PULSE'], 7: ['GPIO7', 'STEP_DIR'], 8: ['GPIO15', 'STEP_EN'],
     9: ['GPIO16', 'LIM_L'], 10: ['GPIO17', 'LIM_R'], 11: ['GPIO18', 'HALL_SIG'], 12: ['GPIO8', 'SDA'],
     13: ['GPIO3 (strapping)', 'NC'], 14: ['GPIO46 (BZ DNP)', 'BZ'], 15: ['GPIO9', 'SCL'], 16: ['GPIO10 (ADC1_CH9)', 'VBAT_SENSE'],
     17: ['GPIO11', 'SPI2_MOSI'], 18: ['GPIO12', 'SPI2_SCK'], 19: ['GPIO13', 'SPI2_MISO'], 20: ['GPIO14', 'TFT_DC'],
     21: ['5Vin', '5V'], 22: ['GND', 'GND'] } },
-  J_S3_UP: { row: '背面上排 = YD 右排 J2 y=67.70', y: 67.70, pins: {
+  J_S3_UP: { row: '背面右列 = YD 右排 J2 x=60.20', x: 60.20, pins: {
     1: ['GND', 'GND'], 2: ['TX(U0TXD/GPIO43)', 'NC'], 3: ['RX(U0RXD/GPIO44)', 'NC'], 4: ['GPIO1', 'TFT_CS'],
     5: ['GPIO2', 'TFT_RST'], 6: ['GPIO42', 'EC11_A'], 7: ['GPIO41', 'EC11_B'], 8: ['GPIO40', 'EC11_SW'],
     9: ['GPIO39', 'TF_CS'], 10: ['GPIO38 (按键)', 'KEY_START_PAUSE'], 11: ['GPIO37 (PSRAM)', 'NC'], 12: ['GPIO36 (PSRAM)', 'NC'],
@@ -44,7 +44,8 @@ const TABLE = {
     16: ['GPIO48 (板载RGB)', 'NC'], 17: ['GPIO47', 'K1'], 18: ['GPIO21', 'TFT_BL'], 19: ['GPIO20 (按键/原USB D+)', 'KEY_MENU'],
     20: ['GPIO19 (按键/原USB D-)', 'KEY_STOP'], 21: ['GND', 'GND'], 22: ['GND', 'GND'] } },
 };
-const PIN_X = {}; for (let k = 1; k <= 22; k += 1) PIN_X[k] = 63.17 - (k - 1) * 2.54;
+const PIN1_Y = 20.13, PIN_STEP_Y = 2.54, S3_CY = 46.80;
+const PIN_Y = {}; for (let k = 1; k <= 22; k += 1) PIN_Y[k] = PIN1_Y + (k - 1) * PIN_STEP_Y;
 const norm = (n) => { const s = String(n == null ? '' : n); return (s === '' || /^(NC|DNC\d*|N\/C)$/i.test(s)) ? 'NC' : s; };
 const partOf = (ref) => design.parts.find((p) => p.id === ref);
 
@@ -66,9 +67,9 @@ for (const ref of ['J_S3_DN', 'J_S3_UP']) {
   const place = design.pcb.place[ref];
   if (!place) fail.push(`design 缺 place.${ref}`);
   else {
-    if (Math.abs(place[1] / MM - TABLE[ref].y) > 0.05) fail.push(`${ref} y=${(place[1] / MM).toFixed(2)}mm ≠ ${TABLE[ref].y}mm`);
-    if (Number(place[2]) !== 180) fail.push(`${ref} angle=${place[2]} ≠ 180（顶视 pin1 在右端 x=63.17）`);
-    if (Math.abs(place[0] / MM - 36.50) > 0.05) fail.push(`${ref} x=${(place[0] / MM).toFixed(2)}mm ≠ 36.50mm（pin1 x=63.17）`);
+    if (Math.abs(place[0] / MM - TABLE[ref].x) > 0.05) fail.push(`${ref} x=${(place[0] / MM).toFixed(2)}mm ≠ ${TABLE[ref].x}mm（rev C 竖向）`);
+    if (Math.abs(place[1] / MM - S3_CY) > 0.05) fail.push(`${ref} y=${(place[1] / MM).toFixed(2)}mm ≠ ${S3_CY}mm`);
+    if (Number(place[2]) !== 90) fail.push(`${ref} angle=${place[2]} ≠ 90（pin1 顶视下端 y=20.13）`);
   }
   if (!part.pinoutSource || !/V1\.4/.test(part.pinoutSource)) fail.push(`${ref} pinoutSource 未注明 V1.4 来源`);
 }
@@ -191,8 +192,8 @@ for (const [ref, exp] of Object.entries(PINS_EXPECT)) {
     if (p.pins && norm(p.pins[1]) !== net) fail.push(`${ref}.1 网络应为 ${net}`);
     if (p.pins && norm(p.pins[4]) !== 'GND') fail.push(`${ref}.4 应为 GND`);
   }
-  for (const [ref, pcf, x, y] of [['KA_UP', 'P0', 49.0, 47.5], ['KB_DOWN', 'P1', 49.0, 55.0], ['KC_LEFT', 'P2', 49.0, 62.5], ['KD_RIGHT', 'P3', 49.0, 73.0],
-    ['F1', 'P4', 49.0, 80.3], ['F2', 'P5', 49.0, 87.6], ['F3', 'P6', 80.0, 52.0], ['F4', 'P7', 80.0, 59.3]]) {
+  for (const [ref, pcf, x, y] of [['KA_UP', 'P0', 14.5, 87.0], ['KB_DOWN', 'P1', 25.5, 87.0], ['KC_LEFT', 'P2', 36.5, 87.0], ['KD_RIGHT', 'P3', 47.5, 87.0],
+    ['F1', 'P4', 54.5, 45.7], ['F2', 'P5', 54.5, 53.1], ['F3', 'P6', 54.5, 60.5], ['F4', 'P7', 54.5, 67.9]]) {
     const p = partOf(ref);
     if (!p) { fail.push(`缺方向键 ${ref}`); continue; }
     if ((p.side || 'top') !== 'top') fail.push(`${ref} 应在正面顶层 side=top`);
@@ -242,11 +243,12 @@ function specPads(ref) {
   if (ref === 'J_TFT') {
     const d = design.display || {};
     const pin1 = d.moduleLeft + d.pin1Offset;
-    return Array.from({ length: 8 }, (_, i) => ({ num: i + 1, x: pin1 + i * 2.54, y: 86.60, net: PINS_EXPECT.J_TFT[i + 1] }));
+    const yt = (d.moduleTop != null ? d.moduleTop : 82.0) - (d.pinRowFromTop != null ? d.pinRowFromTop : 5.4);
+    return Array.from({ length: 8 }, (_, i) => ({ num: i + 1, x: pin1 + i * 2.54, y: yt, net: PINS_EXPECT.J_TFT[i + 1] }));
   }
   if (ref === 'J_TF') {
     const tf = design.tf || {};
-    const pitch = tf.pitchMM || 2.54, c = tf.centerX || 54.35, y = tf.y || 16.00, n = tf.pinCount || 6;
+    const pitch = tf.pitchMM || 2.54, c = tf.centerX || 45.50, y = tf.y || 94.50, n = tf.pinCount || 6;
     const dir = tf.mirror ? -1 : 1;
     const pin1 = c + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch;
     return Array.from({ length: n }, (_, i) => ({ num: i + 1, x: pin1 + dir * i * pitch, y, net: PINS_EXPECT.J_TF[i + 1] }));
@@ -277,13 +279,13 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
     const gotNet = norm(p.net);
     if (gotNet !== want[1]) fail.push(`geo ${ref}.${k}(${want[0]}) 期望 ${want[1]}，实际 ${gotNet}`);
     const xmm = p.boardAt[0] / MM, ymm = p.boardAt[1] / MM;
-    if (Math.abs(xmm - PIN_X[k]) > 0.05) fail.push(`geo ${ref}.${k} x=${xmm.toFixed(2)}mm ≠ ${PIN_X[k].toFixed(2)}mm（pin1 顶视右端 63.17，pin22 左端 9.83）`);
-    if (Math.abs(ymm - TABLE[ref].y) > 0.05) fail.push(`geo ${ref}.${k} y=${ymm.toFixed(2)}mm ≠ ${TABLE[ref].y}mm`);
+    if (Math.abs(xmm - TABLE[ref].x) > 0.05) fail.push(`geo ${ref}.${k} x=${xmm.toFixed(2)}mm ≠ ${TABLE[ref].x.toFixed(2)}mm`);
+    if (Math.abs(ymm - PIN_Y[k]) > 0.05) fail.push(`geo ${ref}.${k} y=${ymm.toFixed(2)}mm ≠ ${PIN_Y[k].toFixed(2)}mm（pin1 顶视下端 20.13，pin22 上端 73.47）`);
   }
   const p1 = f.pads.find((q) => String(q.num) === '1');
   if (p1 && p1.shape !== 'RECT') fail.push(`geo ${ref}.1 不是方焊盘 shape=${p1.shape}`);
-  const a = geo.footprints.find((x) => x.ref === 'J_S3_UP').pads[0].boardAt[1], b = geo.footprints.find((x) => x.ref === 'J_S3_DN').pads[0].boardAt[1];
-  if (Math.abs(Math.abs(a - b) / MM - 25.40) > 0.05) fail.push(`排母行距 ${(Math.abs(a - b) / MM).toFixed(2)}mm ≠ 25.40mm`);
+  const a = geo.footprints.find((x) => x.ref === 'J_S3_UP').pads[0].boardAt[0], b = geo.footprints.find((x) => x.ref === 'J_S3_DN').pads[0].boardAt[0];
+  if (Math.abs(Math.abs(a - b) / MM - 25.40) > 0.05) fail.push(`排母列距 ${(Math.abs(a - b) / MM).toFixed(2)}mm ≠ 25.40mm`);
 }
 // 几何位置关键点（README rev B §4.3）
 {
@@ -300,9 +302,10 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
     const tft = partOf('J_TFT');
     if (!tft || tft.side !== 'top') fail.push('J_TFT 应在顶层 side=top（rev B 正面不镜像）');
     const tplace = design.pcb.place.J_TFT;
-    if (!tplace || Math.abs(tplace[1] / MM - 86.60) > 0.05) fail.push('J_TFT y 应=86.60mm');
+    if (!tplace || Math.abs(tplace[1] / MM - 76.60) > 0.05) fail.push('J_TFT y 应=76.60mm');
     if (!tplace || Number(tplace[2]) !== 0) fail.push(`J_TFT angle=${tplace && tplace[2]} ≠ 0（顶层正面不镜像）`);
-    if (Math.abs(tplace[0] / MM - 24.19) > 0.05) fail.push(`J_TFT 中心 x=${(tplace[0] / MM).toFixed(2)} ≠ 24.19mm`);
+    if (Math.abs(tplace[0] / MM - 30.64) > 0.05) fail.push(`J_TFT 中心 x=${(tplace[0] / MM).toFixed(2)} ≠ 30.64mm`);
+    if (disp.moduleLeft < 1.5 || disp.moduleLeft + disp.pcbW > 60.5 || (disp.moduleTop - disp.pcbH) < 1.5 || disp.moduleTop > 98.5) fail.push(`屏包络超出 62×100 板内边距 ≥1.5mm：x=${disp.moduleLeft}..${(disp.moduleLeft + disp.pcbW).toFixed(2)}, y=${(disp.moduleTop - disp.pcbH).toFixed(2)}..${disp.moduleTop}`);
     for (const e of specPads('J_TFT')) {
       chkPad('J_TFT', e.num, e.x, e.y);
       const p = geo.footprints.find((q) => q.ref === 'J_TFT').pads.find((q) => String(q.num) === String(e.num));
@@ -310,9 +313,9 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
     }
     const tftGeo = geo.footprints.find((q) => q.ref === 'J_TFT');
     const g1 = tftGeo.pads.find((q) => String(q.num) === '1'), g8 = tftGeo.pads.find((q) => String(q.num) === '8');
-    if (g1 && g8 && !(g1.boardAt[0] < g8.boardAt[0])) fail.push('顶层 J_TFT 方向错误：顶视 pin1 应在 pin8 左侧（15.30 < 33.08，不镜像）');
-    if (g1 && Math.abs(g1.boardAt[0] / MM - 15.30) > 0.05) fail.push('J_TFT 顶视 pin1 x≠15.30mm（6.00+9.30，顶层不镜像）');
-    if (g8 && Math.abs(g8.boardAt[0] / MM - 33.08) > 0.05) fail.push('J_TFT 顶视 pin8 x≠33.08mm');
+    if (g1 && g8 && !(g1.boardAt[0] < g8.boardAt[0])) fail.push('顶层 J_TFT 方向错误：顶视 pin1 应在 pin8 左侧（21.75 < 39.53，不镜像）');
+    if (g1 && Math.abs(g1.boardAt[0] / MM - 21.75) > 0.05) fail.push('J_TFT 顶视 pin1 x≠21.75mm（12.45+9.30，顶层不镜像）');
+    if (g8 && Math.abs(g8.boardAt[0] / MM - 39.53) > 0.05) fail.push('J_TFT 顶视 pin8 x≠39.53mm');
 
     const tf = design.tf || {};
     if (typeof tf.mirror !== 'boolean') fail.push('design.tf.mirror 缺失（需参数化 true/false）');
@@ -326,8 +329,8 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
       const p = tfGeo.pads.find((q) => String(q.num) === String(e.num));
       if (p && norm(p.net) !== e.net) fail.push(`geo J_TF.${e.num} 网络 ${norm(p.net)} ≠ ${e.net}`);
     }
-    if (f1 && Math.abs(f1.boardAt[0] / MM - 60.70) > 0.05) fail.push('J_TF 顶视 pin1 x≠60.70mm（tf.mirror=true）');
-    if (f6 && Math.abs(f6.boardAt[0] / MM - 48.00) > 0.05) fail.push('J_TF 顶视 pin6 x≠48.00mm（tf.mirror=true）');
+    if (f1 && Math.abs(f1.boardAt[0] / MM - 51.85) > 0.05) fail.push('J_TF 顶视 pin1 x≠51.85mm（tf.mirror=true）');
+    if (f6 && Math.abs(f6.boardAt[0] / MM - 39.15) > 0.05) fail.push('J_TF 顶视 pin6 x≠39.15mm（tf.mirror=true）');
 
     // 新 I2C 排针：J_IO pin1=43.61（P0）.. pin8=61.39（P7）；J_I2C pin1=32.19（3V3）.. pin4=39.81（GND）
     for (const ref of ['J_I2C']) {
@@ -348,28 +351,28 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
       else if (norm(p.net) !== net) fail.push(`geo U_I2C.${num} 网络 ${norm(p.net)} ≠ ${net}`);
     }
   }
-  chkPad('J1', 1, 4.06, 6.35); chkPad('J1', 6, 29.46, 6.35);
-  chkPad('J2', 1, 36.32, 6.35); chkPad('J2', 6, 61.72, 6.35);
-  chkPad('J3', 1, 68.33, 6.35); chkPad('J3', 2, 73.41, 6.35);
-  chkPad('J9', 3, 90.68, 6.35);
-  chkPad('J4', 2, 92.71, 19.80); chkPad('J5', 2, 92.71, 36.60); chkPad('J6', 2, 92.71, 53.40);
-  chkPad('J14', 1, 80.50, 47.00); chkPad('J15', 1, 80.50, 39.50); chkPad('J7', 1, 87.12, 95.00); chkPad('J8', 1, 53.46, 96.00);
-  chkPad('J13', 1, 26.23, 34.00); chkPad('J_BZ', 1, 93.00, 90.00);
-  // 屏 4×M2.5 孔 → 板孔 Ø2.7（H7..H10，10.55/38.55 × 32.00/90.00）
-  for (const [ref, x, y] of [['H7', 10.55, 32.00], ['H8', 38.55, 32.00], ['H9', 10.55, 90.00], ['H10', 38.55, 90.00]]) {
+  chkPad('J1', 1, 5.00, 9.48); chkPad('J1', 6, 5.00, 34.88);
+  chkPad('J2', 1, 5.00, 41.40); chkPad('J2', 6, 5.00, 66.80);
+  chkPad('J3', 1, 17.00, 66.86); chkPad('J3', 2, 17.00, 71.94);
+  chkPad('J9', 3, 5.00, 83.42);
+  chkPad('J4', 2, 17.00, 55.25); chkPad('J5', 2, 29.20, 4.05); chkPad('J6', 2, 45.80, 4.05);
+  chkPad('J14', 1, 35.05, 98.49); chkPad('J15', 1, 30.54, 96.80); chkPad('J7', 1, 17.00, 28.33); chkPad('J8', 1, 29.54, 80.14);
+  chkPad('J13', 1, 12.00, 78.03); chkPad('J_BZ', 1, 7.04, 88.80);
+  // 屏 4×M2.5 孔 → 板孔 Ø2.7（H7..H10，17.00/45.00 × 22.00/80.00）
+  for (const [ref, x, y] of [['H7', 17.00, 22.00], ['H8', 45.00, 22.00], ['H9', 17.00, 80.00], ['H10', 45.00, 80.00]]) {
     const f = geo.footprints.find((q) => q.ref === ref); const p = f && f.pads[0];
     if (!p) { fail.push(`geo 缺屏安装孔 ${ref}`); continue; }
     if (Math.abs(p.boardAt[0] / MM - x) > 0.05 || Math.abs(p.boardAt[1] / MM - y) > 0.05) fail.push(`屏安装孔 ${ref} @(${(p.boardAt[0] / MM).toFixed(2)},${(p.boardAt[1] / MM).toFixed(2)}) ≠ (${x},${y})`);
     const pl = partOf(ref); if (!pl || norm(pl.pins && pl.pins[1]) !== 'NC') fail.push(`屏安装孔 ${ref} 应为 NC`);
   }
   // 正面控制件位置（README rev B §4.3 草案 + 门禁微调）
-  for (const [ref, x, y] of [['EC11', 62.0, 78.0], ['K1', 60.3, 62.0], ['KEY_STOP', 80.0, 81.2], ['KEY_START_PAUSE', 80.0, 73.9], ['KEY_MENU', 80.0, 66.6], ['KA_UP', 49.0, 47.5], ['KB_DOWN', 49.0, 55.0], ['KC_LEFT', 49.0, 62.5], ['KD_RIGHT', 49.0, 73.0], ['F1', 49.0, 80.3], ['F2', 49.0, 87.6], ['F3', 80.0, 52.0], ['F4', 80.0, 59.3]]) {
+  for (const [ref, x, y] of [['EC11', 14.0, 10.0], ['K1', 54.5, 23.5], ['KEY_STOP', 54.5, 30.9], ['KEY_START_PAUSE', 54.5, 38.3], ['KEY_MENU', 54.5, 75.3], ['KA_UP', 14.5, 87.0], ['KB_DOWN', 25.5, 87.0], ['KC_LEFT', 36.5, 87.0], ['KD_RIGHT', 47.5, 87.0], ['F1', 54.5, 45.7], ['F2', 54.5, 53.1], ['F3', 54.5, 60.5], ['F4', 54.5, 67.9]]) {
     const pl = design.pcb.place[ref];
     if (!pl || Math.abs(pl[0] / MM - x) > 0.05 || Math.abs(pl[1] / MM - y) > 0.05) fail.push(`${ref} 位置应为 (${x},${y})（顶层正面）`);
     if (sideOf[ref] !== 'top') fail.push(`${ref} 应在顶层正面 side=top`);
   }
   // PCF8574 位置/U_LDO 位置（背面）
-  for (const [ref, x, y] of [['U_I2C', 52.5, 29.0], ['U_LDO', 16.5, 34.5], ['J_I2C', 36.0, 38.0]]) {
+  for (const [ref, x, y] of [['U_I2C', 43.0, 61.0], ['U_LDO', 39.30, 42.20], ['J_I2C', 27.18, 92.90]]) {
     const pl = design.pcb.place[ref];
     if (!pl || Math.abs(pl[0] / MM - x) > 0.05 || Math.abs(pl[1] / MM - y) > 0.05) fail.push(`${ref} 位置应为 (${x},${y})（背面）`);
     if (sideOf[ref] !== 'bottom') fail.push(`${ref} 应在背面 side=bottom`);
@@ -400,13 +403,13 @@ if (!designOnly) {
         if (norm(hit.net) !== want[1]) fail.push(`读回 ${ref}.${k}(${want[0]}) 期望网络 ${want[1]}，实际 ${norm(hit.net)}`);
       }
     }
-    // 反向：读回的 J_S3 焊盘坐标（y=67.70 上排 / y=42.30 下排）都必须落在硬编码表内且网络一致
+    // 反向：读回的 J_S3 焊盘坐标（左列 x=34.80 / 右列 x=60.20，y=20.13..73.47）都必须落在硬编码表内且网络一致
     for (const p of cpads) {
       const xmm = p.x / MM, ymm = p.y / MM;
-      const ref = Math.abs(ymm - 67.70) <= 0.1 ? 'J_S3_UP' : Math.abs(ymm - 42.30) <= 0.1 ? 'J_S3_DN' : null;
-      if (!ref || xmm < 9.0 || xmm > 64.2) continue;
-      const k = Math.round((63.17 - xmm) / 2.54) + 1;
-      if (k < 1 || k > 22 || Math.abs(PIN_X[k] - xmm) > 0.08) { fail.push(`读回 ${ref} 未知焊盘 ${p.num} @(${xmm.toFixed(2)},${ymm.toFixed(2)})`); continue; }
+      const ref = Math.abs(xmm - 34.80) <= 0.1 ? 'J_S3_DN' : Math.abs(xmm - 60.20) <= 0.1 ? 'J_S3_UP' : null;
+      if (!ref || ymm < 19.0 || ymm > 75.0) continue;
+      const k = Math.round((ymm - PIN1_Y) / PIN_STEP_Y) + 1;
+      if (k < 1 || k > 22 || Math.abs(PIN_Y[k] - ymm) > 0.08) { fail.push(`读回 ${ref} 未知焊盘 ${p.num} @(${xmm.toFixed(2)},${ymm.toFixed(2)})`); continue; }
       const want = TABLE[ref].pins[k];
       if (norm(p.net) !== want[1]) fail.push(`读回反向 ${ref}.${k}(${want[0]}) 期望 ${want[1]}，实际 ${norm(p.net)}`);
     }
@@ -443,7 +446,7 @@ if (!designOnly) {
   }
 }
 if (fail.length) { console.error(`pincheck: FAIL（${fail.length}）`); for (const f of fail.slice(0, 80)) console.error('  ✗ ' + f); process.exit(1); }
-info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（rev B：J_S3_DN 下排 y=42.30=YD J1 左排, J_S3_UP 上排 y=67.70=YD J2 右排, 背面 side=bottom, 顶视 pin1 右端 x=63.17 / 底视 pin1 左端 x'=36.83, 行距 25.40）`);
-info(`顶层不镜像校验：J_TFT side=top angle=0 → 顶视 pin1=15.30/pin8=33.08（中心 24.19）；背面 J_TF tf.mirror=true → 顶视 pin1=60.70/pin6=48.00；J_I2C pin1=32.19..39.81（唯一外接 IO 排针）`);
+info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（rev C：J_S3_DN 左列 x=34.80=YD J1, J_S3_UP 右列 x=60.20=YD J2, 背面 side=bottom angle=90, pin1 顶视下端 y=20.13 / pin22 上端 y=73.47, 列距 25.40；模块含天线 63.39 全在 62×100 板内）`);
+info(`顶层不镜像校验：J_TFT side=top angle=0 → 顶视 pin1=21.75/pin8=39.53（中心 30.64,y=76.60）；背面 J_TF tf.mirror=true → 顶视 pin1=51.85/pin6=39.15（y=94.50）；J_I2C pin1=23.37..30.99（唯一外接 IO 排针）`);
 info(`27 路信号+5Vin+GND×4+3V3(NC/JP1)+RST/UART0/PSRAM/strapping/GPIO48 NC 全对；GPIO19/20/38=KEY_STOP/KEY_MENU/KEY_START_PAUSE；S3_3V3 仅 J_S3_DN.1/.2+JP1.1`);
 info(`连接器/电源/新器件：J1..J9/J13/J14/J15/J_TFT/J_TF/J_BZ/J7/J8/U_I2C(PCF8574T 0x20)/J_I2C/R_SDA/R_SCL(4.7k 必焊)/KEY_*/R_KEY_*/KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT(P0-P3)/F1-F4(P4-P7)/R_KA_*/R_F*/C_KA_*/C_F* 网络一致；J_IO 已取消${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致'}`);
