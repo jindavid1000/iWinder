@@ -2,7 +2,7 @@
 'use strict';
 /*
  * pour.js — 给 PCB 追加「L2 内层完整 GND 平面」POUR 记录（layerId 15 = Inner1），
- * 外框 100×100mm 内缩 20mil，并在天线投影区（design.s3.keepoutMM）挖空（禁铜）。
+ * 外框按 design.board（rev C 62×100mm）内缩 20mil，并在天线投影区（design.s3.keepoutMM，x37..58,y10.8..18.3）挖空（禁铜）。
  *
  *   node pour.js [--inset 20]
  *

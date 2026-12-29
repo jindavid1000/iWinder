@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T12:13:49.629Z",
+  "generatedAt": "2026-12-29T17:04:56.531Z",
   "layers": [
     1,
     2,
     16
   ],
   "gridMil": 5,
-  "tracks": 506,
-  "vias": 318,
+  "tracks": 451,
+  "vias": 263,
   "failed": 0,
   "nets": [
     {
@@ -50,6 +50,12 @@
       "net": "GND",
       "pads": 81,
       "routed": 81,
+      "failed": []
+    },
+    {
+      "net": "LDO_3V3",
+      "pads": 4,
+      "routed": 4,
       "failed": []
     },
     {
@@ -296,12 +302,6 @@
       "net": "S3_3V3",
       "pads": 3,
       "routed": 3,
-      "failed": []
-    },
-    {
-      "net": "LDO_3V3",
-      "pads": 4,
-      "routed": 4,
       "failed": []
     },
     {

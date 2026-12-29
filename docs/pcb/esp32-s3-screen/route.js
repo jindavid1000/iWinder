@@ -8,7 +8,7 @@
  * 层：L1=1 顶层 / L4=2 底层 / L3=16 内层（电源+交叉信号）；L2=15 为完整 GND 平面（pour.js 写入，
  *     本脚本不在 L2 走线）。天线禁布区（design.s3.keepoutMM）在 L1/L4/L3 禁铜。
  *
- * 栅格：5 mil/格（板 3937×3937 mil → 788×788）。规则与本地 DRC 对齐：
+ * 栅格：5 mil/格（rev C 窄板 2441×3937 mil → 489×788）。规则与本地 DRC 对齐：
  *   - 间距 clearance=10 mil、板边 12 mil、过孔 24/12 mil（环宽 6 mil）。
  *   - 每个铜障碍（焊盘矩形/线段/过孔）按「点轨道参考」膨胀 blocked 半径 = 半宽 + clearance + 5 mil
  *     （5 mil 为最小线宽 10 mil 的一半）；线宽 = 10 mil（信号）/ 20 mil（GND）/ 50 mil（3V3）/
@@ -37,7 +37,7 @@ const W = design.board.width, H = design.board.height;   // mil
 const STEP = 5;
 const NX = Math.floor(W / STEP) + 1, NY = Math.floor(H / STEP) + 1, N = NX * NY;
 const CLEAR = 10, HW_MIN = 5, EDGE = 12;
-const VIA_D = 24, VIA_DRILL = 12, VIA_R = VIA_D / 2;
+const VIA_D = 20, VIA_DRILL = 12, VIA_R = VIA_D / 2;
 const LAYER_IDS = [1, 2, 16];   // index 0=L1(top), 1=L4(bottom), 2=L3(inner2)
 const L3 = LAYER_IDS.indexOf(16);
 
@@ -60,7 +60,7 @@ const PERM = M;                        // 永久障碍（板边/禁布区/安装
 const useHi = (M + 1) > 31;
 
 // ---------- 焊盘表 ----------
-const holeRefs = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10']);
+const holeRefs = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 const THT = new Set(design.tht || design.parts.filter((p) => p.side === 'bottom').map((p) => p.id));
 // 底层翻转镜像（rev B）：EasyEDA 对 layer 2 元件把封装本地 Y 镜像（本地 (lx,ly)→(lx,-ly)）。
@@ -88,8 +88,11 @@ for (const f of geo.footprints) {
   // rev B：THT 清单由 design.tht 给出（通孔焊盘在 L1/L3/L4）；其余为背面 SMD（仅 L4）
   const tht = THT.has(f.ref) || holeRefs.has(f.ref);
   const smdLayers = sideOf[f.ref] === 'bottom' ? [1] : [0];
+  const partAng = Number((design.pcb.place[f.ref] || [0, 0, 0])[2]) || 0;
+  const swapWH = Math.abs(Math.round(partAng / 90)) % 2 === 1;
   for (const p of f.pads) {
     let w = p.width, h = p.height;
+    if (swapWH) { const tw = w; w = h; h = tw; }
     const [x, y] = effPad(f.ref, p.boardAt[0], p.boardAt[1]);
     // post.js 会把 EC11 固定脚 6/7 焊盘加大到 150×150（消除 D010）；布线路障按加大后的尺寸算
     if (f.ref === 'EC11' && ['6', '7'].includes(String(p.num))) { w = 150; h = 150; }
@@ -108,7 +111,7 @@ for (const p of pads) if (p.net) padsOfNet.get(p.net).push(p);
 
 // ---------- 占用 bitmask ----------
 const mkArr = () => new Uint32Array(N);
-const lo = LAYER_IDS.map(mkArr), hi = LAYER_IDS.map(mkArr);
+let lo = [], hi = [];
 function setBlock(netI, l, cell) {
   if (netI < 32) lo[l][cell] |= (1 << netI);
   else hi[l][cell] |= (1 << (netI - 32));
@@ -152,28 +155,34 @@ function markSeg(netI, l, x1, y1, x2, y2, extra) {
   }
 }
 
-// ---------- 初始化障碍 ----------
-// 板边
-for (const l of [0, 1, 2]) {
-  for (let iy = 0; iy < NY; iy += 1) for (let ix = 0; ix < NX; ix += 1) {
-    const px = ix * STEP, py = iy * STEP;
-    if (px < EDGE + HW_MIN + 0.01 || py < EDGE + HW_MIN + 0.01 || px > W - EDGE - HW_MIN - 0.01 || py > H - EDGE - HW_MIN - 0.01) setBlock(PERM, l, iy * NX + ix);
+// ---------- 初始化障碍（每次重试重建）----------
+function initObstacles() {
+  lo = LAYER_IDS.map(mkArr); hi = LAYER_IDS.map(mkArr);
+  // 板边
+  for (const l of [0, 1, 2]) {
+    for (let iy = 0; iy < NY; iy += 1) for (let ix = 0; ix < NX; ix += 1) {
+      const px = ix * STEP, py = iy * STEP;
+      if (px < EDGE + HW_MIN + 0.01 || py < EDGE + HW_MIN + 0.01 || px > W - EDGE - HW_MIN - 0.01 || py > H - EDGE - HW_MIN - 0.01) setBlock(PERM, l, iy * NX + ix);
+    }
   }
+  // 天线禁布区（L1/L4/L3 禁铜）
+  {
+    const k = design.s3.keepoutMM;
+    markRect(PERM, [0, 1, 2], k.x1 * 39.3701, k.y1 * 39.3701, k.x2 * 39.3701, k.y2 * 39.3701, CLEAR + HW_MIN);
+  }
+  // 焊盘
+  // rev B：背面 SMD 焊盘只在本层（L4）可出线；对常规间距 SMD 焊盘（同封装最小焊盘中心距 ≥70mil：
+  // 0805/1206/磁珠等）给其他网络加一圈出线保护晕（halo +13mil，共 28mil），防止先布网络贴住焊盘堵死出线；
+  // 细间距封装（U_I2C SOP 1.27mm、U_LDO SOT-23-5 0.95mm，中心距 <70mil）保持 15mil，否则相邻焊盘保护晕互相覆盖。
+  for (const p of pads) {
+    const padExtra = p.halo || (CLEAR + HW_MIN);
+    if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
+    else markRect(netIdxOf.get(p.net), p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
+  }
+
 }
-// 天线禁布区（L1/L4/L3 禁铜）
-{
-  const k = design.s3.keepoutMM;
-  markRect(PERM, [0, 1, 2], k.x1 * 39.3701, k.y1 * 39.3701, k.x2 * 39.3701, k.y2 * 39.3701, CLEAR + HW_MIN);
-}
-// 焊盘
-// rev B：背面 SMD 焊盘只在本层（L4）可出线；对常规间距 SMD 焊盘（同封装最小焊盘中心距 ≥70mil：
-// 0805/1206/磁珠等）给其他网络加一圈出线保护晕（halo +13mil，共 28mil），防止先布网络贴住焊盘堵死出线；
-// 细间距封装（U_I2C SOP 1.27mm、U_LDO SOT-23-5 0.95mm，中心距 <70mil）保持 15mil，否则相邻焊盘保护晕互相覆盖。
-for (const p of pads) {
-  const padExtra = p.halo || (CLEAR + HW_MIN);
-  if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
-  else markRect(netIdxOf.get(p.net), p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
-}
+initObstacles();
+
 // 过孔禁放区（距任意焊盘 <12mil）
 const padProx = new Uint8Array(N);
 {
@@ -226,9 +235,9 @@ function edt(mask) {
 }
 
 // ---------- 允许掩码（对每个网络在布该网前计算一次；本网已布铜不计入障碍）----------
-function buildAllowed(netName) {
+function buildAllowed(netName, widthOverride) {
   const k = netIdxOf.get(netName);
-  const hw = widthOf(netName) / 2;
+  const hw = (widthOverride || widthOf(netName)) / 2;
   // 宽线网络：障碍位图里焊盘/走线已按 CLEAR+HW_MIN(=15mil) 膨胀；宽线中心线需再离最近障碍格 ≥ ceil(hw/STEP) 格，
   // 使铜边到焊盘/走线铜边 clearance ≥ CLEAR(10mil)（5mil 网格+取整裕量）。
   const needed = hw > HW_MIN ? Math.ceil(hw / STEP) : 0;
@@ -255,7 +264,7 @@ function buildAllowed(netName) {
       const c = iy * NX + ix;
       if (padProx[c]) continue;
       let ok = 1;
-      for (let l = 0; l < 3 && ok; l += 1) if (d2s[l][c] < 9) ok = 0;
+      for (let l = 0; l < 3 && ok; l += 1) if (d2s[l][c] < 5) ok = 0;
       if (ok) viaOK[c] = 1;
     }
   }
@@ -400,8 +409,8 @@ function markGoalPad(p) {
 function markGoalPath(path) {
   for (const s of path) { const l = Math.floor(s / N), c = s - l * N; goalMasks[l][c] = 1; }
 }
-function emitPath(net, path) {
-  const netW = widthOf(net);
+function emitPath(net, path, widthOverride) {
+  const netW = widthOverride || widthOf(net);
   // 拆层段 + 过孔
   let curL = Math.floor(path[0] / N);
   let pts = [];
@@ -416,7 +425,7 @@ function emitPath(net, path) {
     }
     out.push(pts[pts.length - 1]);
     tracks.push({ net, layer: LAYER_IDS[curL], width: netW, points: out.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) });
-    for (let i = 1; i < out.length; i += 1) markSeg(netIdxOf.get(net), curL, out[i - 1][0], out[i - 1][1], out[i][0], out[i][1], netW / 2 + CLEAR + HW_MIN);
+    for (let i = 1; i < out.length; i += 1) markSeg(netIdxOf.get(net), curL, out[i - 1][0], out[i - 1][1], out[i][0], out[i][1], netW / 2 + CLEAR + HW_MIN + (netW > 10 ? STEP : 0));
     pts = [];
   };
   let lastCell = -1;
@@ -470,94 +479,108 @@ const ORDER = [
 const ordered = [...new Set([...ORDER.filter((n) => netNames.includes(n)), ...netNames])];
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
-let failCount = 0;
 const t0 = Date.now();
-for (const net of ordered) {
-  if (only && !only.includes(net)) continue;
-  const list = padsOfNet.get(net) || [];
-  if (!list.length) continue;
+let failCount = 0;
+let orderedTry = ordered.slice();
+const MAX_ATTEMPTS = only ? 1 : 160;
+let best = null;
+for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+  initObstacles();
   for (const gm of goalMasks) gm.fill(0);
-  let queue;
-  if (net === 'GND') {
-    const tht = list.filter((p) => p.tht);
-    const smd = list.filter((p) => !p.tht);
-    for (const p of tht) markGoalPad(p);
-    queue = smd.slice();
-  } else {
-    // 起点：优先通孔里离质心最近的焊盘，其次第一个
-    const cx = list.reduce((s, p) => s + p.x, 0) / list.length, cy = list.reduce((s, p) => s + p.y, 0) / list.length;
-    const sortedByC = list.slice().sort((a, b) => (Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)));
-    const start = sortedByC.find((p) => p.tht) || sortedByC[0];
-    markGoalPad(start);
-    queue = list.filter((p) => p !== start).sort((a, b) => Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y));
-  }
-  CUR_NET_IDX = netIdxOf.get(net);
-  const { allowed, viaOK } = buildAllowed(net);
-  if (process.env.DEBUG_NET === net) {
-    // dump allowed map around R_EC11_SW (x 3450..3650, y 2850..3350)
-    for (let y = 3340; y >= 2860; y -= 10) {
-      let line = '';
-      for (let x = 3450; x <= 3660; x += 5) {
-        const c = Math.floor(y / STEP) * NX + Math.floor(x / STEP);
-        let ch = allowed[0][c] ? '.' : '#';
-        // mark pad interiors
-        for (const pp of pads) if (pp.layers.includes(0) && pp.x1 <= x && x <= pp.x2 && pp.y1 <= y && y <= pp.y2) ch = pp.net === net ? 'o' : 'X';
-        line += ch;
-      }
-      console.log(String(y).padStart(4), line);
+  viaNear.fill(0); viaExact.fill(-1);
+  tracks.length = 0; vias.length = 0; netStatus.length = 0; failCount = 0;
+  const attemptNets = orderedTry.filter((n) => !only || only.includes(n));
+  if (attempt > 1) console.log(`route: attempt ${attempt}（failed-first / 重排 ${attemptNets.length} 网）`);
+  for (const net of attemptNets) {
+    const list = padsOfNet.get(net) || [];
+    if (!list.length) continue;
+    for (const gm of goalMasks) gm.fill(0);
+    let queue;
+    if (net === 'GND') {
+      const tht = list.filter((p) => p.tht);
+      const smd = list.filter((p) => !p.tht);
+      for (const p of tht) markGoalPad(p);
+      queue = smd.slice();
+    } else {
+      const cx = list.reduce((s, p) => s + p.x, 0) / list.length, cy = list.reduce((s, p) => s + p.y, 0) / list.length;
+      const sortedByC = list.slice().sort((a, b) => (Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)));
+      const start = sortedByC.find((p) => p.tht) || sortedByC[0];
+      markGoalPad(start);
+      queue = list.filter((p) => p !== start).sort((a, b) => Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y));
     }
-    // list pads in region
-    for (const pp of pads) if (pp.x > 3400 && pp.x < 3700 && pp.y > 2800 && pp.y < 3400) console.log('pad', pp.ref + '.' + pp.num, pp.net, Math.round(pp.x), Math.round(pp.y), 'w', pp.w, pp.h, 'shape', pp.shape);
-  }
-  let okCount = 0, failList = [];
-  for (const pad of queue) {
-    startCells = [];
-    const sc = new Set();
-    for (const l of pad.layers) for (const c of padCells(pad, l)) sc.add(c);
-    startCells = [...sc];
-    const bbox = goalBBox();
-    if (bbox[2] < 0) { failList.push(`${pad.ref}.${pad.num}(no goal)`); failCount += 1; continue; }
-    const res = findPath(pad, allowed, viaOK, bbox);
-    if (!res) {
-      failList.push(`${pad.ref}.${pad.num}`); failCount += 1;
-      if (process.env.DEBUG_FAIL) {
-        console.log('FAILPAD', net, pad.ref+'.'+pad.num, 'at', (pad.x/STEP).toFixed(1),(pad.y/STEP).toFixed(1),'layers',pad.layers.join(','),'startCells',startCells.length,'allowed@start', pad.layers.map(l=>startCells.map(c=>allowed[l][c]?1:0).join('')).join('|'), 'bbox', bbox.join(','));
-        for (const l of pad.layers) for (const c of startCells) { const bits=[]; for (let k=0;k<=M;k++){ let on = k<32 ? !!(lo[l][c] & (1<<k)) : !!(hi[l][c] & (1<<(k-32))); if(on) bits.push(k===M?'PERM':netNames[k]); } console.log('   cell',c,'layer',l,'x',(c%NX)*STEP,'y',Math.floor(c/NX)*STEP,'bits',bits.join(',')); }
-        const cx=Math.round(pad.x/STEP), cy=Math.round(pad.y/STEP);
-        for (const l of pad.layers) {
-          for (let iy=cy+40; iy>=cy-40; iy-=2) {
-            let line='';
-            for (let ix=cx-40; ix<=cx+40; ix+=1) {
-              const c=iy*NX+ix; let ch=allowed[l][c]?'.':'#';
-              if (goalMasks[l][c]) ch='G';
-              if (ix===cx && iy===cy) ch='S';
-              // mark pad interiors
-              for (const pp of pads) if (pp.layers.includes(l) && ix*STEP>=pp.x1 && ix*STEP<=pp.x2 && iy*STEP>=pp.y1 && iy*STEP<=pp.y2) ch = pp.net===net ? 'o' : 'X';
-              line+=ch;
-            }
-            console.log(String(iy*STEP).padStart(5), line);
-          }
-        }
-      }
-      continue;
+    CUR_NET_IDX = netIdxOf.get(net);
+    const baseW = widthOf(net);
+    const allowCache = new Map();
+    const getAllow = (w) => { if (!allowCache.has(w)) allowCache.set(w, buildAllowed(net, w)); return allowCache.get(w); };
+    // 所有焊盘（含 SMD）统一按 §4.1 网络线宽（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil）
+    const padWidth = () => baseW;
+    let okCount = 0, failList = [];
+    for (const pad of queue) {
+      startCells = [];
+      const sc = new Set();
+      for (const l of pad.layers) for (const c of padCells(pad, l)) sc.add(c);
+      startCells = [...sc];
+      const bbox = goalBBox();
+      if (bbox[2] < 0) { failList.push(`${pad.ref}.${pad.num}(no goal)`); failCount += 1; continue; }
+      const wUse = padWidth(pad);
+      const { allowed, viaOK } = getAllow(wUse);
+      const res = findPath(pad, allowed, viaOK, bbox);
+      if (!res) { failList.push(`${pad.ref}.${pad.num}`); failCount += 1; continue; }
+      emitPath(net, res.path, wUse);
+      markGoalPad(pad);
+      okCount += 1;
     }
-    emitPath(net, res.path);
-    // 起点焊盘所有单元也标记 goal（后续同网焊盘可直接接该焊盘）
-    markGoalPad(pad);
-    okCount += 1;
+    netStatus.push({ net, pads: list.length, routed: okCount + (net === 'GND' ? list.length - queue.length : 1), failed: failList });
+    if (attempt === 1 || attempt === MAX_ATTEMPTS || failList.length) {
+      const bad = failList.length ? `  FAIL: ${failList.join(' ')}` : '';
+      if (attempt === 1 || failList.length) console.log(`route[${attempt}]: ${net.padEnd(11)} ${widthOf(net)}mil pads=${list.length} routed=${okCount}/${queue.length}${bad}`);
+    }
   }
-  netStatus.push({ net, pads: list.length, routed: okCount + (net === 'GND' ? list.length - queue.length : 1), failed: failList });
-  const bad = failList.length ? `  FAIL: ${failList.join(' ')}` : '';
-  console.log(`route: ${net.padEnd(11)} ${widthOf(net)}mil pads=${list.length} routed=${okCount}/${queue.length}${bad}`);
-  if (process.argv.includes('--verbose')) console.error(`  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  if (!best || failCount < best.fail || (failCount === best.fail && vias.length < best.vias.length)) {
+    best = { fail: failCount, tracks: tracks.slice(), vias: vias.slice(), netStatus: JSON.parse(JSON.stringify(netStatus)), order: orderedTry.slice() };
+  }
+  if (!failCount) break;
+  // 下一次：把失败网移到电源/地之后优先布，并尝试不同顺序
+  const failedNets = new Set();
+  for (const st of netStatus) if (st.failed.length || st.routed < st.pads) failedNets.add(st.net);
+  const powerGroup = ['24V', '12V', 'ADJ', 'MOTOR_NEG', '5V', '3V3', 'GND'];
+  const power = orderedTry.filter((n) => powerGroup.includes(n));
+  let rest = orderedTry.filter((n) => !powerGroup.includes(n));
+  // deterministic rotate/shuffle for later attempts
+  let failedFirst = rest.filter((n) => failedNets.has(n));
+  const okRest = rest.filter((n) => !failedNets.has(n));
+  if (failedFirst.length > 1) {
+    const rot = (attempt - 1) % failedFirst.length;
+    failedFirst = [...failedFirst.slice(rot), ...failedFirst.slice(0, rot)];
+    if (attempt % 2 === 0) failedFirst.reverse();
+  }
+  if (attempt >= 4) {
+    //  随机重排 okRest（保持宽电源在最前）
+    let seed = 1234567 + attempt * 7919;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = okRest.length - 1; i > 0; i -= 1) { const j = Math.floor(rnd() * (i + 1)); [okRest[i], okRest[j]] = [okRest[j], okRest[i]]; }
+  }
+  // 宽电源/地始终最前（§4.1 线宽需要早期通道）；信号失败网排到其后的前部并轮换
+  orderedTry = [...power, ...failedFirst, ...okRest];
 }
-
+if (best && best.fail < failCount) {
+  tracks.length = 0; vias.length = 0; netStatus.length = 0;
+  tracks.push(...best.tracks); vias.push(...best.vias); netStatus.push(...best.netStatus); failCount = best.fail;
+}
+if (failCount) {
+  const bf = [];
+  for (const st of netStatus) if (st.failed.length || st.routed < st.pads) bf.push(`${st.net}:${st.failed.join(',')}`);
+  console.log(`route.js: best 仍有 ${failCount} 脚失败 → ${bf.join(' | ')}`);
+}
+console.log(`route.js: attempt ${failCount ? 'best' : 'ok'} → ${tracks.length} tracks, ${vias.length} vias, ${((Date.now() - t0) / 1000).toFixed(1)}s, failed=${failCount}`);
 console.log(`route.js: ${tracks.length} tracks, ${vias.length} vias, ${((Date.now() - t0) / 1000).toFixed(1)}s, failed=${failCount}`);
 if (process.argv.includes('--print')) process.exit(failCount ? 1 : 0);
 design.pcb.mode = 'routed';
 design.pcb.tracks = tracks;
 design.pcb.vias = vias;
-design.nets = Object.fromEntries(Object.entries(NET_W).map(([net, width]) => [net, { width }]));
+// 线宽按 README §4.1：design.nets.width 与 design.netWidths 同步输出，供本地 DRC D002 强制核对
+design.nets = Object.fromEntries(netNames.map((net) => [net, { width: NET_W[net] || 10 }]));
+design.netWidths = Object.fromEntries(netNames.map((net) => [net, NET_W[net] || 10]));
 fs.writeFileSync(designFile, JSON.stringify(design, null, 2) + '\n');
 fs.writeFileSync(path.join(dir, 'route-report.json'), JSON.stringify({ generatedAt: new Date().toISOString(), layers: LAYER_IDS, gridMil: STEP, tracks: tracks.length, vias: vias.length, failed: failCount, nets: netStatus }, null, 2) + '\n');
 process.exit(failCount ? 1 : 0);
