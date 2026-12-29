@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-28T12:20:16.747Z",
-  "project": "esp32-s3-screen v0.2 rev B（正面屏/控制件，背面主控+全部外设；PCF8574 P0-P7 全部板载按键，J_I2C 1×4 唯一外接 IO）",
+  "generatedAt": "2026-12-29T17:07:44.093Z",
+  "project": "esp32-s3-screen v0.3 rev C 62×100 窄板（正面屏/控制件，背面主控+全部外设；PCF8574 P0-P7 全部板载按键，J_I2C 1×4 唯一外接 IO）",
   "board": {
-    "widthMM": 100,
+    "widthMM": 62.001,
     "heightMM": 100,
     "layers": 4,
     "copperLayerIds": {
@@ -11,9 +11,9 @@
       "L3": 16,
       "L4": 2
     },
-    "stackupNote": "L1 顶层正面（屏+控制件）/ L2=GND 平面（pour.js，天线禁投 x65..72.5,y44.5..65.5 挖空）/ L3=电源/交叉 / L4 底层背面（S3+全部外设+SMD 去耦）"
+    "stackupNote": "L1 顶层正面（屏+控制件）/ L2=GND 平面（pour.js，天线禁投 x37..58,y10.8..18.3 挖空）/ L3=电源/交叉 / L4 底层背面（S3+全部外设+SMD 去耦）"
   },
-  "parts": 116,
+  "parts": 114,
   "assembly": {
     "top": [
       "J_TFT",
@@ -34,8 +34,6 @@
       "H2",
       "H3",
       "H4",
-      "H5",
-      "H6",
       "H7",
       "H8",
       "H9",
@@ -183,8 +181,6 @@
       "H2",
       "H3",
       "H4",
-      "H5",
-      "H6",
       "H7",
       "H8",
       "H9",
@@ -193,8 +189,8 @@
   },
   "nets": 50,
   "route": {
-    "tracks": 506,
-    "vias": 318,
+    "tracks": 451,
+    "vias": 263,
     "failed": 0,
     "gridMil": 5,
     "layers": [
@@ -203,9 +199,9 @@
       16
     ],
     "tracksPerLayer": {
-      "1": 164,
-      "2": 174,
-      "16": 168
+      "1": 146,
+      "2": 166,
+      "16": 139
     },
     "widthsMil": {
       "24V": [
@@ -228,6 +224,9 @@
       ],
       "GND": [
         20
+      ],
+      "LDO_3V3": [
+        10
       ],
       "3V3_IN": [
         10
@@ -352,9 +351,6 @@
       "S3_3V3": [
         10
       ],
-      "LDO_3V3": [
-        10
-      ],
       "ENC_3V3": [
         10
       ]
@@ -367,9 +363,9 @@
       "warnings": 0,
       "score": 100,
       "counts": {
-        "pads": 339,
-        "tracks": 2156,
-        "vias": 318,
+        "pads": 337,
+        "tracks": 1746,
+        "vias": 263,
         "pours": 1
       }
     },
@@ -377,7 +373,7 @@
       "pours": 1,
       "poured": 1,
       "pourFills": [
-        163
+        160
       ],
       "gndPads": 81,
       "drcCount": 0,
@@ -387,14 +383,14 @@
     "importChanges": {
       "imported": true,
       "saved": true,
-      "componentsBefore": 116,
-      "componentsAfter": 116,
+      "componentsBefore": 114,
+      "componentsAfter": 114,
       "changed": 0,
-      "drcBeforePour": 57
+      "drcBeforePour": 54
     },
     "ncErc": {
       "marked": 0,
-      "skipped": 48,
+      "skipped": 46,
       "failed": 0,
       "ercCount": 1,
       "erc": [
@@ -403,12 +399,12 @@
           "rule": "ATTRMATCHCODE",
           "net": null,
           "primitives": [
-            "K1($1I16)",
-            "KEY_STOP($1I17)",
-            "KEY_START_PAUSE($1I18)",
-            "KEY_MENU($1I19)",
-            "KA_UP($1I20)",
-            "KB_DOWN($1I21)"
+            "K1($1I14)",
+            "KEY_STOP($1I15)",
+            "KEY_START_PAUSE($1I16)",
+            "KEY_MENU($1I17)",
+            "KA_UP($1I18)",
+            "KB_DOWN($1I19)"
           ]
         }
       ]
@@ -417,29 +413,28 @@
       "violations": 0,
       "offBoard": 0,
       "counts": {
-        "parts": 116,
+        "parts": 114,
         "bottom": 92,
-        "top": 24,
-        "pairs": 5586
+        "top": 22,
+        "pairs": 5360
       },
       "minGapMM": {
-        "bottomSameSide": 1.025,
-        "bottomSMD": 0.92,
-        "topSameSide": 1,
+        "bottomSameSide": 1.006,
+        "bottomSMD": 0.367,
+        "topSameSide": 1.1,
         "topSMD": null,
-        "elcoTerminal": 2.026,
-        "screenEnvelope": 1.428,
-        "tfClearance": 1.18,
-        "sleeveHead": 1.063,
-        "holeScreenLocked": 0.46,
-        "antennaKeepout": 0.55
+        "elcoTerminal": 2.021,
+        "screenEnvelope": 0.8,
+        "tfClearance": 1.023,
+        "sleeveHead": 1.06,
+        "antennaKeepout": 0.72
       }
     },
     "silkcheck": {
       "ok": true,
       "file": {
-        "bottomStrings": 145,
-        "topStrings": 29,
+        "bottomStrings": 141,
+        "topStrings": 30,
         "bottomAttrs": 92,
         "badMirror": 0
       },
@@ -458,10 +453,10 @@
         },
         "top": {
           "text": "J1 5V IN",
-          "fontSize": 24,
+          "fontSize": 14,
           "entry": "Gerber_TopSilkscreenLayer.GTO",
           "glyphsInBox": 6,
-          "leftGlyphWidth": 5.6,
+          "leftGlyphWidth": 2.5,
           "leftGlyphSegments": 9,
           "mirrored": false,
           "normal": true,
@@ -471,30 +466,28 @@
       },
       "padInk": {
         "top": {
-          "padsChecked": 196,
+          "padsChecked": 194,
           "strokesInPads": 0
         },
         "bottom": {
-          "padsChecked": 339,
+          "padsChecked": 337,
           "strokesInPads": 0
         }
       }
     },
     "padcheck": {
       "ok": true,
-      "padCount": 339,
-      "components": 116
+      "padCount": 337,
+      "components": 114
     },
     "model3d": {
       "withModel": 106,
-      "count": 116,
+      "count": 114,
       "withoutModel": [
         "H1",
         "H2",
         "H3",
         "H4",
-        "H5",
-        "H6",
         "H7",
         "H8",
         "H9",
@@ -520,7 +513,7 @@
   },
   "notes": [
     "rev B 补充：PCF8574 P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT；P4-P7=自定义键 F1-F4(CUSTOM1-4)，全部 8 路板载；取消 J_IO 外接排针；唯一外接 IO 排针 J_I2C 1×4（3V3/SDA/SCL/GND）。",
-    "J_TFT 顶层不镜像 pin1=15.30/pin8=33.08；J_TF 背面 tf.mirror=true 顶视 pin1=60.70/pin6=48.00；S3 背面行对调 J_S3_DN(y=42.30)=YD J1 / J_S3_UP(y=67.70)=YD J2。",
+    "rev C 62×100：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF 顶边 tf.mirror=true 顶视 pin1=51.85/pin6=39.15；S3 背面竖向 J_S3_DN(x=34.80)=YD J1 / J_S3_UP(x=60.20)=YD J2，含天线 63.39 全在板内；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。",
     "本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例、silkcheck PASS、pincheck PASS、verify PASS。"
   ]
 }
