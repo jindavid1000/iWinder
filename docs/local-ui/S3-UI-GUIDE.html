@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iWinder ESP32-S3 单机屏版 · 屏幕 UI 可视化说明</title>
+<style>
+:root {
+  --bg: var(--background, #ffffff);
+  --fg: var(--foreground, #171b22);
+  --card: var(--card, #f5f7fa);
+  --card-fg: var(--card-foreground, #171b22);
+  --muted: var(--muted, #edf1f5);
+  --muted-fg: var(--muted-foreground, #5d6675);
+  --bd: var(--border, #d5dce6);
+  --accent: var(--accent, #e7f5f3);
+  --accent-fg: var(--accent-foreground, #0e3b37);
+  --primary: var(--primary, #0f766e);
+  --primary-fg: var(--primary-foreground, #ffffff);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page { padding: 22px clamp(14px, 3vw, 36px) 64px; }
+a { color: var(--primary); }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+code { background: var(--muted); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--primary); }
+h3 { font-size: 17px; margin: 16px 0 8px; }
+h4 { font-size: 14px; margin: 12px 0 4px; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+.hero { padding-bottom: 14px; border-bottom: 1px solid var(--bd); }
+.sub { color: var(--muted-fg); font-size: 14px; margin: 4px 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.badge { background: var(--muted); color: var(--fg); border: 1px solid var(--bd); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.toc a { text-decoration: none; background: var(--card); color: var(--card-fg); border: 1px solid var(--bd); border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+.toc a:hover { border-color: var(--primary); }
+section { margin: 28px 0 8px; scroll-margin-top: 12px; }
+section > p.lead { color: var(--muted-fg); margin-top: 0; }
+.tip { background: var(--muted); border-left: 3px solid var(--primary); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+.warn { background: var(--muted); border-left: 3px solid #d97706; padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+.note { color: var(--muted-fg); font-size: 13px; }
+.small { font-size: 12.5px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; border: 1px solid var(--bd); background: var(--muted); white-space: nowrap; }
+.pill.g { border-color: #3ddc84; } .pill.r { border-color: #ff5a5f; } .pill.a { border-color: #f5b942; } .pill.b { border-color: #4ea8ff; } .pill.p { border-color: #b084ff; }
+
+/* 文档面板与两栏布局（不包裹整页、不限制 body 宽度） */
+.layout-2 { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; }
+.panel { background: var(--card); color: var(--card-fg); border: 1px solid var(--bd); border-radius: 12px; padding: 12px 14px; }
+.panel h3 { margin: 0 0 8px; font-size: 16px; }
+.panel h4 { margin: 10px 0 3px; font-size: 13px; color: var(--muted-fg); }
+.panel ul { padding-left: 18px; margin: 4px 0; font-size: 13px; }
+.legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin-top: 12px; }
+.legend { background: var(--card); color: var(--card-fg); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; }
+.legend h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--fg); }
+.legend ul { margin: 0; padding-left: 17px; font-size: 12.5px; color: var(--muted-fg); }
+
+/* 导航图 SVG */
+.diagram { width: 100%; height: auto; display: block; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; }
+.dg-nd { fill: var(--card); stroke: var(--bd); stroke-width: 1.5; }
+.dg-home { fill: var(--accent); stroke: var(--primary); stroke-width: 2; }
+.dg-wip { stroke-dasharray: 5 4; }
+.dg-t { fill: var(--fg); font-size: 13px; font-weight: 600; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.dg-s { fill: var(--muted-fg); font-size: 10px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.dg-l { fill: var(--muted-fg); font-size: 10px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.dg-ar { stroke: var(--muted-fg); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+.dg-back { stroke: var(--muted-fg); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; marker-end: url(#arrow); opacity: .8; }
+.dg-key { stroke: var(--primary); stroke-width: 2; fill: none; marker-end: url(#arrowP); }
+
+/* 逐页卡片 */
+.pages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 610px), 1fr)); gap: 18px; align-items: start; }
+.page-card {
+  background: var(--card); color: var(--card-fg);
+  border: 1px solid var(--bd); border-radius: 12px; padding: 14px;
+  display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px;
+  scroll-margin-top: 12px;
+}
+.shot-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.shot-cap { font-size: 11.5px; color: var(--muted-fg); text-align: center; line-height: 1.4; }
+.page-card h3 { margin: 0 0 2px; font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.page-card .desc { margin: 2px 0 8px; font-size: 13.5px; }
+.tag { font-size: 10.5px; font-weight: 600; color: var(--muted-fg); border: 1px solid var(--bd); border-radius: 999px; padding: 0 6px; }
+.kv { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 3px 8px; font-size: 12.8px; margin: 6px 0 8px; }
+.kv dt { color: var(--muted-fg); }
+.kv dd { margin: 0; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 12.3px; margin: 5px 0 8px; }
+table.mini th, table.mini td { border-bottom: 1px solid var(--bd); padding: 4px 5px; text-align: left; vertical-align: top; }
+table.mini th { color: var(--muted-fg); font-weight: 600; white-space: nowrap; }
+table.mini td:first-child { white-space: nowrap; font-weight: 600; }
+.variants { margin: 4px 0 2px; padding-left: 18px; font-size: 12.5px; }
+.variants li { margin: 2px 0; }
+.variants code { font-size: 11.5px; }
+.big-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+.big-table th, .big-table td { border: 1px solid var(--bd); padding: 6px 8px; text-align: left; vertical-align: top; }
+.big-table th { background: var(--muted); font-weight: 600; }
+.big-table td:first-child { font-weight: 600; white-space: nowrap; }
+.table-wrap { overflow-x: auto; border-radius: 10px; }
+.table-wrap table { border-radius: 0; }
+.keyhint td:first-child { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+
+/* ============ 240×320 屏幕仿真（固定深色主题，取自 ui/theme.h） ============ */
+.screen {
+  width: 240px; height: 320px; flex: 0 0 240px;
+  background: #0E1116; color: #F2F5F8;
+  border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; position: relative;
+  box-shadow: 0 0 0 1px #26303D, 0 8px 20px rgba(0,0,0,.28);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.2; text-align: left;
+}
+.screen.wip { box-shadow: 0 0 0 2px #d97706, 0 8px 20px rgba(0,0,0,.28); }
+.screen .sb { height: 24px; flex: 0 0 24px; background: #0A0D12; border-bottom: 1px solid #26303D; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 10px; color: #9AA6B8; white-space: nowrap; }
+.screen .dot { width: 8px; height: 8px; border-radius: 50%; background: #3DDC84; flex: 0 0 8px; }
+.screen .dot.red { background: #FF5A5F; } .screen .dot.amber { background: #F5B942; } .screen .dot.green { background: #3DDC84; } .screen .dot.purple { background: #B084FF; } .screen .dot.blue { background: #4EA8FF; } .screen .dot.dim { background: #9AA6B8; }
+.screen .sb .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.screen .sb .batt { color: #3DDC84; font-size: 10px; }
+.screen .tb { height: 28px; flex: 0 0 28px; background: #0E1116; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; }
+.screen .ttl { font-size: 15px; font-weight: 600; color: #F2F5F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen .rgt { font-size: 9.5px; color: #9AA6B8; white-space: nowrap; }
+.screen .ct { height: 244px; flex: 0 0 244px; position: relative; overflow: hidden; }
+.screen .hb { height: 24px; flex: 0 0 24px; background: #0A0D12; border-top: 1px solid #26303D; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; font-size: 9px; color: #9AA6B8; white-space: nowrap; overflow: hidden; }
+.screen .hb .red { color: #FF5A5F; }
+.screen .sp { background: #171C24; border-radius: 6px; }
+.screen .sp-alt { background: #222A36; border-radius: 4px; }
+.screen .sc-row { height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; border-bottom: 1px solid #26303D; font-size: 10.5px; color: #F2F5F8; }
+.screen .sc-row.sel { background: #2DD4BF; color: #0E1116; border-bottom-color: #2DD4BF; font-weight: 600; }
+.screen .sc-row.sel .r, .screen .sc-row.sel .val { color: #0E1116; }
+.screen .sc-row.dim { color: #5F6B7D; }
+.screen .sc-row.danger { color: #FF5A5F; }
+.screen .sc-row.sel.danger { color: #0E1116; }
+.screen .sc-row .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen .sc-row .r { color: #9AA6B8; font-size: 9px; white-space: nowrap; }
+.screen .sc-row .val { color: #2DD4BF; font-size: 9.5px; white-space: nowrap; }
+.screen .sc-sec { font-size: 9px; color: #9AA6B8; padding: 3px 8px 1px; }
+.screen .sc-info { height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; border-bottom: 1px solid #26303D; font-size: 9.5px; color: #F2F5F8; }
+.screen .sc-info .lbl { white-space: nowrap; }
+.screen .sc-info .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #2DD4BF; }
+.screen .sc-info .v.dim { color: #9AA6B8; } .screen .sc-info .v.g { color: #3DDC84; } .screen .sc-info .v.a { color: #F5B942; } .screen .sc-info .v.r { color: #FF5A5F; } .screen .sc-info .v.w { color: #F2F5F8; }
+.screen .sc-card { background: #171C24; border-radius: 6px; padding: 0 6px; display: flex; flex-direction: column; justify-content: center; }
+.screen .sc-chip { height: 28px; border-radius: 4px; background: #171C24; display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: #F2F5F8; white-space: nowrap; }
+.screen .sc-chip.sel { background: #2DD4BF; color: #0E1116; font-weight: 600; }
+.screen .sc-chip.muted { color: #5F6B7D; }
+.screen .sc-chip.redt { color: #FF5A5F; }
+.screen .sc-btn { border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; background: #171C24; color: #F2F5F8; border: 1px solid transparent; }
+.screen .sc-btn.sel { background: #2DD4BF; color: #0E1116; font-weight: 600; }
+.screen .sc-btn.accent { color: #2DD4BF; border-color: #2DD4BF; }
+.screen .sc-btn.muted { color: #5F6B7D; }
+.screen .sc-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.screen .cell { width: 32px; height: 26px; border-radius: 4px; background: #222A36; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #F2F5F8; }
+.screen .cell.h28 { height: 28px; }
+.screen .cell.kb { height: 21px; }
+.screen .cell.sel { background: #2DD4BF; color: #0E1116; font-weight: 700; }
+.screen .cell.tiny { font-size: 8px; }
+.screen .bar { height: 6px; border-radius: 3px; background: #222A36; overflow: hidden; }
+.screen .bar > i { display: block; height: 100%; background: #2DD4BF; }
+.screen .sc-foot { position: absolute; left: 8px; bottom: 3px; font-size: 9px; color: #9AA6B8; }
+.screen .sc-foot.right { left: auto; right: 8px; text-align: right; }
+.screen .banner { position: absolute; left: 84px; top: 4px; width: 148px; height: 24px; background: #3A2E12; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9.5px; color: #F5B942; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+.screen .toast { position: absolute; left: 16px; top: 216px; width: 208px; height: 26px; background: #222A36; border: 1px solid #26303D; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #2DD4BF; white-space: nowrap; overflow: hidden; }
+.screen .toast.err { color: #FF5A5F; }
+.screen .errbar { height: 22px; margin: 1px 8px; background: #3A1618; border-radius: 4px; color: #FF5A5F; font-size: 9px; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.screen .dlg { position: absolute; left: 16px; top: 44px; width: 208px; height: 156px; background: #171C24; border: 1px solid #2DD4BF; border-radius: 6px; padding: 8px; }
+.screen .dlg .dt { font-size: 11px; color: #F2F5F8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen .dlg .db { margin-top: 8px; height: 56px; font-size: 9px; color: #9AA6B8; line-height: 1.45; overflow: hidden; }
+.screen .dlg .dr { height: 30px; margin-top: 2px; border-radius: 4px; background: #0E1116; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #F2F5F8; }
+.screen .dlg .dr.sel { background: #2DD4BF; color: #0E1116; font-weight: 600; }
+.screen .cal-confirm { position: absolute; left: 16px; top: 52px; width: 208px; height: 140px; background: #171C24; border: 1px solid #26303D; border-radius: 6px; padding: 10px; }
+.screen .cal-confirm .dr { height: 26px; border-radius: 4px; background: #222A36; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-top: 4px; color: #F2F5F8; }
+.screen .cal-confirm .dr.sel { background: #2DD4BF; color: #0E1116; font-weight: 600; }
+.screen.black { background: #000; }
+.screen.black::after { content: ""; position: absolute; inset: 0; background: #000; }
+
+@media (max-width: 980px) {
+  .layout-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 660px) {
+  .page-card { grid-template-columns: 1fr; }
+  .shot-wrap { align-items: center; }
+}
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; color: #111; }
+  .page { padding: 0; }
+  .toc { display: none; }
+  .page-card, .panel, .legend, .diagram { break-inside: avoid; box-shadow: none; }
+  .screen { box-shadow: 0 0 0 1px #999; }
+  .table-wrap { overflow: visible; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero" id="top">
+  <h1>iWinder「ESP32-S3 单机屏版」屏幕 UI 可视化说明</h1>
+  <p class="sub">240 × 320 ST7789V2 屏 · LVGL 9.6.1 · 单机本地 UI（不连手机 APP/Web 也可操作） · 文档版本 v1.1</p>
+  <p class="sub">基准日期：2026-12-29（以最新 <code>origin/main</code> 为准） · 基于 <code>iWinder-core</code> <code>origin/main</code> 提交 <code>b84d093</code>「esp32: 文本输入入口切换为虚拟键盘并适配方向键/F1-F4」（含 <code>382c50d</code> 虚拟键盘模型与页面）</p>
+  <div class="badges">
+    <span class="badge">UI_VERSION 0.2.0</span>
+    <span class="badge">屏幕 240×320 · 状态栏 24 / 标题栏 28 / 内容 244 / 提示条 24</span>
+    <span class="badge">EC11 + K1 + 3 直连键 + PCF8574 方向键/F1-F4</span>
+    <span class="badge">虚拟键盘 4 页完整可打印 ASCII（已合入）</span>
+    <span class="badge">以 core 当前代码为准（非旧 ui/firmware 版）</span>
+    <span class="badge">自包含 HTML · 无外网请求</span>
+  </div>
+  <nav class="toc" aria-label="目录">
+    <a href="#reading">阅读说明</a>
+    <a href="#overview">页面总览</a>
+    <a href="#nav-map">导航图</a>
+    <a href="#pages">逐页卡片</a>
+    <a href="#keys">按键总表</a>
+    <a href="#matrix">状态/跳转矩阵</a>
+    <a href="#notes">实现差异与说明</a>
+    <a href="#page-home">主页</a>
+    <a href="#page-value-edit">数值编辑</a>
+    <a href="#page-menu">主菜单</a>
+    <a href="#page-params">参数编辑</a>
+    <a href="#page-presets">预设方案</a>
+    <a href="#page-settings">参数设置</a>
+    <a href="#page-calibration">校准</a>
+    <a href="#page-about">关于</a>
+    <a href="#page-connect">连接/网络</a>
+    <a href="#page-wifi-wizard">WiFi 向导</a>
+    <a href="#page-tf">TF 卡</a>
+    <a href="#page-keyboard">虚拟键盘（文本输入）</a>
+    <a href="#page-todo">待办占位页</a>
+    <a href="#page-dialog">确认对话框</a>
+    <a href="#page-banner-toast">横幅/Toast</a>
+    <a href="#page-sleep">休眠/背光</a>
+  </nav>
+</header>
+
+<section id="reading">
+  <h2>阅读说明</h2>
+  <div class="layout-2">
+    <div>
+      <p>这是一份面向「ESP32-S3 单机屏版」板载屏幕的可视化说明：把固件里实际存在的每个页面、数值编辑态、弹窗/横幅/休眠态，按 240×320 的真实布局近似画出来，并配文字说明页面职责、屏幕分区、按键作用与跳转关系。</p>
+      <h3>屏幕几何（与 <code>ui_app.cpp::init()</code> 对应）</h3>
+      <ul>
+        <li><b>状态栏 y=0..23（24px）</b>：<code>StatusBar</code>，深色底 <code>#0A0D12</code>，左侧 8px 圆点 + 设备名 <code>ESP-Winder</code>（12px ASCII），右侧按需显示电池（<code>%.0f%%</code> 或 <code>%.1fV</code>）。单机屏版本机始终在线，圆点固定绿色；有电池时 ≥50% 绿、≥20% 黄、&lt;20% 红。</li>
+        <li><b>标题栏 y=24..51（28px）</b>：左标题 20px 字体，右辅助信息（页码/条数/字节数等，14px 或 12px）。</li>
+        <li><b>内容区 y=52..295（244px × 240px）</b>：当前页面根容器，统一 240×244，不外滚（列表/滚动内容在内部自行滚动）。</li>
+        <li><b>底部提示条 y=296..319（24px）</b>：<code>#0A0D12</code>，左侧固定为操作提示（主页为红色 <code>K1 长按急停</code>，其余页多为 <code>K1 返回</code>/<code>K1 取消</code>），右侧为当前页旋钮/按键动作提示。</li>
+        <li><b>浮层</b>：Toast 在 y=268..294（x=16，208×26）；确认对话框在内容区内 x=16、y=44（208×156）；未授权/OTA 横幅在整屏 y=56（x=84，148×24）；休眠黑屏覆盖层为全屏 240×320。</li>
+      </ul>
+      <h3>屏幕仿真怎么读</h3>
+      <ul>
+        <li>左侧仿真图使用固定深色配色，直接取自 <code>esp32/src/ui/theme.h</code>：背景 <code>#0E1116</code>、状态栏/提示条 <code>#0A0D12</code>、卡片 <code>#171C24</code>、次卡片 <code>#222A36</code>、分隔线 <code>#26303D</code>、主色/选中高亮 <code>#2DD4BF</code>、正文 <code>#F2F5F8</code>、次要 <code>#9AA6B8</code>、弱化 <code>#5F6B7D</code>、绿 <code>#3DDC84</code>、黄 <code>#F5B942</code>、红 <code>#FF5A5F</code>、蓝 <code>#4EA8FF</code>、紫 <code>#B084FF</code>。</li>
+        <li>选中行是<b>整行主色底 + 深色字</b>；卡片按钮获得焦点时也是主色底。未授权/错误横幅和 Toast 是浮层，会覆盖内容区。</li>
+        <li>图为截图级近似（像素级字体度量、长文本省略号位置可能与真机有 1–2px 差异），但<b>屏幕上的文字、字段顺序、按钮标签、状态名均来自当前 <code>strings.h</code> 与页面代码</b>。</li>
+      </ul>
+    </div>
+    <aside class="panel">
+      <h3>物理操作件速览</h3>
+      <h4>旋转与确认</h4>
+      <ul>
+        <li><b>EC11 旋转</b>：移动焦点 / 切条目 / 调值（A=GPIO42、B=GPIO41，S3 PCNT 4x）</li>
+        <li><b>EC11 按压</b>（SW=GPIO40）：确认/输入；长按 0.8s 也发 <code>LongPress</code>，但 UiApp 各页按确认处理</li>
+        <li><b>K1</b>（GPIO47）：短按返回/取消；长按 0.8s 全局急停</li>
+      </ul>
+      <h4>直连 3 键（全局）</h4>
+      <ul>
+        <li><b>KEY_START_PAUSE</b>（GPIO38）：启停/暂停/继续/清错</li>
+        <li><b>KEY_STOP</b>（GPIO19）：全局停止/急停（含模态、休眠）</li>
+        <li><b>KEY_MENU</b>（GPIO20）：开/关主菜单</li>
+      </ul>
+      <h4>PCF8574 8 键（I2C 0x20）</h4>
+      <ul>
+        <li><b>P0–P3</b>：上/下/左/右 = 旋转逆/顺、返回、确认</li>
+        <li><b>P4–P7</b>：F1 主页 / F2 参数 / F3 预设 / F4 设置</li>
+      </ul>
+      <p class="note">模态输入态（对话框、虚拟键盘、WiFi 密码键盘、数值编辑）下，START_PAUSE、MENU 被忽略并提示；F1–F4 在虚拟键盘内覆盖为 切页/退格/空格/完成，其它模态态被忽略并提示；STOP 与 K1 长按始终急停。</p>
+    </aside>
+  </div>
+</section>
+
+<section id="overview">
+  <h2>页面总览</h2>
+  <p class="lead"><code>UiApp::PageKind</code> 共 14 个枚举值，其中「设置根页 / 设置分组页」共用同一 <code>PageSettings</code> 视图；预设命名、授权昵称/许可证、WiFi 密码统一进入 <code>PageKeyboard</code>（虚拟键盘）。旧 <code>page_textinput.*</code> 与 <code>page_ascii_input.*</code> 已废弃（仅保留源码备查，不再被任何入口引用）。旧 <code>ui/firmware</code> 的 TCP 连接页、设备发现等不适用于单机屏版；本页清单以 <code>iWinder-core origin/main b84d093</code> 为准。</p>
+  <div class="table-wrap">
+    <table class="big-table">
+      <thead>
+        <tr><th>#</th><th>页面 / 状态</th><th>PageKind / 实现</th><th>入口</th><th>返回 / 退出路径</th><th>关键内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>主页 · 绕线控制</td><td><code>Control</code> / <code>PageControl</code></td><td>上电默认；F1；MENU（在菜单时）；急停；10s 空闲回主页</td><td>Back 无操作；可进菜单/数值编辑/确认框</td><td>状态胶囊、2×3 指标卡、排线位置条、4 操作芯片</td></tr>
+        <tr><td>2</td><td>数值编辑</td><td><code>ValueEdit</code> / <code>ValueEditView</code></td><td>主页速度卡；参数页非布尔项；设置分组数值项</td><td>确认回来源页并提交；K1 取消回来源页</td><td>逐位高亮数字、原值、范围步进、加速提示</td></tr>
+        <tr><td>3</td><td>主菜单 / 快捷导航</td><td><code>Menu</code> / <code>ListView</code></td><td>主页「菜单」芯片；KEY_MENU；</td><td>K1 / KEY_MENU → 主页；「返回主页」项</td><td>9 项：参数/预设/设置/校准/关于/连接/WiFi 设置/休眠时间/返回主页</td></tr>
+        <tr><td>4</td><td>参数编辑</td><td><code>Params</code> / <code>PageParams</code></td><td>菜单、F2</td><td>K1 → 主菜单</td><td>16 字段（变体感知，2 页显示：1/2、2/2）；布尔项就地切换</td></tr>
+        <tr><td>5</td><td>预设方案</td><td><code>Presets</code> / <code>PagePresets</code></td><td>菜单、F3</td><td>K1 → 主菜单</td><td>当前配置摘要、最多 3 行可见预设窗口 + 滚动条、保存/重命名/删除 3 操作行</td></tr>
+        <tr><td>6</td><td>参数设置（根页 / 分组页）</td><td><code>SettingsRoot</code> / <code>SettingsGroup</code> / <code>PageSettings</code></td><td>菜单、F4；分组由根页进入</td><td>分组 K1 → 根页；根页 K1 → 主菜单</td><td>7 组 / 56 key（按变体隐藏 6 或 8 项）；高级折叠；引脚确认；恢复出厂；TF 卡入口</td></tr>
+        <tr><td>7</td><td>校准</td><td><code>Calibration</code> / <code>PageCalibration</code> + <code>CalibrationFlow</code></td><td>菜单「校准」；设置根页「校准...」</td><td>K1（确认框打开时先关框）→ 来源设置页或主菜单</td><td>舵机速度标定主操作（内置确认框）、编码器只读区、失败/成功/警告页脚</td></tr>
+        <tr><td>8</td><td>关于（版本 / OTA / 授权）</td><td><code>About</code> / <code>PageAbout</code></td><td>菜单「关于」</td><td>K1 → 主菜单</td><td>设备信息、UI 版本、OTA 检查/升级、设备授权一键申请/查询/刷新/粘贴许可证</td></tr>
+        <tr><td>9</td><td>连接 / 网络信息</td><td><code>Connect</code> / <code>PageConnect</code></td><td>菜单「连接设备」</td><td>K1 → 主菜单</td><td>本机 STA/AP 信息、WiFi 设置/重连/AP 配网/刷新动作</td></tr>
+        <tr><td>10</td><td>WiFi 向导</td><td><code>WifiWizard</code> / <code>PageWifiWizard</code></td><td>菜单「WiFi 设置」；连接页「WiFi 设置」</td><td>K1 从 AP 列表退出回来源页；成功「完成」/K1 → 来源页</td><td>4 视图：AP 列表、密码 6×4 网格、连接中、结果（成功/失败）</td></tr>
+        <tr><td>11</td><td>TF 卡管理</td><td><code>TfCard</code> / <code>PageTf</code></td><td>设置根页「TF 卡」行</td><td>K1 → 设置根页</td><td>状态/容量/剩余/卡信息/写失败次数；重试/备份/自检/格式化（二次确认）</td></tr>
+        <tr><td>12</td><td>虚拟键盘（文本输入）</td><td><code>Keyboard</code> / <code>PageKeyboard</code> + <code>KeyboardModel</code></td><td>预设页「保存当前配置...」「重命名所选...」；关于页「一键申请」「粘贴许可证字符串」；WiFi 向导密码视图（同一组件）</td><td>K1 取消 → 预设页 / 关于页 / WiFi AP 列表；完成 → 来源页 + 保存/重命名/申请/激活/连接</td><td>4 页覆盖 95 个可打印 ASCII；6 列网格（32×21 格）+ 功能键（空格/退格/切页/完成/取消/[显示]）；方向键行列移动、F1–F4 覆盖</td></tr>
+        <tr><td>13</td><td>待办占位页（隐藏/未使用）</td><td><code>Todo</code> / <code>PageTodo</code></td><td><code>showPlaceholder()</code> 预留，当前菜单无入口</td><td>Press/Back/LongPress → 主页</td><td>标题、<code>W2 TODO</code> 标签、说明文字</td></tr>
+        <tr><td>14</td><td>浮层：确认框 / Toast / 横幅 / 休眠</td><td>UiApp 内置</td><td>各页确认操作、提示事件、未授权/OTA、空闲超时</td><td>随宿主页；休眠任意键唤醒</td><td>208×156 确认框默认焦点取消；Toast 1.5s；横幅在主页；休眠黑屏 + 背光两段</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tip"><b>虚拟键盘已合入：</b><code>iWinder-core origin/main</code> 提交 <code>382c50d</code>/<code>b84d093</code> 已把预设命名/重命名、授权昵称/许可证、WiFi 密码全部切到新的 <code>PageKeyboard</code>（4 页完整可打印 ASCII）；旧的 <code>PageTextInput</code>（2 页 40 字符）与 <code>PageAsciiInput</code>（旧 6×4×4 网格）文件头已标注【已废弃】，不再有入口。详见 <a href="#page-keyboard">虚拟键盘卡片</a>。</div>
+</section>
+
+<section id="nav-map">
+  <h2>导航图（入口、返回路径与全局键）</h2>
+  <p class="lead">蓝色实线 = 进入/跳转，灰色虚线 = 返回（多数页面 K1 短按 = <code>Back</code>；LEFT 方向键等价 <code>Back</code>）。EC11 按压 / RIGHT 方向键等价 <code>Press</code>（确认/进入/输入）。</p>
+  <div class="layout-2">
+    <div>
+      <svg class="diagram" viewBox="0 0 1120 700" role="img" aria-label="页面导航关系图">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a8492"></path>
+          </marker>
+          <marker id="arrowP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2DD4BF"></path>
+          </marker>
+        </defs>
+        <!-- 主页 -->
+        <rect class="dg-nd dg-home" x="450" y="20" width="200" height="54" rx="10"></rect>
+        <text class="dg-t" x="550" y="43" text-anchor="middle">主页 · 绕线控制</text>
+        <text class="dg-s" x="550" y="60" text-anchor="middle">Control · 上电默认</text>
+        <!-- 数值编辑 -->
+        <rect class="dg-nd" x="200" y="20" width="190" height="54" rx="10"></rect>
+        <text class="dg-t" x="295" y="43" text-anchor="middle">数值编辑</text>
+        <text class="dg-s" x="295" y="60" text-anchor="middle">主页速度 / 参数 / 设置字段</text>
+        <path class="dg-key" d="M 450 47 L 392 47"></path>
+        <text class="dg-l" x="420" y="41" text-anchor="middle">速度卡 Press</text>
+        <path class="dg-back" d="M 390 68 C 420 86, 448 80, 470 76"></path>
+        <text class="dg-l" x="418" y="92">提交/取消回原页</text>
+        <!-- 菜单 -->
+        <rect class="dg-nd" x="450" y="140" width="200" height="52" rx="10"></rect>
+        <text class="dg-t" x="550" y="162" text-anchor="middle">主菜单 · 快捷导航</text>
+        <text class="dg-s" x="550" y="179" text-anchor="middle">9 项 · KEY_MENU / 主页菜单</text>
+        <path class="dg-key" d="M 535 76 L 535 138"></path>
+        <path class="dg-back" d="M 565 138 L 565 76"></path>
+        <text class="dg-l" x="572" y="108">K1 / 返回主页 / MENU 切换</text>
+        <!-- 参数 -->
+        <rect class="dg-nd" x="100" y="100" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="185" y="119" text-anchor="middle">参数编辑</text>
+        <text class="dg-s" x="185" y="135" text-anchor="middle">Params · F2</text>
+        <path class="dg-key" d="M 450 156 L 272 126"></path>
+        <text class="dg-l" x="360" y="133" text-anchor="middle">按压进入</text>
+        <!-- 预设 -->
+        <rect class="dg-nd" x="100" y="190" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="185" y="209" text-anchor="middle">预设方案</text>
+        <text class="dg-s" x="185" y="225" text-anchor="middle">Presets · F3</text>
+        <path class="dg-key" d="M 450 172 L 272 211"></path>
+        <text class="dg-l" x="362" y="184" text-anchor="middle">按压进入</text>
+        <!-- 虚拟键盘 -->
+        <rect class="dg-nd" x="100" y="280" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="185" y="299" text-anchor="middle">虚拟键盘（文本输入）</text>
+        <text class="dg-s" x="185" y="315" text-anchor="middle">Keyboard · 4 页完整 ASCII</text>
+        <path class="dg-key" d="M 185 236 L 185 278"></path>
+        <text class="dg-l" x="193" y="260">保存/重命名</text>
+        <path class="dg-back" d="M 155 278 L 155 238"></path>
+        <!-- 关于 -->
+        <rect class="dg-nd" x="100" y="370" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="185" y="389" text-anchor="middle">关于（OTA/授权）</text>
+        <text class="dg-s" x="185" y="405" text-anchor="middle">About</text>
+        <path class="dg-key" d="M 450 184 L 272 389"></path>
+        <text class="dg-l" x="348" y="298" text-anchor="middle">按压进入</text>
+        <path class="dg-key" d="M 230 370 L 230 328"></path>
+        <text class="dg-l" x="236" y="352">昵称/许可证</text>
+        <path class="dg-back" d="M 255 328 L 255 368"></path>
+        <!-- 旧字符网格（已废弃） -->
+        <rect class="dg-nd dg-wip" x="100" y="470" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="185" y="489" text-anchor="middle">旧字符网格（已废弃）</text>
+        <text class="dg-s" x="185" y="505" text-anchor="middle">page_textinput / page_ascii_input</text>
+        <text class="dg-s" x="185" y="534" text-anchor="middle">仅保留源码备查，不再有入口</text>
+        <!-- 设置根 -->
+        <rect class="dg-nd" x="840" y="100" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="925" y="119" text-anchor="middle">参数设置（根）</text>
+        <text class="dg-s" x="925" y="135" text-anchor="middle">SettingsRoot · F4</text>
+        <path class="dg-key" d="M 650 156 L 838 126"></path>
+        <text class="dg-l" x="742" y="133" text-anchor="middle">按压进入</text>
+        <!-- 校准 -->
+        <rect class="dg-nd" x="840" y="190" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="925" y="209" text-anchor="middle">校准</text>
+        <text class="dg-s" x="925" y="225" text-anchor="middle">Calibration</text>
+        <path class="dg-key" d="M 650 172 L 838 211"></path>
+        <path class="dg-key" d="M 900 146 L 900 188"></path>
+        <text class="dg-l" x="906" y="171">校准...</text>
+        <!-- 连接 -->
+        <rect class="dg-nd" x="840" y="280" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="925" y="299" text-anchor="middle">连接 / 网络信息</text>
+        <text class="dg-s" x="925" y="315" text-anchor="middle">Connect</text>
+        <path class="dg-key" d="M 650 184 L 838 299"></path>
+        <!-- WiFi 向导 -->
+        <rect class="dg-nd" x="840" y="370" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="925" y="389" text-anchor="middle">WiFi 向导</text>
+        <text class="dg-s" x="925" y="405" text-anchor="middle">4 视图 · 密码视图=虚拟键盘</text>
+        <path class="dg-key" d="M 650 192 L 838 389"></path>
+        <text class="dg-l" x="756" y="286" text-anchor="middle">WiFi 设置</text>
+        <path class="dg-key" d="M 940 326 L 940 368"></path>
+        <!-- 设置分组 -->
+        <rect class="dg-nd" x="610" y="330" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="695" y="349" text-anchor="middle">参数设置（分组）</text>
+        <text class="dg-s" x="695" y="365" text-anchor="middle">SettingsGroup · 高级折叠</text>
+        <path class="dg-key" d="M 925 146 C 925 260, 760 250, 705 328"></path>
+        <text class="dg-l" x="800" y="256" text-anchor="middle">进入分组</text>
+        <path class="dg-back" d="M 675 328 C 675 250, 880 250, 910 148"></path>
+        <!-- TF -->
+        <rect class="dg-nd" x="610" y="440" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="695" y="459" text-anchor="middle">TF 卡管理</text>
+        <text class="dg-s" x="695" y="475" text-anchor="middle">TfCard · 格式化二次确认</text>
+        <path class="dg-key" d="M 860 146 C 820 330, 720 380, 700 438"></path>
+        <text class="dg-l" x="790" y="380" text-anchor="middle">TF 卡行</text>
+        <!-- 对话框 -->
+        <rect class="dg-nd" x="420" y="440" width="170" height="46" rx="10"></rect>
+        <text class="dg-t" x="505" y="459" text-anchor="middle">确认对话框</text>
+        <text class="dg-s" x="505" y="475" text-anchor="middle">默认焦点 = 取消 · 模态</text>
+        <path class="dg-back" d="M 505 438 C 505 380, 520 300, 530 196"></path>
+        <text class="dg-l" x="500" y="352" text-anchor="middle">各页确认操作弹出</text>
+        <!-- 横幅/Toast -->
+        <rect class="dg-nd" x="420" y="560" width="180" height="50" rx="10"></rect>
+        <text class="dg-t" x="510" y="581" text-anchor="middle">横幅 / Toast</text>
+        <text class="dg-s" x="510" y="598" text-anchor="middle">未授权 · 新版本 · 1.5s 提示</text>
+        <path class="dg-back" d="M 510 558 C 510 470, 520 300, 530 198"></path>
+        <!-- 键盘共用组件注释 -->
+        <text class="dg-l" x="100" y="588">虚拟键盘组件被三处共用：</text>
+        <text class="dg-l" x="100" y="604">预设命名 · 授权昵称/许可证 · WiFi 密码</text>
+        <text class="dg-l" x="100" y="620">F1 切页 · F2 退格 · F3 空格 · F4 完成</text>
+        <!-- 休眠 -->
+        <rect class="dg-nd" x="820" y="560" width="200" height="50" rx="10"></rect>
+        <text class="dg-t" x="920" y="581" text-anchor="middle">休眠 / 背光两段</text>
+        <text class="dg-s" x="920" y="598" text-anchor="middle">100% → 20%（半程）→ 0% 黑屏</text>
+        <path class="dg-back" d="M 920 558 C 920 500, 680 300, 652 180"></path>
+        <text class="dg-l" x="810" y="426" text-anchor="middle">菜单「休眠时间」/ 超时自动</text>
+      </svg>
+      <p class="note">说明：主页 ↔ 主菜单由 <code>KEY_MENU</code> / 主页「菜单」芯片 / 菜单「返回主页」/ 菜单页 K1 驱动。F1–F4 普通页为全局快捷入口，不经过菜单；在虚拟键盘页（含 WiFi 密码视图）覆盖为 F1 切页 / F2 退格 / F3 空格 / F4 完成；其它模态态（对话框/数值编辑）下 F 键、START_PAUSE、MENU 被忽略并 Toast「输入/弹窗中已忽略」，STOP 与 K1 长按仍急停。</p>
+    </div>
+    <aside>
+      <div class="panel">
+        <h3>全局直达键</h3>
+        <ul>
+          <li><b>F1</b> → 主页；<b>F2</b> → 参数编辑；<b>F3</b> → 预设方案；<b>F4</b> → 参数设置根页（普通页默认映射；虚拟键盘页内改为切页/退格/空格/完成）</li>
+          <li><b>KEY_MENU</b>：非菜单页 → 主菜单；已在主菜单 → 主页。若当前在校准页，会先重置校准流程状态</li>
+          <li><b>KEY_START_PAUSE</b>：IDLE/COMPLETED → 启动（未授权 Toast；未标定/未回零走确认框）；RUNNING → 暂停；PAUSED → 继续；ERROR → 只清错回 IDLE（再按才启动）；其它状态 Toast「当前状态不可用」</li>
+          <li><b>KEY_STOP / K1 长按 0.8s</b>：任何页面/模态/休眠最高优先级 —— 入队 stop、关闭弹窗/输入、切回主页、Toast「已急停」</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h3>返回 / 确认路径</h3>
+        <ul>
+          <li><b>K1 短按</b> = <code>Back</code>；普通页 <b>PCF LEFT</b> 映射为 <code>Back</code>（虚拟键盘页 LEFT 用于列移动）。主页 Back 无操作</li>
+          <li><b>EC11 按压</b> = <code>Press</code>；普通页 <b>PCF RIGHT</b> 映射为 <code>Press</code>（虚拟键盘页 RIGHT 用于列移动）</li>
+          <li><b>EC11 旋转</b> = <code>RotateLeft/Right</code>；普通页 <b>PCF UP/DOWN</b> 等价旋转逆/顺；虚拟键盘页 UP/DOWN/LEFT/RIGHT 保留原始方向做行列移动</li>
+          <li>各页确认后 <code>switchPage()</code> 立即换页并销毁上一页（设置根/分组共享 <code>PageSettings</code> 实例；三处文本输入共用 <code>PageKeyboard</code> 实例）</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h3>自动跳转</h3>
+        <ul>
+          <li>10s 无输入：除主页与 WiFi 向导外，丢弃未提交编辑/弹窗并回主页</li>
+          <li>休眠：半程调暗 20%，到点背光 0% + 黑屏；任意键唤醒并吞掉，K1 长按/STOP 例外继续急停</li>
+          <li>休眠/调暗中出现 <code>error</code> 状态：自动唤醒并切回主页</li>
+          <li>校准完成：留在校准页刷新成功信息（不自动回主页）</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="legend-grid">
+    <div class="legend">
+      <h4>弹窗与模态规则</h4>
+      <ul>
+        <li>全局确认框由 <code>openConfirm()</code> 生成：默认焦点「取消」（安全项），旋转左右切换，Press 确认，Back 取消</li>
+        <li>模态态判定 <code>isModalInput()</code>：对话框、PageKind::Keyboard、WiFi 向导密码视图、ValueEdit。此时 START_PAUSE / MENU 忽略并 Toast；F1–F4 在键盘页/密码视图内由键盘覆盖处理，在其它模态态忽略并 Toast</li>
+        <li>校准页内置确认框（<code>CalibrationFlow::confirmOpen()</code>）不在 isModalInput 中，全局键仍生效</li>
+      </ul>
+    </div>
+    <div class="legend">
+      <h4>运行中页面锁定</h4>
+      <ul>
+        <li>状态为 running / paused / homing / positioning / calibrating / servo_calib 时，参数编辑、预设方案、设置根/分组、虚拟键盘页只接受 K1 返回</li>
+        <li>其它按键（旋转、确认、F 键、MENU）在锁定页上会 Toast「电机运行中，页面已锁定」</li>
+        <li>菜单中依赖设备的项（参数/预设/设置/校准/WiFi 设置）被置灰并 Toast「请先停止电机」</li>
+      </ul>
+    </div>
+    <div class="legend">
+      <h4>错误 / 未授权反馈</h4>
+      <ul>
+        <li>错误条（主页状态胶囊下方）：ERROR 状态显示 <code>error_msg</code>/<code>error_code</code>，红底 <code>#3A1618</code></li>
+        <li>未授权横幅：主页状态行右侧覆盖，文案「未授权，无法启动」；OTA 有新版本显示「有新版本 vX.Y.Z」</li>
+        <li>Toast：1.5s 自动消失，普通为主色字、错误为红字</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="pages">
+  <h2>逐页卡片（240×320 屏幕仿真 + 说明）</h2>
+  <p class="lead">以下每张卡片左侧为 240×320 布局近似，右侧说明页面职责、屏幕分区、按键作用、进入与退出路径。每页固定锚点 id（<code>#page-…</code>）可用于直接跳转。</p>
+</section>
+
+<div class="pages-grid">
+
+<!-- ================= 主页 ================= -->
+<article class="page-card" id="page-home">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="主页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">绕线控制</span><span class="rgt"></span></div>
+      <div class="ct" style="padding:2px 8px;display:flex;flex-direction:column;gap:1px;">
+        <div class="sp" style="height:24px;border-radius:4px;display:flex;align-items:center;gap:5px;padding:0 6px;">
+          <span class="dot dim"></span><span style="font-size:11.5px;flex:1;">待机</span>
+        </div>
+        <div style="display:grid;grid-template-columns:108px 108px;gap:4px 8px;">
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">速度</span><span style="font-size:14px;font-weight:600;line-height:1.2;">100 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">%</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">长度</span><span style="font-size:14px;font-weight:600;line-height:1.2;">12.35 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">m</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">转速</span><span style="font-size:14px;font-weight:600;line-height:1.2;">85.0 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">RPM</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">层数</span><span style="font-size:14px;font-weight:600;line-height:1.2;">3 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">层</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">圈数</span><span style="font-size:14px;font-weight:600;line-height:1.2;">24.5 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">圈</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">有效直径</span><span style="font-size:14px;font-weight:600;line-height:1.2;">45.2 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">mm</span></span></div>
+        </div>
+        <div class="sp" style="height:42px;padding:2px 6px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:3px;height:16px;">
+            <span style="font-size:8.5px;color:#9AA6B8;flex:1;">排线位置</span>
+            <span style="font-size:8.5px;color:#2DD4BF;">&gt;</span>
+            <span style="font-size:11px;">32.0</span><span style="font-size:8.5px;color:#9AA6B8;">mm</span>
+          </div>
+          <div class="bar"><i style="width:50%;"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#9AA6B8;height:16px;align-items:center;">
+            <span>2 mm</span><span>往返 8</span><span>62 mm</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;height:28px;">
+          <div class="sc-chip sel" style="width:56px;flex:0 0 56px;">启动</div>
+          <div class="sc-chip" style="width:52px;flex:0 0 52px;">回零</div>
+          <div class="sc-chip redt" style="width:52px;flex:0 0 52px;">停止</div>
+          <div class="sc-chip" style="width:52px;flex:0 0 52px;">菜单</div>
+        </div>
+      </div>
+      <div class="hb"><span class="red">K1 长按急停</span><span>旋 选择 · 按压 执行</span></div>
+    </div>
+    <div class="shot-cap">主页 · 待机（焦点在「启动」芯片）</div>
+  </div>
+  <div>
+    <h3>主页 · 绕线控制 <span class="tag">#page-home</span></h3>
+    <p class="desc">设备上电后的默认页，也是急停/超时回落的归宿。显示运行状态、6 项实时指标、排线位置进度条与 4 个操作芯片；几乎所有绕线控制都能在这里用旋转 + 按压完成。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>状态栏（绿点 + ESP-Winder）→ 标题「绕线控制」→ 状态胶囊（状态圆点 + 状态名，右侧留空）→ 2×3 指标卡（速度/长度/转速/层数/圈数/电池或有效直径）→ 排线位置块（方向箭头、位置、进度条、左/右限位、往返数）→ 4 操作芯片 → 底部红字 <code>K1 长按急停</code> + <code>旋 选择 · 按压 执行</code>。</dd>
+      <dt>状态胶囊</dt><dd>待机（灰点）/ 运行中（绿）/ 已暂停（黄）/ 寻原点中·定位中（蓝）/ 校准中·舵机标定中（紫）/ 已完成（绿）/ 异常（红）/ 未知（灰）；未连接时红字「未连接」，收到状态前黄字「连接中…」。单机版本机始终在线。</dd>
+      <dt>指标卡</dt><dd>电动模式速度显示 <code>%.0f%%</code>；手动模式显示「手动」；长度 <code>%.2f m</code>、转速 <code>%.1f RPM</code>、层数整数、圈数 <code>%.1f 圈</code>；无电池时第 6 卡显示有效直径 <code>%.1f mm</code>，有电池时显示 <code>%.1fV</code> + <code>%d%%</code>（电池数值字号降为 16px）。</dd>
+      <dt>操作芯片</dt><dd>焦点 0..4：速度卡（仅电动可用，获得焦点有主色边框）、主操作、回零、停止、菜单。主操作随状态变化：待机/已完成「启动」、运行中「暂停」、已暂停「恢复」、异常「清除错误」、其它忙碌态「运行中」且置灰（主色焦点也不亮）。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>焦点在速度卡与 4 个芯片间循环（0↔1↔2↔3↔4）；手动模式自动跳过速度卡。</td></tr>
+        <tr><td>Press / RIGHT</td><td>执行当前焦点动作：速度卡 → 数值编辑；启动 → <code>requestStart()</code>（未授权 Toast 拦截；舵机未标定弹「尚未标定，仍要启动？」确认；未回零弹「尚未回原点，仍要启动？」确认，均默认取消）；暂停/恢复/停止/回零/清除错误/菜单按芯片语义入队。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>主页无操作（不退出）。</td></tr>
+        <tr><td>K1 长按 0.8s / STOP</td><td>全局急停：入队 stop，关闭瞬态编辑/弹窗，切回主页并 Toast「已急停」。</td></tr>
+        <tr><td>START_PAUSE / MENU</td><td>见全局键总表；MENU 打开主菜单；START_PAUSE 在主页按状态启停（自动切回主页）。</td></tr>
+        <tr><td>F1–F4</td><td>F1 回主页；F2/F3/F4 进参数/预设/设置根页；非模态时生效。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill g">运行中</span> 胶囊绿点「运行中」，主芯片变「暂停」；焦点在主芯片时为主色底。</li>
+      <li><span class="pill a">已暂停</span> 胶囊黄点「已暂停」，主芯片「恢复」；排线位置块往返数照常显示。</li>
+      <li><span class="pill r">异常</span> 胶囊红点「异常」，下方出现 22px 红底错误条（显示 <code>error_msg</code> 或 <code>error_code</code>，如「缠料保护触发」），主芯片「清除错误」，回零可用、停止置灰。</li>
+      <li><span class="pill a">未授权</span> 状态行右侧覆盖横幅「未授权，无法启动」；按压启动 Toast「未授权，请在 APP/Web 激活」。</li>
+      <li><span class="pill b">OTA 有新版本</span> 未授权横幅优先级更高；无未授权时横幅显示「有新版本 vX.Y.Z」。</li>
+      <li><span class="pill p">校准中</span> 排线位置块中间行显示「往返 N · 距校准 N」，而不是普通「往返 N」。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 数值编辑 ================= -->
+<article class="page-card" id="page-value-edit">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="数值编辑仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">状态 · 控制</span><span class="rgt">编辑中</span></div>
+      <div class="ct" style="padding:8px;">
+        <div style="position:absolute;left:8px;top:8px;font-size:9.5px;color:#9AA6B8;">运行速度 (%)</div>
+        <div style="margin-top:18px;display:flex;align-items:center;gap:3px;height:36px;padding-top:4px;">
+          <span style="width:18px;height:28px;border-radius:2px;background:#222A36;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;">1</span>
+          <span style="width:18px;height:28px;border-radius:2px;background:#222A36;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;">0</span>
+          <span style="width:18px;height:28px;border-radius:2px;background:#2DD4BF;color:#0E1116;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;">0</span>
+          <span style="font-size:9px;color:#9AA6B8;margin-left:3px;">%</span>
+        </div>
+        <div style="margin-top:6px;font-size:9.5px;color:#5F6B7D;">原值 100</div>
+        <div style="margin-top:6px;font-size:9.5px;color:#9AA6B8;">范围 20-100 · 步进 1</div>
+        <div style="margin-top:6px;font-size:9.5px;color:#9AA6B8;line-height:1.5;">快转 ×10 · 更快 ×100<br>停 0.4s 回细步</div>
+      </div>
+      <div class="hb"><span>K1 取消</span><span>旋 改值 · 按 确认</span></div>
+    </div>
+    <div class="shot-cap">数值编辑 · 主页运行速度（逐位高亮个位）</div>
+  </div>
+  <div>
+    <h3>数值编辑（通用） <span class="tag">#page-value-edit</span></h3>
+    <p class="desc">所有数值/布尔就地编辑的通用交互页。主页速度、参数页数值项、设置分组数值项都复用 <code>ValueEditView</code>，只改标题、字段明细、范围、步进与小数位；提交后回到来源页。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>标题栏按来源显示：主页速度 →「状态 · 控制」，参数项 →「参数编辑」，设置项 →「参数设置」；右侧固定「编辑中」。内容区左上覆盖字段名（14px 灰字，如「运行速度」「线径 (mm)」）；下方值行把每个数字画成 18×28 小方块，当前编辑位主色底深色字（当前步进量级决定高亮位，步进 1 → 个位，步进 0.01 → 百分位）；再下依次为 <code>原值 …</code>、<code>范围 …-… · 步进 …</code>、两行加速提示 <code>快转 ×10 · 更快 ×100 / 停 0.4s 回细步</code>，末尾是单位。</dd>
+      <dt>底部提示</dt><dd>左 <code>K1 取消</code>，右 <code>旋 改值 · 按 确认</code>。</dd>
+      <dt>模态性</dt><dd>属于模态态：START_PAUSE / MENU / F1–F4 忽略并 Toast「输入/弹窗中已忽略」；STOP / K1 长按仍急停并退出编辑。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>按步长递增/递减；快转累加 ×10 / ×100 加速，停顿 0.4s 回到细步（<code>NumericEditor</code>）。</td></tr>
+        <tr><td>Press / RIGHT</td><td>提交候选值：主页速度 → clamp 到电机最小/最大、<code>setTargetSpeed</code>、若运行中下发 <code>set_speed</code>，回主页并 Toast「Speed N%」；参数项 → 入队 <code>set_param</code>，回参数页等待 ConfigSaved（成功闪「已保存」，3s 超时「保存超时」）；设置项 → 入队 <code>set_param</code>，回设置分组页。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>取消，不保存：速度 → 主页；参数 → 参数页；设置 → 设置分组页。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><b>参数项变体：</b>标题「参数编辑」右侧「编辑中」；字段名如「线径 (mm)」；值示例 <code>1.750</code>（小号 2 位，高亮百分位），范围「范围 0.50-5.00 · 步进 0.01」。修改 <code>spoolWidth</code> 或 <code>traverseRightEnd</code> 提交时会自动带出推导后的 <code>traverseLeftStart = right − width</code>（下限 0）。</li>
+      <li><b>设置项变体：</b>标题「参数设置」右侧「编辑中」；引脚类字段先弹确认框「引脚配置 / 改引脚需重启后生效 / 确认」，确认后才进入本页；提交保存后可能带重启提示 Toast。</li>
+      <li><b>范围联动：</b>电机最低/默认/最高转速互相约束上下限（如最低转速上限不超过默认/最高转速）。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 主菜单 ================= -->
+<article class="page-card" id="page-menu">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="主菜单仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">菜单</span><span class="rgt"></span></div>
+      <div class="ct">
+        <div class="sc-row sel"><span class="lbl">参数编辑</span><span class="r"></span></div>
+        <div class="sc-row"><span class="lbl">预设方案</span><span class="r"></span></div>
+        <div class="sc-row"><span class="lbl">参数设置</span><span class="r"></span></div>
+        <div class="sc-row"><span class="lbl">校准</span><span class="r">&gt;</span></div>
+        <div class="sc-row"><span class="lbl">关于</span><span class="r">&gt;</span></div>
+        <div class="sc-row"><span class="lbl">连接设备</span><span class="r">&gt;</span></div>
+        <div class="sc-row"><span class="lbl">WiFi 设置</span><span class="r">&gt;</span></div>
+        <div class="sc-row"><span class="lbl">休眠 1 分钟</span><span class="r"></span></div>
+        <div class="sc-row"><span class="lbl">返回主页</span><span class="r"></span></div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 进入</span></div>
+    </div>
+    <div class="shot-cap">主菜单（可滚动，9 项；当前焦点「参数编辑」）</div>
+  </div>
+  <div>
+    <h3>主菜单 / 快捷导航 <span class="tag">#page-menu</span></h3>
+    <p class="desc">单机版的页面中枢：9 个 32px 列表项，上下滚动（ListView 高 244，超出内容可滚动，滚动条隐藏）。每项由 <code>rebuildMenu()</code> 按当前状态动态生成签名并尽量保留原选中项。</p>
+    <dl class="kv">
+      <dt>菜单项（顺序）</dt><dd>① 参数编辑 ② 预设方案 ③ 参数设置 ④ 校准 &gt; ⑤ 关于 &gt; ⑥ 连接设备 &gt; ⑦ WiFi 设置 &gt; ⑧ 休眠时间（30 秒 / 1 分钟 / 3 分钟 / 关闭，循环） ⑨ 返回主页。</dd>
+      <dt>运行中状态</dt><dd>① ② ③ ④ ⑦ 置灰不可用，按压或直接激活时 Toast「请先停止电机」；菜单重建时若原选中项不可用则把焦点落到「关于」（索引 4，始终可用）。</dd>
+      <dt>屏幕分区</dt><dd>标题「菜单」；列表整行选中反色（主色底 + 深色字）；不可用项为弱化灰字；右侧只有带子页的项显示 <code>&gt;</code>；<code>WiFi 设置</code> 为导航项，进入 WiFi 向导。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>上下移动选中项（边界不循环，夹在首/尾）。</td></tr>
+        <tr><td>Press / RIGHT</td><td>激活选中项：参数编辑 → Params；预设方案 → Presets；参数设置 → SettingsRoot；校准 → Calibration（记录返回页并重置校准流程）；关于 → About；连接设备 → Connect；WiFi 设置 → WifiWizard；休眠时间 → <code>cycleSleep()</code> 立刻切换并写 NVS（Toast 不弹，菜单文本即时刷新）；返回主页 → Control。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>返回主页。</td></tr>
+        <tr><td>KEY_MENU</td><td>已在菜单 → 回主页；在其它非模态页 → 打开本菜单。</td></tr>
+        <tr><td>F1–F4</td><td>非模态时直接跳到主页/参数/预设/设置根页（类似菜单项，但无需先选菜单）。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><b>运行中变体：</b>参数编辑/预设方案/参数设置/校准/WiFi 设置灰显；默认高亮「关于」；休眠时间与返回主页仍可用。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 参数编辑 ================= -->
+<article class="page-card" id="page-params">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="参数编辑仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">参数编辑</span><span class="rgt">1/2</span></div>
+      <div class="ct">
+        <div class="sc-row sel"><span class="lbl">线径 (mm)</span><span class="val">1.750</span><span class="r">mm</span></div>
+        <div class="sc-row"><span class="lbl">料盘外径 (mm)</span><span class="val">200.0</span><span class="r">mm</span></div>
+        <div class="sc-row"><span class="lbl">料盘宽度 (mm)</span><span class="val">60.0</span><span class="r">mm</span></div>
+        <div class="sc-row"><span class="lbl">有纸筒</span><span class="val">是</span><span class="r"></span></div>
+        <div class="sc-row"><span class="lbl">有纸筒直径 (mm)</span><span class="val">87.0</span><span class="r">mm</span></div>
+        <div class="sc-row"><span class="lbl">无纸筒直径 (mm)</span><span class="val">81.5</span><span class="r">mm</span></div>
+        <div class="sc-row"><span class="lbl">最低转速 (%)</span><span class="val">20</span><span class="r">%</span></div>
+        <div class="sc-foot">1/2 · 共 14 项</div>
+        <div class="sc-foot right" style="color:#3DDC84;">宽度一致</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 编辑</span></div>
+    </div>
+    <div class="shot-cap">参数编辑 · 第 1/2 页（电动 + 舵机变体）</div>
+  </div>
+  <div>
+    <h3>参数编辑 <span class="tag">#page-params</span></h3>
+    <p class="desc">常用参数快捷编辑页，聚焦线径、料盘、运动范围与速度等 16 个字段（按驱动模式/排线执行器变体隐藏无关项），比完整设置页更精简；标题右显示当前显示页 <code>1/2</code> 或 <code>2/2</code>。</p>
+    <dl class="kv">
+      <dt>字段表（按顺序）</dt><dd>第 1 页：线径 0.50–5.00（步进 0.01，2 位）、料盘外径 10–500（0.1）、料盘宽度 1–500（0.1）、有纸筒（是/否）、有纸筒直径 1–400（0.1）、无纸筒直径 1–400（0.1）、最低转速 0–100%（仅电动）。第 2 页：默认转速、最高转速（仅电动）、左起始位置、右终止位置、单圈移动距离、舵机右行速度、舵机左行速度（仅舵机）、步进满速、步进加减速（仅步进）。</dd>
+      <dt>屏幕分区</dt><dd>标题 + 页码；每行 32px（左侧字段名、右侧主色数值、单位小字，底部细分隔线；选中整行主色反色）；内容区底部固定页脚：左「X/2 · 共 N 项」，右为宽度校验 <span class="pill g">宽度一致</span> 或黄字 <code>! 绕线宽度 %.1fmm 与料盘宽度 %.1fmm 不一致</code>（手动模式显示「手动模式」）。</dd>
+      <dt>加载态</dt><dd>配置未读到时内容区显示「读取配置中...」；读取失败显示红字「读取参数失败」+ 页脚「重试」。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在可见字段间上下移动（夹紧不循环）；跨过第 1/2 页边界时候选行自动触发翻页布局重建，页码随之变化。</td></tr>
+        <tr><td>Press / RIGHT</td><td>非布尔字段 → 进入数值编辑（标题「参数编辑」，编辑提交后回到本页发 <code>set_param</code>，3s 内成功 Toast「已保存」）；布尔字段（有纸筒）→ 就地切换「是/否」，旋转切换候选、再按提交、K1 取消。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>若在布尔就地编辑中则先取消候选；否则返回主菜单。</td></tr>
+        <tr><td>F1–F4 / MENU / START / STOP</td><td>非模态时全局键生效（如 F1 直接回主页）；运行中本页锁定，仅 K1 返回，其它键 Toast「电机运行中，页面已锁定」。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><b>手动模式变体：</b>隐藏最低/默认/最高转速，页脚右侧显示「手动模式」。</li>
+      <li><b>步进变体：</b>隐藏舵机左右速度，新增「满速 (mm/s)」「加减速 (mm/s2)」，总项数变化。</li>
+      <li><b>宽度警告变体：</b>当 <code>|(右终止−左起始)−料盘宽度| &gt; 0.5</code>，页脚右侧变黄字警告；修改料盘宽度或右终止位置时自动重算左起始位置。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 预设方案 ================= -->
+<article class="page-card" id="page-presets">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="预设方案仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">预设方案</span><span class="rgt">3 项</span></div>
+      <div class="ct">
+        <div class="sp" style="position:absolute;left:8px;top:0;width:224px;height:34px;padding:1px 6px;display:flex;flex-direction:column;justify-content:center;line-height:1.25;">
+          <span style="font-size:8.5px;color:#9AA6B8;">线径 1.75 · 宽 60.0 · 纸筒 有</span>
+          <span style="font-size:8.5px;color:#9AA6B8;">默认速度 100% · 校准间隔 3</span>
+        </div>
+        <div style="position:absolute;left:8px;top:36px;font-size:9px;color:#9AA6B8;">已保存方案 (3)</div>
+        <div style="position:absolute;left:0;top:52px;width:240px;">
+          <div class="sc-row sel"><span class="lbl">PLA-标准</span><span class="r">加载</span></div>
+          <div class="sc-row"><span class="lbl">PETG-细线</span><span class="r">加载</span></div>
+          <div class="sc-row"><span class="lbl">备用方案</span><span class="r">加载</span></div>
+        </div>
+        <div style="position:absolute;left:0;top:148px;width:240px;">
+          <div class="sc-row"><span class="lbl">保存当前配置...</span><span class="r">&gt;</span></div>
+          <div class="sc-row"><span class="lbl">重命名所选...</span><span class="r">&gt;</span></div>
+          <div class="sc-row danger"><span class="lbl">删除所选...</span><span class="r">&gt;</span></div>
+        </div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按压 执行</span></div>
+    </div>
+    <div class="shot-cap">预设方案 · 列表 3 行 + 固定操作区</div>
+  </div>
+  <div>
+    <h3>预设方案 <span class="tag">#page-presets</span></h3>
+    <p class="desc">管理 NVS 10 槽 + TF 扩展合并的绕线预设（<code>PresetModel</code> 上限显示 64 个）。列表区 3 行可见窗口滚动，下方 3 行固定操作：保存当前配置、重命名所选、删除所选。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>标题右侧「N 项」；<b>当前配置摘要卡</b>（224×34，y=0）：第一行 <code>线径 %.2f · 宽 %.1f · 纸筒 有/无</code>，第二行 <code>默认速度 %d%% · 校准间隔 %d</code>；<b>区块标题</b>「已保存方案 (N)」；<b>预设行</b>（32px，3 行窗口，右侧「加载」或等待时「...」）；条数 &gt;3 时右缘显示 2px 滚动轨道与滑块；<b>操作行</b>（y=148 起 3×32）：保存当前配置... / 重命名所选... / 删除所选...（红色危险字，未选中预设时弱化禁用）。</dd>
+      <dt>空状态</dt><dd>无预设时列表区居中显示「暂无预设方案」，下方灰字提示「旋转到下方保存项按压保存」；操作行仍可旋转到「保存当前配置...」。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在 预设行 + 3 个操作行 之间循环移动（首尾相接）。焦点落到操作行时保留上次选中的预设（<code>selected_preset_</code>），重命名/删除作用于该选中项。</td></tr>
+        <tr><td>Press / RIGHT（预设行）</td><td>弹全局确认框：标题「加载」，正文「加载预设「名称」？当前活动配置将被覆盖」，确认标签「加载」→ <code>requestPresetLoad</code>；成功回传 PresetLoaded 后 Toast「已加载预设 名称」，失败/超时（3s）Toast 并重同步列表与配置。</td></tr>
+        <tr><td>Press（保存当前配置...）</td><td>进入虚拟键盘（标题「预设名称」，初值空，maxLen=31，allowEmpty=false）→ 完成后回本页并执行保存流程：同名 → 确认框「覆盖预设 / 已存在同名预设，覆盖？ / 保存」；满 10 槽 → 仍发保存（后端决定写 TF 或报错）；否则直接发 <code>requestPresetSave</code>；成功 Toast「已保存预设 名称」。</td></tr>
+        <tr><td>Press（重命名所选...）</td><td>未选预设 Toast「请先选择一个预设」；否则进入虚拟键盘（标题「预设名称」，初值旧名，模式 Rename）。完成：名称没变直接返回；与已有预设同名 → 确认框「覆盖预设」；已满 10 槽 → Toast「预设已满（10/10），请先删除」；否则确认框「重命名预设 / 将加载旧预设并以新名保存，再删除旧名；活动配置会变为该预设 / 保存」→ <code>requestPresetRename</code>。</td></tr>
+        <tr><td>Press（删除所选...）</td><td>未选预设 Toast「请先选择一个预设」；否则确认框标题「删除预设 名称 ?」正文「此操作不可撤销。」确认标签「删除」→ <code>requestPresetDelete</code>；成功 Toast「已删除」。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>返回主菜单。运行中本页锁定（仅 K1 返回）。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill a">操作等待</span> 加载/保存/重命名/删除命令在途时，对应行右侧显示「...」，期间再按 Press 直接忽略（<code>preset_op_ != None</code>），3s 无回执按失败处理。</li>
+      <li><span class="pill">TF 扩展预设</span> 超过 10 个的预设由后端存 TF 并合并显示（NVS 10 槽 + TF）；本页不做单独标记，重命名由后端决定是否支持。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 参数设置 ================= -->
+<article class="page-card" id="page-settings">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="参数设置根页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">参数设置</span><span class="rgt">50/56 项</span></div>
+      <div class="ct">
+        <div class="sc-row sel" style="height:28px;"><span class="lbl">电机参数</span><span class="val">6 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">排线执行器</span><span class="val">2 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">舵机参数</span><span class="val">8 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">排线编码器</span><span class="val">5 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">引脚配置</span><span class="val">8 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">其它</span><span class="val">21 项 &gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">校准...</span><span class="val">&gt;</span></div>
+        <div class="sc-row" style="height:28px;"><span class="lbl">TF 卡</span><span class="val">OK 1234MB</span></div>
+        <div class="sc-foot" style="bottom:3px;">显示 50/56 项 · 隐藏 6 项</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 进入</span></div>
+    </div>
+    <div class="shot-cap">参数设置 · 根页（舵机变体：显示 50/56 项）</div>
+  </div>
+  <div>
+    <h3>参数设置（根页 / 分组页） <span class="tag">#page-settings</span></h3>
+    <p class="desc">完整配置中心：7 组共 56 个 key，按排线执行器变体隐藏另一执行器组（舵机变体显示 50 项、隐藏 6 项；步进变体显示 48 项、隐藏 8 项）。根页为 6 个分组 + 「校准...」+ 「TF 卡」共 8 行（每行 28px）；分组页固定最多 7 行槽位窗口（32px）滚动。</p>
+    <dl class="kv">
+      <dt>根页（View::Root）</dt><dd>顺序：电机参数(6) / 排线执行器(2) / 舵机参数(8) 或 步进参数(6) / 排线编码器(5) / 引脚配置(8) / 其它(21) / 校准... / TF 卡（右侧显示 <code>OK N MB</code> 或 <code>--</code>）。页脚：<code>显示 50/56 项 · 隐藏 6 项</code>（步进为 48/56·隐藏 8 项）。</dd>
+      <dt>分组页（View::Group）</dt><dd>标题为该组名，右侧「N 项」；普通字段在前，随后是折叠行 <code>+ 高级（N 项）</code>（展开后变 <code>- 高级（N 项）</code>，右侧「展开/收起」）；<code>其它</code> 组末尾追加红字危险项「恢复出厂设置」。分组页脚提示：电机「手动模式无缠料保护」、引脚「改引脚需重启后生效」、舵机未标定时「舵机速度未标定」、步进显示「当前换算: %.1f 步/mm」。</dd>
+      <dt>字段类型</dt><dd>Numeric（进入数值编辑或引脚确认后编辑）、Enum（就地循环切换候选，如驱动方式 电动/手动、电机驱动电路 MOS PWM/L298N 开关、排线执行器 舵机 PWM/步进 STEP/DIR、位置反馈 开环/AS5600 闭环、完成模式 手动停止/目标长度/目标圈数）、Bool（就地开/关）。驱动方式为手动时电机转速三项灰显但仍可改（仅电动生效）。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>移动焦点（夹紧不循环）。分组页滚动窗口跟焦；根页 8 行一次全部可见。</td></tr>
+        <tr><td>Press / RIGHT</td><td>根页：分组行进入分组；「校准...」→ 校准页（运行中 Toast「请先停止电机」）；「TF 卡」→ TF 卡页。分组页：折叠行展开/收起；「恢复出厂设置」→ 确认框「恢复出厂设置 / 将清除所有参数和预设，设备将重启。确认？ / 确认」；引脚字段 → 确认框「引脚配置 / 改引脚需重启后生效 / 确认」；数值字段 → 数值编辑；枚举/布尔 → 就地编辑（旋转改候选，Press 提交发 <code>set_param</code>，成功「已保存」，3s 超时「保存超时」）。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>就地编辑中先取消候选；分组页 → 根页；根页 → 主菜单。</td></tr>
+        <tr><td>F1–F4 / MENU</td><td>非模态时 F4 会重新打开根页（<code>showSettingsRoot()</code>）；运行中本页（根页/分组页）锁定，仅 K1 返回。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="shot-wrap" style="grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:flex-start; align-items:flex-start; gap:16px;">
+    <div class="screen" aria-label="参数设置分组页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">电机参数</span><span class="rgt">6 项</span></div>
+      <div class="ct">
+        <div class="sc-row sel"><span class="lbl">驱动方式</span><span class="val">电动</span></div>
+        <div class="sc-row"><span class="lbl">电机驱动电路</span><span class="val">MOS PWM</span></div>
+        <div class="sc-row"><span class="lbl">最低转速 (%)</span><span class="val">20 %</span></div>
+        <div class="sc-row"><span class="lbl">默认转速 (%)</span><span class="val">100 %</span></div>
+        <div class="sc-row"><span class="lbl">最高转速 (%)</span><span class="val">100 %</span></div>
+        <div class="sc-row"><span class="lbl">软启动时间 (ms)</span><span class="val">1000 ms</span></div>
+        <div class="sc-foot" style="bottom:3px;">手动模式无缠料保护</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 编辑</span></div>
+    </div>
+    <div style="flex:1;min-width:260px;">
+      <h4>分组变体</h4>
+      <ul class="variants">
+        <li><b>高级折叠：</b>折叠行背景为主色卡片（未选中为 <code>#171C24</code>），展开后高级字段出现在折叠行之后；折叠状态在切换分组时重置为收起。</li>
+        <li><b>恢复出厂：</b>仅在「其它」组底部，确认后入队 <code>factory_reset</code> 并 Toast「已发送」，后端完成后再 Toast。</li>
+        <li><b>引脚类字段：</b>共 10 个（编码器 SDA/SCL + 8 个引脚），保存前统一确认「改引脚需重启后生效」；保存后带重启提示。</li>
+        <li><b>TF 未挂载：</b>根页 TF 卡右侧显示 <code>--</code>；TF 卡页状态显示黄色 <code>TF --</code>。</li>
+      </ul>
+      <p class="note">根/分组 goals：根页 K1 回菜单，分组 K1 回根页；设置页不提供“保存全部”，每个字段修改即时入队保存（<code>set_config</code>）。</p>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 校准 ================= -->
+<article class="page-card" id="page-calibration">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="校准页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">校准</span><span class="rgt"></span></div>
+      <div class="ct">
+        <div class="sp" style="position:absolute;left:8px;top:0;width:224px;height:32px;border-radius:4px;padding:0 6px;font-size:8.5px;color:#9AA6B8;line-height:1.75;">
+          排线满速左右运动 3 个来回<br>仅待机状态可开始
+        </div>
+        <div style="position:absolute;left:8px;top:36px;font-size:9px;color:#9AA6B8;">舵机速度标定</div>
+        <div style="position:absolute;left:8px;top:54px;width:224px;height:32px;border-radius:4px;background:#2DD4BF;color:#0E1116;display:flex;align-items:center;justify-content:space-between;padding:0 8px;">
+          <span style="font-size:10px;font-weight:600;">舵机速度标定</span><span style="font-size:9px;font-weight:600;">开始标定</span>
+        </div>
+        <div style="position:absolute;left:8px;top:90px;font-size:9px;color:#2DD4BF;">右 12.0 · 左 11.5 mm/s</div>
+        <div style="position:absolute;left:8px;top:110px;font-size:8.5px;color:#9AA6B8;">编码器标定（自动）</div>
+        <div style="position:absolute;right:8px;top:110px;font-size:8px;color:#5F6B7D;">无独立命令</div>
+        <div style="position:absolute;left:0;top:130px;width:240px;">
+          <div class="sc-info" style="height:27px;"><span class="lbl">位置反馈</span><span class="v">AS5600 闭环</span></div>
+          <div class="sc-info" style="height:27px;"><span class="lbl">每圈位移 (mm/圈)</span><span class="v">8.0</span></div>
+          <div class="sc-info" style="height:27px;"><span class="lbl">校准间隔 (来回)</span><span class="v">3</span></div>
+        </div>
+        <div style="position:absolute;left:8px;top:226px;width:224px;font-size:8px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">AS5600：随标定同时写入每圈位移</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 开始</span></div>
+    </div>
+    <div class="shot-cap">校准页 · 舵机变体待机可开始状态</div>
+  </div>
+  <div>
+    <h3>校准 <span class="tag">#page-calibration</span></h3>
+    <p class="desc">舵机排线速度标定入口（<code>calibrate_servo</code>）+ 编码器自动标定只读展示。只有舵机排线（<code>traverseDrive==0</code>）且设备处于 <code>idle</code> 时可开始；编码器（AS5600）每圈位移随标定自动写入，无独立命令。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>顶部说明卡（224×32）：<code>排线满速左右运动 3 个来回</code> / <code>仅待机状态可开始</code>；区块「舵机速度标定」；主操作行（224×32，焦点项）：待机可用时主色底 + <code>开始标定</code>，不可用时灰字 <code>当前状态不可用</code>，进行中紫字 <code>标定已开始 / 标定中...</code>；当前速度行（有值才显示，如 <code>右 12.0 · 左 11.5 mm/s</code>）；区块「编码器标定（自动）」+ 右侧 <code>无独立命令</code>；4 条只读信息行（位置反馈、每圈位移、校准间隔、距下次校准——仅 calibrating/servo_calib 时显示第 4 行）；页脚提示/错误/警告/成功信息。</dd>
+      <dt>内置确认框</dt><dd>满足 <code>canStart()</code> 后按 Press 弹出 208×140 卡片：标题「舵机速度标定」、正文「排线将满速左右运动 3 个来回来自动测量速度。确认开始？」、两行「取消（默认焦点）/ 开始」；旋转切换焦点，Press 确认，K1 关闭确认框。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>确认框打开时切换「取消/开始」；未打开时无作用（仍刷新页面）。</td></tr>
+        <tr><td>Press / RIGHT</td><td>未开框且可开始 → 打开内置确认框；确认框焦点在「开始」→ 回调 <code>requestServoCalib()</code>、发送态、Toast「标定已开始，请等待完成」；不可开始（步进排线 / 非待机 / 状态异常 / 已在校准）→ Toast 不可用原因（如「步进排线不适用舵机标定」「仅待机状态可开始」「标定中...」）。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>确认框打开时先关闭确认框，不退出页面；否则返回来源页（设置分组 → 分组页，设置根页 → 根页，其余 → 主菜单）。</td></tr>
+        <tr><td>全局键</td><td>校准页不在 <code>isModalInput()</code> 中（内置确认框也不在）；F1–F4/MENU/START 仍按全局规则生效，STOP/K1 长按急停。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill p">标定中</span> 主操作行紫字「标定中...」，页脚隐藏、第 4 信息行显示「距下次校准 N 次」；状态回到 <code>idle</code> 后通过 <code>CalibrationFlow::setStatus()</code> 触发 <code>RequestParams</code>，刷新配置并显示成功「标定完成：右 X / 左 Y mm/s」或警告「舵机速度未标定」。</li>
+      <li><span class="pill r">失败</span> 失败原因显示在页脚红字（如超时「操作超时」/ 设备 error 消息），并 Toast 失败原因。</li>
+      <li><span class="pill a">步进排线</span> 页脚黄字「步进排线不适用舵机标定」，主操作行「当前状态不可用」。</li>
+      <li><b>自动跳转：</b>校准完成/失败都停留在校准页刷新结果，不自动回主页；后续 10s 无操作才由空闲逻辑切回主页。确认框打开时按 F/MENU 可能直接切走（因不属 isModalInput）。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 关于 ================= -->
+<article class="page-card" id="page-about">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="关于页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">关于</span><span class="rgt"></span></div>
+      <div class="ct" style="overflow:hidden;">
+        <div class="sc-sec" style="padding-top:2px;">设备</div>
+        <div class="sc-info"><span class="lbl">固件版本</span><span class="v">v1.2.3</span></div>
+        <div class="sc-info"><span class="lbl">硬件变体</span><span class="v w" style="font-size:8px;">步进 T8 直驱 (stepper-t8)</span></div>
+        <div class="sc-info"><span class="lbl">授权状态</span><span class="v g">已授权</span></div>
+        <div class="sc-info"><span class="lbl">设备ID</span><span class="v dim" style="font-size:8px;">12345678</span></div>
+        <div class="sc-info"><span class="lbl">许可证</span><span class="v dim">长期</span></div>
+        <div class="sc-sec">界面</div>
+        <div class="sc-info"><span class="lbl">UI 版本</span><span class="v">v0.2.0</span></div>
+        <div class="sc-sec">固件升级</div>
+        <div class="sc-row sel" style="height:30px;"><span class="lbl">检查更新</span><span class="r">&gt;</span></div>
+        <div class="sc-sec">设备授权</div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">一键申请</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">查询</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">刷新状态</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">粘贴许可证字符串</span><span class="r">&gt;</span></div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按压 操作</span></div>
+    </div>
+    <div class="shot-cap">关于页 · 已授权、无更新（可滚动内容）</div>
+  </div>
+  <div>
+    <h3>关于（版本 / License / OTA） <span class="tag">#page-about</span></h3>
+    <p class="desc">展示设备与界面信息，并提供 OTA 检查/升级、设备授权（一键申请/查询/在线校验/粘贴许可证）操作。整页为可滚动画布（<code>canvas_</code>），旋转在可操作行之间循环，焦点行自动滚入可见区。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>四个区块（14px 小字灰标题）：<b>设备</b>（固件版本、硬件变体、授权状态、设备ID、许可证有效期/长期）、<b>界面</b>（UI 版本 v0.2.0）、<b>固件升级</b>（检查更新；有更新时多出「立即升级」行与版本说明）、<b>设备授权</b>（一键申请、查询、刷新状态、粘贴许可证字符串 + 状态消息与提示文字）。</dd>
+      <dt>信息值</dt><dd>固件版本 <code>vX.Y.Z</code> 主色（无数据为 -- 灰）；硬件变体显示「步进 T8 直驱 (stepper-t8)」或「舵机 + 齿轮 (servo-gear)」；授权状态「已授权」绿 /「未授权」黄；许可证已授权且有 expiry 显示「有效期至: …」，否则「长期」；未授权时底部显示提示「未授权时无法启动绕线。填昵称后点「一键申请」自动获取许可证（需设备联网），审核通过后点「查询」取回并激活。」</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在可操作行（检查更新、[立即升级]、一键申请、查询、刷新状态、粘贴许可证字符串）间循环移动；重建保持焦点与滚动。</td></tr>
+        <tr><td>Press / RIGHT（检查更新）</td><td><code>requestOtaCheck()</code>，右侧显示「检查中…」（黄）；结果经 OTA 快照更新（有新版本 vX、已是最新、或失败消息）；检查中/升级忙时行禁用。</td></tr>
+        <tr><td>Press（立即升级）</td><td>仅当 <code>hasUpdate &amp;&amp; 状态==idle &amp;&amp; 已授权 &amp;&amp; 未 busy</code> 时可用（其它显示「当前状态不可用」）；弹确认框「固件升级 / 开始升级，完成后设备将自动重启（约1-2分钟） / 立即升级」→ 确认后 <code>requestOtaStart()</code>；后端还会再次校验 IDLE 与授权（非 IDLE 提示「仅待机状态可升级」、未授权提示「设备未授权，禁止升级」）。</td></tr>
+        <tr><td>Press（一键申请）</td><td>仅未授权且不忙时可用；进入虚拟键盘（标题「昵称/QQ号（一键申请必填）」，maxLen=31，mask=false，allowEmpty=true，无副标题，5 个功能键）；完成回关于页：空昵称 Toast「请先填写昵称/QQ号」，否则发 <code>requestLicenseApply(name, "")</code> 并 Toast「申请已提交，请稍候…」。</td></tr>
+        <tr><td>Press（查询）</td><td><code>requestLicenseQuery()</code> + Toast「正在查询…」；结果事件回传 Toast。</td></tr>
+        <tr><td>Press（刷新状态）</td><td><code>requestLicenseOnlineCheck()</code> + Toast「查询中…」；结果事件回传 Toast。</td></tr>
+        <tr><td>Press（粘贴许可证字符串）</td><td>进入虚拟键盘（标题「粘贴许可证字符串」，maxLen=127，mask=false，allowEmpty=true）；完成回关于页并发 <code>requestLicenseActivate(key)</code>，失败 Toast「当前状态不可用」，成功 Toast「激活请求已发送」。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>返回主菜单。输入页取消也会回到关于页。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill a">未授权</span> 授权状态黄字「未授权」；一键申请可用；粘贴许可证/查询/刷新可用；底部显示引导说明。</li>
+      <li><span class="pill b">有新版</span> 检查更新右侧显示「有新版本 vX.Y.Z」黄色，出现「立即升级」行及版本说明；若此时非待机或未授权，立即升级行灰显「当前状态不可用」。</li>
+      <li><span class="pill">已授权</span> 一键申请行禁用（灰）；显示有效期或长期；OTA 升级条件只看待机 + busy。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 连接/网络 ================= -->
+<article class="page-card" id="page-connect">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="连接页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">设备连接</span><span class="rgt"></span></div>
+      <div class="ct">
+        <div class="sc-sec" style="padding-top:2px;">WiFi 连接</div>
+        <div class="sc-info"><span class="lbl">状态</span><span class="v g">已连接</span></div>
+        <div class="sc-info"><span class="lbl">WiFi 名称</span><span class="v w">MyHomeWiFi</span></div>
+        <div class="sc-info"><span class="lbl">IP</span><span class="v" style="font-size:8.5px;">192.168.1.23</span></div>
+        <div class="sc-info"><span class="lbl">RSSI</span><span class="v dim" style="font-size:8.5px;">-52 dBm</span></div>
+        <div class="sc-info"><span class="lbl">AP</span><span class="v w">--</span></div>
+        <div class="sc-info"><span class="lbl">AP IP</span><span class="v" style="font-size:8.5px;">192.168.4.1</span></div>
+        <div class="sc-sec" style="margin-top:2px;">设置</div>
+        <div class="sc-row sel" style="height:30px;"><span class="lbl">WiFi 设置</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">刷新状态</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">WiFi 配网</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">刷新状态</span><span class="r">&gt;</span></div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按压 执行</span></div>
+    </div>
+    <div class="shot-cap">连接/网络信息 · STA 已连接（可滚动）</div>
+  </div>
+  <div>
+    <h3>连接 / 网络 <span class="tag">#page-connect</span></h3>
+    <p class="desc">单机屏版不再通过 TCP 连绕线器，而是显示本机 WiFi STA / AP 快照，并提供重置重连、启动 AP 配网和进入 WiFi 向导的入口。旧 <code>strings.h</code> 里的 TCP/设备发现文案不在本页使用。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>区块「WiFi 连接」：状态（已连接绿 / 未连接黄）、WiFi 名称、IP、RSSI（仅 STA 已连接时显示，<code>N dBm</code>）、AP（AP 未启显示 <code>--</code>，否则显示 AP SSID）、AP IP；若有 WiFi 操作消息 <code>w.msg</code> 则在信息行下方显示一行状态消息（颜色按 op：失败红、进行中黄、成功绿、其它灰）。区块「设置」（<code>str::conn::kNavSettings</code>）：4 个动作行，<b>第 2 行「刷新状态」实际动作是 <code>ActReconnect</code>（请求 WiFi 重连）</b>，第 4 行「刷新状态」是 <code>ActRefresh</code>（仅本地刷新快照）。</dd>
+      <dt>滚动</dt><dd>内容高度约 300px &gt; 244，画布按焦点自动滚动。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在 4 个动作行间循环移动焦点。</td></tr>
+        <tr><td>Press（WiFi 设置）</td><td>运行中 Toast「请先停止电机」；否则 <code>showWifiWizard()</code>（记录返回页=连接页）。</td></tr>
+        <tr><td>Press（第 2 行 刷新状态 / 实际重连）</td><td>运行中 Toast「请先停止电机」；否则 <code>requestWifiReconnect()</code> + Toast「已发送」。</td></tr>
+        <tr><td>Press（WiFi 配网）</td><td>运行中 Toast「请先停止电机」；否则 <code>requestWifiStartAP()</code> + Toast「已发送」。</td></tr>
+        <tr><td>Press（第 4 行 刷新状态）</td><td><code>updateFromBackend()</code> 刷新页面快照 + Toast「查询中…」。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>返回主菜单。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill g">STA 已连接</span> 状态绿字「已连接」，显示 WiFi 名称/IP/RSSI；AP 未启时 AP 显示 <code>--</code>。</li>
+      <li><span class="pill a">STA 未连接</span> 状态黄字「未连接」；WiFi 名称/IP 为 <code>--</code>；若 AP 已启动显示 AP SSID 与 AP IP。</li>
+      <li><span class="pill r">操作失败</span> 信息行下方出现红字消息（op==4）；进行中黄字（op 1/2），成功绿字（op 3）。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= WiFi 向导 ================= -->
+<article class="page-card" id="page-wifi-wizard">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="WiFi 向导 AP 列表仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">WiFi 向导</span><span class="rgt">1/4</span></div>
+      <div class="ct">
+        <div style="position:absolute;left:8px;top:4px;font-size:9px;color:#9AA6B8;">扫描 WiFi</div>
+        <div style="position:absolute;left:0;top:22px;width:240px;">
+          <div class="sc-row sel"><span class="lbl">MyHomeWiFi</span><span class="r">加密</span></div>
+          <div class="sc-row"><span class="lbl">Office-5G</span><span class="r">加密</span></div>
+          <div class="sc-row"><span class="lbl">Guest</span><span class="r">开放</span></div>
+          <div class="sc-row"><span class="lbl">Cafe</span><span class="r">加密</span></div>
+          <div class="sc-row"><span class="lbl">重新扫描</span><span class="r">&gt;</span></div>
+        </div>
+        <div style="position:absolute;left:8px;top:222px;width:224px;text-align:center;font-size:8.5px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">选择 UI 板要连接的 WiFi</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 连接</span></div>
+    </div>
+    <div class="shot-cap">WiFi 向导 · 1/4 AP 列表（最多 5 行可见）</div>
+    <div class="shot-cap">WiFi 向导 · 1/4 AP 列表（2/4 密码视图=虚拟键盘，见 <a href="#page-keyboard">#page-keyboard</a> 第二张仿真）</div>
+  </div>
+  <div>
+    <h3>WiFi 向导 <span class="tag">#page-wifi-wizard</span></h3>
+    <p class="desc">本机 WiFi 配网流程，共 4 个视图：AP 列表（1/4）、密码输入（2/4，复用 <code>PageKeyboard</code> 虚拟键盘：标题「WiFi 密码」，副标题「连接到 SSID」，掩码，maxLen=63，6 个功能键含「显示/隐藏」）、连接中（3/4）、结果（4/4）。从菜单「WiFi 设置」或连接页进入；退出回到进入前的页面（若来源已是 WiFi 向导/占位页/虚拟键盘则退回连接页，否则回到来源页并刷新）。</p>
+    <dl class="kv">
+      <dt>1/4 AP 列表</dt><dd>顶部「扫描 WiFi」，扫描中右上角黄字「扫描中…」；最多 5 行可见（32px）：每个 AP 左边 SSID（最多 130px 省略），右边「加密/开放」；最后一行总是「重新扫描 &gt;」。无 AP 时居中显示「扫描中…」或「未发现 WiFi，按压重新扫描」。底部提示「选择 UI 板要连接的 WiFi」。焦点行自动保持可见。</dd>
+      <dt>2/4 密码视图（虚拟键盘）</dt><dd>标题栏左侧「WiFi 密码」、右侧「2/4」，底部提示条 <code>K1 取消</code> + <code>方向移动 · 按压输入</code>；内容区副标题「连接到 SSID」（y=0）、预览框（224×28，y=18）显示按字节的 <code>*</code> 掩码 + <code>_</code>、页名/字数行（y=48：左「1/4 小写 abc」，右「N/63」）、6 列字符网格（y=66，32×21 格，横距 4 行距 2，最多 5 行）、功能键行（y=181，6 个按钮：空格/退格/切页/完成/取消/显示）、页脚两行提示（y=210）。4 页覆盖全部 95 个可打印 ASCII；空密码完成 Toast「密码不能为空」，超 63 字节 Toast「密码最长 63 字节」。完整布局与按键表见 <a href="#page-keyboard">虚拟键盘卡片</a>。</dd>
+      <dt>3/4 连接中</dt><dd>居中大号 SSID（主色）、「正在连接 SSID ...」、「最多等待 15 秒」与 180×8 进度条装饰（静态填充 72px）。</dd>
+      <dt>4/4 结果</dt><dd>成功：绿色「已连接 SSID / 本机 IP: x.x.x.x」卡片、提示「已保存该 WiFi 凭据」、选中行「完成 &gt;」；失败：红底卡片显示失败原因（超时/认证失败/找不到该 WiFi/后端 msg），三行动作「重试 / 重输密码 / 重新扫描」。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>AP 列表循环移动（AP 数 + 重新扫描）；密码视图交给 <code>PageKeyboard</code>：EC11 旋转线性循环（字符格+功能键），PCF UP/DOWN 行列移动；结果失败页循环 3 个动作；成功页无作用。</td></tr>
+        <tr><td>Press / RIGHT</td><td>AP 列表：选中 AP → 清空密码缓存并进入密码视图（开放 AP 直接开始连接）；选中「重新扫描」→ 重新扫描。密码视图（键盘内）：字符 → 追加（到 63 字节上限拒绝并 Toast）；功能键 → 空格/退格/切页/完成/取消/显示；EC11 按压输入、PCF 方向键在网格内按行列移动（RIGHT 不再是确认，用于列右移）。连接中：无作用。结果成功：「完成」回调 <code>exitWizard()</code>；失败：重试 → 重新连接，重输密码 → 回到密码视图（带回原密码），重新扫描 → 扫描列表。</td></tr>
+        <tr><td>K1 短按 / PCF LEFT</td><td>AP 列表：K1 退出向导回来源页；密码视图：仅 K1 短按取消回 AP 列表（此视图 PCF LEFT 用于列左移，不返回）；连接中：K1 取消等待回 AP 列表；结果成功：K1 完成并退出；结果失败：K1 回 AP 列表。</td></tr>
+        <tr><td>自动跳转</td><td>扫描结果到达（后端 op 从 scanning 变 ok/fail 且 scanValid）自动填充列表；连接中收到 op==3 且 STA 已连接 → 成功结果；op==4 → 失败结果；16s 本地超时兜底显示「连接超时（15s）」。</td></tr>
+        <tr><td>全局键</td><td>AP 列表/连接中/结果视图不属于 isModalInput：F1–F4/MENU/START 仍生效；<b>密码视图</b>属于模态态（<code>wifi_pwd</code>）：START_PAUSE/MENU 忽略并 Toast，F1–F4 被虚拟键盘覆盖为 切页/退格/空格/完成；K1 长按/STOP 始终急停并回主页。WiFi 向导被排除在 10s 空闲回主页之外（可停留查看/输入）。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill a">扫描中</span> 列表清空，右上角「扫描中…」，列表区居中「扫描中…」；无 AP 且非扫描时「未发现 WiFi，按压重新扫描」。</li>
+      <li><span class="pill r">密码错误</span> 结果失败页红底卡片显示「密码错误或认证失败」，可「重输密码」回到 2/4 页并恢复原密码。</li>
+      <li><b>密码视图与虚拟键盘的关系：</b>WiFi 向导密码视图直接内嵌 <code>PageKeyboard</code>（<code>keyboardCreated_</code> 懒创建，<code>KeyboardOptions</code> 打开时初始为空、<code>mask=true</code>、<code>allowEmpty=false</code>），不再使用旧的 <code>AsciiGridModel</code>；完成回调进入 <code>startConnect()</code>，取消回调回 AP 列表。密码错误后「重输密码」会重新打开键盘并带回原密码（<code>curPass_</code> 作为 initial）。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= TF 卡 ================= -->
+<article class="page-card" id="page-tf">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="TF 卡页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">TF 卡</span><span class="rgt"></span></div>
+      <div class="ct">
+        <div class="sc-sec" style="padding-top:2px;">TF</div>
+        <div class="sc-info"><span class="lbl">状态</span><span class="v g">TF OK</span></div>
+        <div class="sc-info"><span class="lbl">容量</span><span class="v">15193 MB</span></div>
+        <div class="sc-info"><span class="lbl">剩余</span><span class="v">14200 MB</span></div>
+        <div class="sc-info"><span class="lbl">卡信息</span><span class="v dim" style="font-size:8.5px;">SD32G</span></div>
+        <div class="sc-info"><span class="lbl">写失败</span><span class="v dim">0</span></div>
+        <div class="sc-sec" style="margin-top:2px;">操作</div>
+        <div class="sc-row sel" style="height:30px;"><span class="lbl">重试</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">备份配置</span><span class="r">&gt;</span></div>
+        <div class="sc-row" style="height:30px;"><span class="lbl">自检</span><span class="r">&gt;</span></div>
+        <div class="sc-row danger" style="height:30px;"><span class="lbl">格式化 TF</span><span class="r">&gt;</span></div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按压 操作</span></div>
+    </div>
+    <div class="shot-cap">TF 卡管理 · 已挂载（可滚动，默认焦点「重试」）</div>
+  </div>
+  <div>
+    <h3>TF 卡管理 <span class="tag">#page-tf</span></h3>
+    <p class="desc">显示共享 SPI2 上 TF 卡的异步挂载/容量/写失败状态，并提供重试挂载、手动备份配置、自检与格式化操作。TF 还承担 &gt;10 个预设扩展、配置/校准后自动备份（保留最近 5 份）和事件日志（总量上限 2MB 滚动）。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>标题「TF 卡」；区块「TF」5 条信息行：状态（<code>TF OK</code> 绿 / <code>TF --</code> 黄）、容量（<code>N MB</code> 主色或 --）、剩余（<code>N MB</code>）、卡信息（<code>cardInfo</code> 或 --）、写失败（次数，非 0 为红字）；区块「操作」4 个动作行（30px）：重试、备份配置、自检、格式化 TF（红色危险字）。内容高度约 290px，画布按焦点自动滚动。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在 4 个动作间循环移动，焦点行自动滚入视野。</td></tr>
+        <tr><td>Press（重试）</td><td><code>requestTfRemount()</code> + Toast「已发送」。</td></tr>
+        <tr><td>Press（备份配置）</td><td><code>requestTfBackup()</code> + Toast「已发送」；完成后事件 Toast 结果（成功「完成」/失败原因）。</td></tr>
+        <tr><td>Press（自检）</td><td><code>requestTfSelfTest()</code> + Toast「已发送」。</td></tr>
+        <tr><td>Press（格式化 TF）</td><td>打开全局确认框：标题「格式化 TF」、正文「此操作不可撤销。」、确认按钮「格式化 TF」（默认焦点仍是「取消」）→ 确认后 <code>requestTfFormat()</code> + Toast「已发送」；完成事件 Toast「完成」或失败原因。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>返回参数设置根页（不是主菜单）。</td></tr>
+        <tr><td>全局键</td><td>本页不在 isModalInput：F1–F4/MENU/START 生效；确认框打开时则按模态规则忽略 F/MENU/START（STOP 仍急停）。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><span class="pill a">未挂载</span> 状态黄字「TF --」，容量/剩余显示 <code>--</code>；后端每 30s 后台重试挂载，不会自动格式化。</li>
+      <li><span class="pill r">写失败</span> 「写失败」次数显示红字；驱动写失败超过 5 次会卸载回退 NVS；设置根页 TF 卡右侧同时显示 <code>--</code>。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 虚拟键盘 ================= -->
+<article class="page-card" id="page-keyboard">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="虚拟键盘预设命名仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">预设名称</span><span class="rgt">3/31</span></div>
+      <div class="ct">
+        <div class="sp-alt" style="position:absolute;left:8px;top:0;width:224px;height:28px;border:1px solid #26303D;border-radius:4px;display:flex;align-items:center;padding:0 8px;gap:2px;">
+          <span style="font-size:11px;color:#F2F5F8;">pla</span><span style="font-size:11px;color:#2DD4BF;">_</span>
+        </div>
+        <div style="position:absolute;left:8px;top:30px;width:150px;font-size:9px;color:#9AA6B8;">1/4 小写 abc</div>
+        <div style="position:absolute;right:8px;top:30px;width:70px;text-align:right;font-size:9px;color:#9AA6B8;">3/31</div>
+        <div style="position:absolute;left:14px;top:48px;display:flex;flex-wrap:wrap;gap:2px 4px;width:212px;">
+          <span class="cell kb sel">a</span><span class="cell kb">b</span><span class="cell kb">c</span><span class="cell kb">d</span><span class="cell kb">e</span><span class="cell kb">f</span>
+          <span class="cell kb">g</span><span class="cell kb">h</span><span class="cell kb">i</span><span class="cell kb">j</span><span class="cell kb">k</span><span class="cell kb">l</span>
+          <span class="cell kb">m</span><span class="cell kb">n</span><span class="cell kb">o</span><span class="cell kb">p</span><span class="cell kb">q</span><span class="cell kb">r</span>
+          <span class="cell kb">s</span><span class="cell kb">t</span><span class="cell kb">u</span><span class="cell kb">v</span><span class="cell kb">w</span><span class="cell kb">x</span>
+          <span class="cell kb">y</span><span class="cell kb">z</span>
+        </div>
+        <div style="position:absolute;left:8px;top:181px;display:flex;gap:3px;width:224px;">
+          <span class="sc-btn" style="flex:1;height:26px;font-size:8px;">空格</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:8px;">退格</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:8px;">切页</span>
+          <span class="sc-btn accent" style="flex:1;height:26px;font-size:8px;border-color:#16796F;">完成</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:8px;">取消</span>
+        </div>
+        <div style="position:absolute;left:8px;top:210px;width:224px;text-align:center;font-size:8px;color:#9AA6B8;line-height:1.55;">
+          方向/旋转 移动 · 按压 输入<br>F1切页 F2退格 F3空格 F4完成
+        </div>
+      </div>
+      <div class="hb"><span>K1 取消</span><span>方向移动 · 按压输入</span></div>
+    </div>
+    <div class="shot-cap">虚拟键盘 · 预设命名（第 1/4 页小写，无副标题，5 功能键）</div>
+    <div class="screen" aria-label="虚拟键盘 WiFi 密码仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">WiFi 密码</span><span class="rgt">2/4</span></div>
+      <div class="ct">
+        <div style="position:absolute;left:8px;top:0;width:224px;font-size:9px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">连接到 MyHomeWiFi</div>
+        <div class="sp-alt" style="position:absolute;left:8px;top:18px;width:224px;height:28px;border:1px solid #26303D;border-radius:4px;display:flex;align-items:center;padding:0 8px;">
+          <span style="font-size:11px;letter-spacing:1px;color:#F2F5F8;">****_</span>
+        </div>
+        <div style="position:absolute;left:8px;top:48px;width:150px;font-size:9px;color:#9AA6B8;">1/4 小写 abc</div>
+        <div style="position:absolute;right:8px;top:48px;width:70px;text-align:right;font-size:9px;color:#9AA6B8;">4/63</div>
+        <div style="position:absolute;left:14px;top:66px;display:flex;flex-wrap:wrap;gap:2px 4px;width:212px;">
+          <span class="cell kb sel">a</span><span class="cell kb">b</span><span class="cell kb">c</span><span class="cell kb">d</span><span class="cell kb">e</span><span class="cell kb">f</span>
+          <span class="cell kb">g</span><span class="cell kb">h</span><span class="cell kb">i</span><span class="cell kb">j</span><span class="cell kb">k</span><span class="cell kb">l</span>
+          <span class="cell kb">m</span><span class="cell kb">n</span><span class="cell kb">o</span><span class="cell kb">p</span><span class="cell kb">q</span><span class="cell kb">r</span>
+          <span class="cell kb">s</span><span class="cell kb">t</span><span class="cell kb">u</span><span class="cell kb">v</span><span class="cell kb">w</span><span class="cell kb">x</span>
+          <span class="cell kb">y</span><span class="cell kb">z</span>
+        </div>
+        <div style="position:absolute;left:8px;top:181px;display:flex;gap:3px;width:224px;">
+          <span class="sc-btn" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;">空格</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;">退格</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;">切页</span>
+          <span class="sc-btn accent" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;border-color:#16796F;">完成</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;">取消</span>
+          <span class="sc-btn" style="flex:1;height:26px;font-size:7.5px;padding:0 1px;">显示</span>
+        </div>
+        <div style="position:absolute;left:8px;top:210px;width:224px;text-align:center;font-size:8px;color:#9AA6B8;line-height:1.55;">
+          方向/旋转 移动 · 按压 输入<br>F1切页 F2退格 F3空格 F4完成
+        </div>
+      </div>
+      <div class="hb"><span>K1 取消</span><span>方向移动 · 按压输入</span></div>
+    </div>
+    <div class="shot-cap">虚拟键盘 · WiFi 密码（带副标题/掩码/6 功能键含显示切换）</div>
+  </div>
+  <div>
+    <h3>虚拟键盘（文本输入） <span class="tag">#page-keyboard</span></h3>
+    <p class="desc">屏幕虚拟键盘 <code>PageKeyboard</code> 是当前所有文本输入的统一切换入口：预设命名/重命名、授权昵称/许可证、WiFi 密码全部使用同一组件（不同 <code>KeyboardOptions</code>）。纯逻辑 <code>KeyboardModel</code> 用 4 页覆盖全部 95 个可打印 ASCII（0x20–0x7E），6 列网格最多 5 行，底部功能键 5 个（无掩码）或 6 个（带掩码显示切换）。旧 <code>PageTextInput</code>/<code>PageAsciiInput</code> 已废弃不再有入口。</p>
+    <dl class="kv">
+      <dt>屏幕分区（无副标题）</dt><dd>标题栏：左侧 <code>keyboard_.title()</code>（预设命名「预设名称」/昵称「昵称/QQ号（一键申请必填）」/许可证「粘贴许可证字符串」），右侧「已输入字节/maxLen」（12px）；内容区：预览框（224×28，y=0，次卡片色 + 1px 分隔线；空文本显示 placeholder，如「预设名称」或 <code>_</code>，非空显示 明文或掩码 + 光标 <code>_</code>）→ 页名/字数行（y=30：左「1/4 小写 abc」，右「N/上限」，达到上限时计数变琥珀色）→ 字符网格（y=48 起，gx=14，32×21 格，横距 4、行距 2）→ 功能键行（y=181，26px 高，按数量平分 224px：空格/退格/切页/完成/取消[/显示]，「完成」主色描边）→ 页脚两行提示（y=210 居中，14px 灰字）<code>方向/旋转 移动 · 按压 输入</code> / <code>F1切页 F2退格 F3空格 F4完成</code>。</dd>
+      <dt>带副标题（WiFi 密码）</dt><dd>全部内容下移：副标题 14px 灰字在 y=0（如「连接到 MyHomeWiFi」）→ 预览框 y=18 → 页名/字数行 y=48 → 网格 y=66 → 功能键仍 y=181（6 个：空格/退格/切页/完成/取消/显示）→ 页脚仍 y=210。标题栏（WiFi 视图）左侧变为「WiFi 密码」，右侧为向导步数「2/4」，底部提示条为 <code>K1 取消</code> + <code>方向移动 · 按压输入</code>。</dd>
+      <dt>4 页字符集</dt><dd>第 1 页「小写 abc」：<code>a–z</code> 26 个（6+6+6+6+2，5 行）；第 2 页「大写 ABC」：<code>A–Z</code> 26 个（5 行）；第 3 页「数字 123」：<code>0123456789-_.@:/,!?</code> 19 个（4 行：6+6+6+1）；第 4 页「符号 #+=」：空格、<code>"#$%&amp;'()*+;&lt;=&gt;[\]^`{|}~</code> 共 24 个（4 行：6+6+6+6）；并集恰为全部 95 个可打印 ASCII。网格里空格字符显示为「SP」，底部另有「空格」功能键。切页（功能键或 F1）按 小写→大写→数字→符号→小写 循环，切页后光标回到第 0 格。</dd>
+      <dt>各入口配置</dt><dd><b>预设命名/重命名：</b>title「预设名称」，placeholder「预设名称」，初值空/旧名，maxLen=31，mask=false，allowEmpty=false，空完成 Toast「名称不能为空」，超长 Toast「名称最长 31 字节」。<b>授权昵称：</b>title「昵称/QQ号（一键申请必填）」，maxLen=31，mask=false，allowEmpty=true，初值空，超长 Toast「已达长度上限」。<b>许可证：</b>title「粘贴许可证字符串」，maxLen=127，mask=false，allowEmpty=true，初值空。<b>WiFi 密码：</b>title「WiFi 密码」，subtitle「连接到 SSID」，placeholder「WiFi 密码」，maxLen=63，mask=true，allowEmpty=false，空/超长 Toast「密码不能为空」/「密码最长 63 字节」，功能键多一个「显示/隐藏」。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用（PageKeyboard::handleEvent）</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / EC11</td><td><code>RotateLeft/Right</code> 在「当前页字符格 + 功能键」线性序列中循环移动（<code>move(±1)</code>，跨行线性前后，不按行列）。</td></tr>
+        <tr><td>方向键 UP/DOWN</td><td><code>KeyUp/KeyDown</code> 网格内上/下移行（列越界夹到行尾）；最底行按 DOWN 进入功能键行（功能索引=当前列，超出功能数夹到最后一个）；功能键行按 UP 回到网格最后一行同列（夹紧）；功能键行 DOWN 保持不动；网格首行 UP 不动。</td></tr>
+        <tr><td>方向键 LEFT/RIGHT</td><td><code>KeyLeft/KeyRight</code> 网格内同行左右循环（行尾绕回行首，按该行实际列数）；功能键行左右循环切换功能键。</td></tr>
+        <tr><td>EC11 按压 / 长按</td><td><code>Press/LongPress</code>：字符格 → 追加当前字符（到 maxLen 拒绝并 Toast）；功能键 → 执行对应功能（空格/退格/切页/完成/取消/显示）。空格追加 0x20；退格按 UTF-8 码点删尾；切页切到下一页并回光标 0；显示切换掩码明文（仅 mask=true 时有）。</td></tr>
+        <tr><td>F1 / F2 / F3 / F4</td><td>键盘页内覆盖全局映射：F1 切页（小写→大写→数字→符号循环）；F2 退格；F3 空格；F4 完成（提交）；不再触发主页/参数/预设/设置。WiFi 密码视图中同样覆盖。其它模态/页面仍按默认：F1–F4 忽略并 Toast「输入/弹窗中已忽略」或普通页快捷跳转。</td></tr>
+        <tr><td>K1 短按 / LEFT?</td><td><b>K1 短按</b>（<code>Back</code>）→ <code>cancel()</code>：预设命名回预设页；授权昵称/许可证回关于页；WiFi 密码回 AP 列表。注意虚拟键盘页 <b>PCF LEFT 不再映射为 Back</b>（保留为列左移），所以键盘页内只有 K1 短按取消。</td></tr>
+        <tr><td>完成 / 取消功能键</td><td>功能键「完成」= <code>done()</code>：allowEmpty=false 且空缓冲 → Toast（如「名称不能为空」「密码不能为空」）并留在键盘；否则回调 <code>onDone(text)</code>。功能键「取消」= <code>cancel()</code> 与 K1 取消同路径。</td></tr>
+        <tr><td>START_PAUSE / MENU</td><td>键盘/密码视图属于模态态：<code>isModalInput()</code> 为真 → 忽略并 Toast「输入/弹窗中已忽略」。</td></tr>
+        <tr><td>K1 长按 / STOP</td><td>全局急停最高优先级：关闭键盘（<code>clearTransientStates()</code>）、入队 stop、切主页、Toast「已急停」。</td></tr>
+        <tr><td>运行中锁定</td><td>若设备处于运动状态且当前在 <code>PageKind::Keyboard</code>：F 键先被锁定拦截；方向/旋转/按压/PCF LEFT（此时为 Raw KeyLeft）也会被锁定分支 Toast「电机运行中，页面已锁定」，仅 <b>K1 短按 Back</b> 允许返回。</td></tr>
+      </tbody>
+    </table>
+    <ul class="variants">
+      <li><b>完成后的去向：</b>预设命名/重命名 → <code>handleTextDone()</code> 先回预设页再走保存/覆盖确认/重命名流程；授权昵称 → 回关于页并发 <code>requestLicenseApply</code>（空称 Toast「请先填写昵称/QQ号」）；许可证 → 回关于页并发 <code>requestLicenseActivate</code>；WiFi 密码 → <code>startConnect()</code> 进入 WiFi 向导 3/4 连接中。</li>
+      <li><b>掩码变体：</b>WiFi 密码 <code>displayText()</code> 按字节输出 <code>*</code>，选中功能键「显示」（或按到「显示/隐藏」）切换明文；标题右侧 2/4 步数由 WiFi 向导壳维护。</li>
+      <li><b>旧页面废弃：</b><code>page_textinput.*</code>（2 页 40 字符）与 <code>page_ascii_input.*</code>（旧 6×4×4 网格）保留文件但头注释已标【已废弃】，<code>ui_app.h</code> 不再包含/实例化它们；<code>openAscii()</code> 现在内部只是打开 <code>PageKind::Keyboard</code> 并按 <code>KeyboardContext::License</code> 走完成/取消回调。</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ================= 待办占位页 ================= -->
+<article class="page-card" id="page-todo">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="待办占位页仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">参数编辑</span><span class="rgt">W2 TODO</span></div>
+      <div class="ct" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;text-align:center;">
+        <div style="font-size:17px;font-weight:600;color:#2DD4BF;">参数编辑</div>
+        <div style="font-size:9px;color:#F5B942;margin-top:4px;">W2 TODO</div>
+        <div style="font-size:9px;color:#9AA6B8;margin-top:10px;line-height:1.5;">线径 / 料盘 / 速度上下限 / 排线范围<br>（get_params / set_params / set_param）</div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 进入</span></div>
+    </div>
+    <div class="shot-cap">待办占位页 · 实际代码保留，但当前无菜单入口</div>
+  </div>
+  <div>
+    <h3>待办 / 提示页（PageTodo） <span class="tag">#page-todo</span></h3>
+    <p class="desc"><code>PageTodo</code> 是 W2 阶段的占位页面，<code>UiApp::showPlaceholder(title, desc)</code> 仍存在但 <b>当前代码没有任何调用点</b>，主菜单/其他页面均不会进入；属于保留/隐藏页面。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>标题栏显示传入标题，右侧「W2 TODO」；内容区居中：主色大标题（20px）、琥珀色「W2 TODO」标签、灰色说明文字（14px 中文，宽 212px 自动换行）。</dd>
+      <dt>输入</dt><dd>Press / K1 短按 / EC11 长按 → 返回主页；旋转无作用；运行中不受锁定影响（但无可达入口）。</dd>
+    </dl>
+  </div>
+</article>
+
+<!-- ================= 确认对话框 ================= -->
+<article class="page-card" id="page-dialog">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="确认对话框仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">预设方案</span><span class="rgt">3 项</span></div>
+      <div class="ct">
+        <div class="sp" style="position:absolute;left:8px;top:0;width:224px;height:34px;padding:1px 6px;display:flex;flex-direction:column;justify-content:center;line-height:1.25;">
+          <span style="font-size:8.5px;color:#9AA6B8;">线径 1.75 · 宽 60.0 · 纸筒 有</span>
+          <span style="font-size:8.5px;color:#9AA6B8;">默认速度 100% · 校准间隔 3</span>
+        </div>
+        <div class="dlg">
+          <div class="dt">加载预设「PLA-标准」？</div>
+          <div class="db">当前活动配置将被覆盖</div>
+          <div class="dr sel">取消</div>
+          <div class="dr">加载</div>
+        </div>
+      </div>
+      <div class="hb"><span>K1 返回</span><span>旋 选择 · 按 确认</span></div>
+    </div>
+    <div class="shot-cap">全局确认对话框 · 默认焦点「取消」（覆盖在宿主页上）</div>
+  </div>
+  <div>
+    <h3>确认对话框（全局模态） <span class="tag">#page-dialog</span></h3>
+    <p class="desc">由 <code>openConfirm(title, body, confirm_label, on_confirm)</code> 生成的统一确认框，显示在内容区居中（208×156，x=16、y=44），卡片背景 <code>#171C24</code>、主色描边；覆盖在宿主页面上方。所有危险/不可逆操作都经过它。</p>
+    <dl class="kv">
+      <dt>屏幕分区</dt><dd>标题（16px，单行省略）、正文（14px 灰字，最多约 3 行高度 60px）、两行 30px 按钮：第一行固定「取消」，第二行是 <code>confirm_label</code>（如「加载」「保存」「删除」「确认」「立即升级」「格式化 TF」「启动」）。默认焦点 <code>dialog_sel_=0</code> 即「取消」（安全项），选中行主色底深色字。</dd>
+      <dt>出现的场景</dt><dd>主页启动前确认（未标定/未回零）、预设加载/覆盖/删除/重命名、设置引脚确认、恢复出厂确认、OTA 立即升级确认、TF 格式化确认。校准页使用自己的内置确认框（视觉类似但非此全局实例）。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>旋转 / UP·DOWN</td><td>在「取消 / 确认项」之间来回切换（左右/上下旋转都切换）。</td></tr>
+        <tr><td>Press / RIGHT</td><td>焦点在确认项 → 先关闭对话框再执行回调；焦点在取消 → 仅关闭。</td></tr>
+        <tr><td>K1 短按 / LEFT</td><td>关闭对话框（等同取消）。</td></tr>
+        <tr><td>START_PAUSE / MENU / F1–F4</td><td>对话框属于模态态：忽略并 Toast「输入/弹窗中已忽略」。</td></tr>
+        <tr><td>K1 长按 / STOP</td><td>全局急停最高优先级：关闭对话框/清除瞬态，入队 stop，切回主页并 Toast「已急停」。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<!-- ================= 横幅 / Toast ================= -->
+<article class="page-card" id="page-banner-toast">
+  <div class="shot-wrap">
+    <div class="screen" aria-label="主页横幅与 Toast 仿真">
+      <div class="sb"><span class="dot"></span><span class="name">ESP-Winder</span></div>
+      <div class="tb"><span class="ttl">绕线控制</span><span class="rgt"></span></div>
+      <div class="ct" style="padding:2px 8px;display:flex;flex-direction:column;gap:1px;">
+        <div class="sp" style="height:24px;border-radius:4px;display:flex;align-items:center;gap:5px;padding:0 6px;">
+          <span class="dot dim"></span><span style="font-size:11.5px;flex:1;">待机</span>
+        </div>
+        <div class="banner">未授权，无法启动</div>
+        <div style="display:grid;grid-template-columns:108px 108px;gap:4px 8px;">
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">速度</span><span style="font-size:14px;font-weight:600;line-height:1.2;">100 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">%</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">长度</span><span style="font-size:14px;font-weight:600;line-height:1.2;">12.35 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">m</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">转速</span><span style="font-size:14px;font-weight:600;line-height:1.2;">85.0 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">RPM</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">层数</span><span style="font-size:14px;font-weight:600;line-height:1.2;">3 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">层</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">圈数</span><span style="font-size:14px;font-weight:600;line-height:1.2;">24.5 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">圈</span></span></div>
+          <div class="sc-card" style="height:38px;"><span style="font-size:8.5px;color:#9AA6B8;line-height:1.3;">有效直径</span><span style="font-size:14px;font-weight:600;line-height:1.2;">45.2 <span style="font-size:8.5px;color:#9AA6B8;font-weight:400;">mm</span></span></div>
+        </div>
+        <div class="sp" style="height:42px;padding:2px 6px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:3px;height:16px;"><span style="font-size:8.5px;color:#9AA6B8;flex:1;">排线位置</span><span style="font-size:8.5px;color:#2DD4BF;">&gt;</span><span style="font-size:11px;">32.0</span><span style="font-size:8.5px;color:#9AA6B8;">mm</span></div>
+          <div class="bar"><i style="width:50%;"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#9AA6B8;height:16px;align-items:center;"><span>2 mm</span><span>往返 8</span><span>62 mm</span></div>
+        </div>
+        <div style="display:flex;gap:4px;height:28px;">
+          <div class="sc-chip" style="width:56px;flex:0 0 56px;">启动</div>
+          <div class="sc-chip" style="width:52px;flex:0 0 52px;">回零</div>
+          <div class="sc-chip redt" style="width:52px;flex:0 0 52px;">停止</div>
+          <div class="sc-chip" style="width:52px;flex:0 0 52px;">菜单</div>
+        </div>
+        <div class="toast err">未授权，请在 APP/Web 激活</div>
+      </div>
+      <div class="hb"><span class="red">K1 长按急停</span><span>旋 选择 · 按压 执行</span></div>
+    </div>
+    <div class="shot-cap">主页浮层：未授权横幅（状态行右侧）+ 错误 Toast（1.5s）</div>
+  </div>
+  <div>
+    <h3>错误 / 未授权横幅 与 Toast <span class="tag">#page-banner-toast</span></h3>
+    <p class="desc">UiApp 内置的三类轻提示：主页状态行右侧的横幅、内容区底部 Toast、以及主页状态胶囊下方的错误条。它们不改变当前页面，只在满足条件时点亮。</p>
+    <dl class="kv">
+      <dt>横幅（banner）</dt><dd>位置在整屏 y=56（内容区顶部向下 4px）、x=84、148×24；背景 <code>#3A2E12</code>，文字琥珀色 <code>#F5B942</code>，14px 单行省略。仅在主页显示：优先级 <b>未授权</b>（状态含 <code>has_licensed</code> 且未授权，且已收到过状态）→「未授权，无法启动」；否则若 <b>OTA 有更新</b> →「有新版本 vX.Y.Z」。</dd>
+      <dt>Toast</dt><dd>位置整屏 y=268..294（内容区底部）、x=16、208×26，卡片次色底 + 细边框，圆角 4；普通消息主色字，错误消息红字；每次调用重置 1.5s 单次定时器，隐藏条件同位置覆盖层。休眠中 <code>showToast()</code> 直接隐藏不显示。示例：<code>已保存</code>、<code>已加载预设 X</code>、<code>输入/弹窗中已忽略</code>、<code>电机运行中，页面已锁定</code>、<code>未授权，请在 APP/Web 激活</code>、<code>已急停</code>、<code>保存超时</code>。</dd>
+      <dt>错误条（仅主页）</dt><dd>位于状态胶囊下方（224×22，红底 <code>#3A1618</code>，红字 14px）：设备处于 <code>error</code> 时显示 <code>error_msg</code>（否则 <code>error_code</code>）；若由 <code>setError()</code> 覆盖则显示覆盖消息，直到收到正常 status。未连接时改为黄底提示「未连接」类文字（单机版本机在线，正常不会出现）。</dd>
+      <dt>错误/未授权触发</dt><dd>未授权点击启动/继续/START_PAUSE → Toast「未授权，请在 APP/Web 激活」；OTA 后端在非待机/未授权时拒绝 → 对应失败 Toast/备注；WiFi/TF/License 等失败事件统一走 Toast 红色提示。</dd>
+    </dl>
+  </div>
+</article>
+
+<!-- ================= 休眠 / 背光 ================= -->
+<article class="page-card" id="page-sleep">
+  <div class="shot-wrap">
+    <div class="screen black" aria-label="休眠黑屏仿真" style="box-shadow:0 0 0 1px #26303D, 0 8px 20px rgba(0,0,0,.28);"></div>
+    <div class="shot-cap">休眠态：全屏黑屏覆盖层 + 背光 0%（实际屏全黑）</div>
+  </div>
+  <div>
+    <h3>休眠 / 背光（100% → 20% → 0%） <span class="tag">#page-sleep</span></h3>
+    <p class="desc">菜单「休眠时间」提供 30 秒 / 1 分钟 / 3 分钟 / 关闭（循环），写入 NVS <code>ui_cfg/sleep_ms</code>，默认 1 分钟。无操作时长达到阈值一半时调暗背光到 20%，到达阈值时背光 0% 并显示全屏黑屏覆盖层；任意键唤醒回原页。</p>
+    <dl class="kv">
+      <dt>两段阈值（SleepSchedule）</dt><dd><code>off_ms = 0</code> 关闭休眠/调暗；否则 <code>dim_ms = off_ms / 2</code>（若算出 0 则等于 off_ms）。idle ≥ off_ms → Sleep；idle ≥ dim_ms → Dim；否则 Active。例：默认 60s → 30s 调暗 20% → 60s 黑屏 0%。</dd>
+      <dt>屏幕状态</dt><dd>Active：背光 100%，正常页面；Dim：背光 20%，画面内容仍在（视觉变暗）；Sleep：背光 0% + 黑色 240×320 覆盖层（<code>sleep_overlay_</code> 置顶）。休眠中不再触发 10s 回主页/再调暗。</dd>
+      <dt>唤醒</dt><dd><code>handle(ev)</code> 入口先判断 <code>sleeping_ || dimmed_</code>：调用 <code>wake()</code> 隐藏黑屏覆盖层并恢复背光 100%、刷新 <code>last_activity_ms_</code>，然后<b>吞掉这次按键事件</b>（不会在唤醒同一下触发页面动作）。例外：<code>LongBack</code>（K1 长按）和 <code>KeyStop</code> 唤醒后继续进入全局急停分支。</dd>
+      <dt>自动唤醒</dt><dd><code>updateFromBackend()</code> 若收到 <code>error</code> 状态且处于 sleeping/dimmed，会立即 <code>wake()</code> 并 <code>showControl()</code> 切回主页显示错误。</dd>
+      <dt>菜单切换</dt><dd>菜单项 109 <code>cycleSleep()</code>：30s → 1min → 3min → 关闭 → 30s 循环，保存 NVS 并刷新菜单/提示条；不弹 Toast，菜单行文字即时显示当前选择。</dd>
+    </dl>
+    <table class="mini">
+      <thead><tr><th>操作</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>任意旋转/按压/K1 短按/PCF 键</td><td>唤醒并返回休眠前的页面；本次按键被吞掉。</td></tr>
+        <tr><td>K1 长按 0.8s / KEY_STOP</td><td>唤醒后仍执行急停：入队 stop、关闭瞬态、切主页、Toast「已急停」。</td></tr>
+        <tr><td>START_PAUSE / MENU / F1–F4</td><td>先唤醒并吞掉，不会在同一次按键触发启停或跳页；再按一次才正常生效。</td></tr>
+        <tr><td>10s 空闲回主页</td><td>独立于休眠：非主页且非 WiFi 向导页面，10s 无活动自动清理未提交编辑/弹窗并回主页（在进入 Dim/Sleep 之前可能先回主页；主页本身不会触发回主页）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+</div><!-- /pages-grid -->
+
+<section id="keys">
+  <h2>按键总表（物理操作件、模态规则与实现细节）</h2>
+  <p class="lead">所有输入事件由 <code>drivers/ui_input.*</code> 与 <code>drivers/pcf8574.*</code> 采集，进入 FreeRTOS 队列，由 <code>uiTask</code> 每 ~10ms 非阻塞消费并转为 <code>ui::InputEvent</code> 交给 <code>UiApp::handle()</code>。驱动层不调用 LVGL，也不在 ISR 中执行。</p>
+  <div class="table-wrap">
+    <table class="big-table keyhint">
+      <thead>
+        <tr><th>操作件 / 硬件</th><th>事件</th><th>默认全局语义</th><th>模态 / 锁定 / 休眠时的行为</th><th>提示音</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>EC11 旋转<br>A=GPIO42 / B=GPIO41</td>
+          <td><code>RotateLeft</code>（逆）/ <code>RotateRight</code>（顺）</td>
+          <td>各页移动焦点/切条目/改值。S3 PCNT 硬件 4x 正交解码，累计 ±4 计为一步（<code>rotAccum_</code>），单次 uiTask 最多处理 48 步防积压。</td>
+          <td>运行中锁定页（参数/预设/设置/虚拟键盘页）被拦截并 Toast「电机运行中，页面已锁定」；模态页仍可操作（对话框切焦点、数值编辑改值、虚拟键盘线性移格）。休眠/调暗：先唤醒并吞掉。</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td>EC11 按压<br>SW=GPIO40</td>
+          <td><code>Press</code>（<code>ENC_SHORT</code>，释放时长短于 0.8s）</td>
+          <td>确认/进入/输入。在对话框确认当前项、菜单激活项、虚拟键盘输入字符或执行功能键、数值编辑提交、主页执行焦点芯片等。</td>
+          <td>模态页正常生效（它本身就是模态操作）；运行锁定页被拦截；休眠/调暗：先唤醒并吞掉。</td>
+          <td>2700 Hz，20ms</td>
+        </tr>
+        <tr>
+          <td>EC11 按压长按 0.8s<br>SW=GPIO40</td>
+          <td><code>LongPress</code>（<code>ENC_LONG</code>）</td>
+          <td>注意：虽然驱动在 ≥0.8s 发出 <code>LongPress</code>，但 <code>UiApp::handle</code> 中所有页面都把 <code>LongPress</code> 与 <code>Press</code> 同样处理（提交/确认），<b>不会急停</b>。急停只由 K1 长按与 KEY_STOP 触发。</td>
+          <td>与同页 Press 相同；模态页正常参与；休眠/调暗先唤醒并吞掉。</td>
+          <td>2700 Hz，60ms</td>
+        </tr>
+        <tr>
+          <td>K1 短按<br>GPIO47</td>
+          <td><code>Back</code>（<code>K1_SHORT</code>，释放且未触发长按）</td>
+          <td>返回/取消：菜单→主页，参数/预设/关于/连接→菜单，设置分组→根页，根页→菜单，校准→来源页，TF→设置根页，虚拟键盘→预设页/关于页/WiFi AP 列表，对话框→取消，WiFi 向导按当前视图返回或退出；<b>主页无操作</b>。</td>
+          <td>运行中锁定页仍允许 K1 返回；模态页在自己的分发中处理；休眠/调暗先唤醒并吞掉。</td>
+          <td>2700 Hz，30ms</td>
+        </tr>
+        <tr>
+          <td>K1 长按 0.8s<br>GPIO47</td>
+          <td><code>LongBack</code>（<code>K1_LONG</code>）</td>
+          <td><b>全局急停（最高优先级）</b>：无论何页/弹窗/输入/编辑/休眠，<code>requestStop()</code> 入队，<code>clearTransientStates()</code> 关闭瞬态，切回主页并 Toast「已急停」。<code>has_homed_</code> 置否。</td>
+          <td>休眠/调暗时仍继续执行急停（不吞事件）；模态页同样立即中止。</td>
+          <td>2700 Hz，80ms</td>
+        </tr>
+        <tr>
+          <td>KEY_START_PAUSE<br>GPIO38（直连）</td>
+          <td><code>KeyStartPause</code>（按下沿一次）</td>
+          <td>全局启动/暂停/继续/清错（见下表状态机）。启动流程与主页启动按钮一致：未授权 Toast 拦截；未标定/未回零弹确认框。</td>
+          <td>模态态（对话框 / PageKind::Keyboard / WiFi 密码视图 / ValueEdit）忽略并 Toast「输入/弹窗中已忽略」；休眠/调暗先唤醒并吞掉；校准内置确认框不算模态（仍可用）。运行中锁定页不拦全局键（本键先按状态动作）。</td>
+          <td>2700 Hz，30ms</td>
+        </tr>
+        <tr>
+          <td>KEY_STOP<br>GPIO19（直连）</td>
+          <td><code>KeyStop</code>（按下沿一次）</td>
+          <td><b>全局停止/急停</b>，与 K1 长按同一路径：<code>requestStop()</code>、清瞬态、切主页、Toast「已急停」；空闲时也是幂等 stop。</td>
+          <td>任何状态/页面/模态/休眠均立即生效；休眠时唤醒后继续执行急停。</td>
+          <td>2700 Hz，80ms</td>
+        </tr>
+        <tr>
+          <td>KEY_MENU<br>GPIO20（直连）</td>
+          <td><code>KeyMenu</code>（按下沿一次）</td>
+          <td>当前在主菜单 → 回主页；否则 → 打开主菜单（若当前在校准页先 <code>calib_.flow().beginPage()</code> 重置流程）。</td>
+          <td>模态态忽略并 Toast；休眠/调暗先唤醒并吞掉；运行中允许（菜单会灰显不可用项）。</td>
+          <td>2700 Hz，20ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P0<br>方向键 上</td>
+          <td><code>PcfKey::UP</code> → <code>KeyUp</code><br>（普通页映射为 <code>RotateLeft</code>；虚拟键盘页保留 <code>KeyUp</code>）</td>
+          <td>普通页等价 EC11 逆时针一步（移动焦点/向上/减小值）；虚拟键盘页（含 WiFi 密码）把光标上移一行（<code>moveUp</code>，首行保持；功能键行回到最后一行网格）。</td>
+          <td>与 EC11 旋转相同（运行锁定页拦截、普通模态页可用、休眠唤醒吞掉）；在虚拟键盘页属键盘事件，对话框打开时键盘不激活，映射回普通语义。</td>
+          <td>2700 Hz，15ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P1<br>方向键 下</td>
+          <td><code>PcfKey::DOWN</code> → <code>KeyDown</code><br>（普通页映射为 <code>RotateRight</code>；虚拟键盘页保留 <code>KeyDown</code>）</td>
+          <td>普通页等价 EC11 顺时针一步（移动焦点/向下/增大值）；虚拟键盘页把光标下移一行（<code>moveDown</code>，末行网格进入功能键行，功能键行保持）。</td>
+          <td>同上。</td>
+          <td>2700 Hz，15ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P2<br>方向键 左</td>
+          <td><code>PcfKey::LEFT</code> → <code>KeyLeft</code><br>（普通页映射为 <code>Back</code>；虚拟键盘页保留 <code>KeyLeft</code>）</td>
+          <td>普通页等价 K1 短按（返回/取消）；虚拟键盘页用于字符网格同行左移/功能键左移（行首绕回行尾），<b>不再作为返回</b>。</td>
+          <td>普通页同 K1 短按；虚拟键盘页内是键盘事件（取消请按 K1 短按或功能键「取消」）；运行中锁定页仅 K1 短按 <code>Back</code> 返回，PCF LEFT 在键盘页会被锁定拦截。</td>
+          <td>2700 Hz，30ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P3<br>方向键 右</td>
+          <td><code>PcfKey::RIGHT</code> → <code>KeyRight</code><br>（普通页映射为 <code>Press</code>；虚拟键盘页保留 <code>KeyRight</code>）</td>
+          <td>普通页等价 EC11 按压（确认/进入/输入）；虚拟键盘页用于字符网格同行右移/功能键右移（行尾绕回行首），<b>不再作为确认/输入</b>（输入请按 EC11 按压或选中功能键/字符后按压）。</td>
+          <td>普通页同 EC11 按压；虚拟键盘页内是键盘事件。</td>
+          <td>2700 Hz，20ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P4<br>F1</td>
+          <td><code>KeyF1</code><br>普通页 → <code>showControl()</code>；虚拟键盘页 → <code>nextPage()</code></td>
+          <td>普通页默认回主页（并取消未提交的内联编辑 <code>inline_active_</code>）；虚拟键盘页（含 WiFi 密码视图）覆盖为<b>切页</b>：小写→大写→数字→符号→小写循环，光标回到第 0 格。</td>
+          <td>虚拟键盘页/WiFi 密码视图内由键盘处理；其它模态态（对话框/ValueEdit）忽略并 Toast「输入/弹窗中已忽略」；休眠/调暗先唤醒并吞掉；运行中键盘页 F 键被锁定拦截，普通页 F1 仍可回主页。</td>
+          <td>2700 Hz，25ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P5<br>F2</td>
+          <td><code>KeyF2</code><br>普通页 → <code>showParams()</code>；虚拟键盘页 → <code>backspace()</code></td>
+          <td>普通页默认打开参数编辑页；虚拟键盘页覆盖为<b>退格</b>：删除末尾一个 UTF-8 码点（空缓冲无操作）。</td>
+          <td>虚拟键盘页/密码视图由键盘处理；其它模态态忽略并 Toast；非模态普通页直接进参数页（运行中进入后锁定）；休眠唤醒吞掉。</td>
+          <td>2700 Hz，25ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P6<br>F3</td>
+          <td><code>KeyF3</code><br>普通页 → <code>showPresets()</code>；虚拟键盘页 → <code>space()</code></td>
+          <td>普通页默认打开预设方案页；虚拟键盘页覆盖为<b>空格</b>：追加 0x20，到达 maxLen 拒绝并 Toast（如「已达长度上限」/「密码最长 63 字节」）。</td>
+          <td>虚拟键盘页/密码视图由键盘处理；其它模态态忽略并 Toast；非模态普通页进预设页（运行中锁定）；休眠唤醒吞掉。</td>
+          <td>2700 Hz，25ms</td>
+        </tr>
+        <tr>
+          <td>PCF8574 P7<br>F4</td>
+          <td><code>KeyF4</code><br>普通页 → <code>showSettingsRoot()</code>；虚拟键盘页 → <code>done()</code></td>
+          <td>普通页默认打开参数设置根页；虚拟键盘页覆盖为<b>完成/提交</b>：allowEmpty=false 且空缓冲则 Toast（如「名称不能为空」/「密码不能为空」）并留在键盘，否则回调 <code>onDone(text)</code>。</td>
+          <td>虚拟键盘页/密码视图由键盘处理；其它模态态忽略并 Toast；非模态普通页进设置根页（运行中锁定）；休眠唤醒吞掉。</td>
+          <td>2700 Hz，25ms</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>KEY_START_PAUSE 状态语义（全局）</h3>
+  <div class="table-wrap">
+    <table class="big-table">
+      <thead><tr><th>设备状态</th><th>行为</th><th>细节</th></tr></thead>
+      <tbody>
+        <tr><td>idle / completed</td><td>启动绕线</td><td>未授权 → Toast「未授权，请在 APP/Web 激活」并停止；否则先切回主页，再走 <code>requestStart(control_.targetSpeed())</code>：舵机未标定先确认「尚未标定，仍要启动？」→ 未回零再确认「尚未回原点，仍要启动？」（默认取消）；最终经后端入队 start。手动模式 speed 传 0。</td></tr>
+        <tr><td>running</td><td>暂停</td><td>先切回主页，再 <code>requestPause()</code>。</td></tr>
+        <tr><td>paused</td><td>继续</td><td>未授权 → Toast 拦截；否则切回主页并 <code>requestResume()</code>。</td></tr>
+        <tr><td>error</td><td>只清错，不启动</td><td>切回主页，<code>requestClearError()</code> + 清主页错误条 + Toast「错误已清除」；再按一次才会启动（防误触）。</td></tr>
+        <tr><td>homing / positioning / calibrating / servo_calib / 未知 / OTA 忙</td><td>忽略</td><td>Toast「当前状态不可用」；OTA 期间后端亦会拒绝启动（「正在升级固件，禁止启动」）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>按键实现细节（驱动/去抖/蜂鸣器）</h3>
+  <div class="legend-grid">
+    <div class="legend">
+      <h4>EC11 与 K1（ui_input）</h4>
+      <ul>
+        <li>EC11 A=GPIO42、B=GPIO41 接 S3 PCNT 单元 0 双通道 4x 正交解码，计数上下限 ±30000，毛刺滤波值 1000（约 12.5µs）；每累计 ±4 产生一步事件。</li>
+        <li>EC11_SW=GPIO40、K1=GPIO47：INPUT_PULLUP，按下接地；20ms 去抖（<code>rawSince</code> 稳定判断）。</li>
+        <li>短按在<b>释放</b>时判定（未触发长按），长按在稳定按下持续 ≥800ms 时触发一次。</li>
+        <li>事件队列深度 24（<code>xQueueCreate(24, sizeof(UiInputEvent))</code>），入队不阻塞；<code>poll()</code> 每 ~10ms 由 uiTask 调用。</li>
+        <li>驱动层注释把 <code>ENC_LONG</code> 标为急停，但 UiApp 实际未把 <code>LongPress</code> 当急停，见按键总表。</li>
+      </ul>
+    </div>
+    <div class="legend">
+      <h4>PCF8574 8 键（pcf8574）</h4>
+      <ul>
+        <li>I2C 地址 0x20（A0–A2=0），与 AS5600(0x36) 共用 SDA=GPIO8 / SCL=GPIO9，经 <code>i2c_bus::LockGuard</code> 互斥。</li>
+        <li>由 <code>encTask</code> 每 ~20ms（50Hz）轮询一次，写 0xFF 设为输入后读取；P0–P3 方向键、P4–P7 F1–F4，低有效。</li>
+        <li>20ms 去抖，按下沿入 16 深队列（<code>PcfKey</code>）；上电已按下的键只记初始状态不补发。</li>
+        <li>连续 3 次读失败判掉线并禁用，每 5s 静默重试 <code>initDevice()</code>；I2C 超时 20ms；日志只在状态切换时打印。</li>
+        <li>uiTask 只从队列非阻塞取事件，不直接碰 Wire。</li>
+      </ul>
+    </div>
+    <div class="legend">
+      <h4>蜂鸣器与任务时序</h4>
+      <ul>
+        <li>蜂鸣器 GPIO46 可选/DNP，LEDC ch3/timer3，2.7kHz；DNP 时调用无害。</li>
+        <li>提示音时长：EC11 按压 20ms、EC11 长按 60ms、K1 短按 30ms、K1 长按 80ms、START 30ms、STOP 80ms、MENU 20ms、PCF 上/下 15ms、左 30ms、右 20ms、F1–F4 25ms；旋转本身不响。</li>
+        <li><code>uiTask</code>：core0、优先级 2、栈 16KB；每轮 <code>g_input.poll(now)</code> → <code>g_buzzer.loop</code> → 消费输入队列 → 消费后端事件 → 每 100ms <code>updateFromBackend()</code> → <code>tickIdle()</code> → <code>lv_timer_handler()</code>，末尾 <code>vTaskDelay(10ms)</code>。</li>
+        <li>所有写操作走 <code>UiBackend</code> 命令队列，由 <code>loop()</code> 在 <code>g_winder.update()</code> 前串行执行；OTA/WiFi/License 的 HTTPS/异步操作在 netTask；TF 在 <code>tfTask</code>。</li>
+      </ul>
+    </div>
+    <div class="legend">
+      <h4>模态与去抖边界</h4>
+      <ul>
+        <li>模态判定 <code>isModalInput()</code>：<code>dialog_open_</code> 或当前页 ∈ {Keyboard, ValueEdit} 或 WiFi 向导密码视图（<code>wifi_pwd</code>）。</li>
+        <li>模态时 START_PAUSE / MENU 只做 Toast「输入/弹窗中已忽略」，不会穿过到全局逻辑；F1–F4 在虚拟键盘页（含密码视图）由键盘覆盖为 切页/退格/空格/完成，在对话框/ValueEdit 则同样忽略并 Toast。</li>
+        <li>长按急停（LongBack / KeyStop）判断位于最前，先于休眠唤醒和模态判断。</li>
+        <li>休眠/调暗判断紧随其后：任意键 <code>wake()</code> 并返回（吞掉），仅 LongBack / KeyStop 继续执行急停。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>状态 / 跳转矩阵</h2>
+  <p class="lead">下表汇总“从哪页按什么键 → 到哪页/执行什么”。未特别注明“非模态”的全局键，在模态态（对话框 / 虚拟键盘 PageKind::Keyboard / WiFi 密码视图 / ValueEdit）中 START_PAUSE 与 MENU 忽略并 Toast，F1–F4 在虚拟键盘内由键盘覆盖（切页/退格/空格/完成），在对话框与数值编辑中同样忽略并 Toast；运行锁定页（参数编辑 / 预设方案 / 设置根与分组 / 虚拟键盘页）在运行中只接受 K1 短按返回。</p>
+  <div class="table-wrap">
+    <table class="big-table">
+      <thead>
+        <tr><th>当前页面 / 状态</th><th>输入 / 条件</th><th>结果（跳转 / 动作）</th><th>备注 / 自动事件</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>任意页面</td><td>K1 长按 0.8s 或 KEY_STOP</td><td>发 stop → 清瞬态 → 主页 + Toast「已急停」</td><td>最高优先级，含弹窗/输入/编辑/休眠；休眠下唤醒后仍执行</td></tr>
+        <tr><td>休眠 / 调暗</td><td>任意键（除 LongBack / KeyStop）</td><td><code>wake()</code> 回原页面，事件被吞掉</td><td>背光恢复 100%、隐藏黑屏覆盖层；再按一次才执行原语义</td></tr>
+        <tr><td>模态态（非键盘）</td><td>START_PAUSE / MENU / F1–F4</td><td>忽略 + Toast「输入/弹窗中已忽略」</td><td>模态 = 对话框 / ValueEdit；PageKind::Keyboard 与 WiFi 密码视图另有 F1–F4 覆盖</td></tr>
+        <tr><td>虚拟键盘 / WiFi 密码视图</td><td>START_PAUSE / MENU</td><td>忽略 + Toast「输入/弹窗中已忽略」</td><td>F1–F4 由键盘处理（切页/退格/空格/完成）；K1 长按/STOP 急停</td></tr>
+        <tr><td>虚拟键盘（任一处）</td><td>F1 / F2 / F3 / F4</td><td>切页（4 页循环）/ 退格 / 空格 / 完成</td><td>覆盖普通全局映射；不触发主页/参数/预设/设置；键盘页运行锁定态下被锁定拦截</td></tr>
+        <tr><td>任意非键盘非模态页</td><td>F1 / F2 / F3 / F4</td><td>主页 / 参数编辑 / 预设方案 / 设置根页</td><td>取消未提交内联编辑；运行中 F2–F4 进入后页面锁定</td></tr>
+        <tr><td>任意非模态页</td><td>KEY_MENU</td><td>主菜单；若已在主菜单 → 主页</td><td>在校准页会先重置校准流程状态</td></tr>
+        <tr><td>任意非模态页</td><td>KEY_START_PAUSE</td><td>按设备状态启动/暂停/继续/清错/忽略</td><td>见上表状态语义；启动前确认框为模态</td></tr>
+        <tr><td>非主页、非 WiFi 向导</td><td>10s 无任何输入</td><td>丢弃未提交编辑/弹窗 → 主页</td><td><code>idle_return_ms_=10000</code>；主页和 WiFi 向导不触发；休眠后不再触发</td></tr>
+        <tr><td>非主页</td><td>空闲达到休眠时间一半 / 到点</td><td>背光 20% 调暗 / 背光 0% + 黑屏</td><td>菜单可设 30s / 60s / 180s / 关闭（NVS 保存）</td></tr>
+        <tr><td>休眠中</td><td>后端收到 <code>state=="error"</code></td><td>自动唤醒并切回主页显示错误条</td><td><code>updateFromBackend()</code> 触发</td></tr>
+        <tr><td>主页 · 绕线控制</td><td>旋转 / UP / DOWN</td><td>焦点 0..4 循环（手动模式跳过速度卡）</td><td>Back 无操作；F 键/MENU/START 走全局</td></tr>
+        <tr><td>主页</td><td>Press / RIGHT（焦点 0 速度卡）</td><td>进入数值编辑（标题 状态·控制，右侧 编辑中）</td><td>提交回主页并 Toast「Speed N%」；取消回主页</td></tr>
+        <tr><td>主页</td><td>Press（焦点 1 主芯片）</td><td>启动/暂停/恢复/清除错误</td><td>启动受未授权、未标定、未回零拦截/确认</td></tr>
+        <tr><td>主页</td><td>Press（焦点 2/3/4）</td><td>回零 <code>requestGoHome</code> / 停止 <code>requestStop</code> / 打开主菜单</td><td>回零仅 idle/paused/completed/error 可用；停止仅非 idle 可用</td></tr>
+        <tr><td>主菜单</td><td>旋转 / Press / K1</td><td>移动焦点 / 激活项 / 主页</td><td>运行中不可用项 Toast「请先停止电机」；默认焦点落到「关于」</td></tr>
+        <tr><td>主菜单 · 休眠时间项</td><td>Press</td><td>30s → 1min → 3min → 关闭 → 30s 循环</td><td>写 NVS <code>ui_cfg/sleep_ms</code>，菜单即时重建</td></tr>
+        <tr><td>数值编辑</td><td>旋转 / Press / K1</td><td>改值 / 提交回来源页 / 取消回来源页</td><td>来源：主页速度卡、参数项、设置分组项；提交发 <code>set_param</code>/<code>set_speed</code>，3s 超时提示</td></tr>
+        <tr><td>参数编辑</td><td>旋转 / Press / K1</td><td>移焦点 / 布尔就地切换或进数值编辑 / 回主菜单</td><td>运行中锁定；加载失败显示重试；页脚宽度校验</td></tr>
+        <tr><td>参数编辑 · 布尔就地</td><td>旋转 / Press / K1</td><td>切换候选 / 提交 <code>set_param</code> / 取消候选</td><td>成功后 Toast「已保存」；超时「保存超时」</td></tr>
+        <tr><td>预设方案</td><td>旋转 / Press / K1</td><td>移焦点（循环）/ 执行焦点项 / 回主菜单</td><td>列表 3 行滚动；焦点在操作行时保留选中预设；运行中锁定</td></tr>
+        <tr><td>预设方案 · 预设行</td><td>Press</td><td>确认框「加载」→ <code>requestPresetLoad</code></td><td>成功 Toast「已加载预设 X」；失败/超时 3s 重同步</td></tr>
+        <tr><td>预设方案 · 保存当前配置...</td><td>Press</td><td>虚拟键盘（title 预设名称，Save 模式，初值空，maxLen=31，allowEmpty=false）→ 完成后回预设页：同名弹覆盖确认；满槽尝试保存；否则 <code>requestPresetSave</code></td><td>成功 Toast「已保存预设 X」；完成后先回预设页</td></tr>
+        <tr><td>预设方案 · 重命名所选...</td><td>Press</td><td>未选预设 Toast；否则虚拟键盘（title 预设名称，Rename 模式，初值旧名，maxLen=31）→ 完成后确认/重命名</td><td>同名弹覆盖确认；满 10 槽 Toast 预设已满；<code>requestPresetRename</code></td></tr>
+        <tr><td>预设方案 · 删除所选...</td><td>Press</td><td>未选预设 Toast；否则确认框「删除预设 X ?」→ <code>requestPresetDelete</code></td><td>成功 Toast「已删除」；操作在途时对应行显示「...」</td></tr>
+        <tr><td>虚拟键盘 · 预设命名</td><td>旋转/方向键 移格；Press 输入·功能键；F1 切页 F2 退格 F3 空格 F4 完成；K1 取消</td><td>字符格追加 / 功能键（空格/退格/切页/完成/取消）/ 取消回预设页；完成先回预设页再走保存或重命名流程</td><td>4 页 95 ASCII；maxLen=31；空名完成 Toast「名称不能为空」；超长 Toast「名称最长 31 字节」；模态；方向键为行列移动，RIGHT 不作确认，LEFT 不作返回</td></tr>
+        <tr><td>参数设置根页</td><td>旋转 / Press / K1</td><td>移焦点 / 进分组·校准·TF / 回主菜单</td><td>8 行：6 分组 + 校准... + TF 卡</td></tr>
+        <tr><td>参数设置分组页</td><td>旋转 / Press / K1</td><td>移焦点 / 改字段或折叠或恢复出厂 / 回根页</td><td>引脚先确认；数值进数值编辑；枚举/布尔就地编辑</td></tr>
+        <tr><td>设置修改保存</td><td>提交 <code>set_param</code></td><td>等待 ConfigSaved 成功 → Toast「已保存」；失败/3s 超时 Toast；引脚值带重启提示</td><td>成功后刷新配置快照并重渲染当前页/提示条</td></tr>
+        <tr><td>设置 · 恢复出厂设置</td><td>Press → 确认框确认</td><td><code>requestFactoryReset</code> → Toast「已发送」</td><td>后端清除参数/预设并重启；完成事件再 Toast</td></tr>
+        <tr><td>校准</td><td>旋转 / Press / K1</td><td>确认框切焦点 / 打开确认框或确认开始 / 关框或返回来源页</td><td>仅舵机排线 + idle 可开始；步进排线/非待机 Toast 原因</td></tr>
+        <tr><td>校准 · 收到 <code>servo_calib</code> / 完成</td><td>状态/事件自动</td><td>running 置位；ServoCalibDone → 刷新配置 + <code>onCalibResult</code> + Toast 成功；回到 idle → 请求参数刷新并显示成功/警告</td><td>失败显示红字页脚并 Toast；<b>停留在校准页</b>，不自动回主页</td></tr>
+        <tr><td>关于</td><td>旋转 / Press / K1</td><td>循环焦点动作行 / 执行动作 / 回主菜单</td><td>可滚动；焦点自动滚入视野</td></tr>
+        <tr><td>关于 · OTA</td><td>检查更新 Press / 立即升级 Press+确认</td><td>检查：<code>requestOtaCheck</code>；升级：确认框 → <code>requestOtaStart</code></td><td>升级仅 <b>idle 且已授权且非 busy</b>；后端二次校验；非 IDLE 提示「仅待机状态可升级」，未授权「设备未授权，禁止升级」；升级中禁启动绕线</td></tr>
+        <tr><td>关于 · 授权</td><td>一键申请 / 查询 / 刷新 / 粘贴许可证</td><td>昵称→虚拟键盘（title 昵称/QQ号（一键申请必填），maxLen=31，mask=false，allowEmpty=true）→ 完成回关于页发 <code>requestLicenseApply(name,"")</code>；许可证→虚拟键盘（maxLen=127，allowEmpty=true）→ 完成回关于页发 <code>requestLicenseActivate</code>；查询/刷新直接入队</td><td>空昵称 Toast「请先填写昵称/QQ号」；结果事件 Toast；键盘属模态（完成/取消均回关于页）；超长 Toast「已达长度上限」</td></tr>
+        <tr><td>虚拟键盘 · 授权昵称/许可证</td><td>旋转/方向键 移格；Press 输入·功能键；F1–F4；K1 取消</td><td>4 页 ASCII 输入；功能键 空格/退格/切页/完成/取消（无显示键）；完成回关于页并提交；取消回关于页</td><td>无副标题；预览空时显示 <code>_</code>；页名/字数行在 y=30、网格 y=48；左上标题来自 <code>openAscii()</code> 传入 title；模态</td></tr>
+        <tr><td>连接 / 网络</td><td>旋转 / Press / K1</td><td>循环 4 动作 / 执行 / 回主菜单</td><td>运行中前 3 个动作 Toast「请先停止电机」；第 2 行「刷新状态」实为重连</td></tr>
+        <tr><td>WiFi 向导 · AP 列表</td><td>旋转 / Press / K1</td><td>循环 AP+重新扫描 / 选 AP 进密码（开放直连）或重新扫描 / 退出回来源页</td><td>最多 5 行可见；扫描结果自动填充；10s 空闲不强制回主页</td></tr>
+        <tr><td>WiFi 向导 · 密码（虚拟键盘）</td><td>旋转/方向键 移格；Press 输入·功能键；F1 切页 F2 退格 F3 空格 F4 完成；K1 取消</td><td>标题「WiFi 密码」；副标题「连接到 SSID」；6 功能键（空格/退格/切页/完成/取消/显示）→ 完成调 <code>startConnect()</code> 进 3/4；K1 取消或功能键取消回 AP 列表</td><td>mask=true 按字节 <code>*</code>，显示键切换明文；maxLen=63；空密码 Toast「密码不能为空」；超长 Toast「密码最长 63 字节」；模态（START/MENU 忽略，F1–F4 覆盖）</td></tr>
+        <tr><td>WiFi 向导 · 连接中</td><td>K1 / 自动事件</td><td>K1 取消回 AP 列表；op==3 → 成功结果；op==4 或 16s 超时 → 失败结果</td><td>成功保存凭据；失败显示原因与重试/重输密码/重新扫描</td></tr>
+        <tr><td>WiFi 向导 · 结果成功</td><td>Press 或 K1</td><td>完成 → <code>exitWizard()</code> 回来源页</td><td>来源为菜单/连接页时回到原页并刷新</td></tr>
+        <tr><td>WiFi 向导 · 结果失败</td><td>旋转 / Press / K1</td><td>重试 / 重输密码 / 重新扫描 / 回 AP 列表</td><td>「重输密码」保留原密码回密码视图</td></tr>
+        <tr><td>TF 卡管理</td><td>旋转 / Press / K1</td><td>循环 4 动作 / 重试·备份·自检·格式化 / 回设置根页</td><td>格式化经全局确认框二次确认（默认取消）；完成/失败事件 Toast</td></tr>
+        <tr><td>虚拟键盘 · 通用交互</td><td>EC11 旋转（线性循环）/ 方向键（行列）/ Press 输入 / F1–F4 / K1 取消</td><td>4 页字符：小写 abc(26) / 大写 ABC(26) / 数字 123(19) / 符号 #+=(24)，并集 95 ASCII；网格 6 列×最多 5 行；功能键 5 或 6 个</td><td>PageKind::Keyboard 与 WiFi 密码视图共用；运行中仅 K1 短按可退出；旧 page_textinput/page_ascii_input 已废弃保留源码</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="notes">
+  <h2>实现差异与已知事项（以 core 当前代码为准）</h2>
+  <div class="layout-2">
+    <div>
+      <ul>
+        <li><b>基准版本：</b>本文按 <code>iWinder-core origin/main</code> 提交 <code>b84d093</code>（2026-12-29，含 <code>382c50d</code>「新增虚拟键盘模型与页面」与 <code>b84d093</code>「文本输入入口切换为虚拟键盘并适配方向键/F1-F4」）撰写。虚拟键盘已实际合入并被预设命名/重命名、授权昵称/许可证、WiFi 密码使用；旧 <code>page_textinput.*</code>、<code>page_ascii_input.*</code> 保留文件但头注释标【已废弃】，无引用入口。</li>
+        <li><b>与旧 <code>ui/firmware</code> 文档/UI-SPEC 的差异：</b>单机屏版不再走 WiFi/TCP 连接绕线器、不再有设备发现/TCP 端口输入；连接页改为本机 STA/AP 网络信息页。旧 UI-SPEC 中 APP/Web 风格的“设备连接”“预览模式”等条目在 core 固件不适用；<code>strings.h</code> 仍保留部分未被当前页面使用的旧文案（如 <code>conn::kWifiSteps</code>、<code>conn::kManualIp</code> 等），本指南只引用实际渲染的字符串。</li>
+        <li><b>EC11 长按：</b>驱动层为 EC11 长按 0.8s 生成 <code>LongPress</code>，注释写“急停”，但 <code>UiApp::handle</code> 各页把 <code>LongPress</code> 与 <code>Press</code> 等同处理（提交/确认），并不会急停；急停仅来自 K1 长按 <code>LongBack</code> 与 <code>KEY_STOP</code>。实际使用请以 K1 长按或 STOP 键急停。</li>
+        <li><b>校准完成后：</b>页面停留在校准页显示成功信息 Toast/页脚，不会自动回主页；仅 10s 空闲超时回主页。旧文档若写“完成自动回主页/校准页”，以当前代码为准。</li>
+        <li><b>WiFi 连接超时文案：</b>连接中页面提示写“最多等待 15 秒”，代码本地兜底为 16s（<code>&gt;= 16000</code>）；超时结果文字为“连接超时（15s）”。</li>
+        <li><b>虚拟键盘细节：</b>4 页字符定义见 <code>KeyboardModel::pageChars()</code>（小写 26 / 大写 26 / 数字与符号 19 / 符号 24，并集 95 个可打印 ASCII）；空格字符格显示为「SP」，底部另有「空格」功能键；功能键数量无掩码 5 个（空格/退格/切页/完成/取消），mask=true 时 6 个（多「显示/隐藏」）。PCF 方向键在键盘页保留原始 <code>KeyUp/KeyDown/KeyLeft/KeyRight</code>：左右移列（不再返回/确认）、上下移行；左键不再充当返回，取消请按 K1 或功能键「取消」。</li>
+        <li><b>虚拟键盘完成/取消去向：</b>预设命名/重命名完成 → <code>handleTextDone()</code>（先回预设页）；取消 → <code>showPresets()</code>。授权昵称/许可证完成/取消 → <code>showAbout()</code>。WiFi 密码完成 → <code>startConnect()</code>；取消 → 回 AP 列表。旧 <code>openAscii()</code> 名称保留但内部打开 <code>PageKind::Keyboard</code>（<code>KeyboardContext::License</code>）。</li>
+        <li><b>连接页两个“刷新状态”：</b>第二个动作行标签是“刷新状态”但绑定 <code>ActReconnect</code>（发 WiFi 重连）；第四个同名行才是本地刷新快照，均按实际代码描述。</li>
+        <li><b>待办页：</b><code>PageTodo</code>/<code>showPlaceholder()</code> 仍在代码中但当前没有调用入口，属隐藏/预留页面；菜单里不再出现 W2 TODO 占位。</li>
+        <li><b>状态栏连接点：</b>单机屏版本机始终在线，<code>bar_.setLink(true,false)</code> 固定绿色；<code>strings.h</code> 保留的断线/重连文案在单机模式正常不出现。电池仅在状态快照有 <code>has_vbat</code>/<code>has_battery_pct</code> 时显示，否则电池位隐藏，主页第 6 指标卡改为有效直径。</li>
+        <li><b>预设数量：</b>NVS 10 槽 + TF 扩展合并显示（最多 64 个），因此页头“N 项”可能大于 10；但“满 10 槽”判断仍影响重命名与保存流程（保存满槽会尝试后端 TF 扩展，重命名满槽直接 Toast“预设已满（10/10），请先删除”）。</li>
+      </ul>
+      <h3>源码索引</h3>
+      <ul class="small">
+        <li><code>iWinder-core/esp32/src/ui/ui_app.cpp</code> / <code>ui_app.h</code>：页面切换、全局键、弹窗/Toast/横幅/休眠、空闲回主页、事件分发。</li>
+        <li><code>page_control.*</code>、<code>page_params.*</code>、<code>page_presets.*</code>、<code>page_settings.*</code>、<code>page_calibration.*</code>、<code>page_about.*</code>、<code>page_connect.*</code>、<code>page_wifi_wizard.*</code>、<code>page_tf.*</code>、<code>page_keyboard.*</code>（<code>page_textinput.*</code>/<code>page_ascii_input.*</code> 已废弃）、<code>page_todo.*</code>、<code>value_edit.*</code>、<code>list_view.*</code>、<code>status_bar.*</code>、<code>theme.*</code>、<code>strings.h</code>。</li>
+        <li><code>esp32/src/drivers/ui_input.*</code>、<code>pcf8574.*</code>、<code>buzzer.*</code>、<code>display_st7789.*</code>；<code>esp32/src/main.cpp</code>；<code>esp32/README.md</code>「S3 屏版按键」。</li>
+      </ul>
+    </div>
+    <aside class="panel">
+      <h3>检查清单（覆盖核对）</h3>
+      <ul>
+        <li>主页 · 绕线控制</li>
+        <li>数值编辑（速度/参数/设置）</li>
+        <li>主菜单 / 快捷导航</li>
+        <li>参数编辑（变体 + 宽度校验）</li>
+        <li>预设方案（空态/列表/操作）</li>
+        <li>参数设置（根页/分组/折叠/恢复出厂/引脚确认）</li>
+        <li>校准（确认框/进行中/失败/成功）</li>
+        <li>关于（版本/License/OTA）</li>
+        <li>连接 / 网络</li>
+        <li>WiFi 向导（4 视图）</li>
+        <li>TF 卡（已挂载/未挂载/写失败）</li>
+        <li>虚拟键盘（4 页完整 ASCII、预设命名/授权/WiFi 密码三种入口）</li>
+        <li>旧 page_textinput / page_ascii_input（已废弃保留源码）</li>
+        <li>待办占位页（隐藏）</li>
+        <li>确认对话框 / Toast / 未授权与错误横幅</li>
+        <li>休眠 / 背光 100→20→0 与唤醒</li>
+      </ul>
+      <p class="note" style="margin-top:10px;">本文件自包含：无外部脚本/样式/字体/图片/CDN；普通浏览器与 Orca 聊天内联均可显示。外层配色使用带 fallback 的 Orca 主题变量，屏幕仿真内部固定固件深色主题。</p>
+    </aside>
+  </div>
+</section>
+
+</div><!-- /page -->
+</body>
+</html>

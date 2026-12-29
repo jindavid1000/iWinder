@@ -1,6 +1,8 @@
 # ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev B / v0.2 改版）
 
 > 状态：**rev B 已实现 / PCB 重画与 Gerber 导出完成（2026-12-28）｜正式取代 rev A（PCB commit `7a53242` / v0.1）**。`proj/`、`gen.js`/`design.json`/`geo.json`/脚本与 `client-out/` 已按 rev B 重生成并通过全部门禁（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS；见文末 §8 与 `PROGRESS.md` §10）。**rev B 补充（coordinator 2026-12-27/28，见 §8）**：PCF8574 P0-P3 接 4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7 接 4 个板载自定义键 F1-F4（CUSTOM1-4），8 路全部板载；**J_IO 1×8/1×6 外接排针取消**，背面唯一外接 IO 排针为 J_I2C 1×4（3V3/SDA/SCL/GND）。本文 §8 的布局/BOM/坐标实现记录优先于 §4.3/§5 草案中与之不一致的部分。
+> **屏幕 UI 可视化说明**：[S3-UI-GUIDE.html](../../local-ui/S3-UI-GUIDE.html)（240×320 逐页仿真、按键总表与跳转矩阵；基于 `iWinder-core` `b84d093`，2026-12-29）。
+>
 > 范围：只改本目录文档；**不改** `docs/pcb/esp32-shield`、`docs/pcb/power-shield`、`docs/pcb/power-shield-beta`、`docs/pcb/ui-board`，不改 `ui/*` 与 `firmware/*`。
 > **rev B 用户新要求（2026-12-27）**：① **正面/背面分区**：正面（顶层 L1，用户面）**只放屏幕和屏幕控制件**（2.0" ST7789 屏模块 + J_TFT 1×8 排母 + 4×M2.5 屏孔 + EC11 旋钮 + K1 + 新增 3 个按键）；其余**所有东西放背面（底层 L4）**（YD-ESP32-S3 + 2×22 排母、TF 竖插 1×6 排母、J1~J9/J13/J14/J15、Q1/D1/R_G/R_PD/R_SER/C_SER、C1~C8 电解、J_BZ、电源/JP1/U_LDO、I2C 扩展、全部去耦/上拉 SMD 靠过孔）。② **引脚余量用尽**：GPIO19/20（原 USB-OTG D−/D+）与 GPIO38 改作 3 个独立按键；I2C 增设 PCF8574（0x20）+ P0..P7 1×8 排针 + 1×4 I2C 排针，R_SDA/R_SCL 4.7k 由 DNP 改**默认必焊**。③ 仍 **4 层 100×100 mm**（最终建议 100×100；仅当背面门禁过不了才放宽 110×100）。④ 顶层正面不再镜像（J_TFT pin1 = 屏板左边 + 9.3 = **15.30**）。
 > 用户已拍板（沿用）：**不做第二块 UI 板**；用**单颗 ESP32-S3（YD-ESP32-S3 模块板 `YD-ESP32-S3-COREBOARD V1.4`，ESP32-S3-WROOM-1 模组 N16R8 高配/兼容 N8R8，44pin 2×22 现成模块；用户选高配，实际到货版本待看丝印确认）**替换普通版 ESP32 DevKit V1 30pin；在普通版 `esp32-shield v2.9` 的同一块扩展板上增加：ST7789V2 2.0" 240×320 SPI 8pin 屏、EC11 旋钮、K1 键、**新增 3 键**、蜂鸣器（可选/排针）、现成 TF 卡模块（1×6 排针竖插）、PCF8574 I2C 扩展，并保留普通版全部现有功能接口。
