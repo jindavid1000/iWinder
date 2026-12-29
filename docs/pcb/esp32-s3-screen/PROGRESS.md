@@ -241,3 +241,38 @@ node make-gates-summary.js
 ### 10.3 已知占位 / 剩余待实物核对项
 
 - 沿用/新增待实物项见 README §8.5：YD 模块到货 N8R8/N16R8 与 44pin 实物逐脚复核；OTG 口 0Ω 拆除/禁止插与外壳封堵；H3 Ø6 螺钉头与串口插头 ≈0.08mm 间隙；PCF8574 到货封装/地址 0x20 与 I2C 100kHz 实测；8 个 PCF 键（KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT、F1-F4）+ K1 + 3 直连键键帽/外壳开孔与手感；EC11 旋钮孔；屏试插/线序；DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、USB VBUS 防反灌；TF 竖插机械与卡口；DNP/可选件（U_LDO/JP1/C6/C_TF4/C_SER/C_BL/C_EC11A/B/R_TF_CS/R_TF_MISO/13 个可选 100nF/J_BZ/J13）默认不贴；SPI2 22~33Ω 串阻与 TX0/RX0/RST 测试点未布（占位在 bom-optional.csv）；Q1/D1 移出天线区后的 WiFi/温升对比。
+
+
+---
+
+## 11. rev C 窄板 62×100 重画与导出完成（2026-12-30）
+
+> 依据 coordinator 任务：在 rev B 器件/网络/引脚映射不变（不改接口型号/封装/脚序/网络）前提下，把板从 100×100 改为 **长 100.0 × 宽 62.0 mm**，重排布局/重布线/重铺铜/重跑门禁/重导 Gerber。只改 `docs/pcb/esp32-s3-screen/`。
+
+### 11.1 改动内容
+
+- **板框/层叠**：`board` 2441×3937 mil（62.0×100.0 mm）4 层 1.6mm；L1 正面 / L2 完整 GND（新天线区挖空）/ L3 电源交叉 / L4 背面；线宽全段按 README §4.1（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil；含 SMD 焊盘段，不降宽），`design.netWidths` 同步输出供本地 DRC D002 强制。
+- **正面 L1（用户面，22 件）**：屏竖放包络 **x=12.45..49.55, y=20.00..82.00**（37.1×62.0，完全在 62×100 板内，宽向左右各 12.45mm、长向上下 20/18mm）；J_TFT (30.64,76.60) angle=0 顶层不镜像 pin1=21.75/pin8=39.53；屏孔 H7..H10=(17/45,22/80)；EC11 (14,10) 180°；正面按键 12 个：方向键上排 y=87：KA_UP(14.5,87)/KB_DOWN(25.5,87)/KC_LEFT(36.5,87)/KD_RIGHT(47.5,87)；右列 x=54.5：K1(54.5,23.5)/KEY_STOP(54.5,30.9)/KEY_START_PAUSE(54.5,38.3)/F1(54.5,45.7)/F2(54.5,53.1)/F3(54.5,60.5)/F4(54.5,67.9)/KEY_MENU(54.5,75.3)；正面无 SMD/电解/端子/模块。
+- **背面 L4（92 件）**：YD-ESP32-S3 模块竖向 90°（含天线全在板内：包络 x=33.53..61.47,y=11.985..75.375，总长 63.39；天线 y=11.985..18.225、USB 端朝上 y≈75.3）；J_S3_DN 左列 x=34.80=YD J1 / J_S3_UP 右列 x=60.20=YD J2，angle=90，pin k 顶视 y=20.13+(k-1)×2.54（pin1 y20.13/pin22 y73.47）；新天线 keepout **x37..58,y10.8..18.3**（L1~L4 禁铜/禁高件/禁焊盘，L2 铺铜挖空）。
+- **端子/接口（类型/脚序/网络不变）**：底边 J5(29.2,4.05)/J6(45.8,4.05)；左边旋转 90° J1(5,22.18)/J2(5,54.10)/J9(5,78.34)；中列旋转90° J7(17,35.95)/J4(17,55.25)/J3(17,69.4)；J8(27,80.14)/J14(35.05,95.95)/J15(28,96.8)/J13(12,79.3,DNP)/J_BZ(4.5,88.8,DNP)；J_TF(45.5,94.5,180,mirror=true pin1=51.85/pin6=39.15)；J_I2C(27.18,92.9) pin1=23.37..30.99；U_I2C(43,61)；R_SDA(39.3,53)/R_SCL(50.6,60.5) 4.7k 必焊；Q1(26.5,13)/D1(25.2,26.27)/R_G(45.5,98.35)/R_PD(58.5,85.5)/R_SER(53.5,85.5)；电解 C2(27.2,40.57)/C4(26.3,49.03)/C6(26.3,56.64)/C_5V1(26.3,64.25)/C_TF4(26.3,71.86)/C8(10.08,96.5)/C_TFT1(17.64,96.5)；U_LDO(39.3,42.2) DNP；其余 63 个 SMD 全部背面（按功能靠对应按键/引脚重排，避免长跨板绕线；详见 README §9.5/gen.js P_MM）。
+- **机械微调**：M3 安装孔 6→**4 个四角**：H1(2.6,2.6)/H2(59.4,2.6)/H3(2.6,97.4)/H4(59.4,97.4)，取消 H5/H6（62mm 窄板 + 沿边端子 + 天线禁布区冲突）；屏孔 H7..H10 4 个不变；器件 116→114（仅少 H5/H6，电气/接口器件全保留）。
+- **布线/铺铜**：route.js 对齐 rev C 坐标、`swapWH` 处理旋转焊盘、天线新 keepout、失败重试/多轮顺序；宽线障碍额外留 5mil 裕量修正 ADJ/3V3 5mil 间距；SMD 就近摆放后最终 **451 tracks / 263 vias / failed=0**（L1 146 / L4 166 / L3 139）；L2 GND 平面完整（天线挖空）。
+- **门禁脚本**：`gen.js/design.json/geo.json/route.js/pour.js/post.js/bodyclear.js/client/pincheck.js/client/verify.js/make-boms.js/make-gates-summary.js` 全部更新到 rev C 坐标/板框；pincheck/verify 加 62×100/屏包络内/含天线 S3 包络断言；post.js 清 J1/J_S3_DN/J_S3_UP 等库封装丝印、双面自定义丝印重排（顶层30/底层141 STRING，mirror 全 false）；verify/bodyclear/pincheck 安装孔断言 4 个 M3；BOM NOTES 自动附加最终坐标。
+- **文档**：README 顶部状态 + 新增 **§9 rev C 完成记录**（板框/层叠、正面/背面布局、接口位置表、门禁/导出、全部器件坐标表、机械/外壳建议、rev B→rev C 变更记录、待实物项），§4/§8 标注为 rev B 历史；PROGRESS 本草节；`REVIEW-*.md` 未改。
+
+### 11.2 重跑命令与结果（全部 PASS）
+
+```sh
+cd docs/pcb/esp32-s3-screen
+export LCEDA_PRO_CLI="/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
+sh build.sh && node make-boms.js && sh client/review.sh && node make-gates-summary.js
+```
+
+- `build.sh`：gen→geometry→gen→route **attempt ok → 451 tracks, 263 vias, failed=0**→pincheck design PASS→build.js（validate 0 / erc 0 / lint 0 / schDrc 0 / netcheck OK / audit ok；翻转前 stock DRC 属模型差）→pour（L2 GND + 天线挖空 [1456.69,425.2..2283.47,720.47]mil）→post（翻背面92，strip footprint silk 200，+30顶层/+141底层 STRING，丝印微调35处，drc 0E/1W→本地 DRC **routed 100/100，0错0警，score100；pads 337 / tracks 1746 / vias 263 / pours 1**）→bodyclear **0违例/0出板框**。
+- `client/review.sh`（LCEDA-Pro 4.1.128 无头）：importChanges true/saved true/元件114→114/位置变化0；铺铜重建 pours=1/poured=1/fills=[160]/GND焊盘81（期望81）；**客户端 DRC（重建后）0 条（GND0/其它0）**；NC 标记 0新打+46已存在+0失败；ERC 1 warn（既有 ATTRMATCHCODE）；**pincheck PASS**、**verify PASS**（337焊盘/50网/LCSC106/BOM37行/装配面114（背92/正22）/GKO 62.001×100.000/DRL 关键孔全对）、**silkcheck PASS**（底层141/顶层30/mirror全false；GBO 镜像N、GTO正向J；两面焊盘区0笔画）、本地 DRC 0E/0W、**bodyclear PASS**（min bottom 1.006 / SMD 0.367 / elco↔term 2.021 / screen 0.8 / TF 1.023 / antenna 0.72 / screw 1.06mm）、**GATE PASS**。
+- `make-boms.js`：`bom-s3-screen.csv`（114位号，DNP24，H1..H4）、`bom-modules.csv`、`bom-plugs.csv`（M3×4）、`bom-optional.csv` 更新；`make-gates-summary.js` 更新根与 `client-out/gates-summary.json`。
+- 出口产物（`client-out/` 全套 rev C）：`esp32-s3-screen-gerber.zip`（GTL/GBL/GTS/GBS/GTO/GBO/GBP/GKO/GDL/G1/G2/GDD/DRL×2/FlyingProbe/说明）、`-bom.csv`、`-netlist-client.enet`、`-pickandplace.xlsx`、`-pcb.pdf`、`-schematic.pdf/.png`、`-pcb-top.png`/`-pcb-bottom.png`/`-pcb-bottom-view.png`、`01/02/03/04/07/08-*.json`、`silkcheck.json`、`gates-summary.json`。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
+
+### 11.3 已知占位 / 剩余待实物项
+
+- 沿用 rev B README §8.5/§9.8：YD 模块到货 N8R8/N16R8 与 44pin 实物逐脚复核；USB Type-C 外壳开口（顶边 y≈75.3，OTG 封堵）；PCF8574 到货封装/地址 0x20 与 I2C 100kHz 实测；12 键键帽/面板开孔/手感、EC11 旋钮孔、屏试插与 J_TFT 线序；DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、USB VBUS 防反灌；TF 竖插机械/卡槽/外壳开孔；DNP/可选件默认不贴；SPI2 串阻与测试点未布；Q1/D1 移出天线区后的 WiFi/温升对比。rev C 新增待实物：M3 四角孔外壳柱位、S3 竖向安装后 USB 顶边与 TF 顶边外壳开孔、天线区非金属外壳、屏/按键/EC11 高度。
