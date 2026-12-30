@@ -312,3 +312,15 @@ sh build.sh && node make-boms.js && sh client/review.sh && node make-gates-summa
 1. YD-ESP32-S3 到货 N8R8/N16R8、44pin 实物逐脚/行距/底视 pin1；B-1 顶边双 Type-C 位置/外壳开口与插头插拔（OTG 封堵）；J_TF 右板边竖排 (60.56,84.10) 卡槽朝向/插拔空间/外壳卡口（C-5）。
 2. S-2 实测：排母右间隙 0.82mm/模块包络 0.93mm、装配公差；S-3 实测：KF2EDGK 实际壳体在 1.003mm 最小插头间隙下不互撞、J_TFT↔H9 Ø5 铜柱间隙 0.613mm（铜柱 OD≤5mm）、J14/J15/J_BZ 顶部间隙插头外形。
 3. PCF8574 到货封装/0x20/100kHz；12 键键帽/EC11 旋钮孔/屏试插线序；DNP 24 项默认不贴；电源带载/温升/VBUS 防反灌；SPI2 串阻/测试点未布；天线区外壳非金属与 S3 架空 SMD 装配空间。
+
+---
+
+## 13. REVIEW-2026-12-29-revC-2 修订（2026-12-31，最终可打样版）
+
+- **J_TF（C-1）**：从右板边 (60.56,84.10) 移至板内左中 **(30.60,25.00) angle=270**，顶视 pin1=(30.60,31.35) MISO / pin2 29.81 / pin3 27.27 / pin4 24.73 / pin5 22.19 / pin6=(30.60,18.65) GND；本体 x29.22..31.98,y17.00..33.00，**距板边最小 17.0mm（≥1.0）**，**距 USB 走廊 ≥42.4mm（≥0.5~1.0）**；竖插净空条带 x29.20..32.00,y17.15..32.35；网络/脚序/丝印 1=MISO 不变。
+- **为布线微调 SMD**：C3(39.00,52.40)、C5(58.60,9.20)、C_ENC2(60.65,91.30)、R_3V3_SEL1(34.00,11.60)、R_BZ_PD(60.65,78.10)、C_SER(60.65,84.70)、R_TFT_CS(12.00,87.40)；其余坐标保持 §12（C_TF2 46.60,73.80；C_KC_LEFT 38.85,74.00；C_KD_RIGHT 42.30,72.80；C_KEY_MENU 53.40,72.80）。屏包络/正面 22 件/12 键/S3 44 脚/接口型号与网络不变。
+- **USB 走廊口径**：`design.s3.usb.corridorMinGapMM=0.30` 明确写入；bodyclear 背面器件与背面焊盘统一按 0.30mm 计违例；`USB_CORRIDOR_MIN`/`USB_CORRIDOR_PAD_MIN` 与逐器件规则一致，低于阈值计违例并修到 PASS（最小器件 0.32mm、走廊内背面焊盘 0、L4 走线/过孔 0）。文档修正为：禁止背面器件/背面侧焊盘/L4 走线过孔；允许正面低矮焊点/焊盘 flash、内层平面铜、丝印，需 3D 确认插头无干涉；H9/H10 螺钉头朝正面装配、背面不得有高螺钉头。
+- **S-4 清理**：gen.js C_TF4/C_TF2/C_TF3 name、placeholder（左移 0.40、包络33.13..61.07、keepout37.0..57.2、走廊35.0..59.1）、bodyclear 注释（J_TF 新坐标、USx53.10/41.00、阈值0.30）、make-boms 回退文案/坐标（含 C_SER/R_BZ_PD/C3/C5/R_TFT_CS/C_KEY_MENU 等）已按实际清除；grep 旧 revB/右板边值仅历史节保留。
+- **布线**：`route.js` 采用 rev C 双阶段锁定（`route-fixed.json`，安全 via-in-pad + 3V3/TFT_CS/P1/SERVO_F 增量重连与碰撞清理，R_TFT_CS 12.00,87.40）：503 tracks / 412 vias，failed=0；本地 DRC 0E/0W（337 pads / 2455 tracks / 412 vias / 1 pour）；post drc 0E/1W（D007）；bodyclear 0 违例 0 出板框（min USB 0.32 / TF 1.023 / antenna0.563 / J_TFT↔H9 0.613mm）。
+- **门禁/导出**：`sh build.sh` PASS；`sh client/review.sh` PASS（客户端 DRC 0 条、pincheck/verify/silkcheck PASS、GATE PASS）；`make-boms.js`/`make-gates-summary.js` 更新；client-out 全套 Gerber/BOM/PDF/PNG/报告重导，Gerber 路径 `docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`。
+- **剩余实物**：见 README §13.4（C-2..C-5：YD 模块 44pin/USB 插头与外壳、J_TF 竖插卡槽/插拔/高度、KF2EDGK 与 H9/H10 螺钉方向/铜柱、PCF8574/键帽/屏试插/电源实测）。
