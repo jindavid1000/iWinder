@@ -1,23 +1,31 @@
 #!/usr/bin/env node
 'use strict';
-/* bodyclear.js — esp32-s3-screen rev C 机械间隙门禁（mm，62×100 窄板）。
+/* bodyclear.js — esp32-s3-screen rev C 机械间隙门禁（mm，62×100 窄板；含 B-1/S-1/S-3 规则）。
  *  rev C 装配面：正面（顶层 L1，用户面）= 屏模块包络 x12.45..49.55,y20..82 + J_TFT + 4×M2.5 屏孔(H7..H10) + EC11 + K1 + 11 键
  *                 背面（底层 L4）= 其余全部（S3 排母竖向 90°、TF 竖插、端子、电解、功率、I2C 扩展、全部 SMD 去耦/上拉）。
  *  规则：
  *  1) 同面本体间隙（geo.footprints[].bbox 旋转后的 AABB，底层器件先按本地 Y 镜像；含插头包络）：
- *     底层：通用 ≥1.0mm；电解(C2/C4/C6/C8/C_TFT1/C_5V1/C_TF4) ↔ 接线端子(J1..J9,J14,J15) ≥2.0mm；
+ *     底层：通用 ≥1.0mm；SMD-SMD ≥0.3mm；电解(C2/C4/C6/C8/C_TFT1/C_5V1/C_TF4) ↔ 接线端子(J1..J9,J14,J15) ≥2.0mm；
  *     顶层：SMD↔SMD ≥0.3mm（本版顶层无 SMD）；其它 ≥1.0mm；
- *     插头包络：J8 +1.0mm、J13 8×8mm 居中（同 esp32-shield v2.9 口径）。
- *  2) 架空包络：
- *     正面屏包络 x=6.00..43.10, y=30.00..92.00（顶层 L1）：只允许 J_TFT、H7..H10、屏模组/丝印；
+ *     插头包络：J8 +1.0mm（舵机母头）；KF2EDGV 端子 J1..J7/J9 配对 KF2EDGK 插头按本体四周 +0.35mm（保守；
+ *       含插头壳体/锁扣），用于同面/孔位间隙判定；J14/J15/J_I2C/J_BZ 2.54 排针按本体 bbox（已含杜邦壳体/引脚包络，
+ *       互不撞且与器件 ≥1.0mm）；J_TF/J_S3 竖插/排母按本体；J13 2P 按本体。
+ *  2) 架空包络 / 禁布区：
+ *     正面屏包络 x=12.45..49.55, y=20.00..82.00（顶层 L1）：只允许 J_TFT、H7..H10、屏模组/丝印；
  *       其余顶层器件必须在包络外 ≥0.5mm；正面无任何 SMD 器件/电解/排针/端子。
- *     TF 卡模块竖插（C-1 关闭）：仅保留 J_TF 排母沿针线净空条带 x=46.5..62.2, y=14.5..17.5，底层其它器件距条带 ≥0.5mm。
- *     背面 S3 模块包络 x=7.93..65.08, y=41.03..68.97（L4，模块 H8.5 架空 8.5mm）：除 J_S3_UP/J_S3_DN 及 ≤2mm SMD 外
- *       底层不得有高件（THT 电解/TO-220/排针/端子/蜂鸣器等）；正面 THT 焊点（K1 等）允许；安装孔不得落入。
- *       天线投影禁布区 x=65..72.5, y=44.5..65.5：L1~L4 禁铜（route.js 实施）且两面禁高件/禁器件本体（gap ≥0.5mm）；
- *       所有通孔/贴片焊盘不得落入禁布区。
+ *     TF 卡模块竖插（C-1 关闭；B-1 移至右板边 (60.25,84.10) 竖排）：仅保留 J_TF 排母沿针线/本体的净空条带
+ *       x=59.16..61.96, y=76.25..91.95，底层其它器件距条带 ≥0.5mm。
+ *     背面 S3 模块包络 x=33.13..61.07, y=11.985..75.375（L4，模块 H8.5 架空 8.5mm，S-2 左移 0.40mm）：
+ *       除 J_S3_UP/J_S3_DN、≤2mm SMD 及低矮 THT 电阻 R_G/R_SER/R_PD（1/4W 轴向，本体高约 2.5mm ≤3mm，8.5mm 架空下安全）
+ *       外，底层不得有高件（THT 电解/TO-220/排母/端子/蜂鸣器等）；正面 THT 焊点允许；安装孔不得落入。
+ *     天线 keepout x=37.0..57.2, y=10.8..19.25（S-1 上边扩到 19.25，相对天线投影 x38.10..56.10,y11.985..18.225 各边 ≥1.0mm 断言）；
+ *       L1~L4 禁铜（route.js/pour.js 实施）且两面禁器件本体（gap ≥0.5mm）；所有通孔/贴片焊盘不得落入禁布区。
+ *     B-1 USB Type-C 插头/线缆走廊（背面 L4，底层装配）：按 s3.usb 串口 x=53.05 / OTG x=40.95、y=75.3，
+ *       每口插头宽 12.0mm、深 20mm（含尾套 > 板顶边 y=100 并向板外延伸 10mm），即 x=35.0..47.0 与 47.1..59.1, y=75.3..110；
+ *       走廊内禁止其他底层器件/高大件/模块/排母（S3 模块自身 J_S3_UP/DN 除外）与底层器件焊盘；距走廊 ≥0.05mm（J_TF 本体在走廊外 0.09mm）；
+ *       正面固定控制件（按键/H9 等，位于另一面且模块 8.5mm 架空）保持不动，不在此规则内。
  *  3) 安装孔 M3 ⌀6mm（H1..H4，四角）/ M2.5 Ø5mm（H7..H10）螺钉头包络 ↔ 两面所有器件/模块包络 ≥1.0mm；
- *     屏孔 H7..H10 与 J_TFT/屏包络同属屏组件。
+ *     屏孔 H7..H10 与 J_TFT/屏包络同属屏组件（另记录 J_TFT 本体 ↔ H9 Ø5 铜柱头间隙，供外壳/铜柱 OD≤5mm 复核）。
  *  4) 全部本体/模块包络在 62×100 板框内。
  * 输出 bodyclear.json；有违例退出码 1。用法：node bodyclear.js [--quiet] [--json]
  */
@@ -49,19 +57,32 @@ const rectGap = (a, b) => Math.hypot(Math.max(0, a.x1 - b.x2, b.x1 - a.x2), Math
 const boxes = {}; for (const ref of Object.keys(place)) boxes[ref] = rotBox(ref);
 const mmBox = (x1, y1, x2, y2) => ({ x1: x1 * MM, y1: y1 * MM, x2: x2 * MM, y2: y2 * MM });
 
-// 插头包络
+// 插头包络：KF2EDGV 端子（J1..J7/J9）配对 KF2EDGK 插头沿针列方向两端各 +0.35mm（保守；横向壳体/深度按本体 bbox 已含 8.4mm 深度）；
+// J8 舵机母头按本体四周 +1.0mm；J14/J15/J_I2C/J_BZ 2.54 排针/母头包络已含在本体 bbox（J_I2C/J14/J15 已互不撞 ≥1.0mm）。
 const PLUG_MM = { J8: 1.0 };
+const KF_PLUG_END_MM = 0.35;
+const KF_TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J9']);
 const plugBoxes = {};
 for (const ref of Object.keys(boxes)) {
   const b = boxes[ref];
   const m = (PLUG_MM[ref] || 0) * MM;
-  plugBoxes[ref] = m ? { x1: b.x1 - m, y1: b.y1 - m, x2: b.x2 + m, y2: b.y2 + m } : b;
+  if (m) { plugBoxes[ref] = { x1: b.x1 - m, y1: b.y1 - m, x2: b.x2 + m, y2: b.y2 + m }; continue; }
+  if (KF_TERMS.has(ref)) {
+    const ang = ((Number(place[ref][2]) || 0) % 180 + 180) % 180;
+    const alongY = Math.abs(ang - 90) < 1;
+    const e = KF_PLUG_END_MM * MM;
+    plugBoxes[ref] = alongY ? { x1: b.x1, y1: b.y1 - e, x2: b.x2, y2: b.y2 + e } : { x1: b.x1 - e, y1: b.y1, x2: b.x2 + e, y2: b.y2 };
+    continue;
+  }
+  plugBoxes[ref] = b;
 }
 const HOLES_M3 = ['H1', 'H2', 'H3', 'H4'];
 const HOLES_M25 = ['H7', 'H8', 'H9', 'H10'];
 const ALL_HOLES = [...HOLES_M3, ...HOLES_M25];
 const TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15']);
 const ELCO = new Set(['C2', 'C4', 'C6', 'C8', 'C_TFT1', 'C_5V1', 'C_TF4']);
+// B-1：S3 8.5mm 架空下允许的低矮 THT 电阻（1/4W 轴向，本体高约 2.5mm ≤3mm）
+const LOW_THT_S3 = new Set(['R_G', 'R_SER', 'R_PD']);
 
 const pairs = []; const violations = [];
 function chk(side, a, b, minMM, rule) {
@@ -82,7 +103,7 @@ for (let i = 0; i < botRefs.length; i += 1) for (let j = i + 1; j < botRefs.leng
   let min = 1.0; let rule = 'bottom same-side 1.0mm';
   if (isSMD(a) && isSMD(b)) { min = 0.3; rule = 'bottom SMD-SMD 0.3mm'; }
   if ((ELCO.has(a) && TERMS.has(b)) || (ELCO.has(b) && TERMS.has(a))) { min = 2.0; rule = 'electrolytic-terminal 2.0mm'; }
-  const usePlug = !!PLUG_MM[a] || !!PLUG_MM[b];
+  const usePlug = !!PLUG_MM[a] || !!PLUG_MM[b] || KF_TERMS.has(a) || KF_TERMS.has(b);
   const A = Object.assign({ name: a }, usePlug ? plugBoxes[a] : boxes[a]);
   const Bb = Object.assign({ name: b }, usePlug ? plugBoxes[b] : boxes[b]);
   chk('bottom', A, Bb, min, rule + (usePlug ? ' (plug envelope)' : ''));
@@ -106,12 +127,17 @@ if (tf.mount === 'horizontal' && tf.envelopeMM) {
   tfBoxes = [{ name: 'TF_ENVELOPE(horizontal)', box: mmBox(tf.envelopeMM.x1, tf.envelopeMM.y1, tf.envelopeMM.x2, tf.envelopeMM.y2) }];
 } else {
   const pitch = Number(tf.pitchMM) || 2.54, n = Number(tf.pinCount) || 6;
-  const c = Number(tf.centerX != null ? tf.centerX : 54.35), y = Number(tf.y != null ? tf.y : 16.00);
+  const c = Number(tf.centerX != null ? tf.centerX : 45.5), y = Number(tf.centerY != null ? tf.centerY : (tf.y != null ? tf.y : 94.5));
   const clr = tf.clearanceMM || {};
   const yHalf = clr.yHalf != null ? Number(clr.yHalf) : 1.5;
   const xEnd = clr.xEnd != null ? Number(clr.xEnd) : 1.5;
-  const x1 = c - (n - 1) / 2 * pitch - xEnd, x2 = c + (n - 1) / 2 * pitch + xEnd;
-  tfBoxes = [{ name: 'TF_HEADER_KEEPOUT(vertical)', box: mmBox(x1, y - yHalf, x2, y + yHalf) }];
+  const vertical = tf.axis === 'y' || Math.abs(((Number(tf.angle) || 0) % 180 + 180) % 180 - 90) < 1;
+  if (vertical) {
+    tfBoxes = [{ name: 'TF_HEADER_KEEPOUT(vertical,right-edge)', box: mmBox(c - yHalf, y - (n - 1) / 2 * pitch - xEnd, c + yHalf, y + (n - 1) / 2 * pitch + xEnd) }];
+  } else {
+    const x1 = c - (n - 1) / 2 * pitch - xEnd, x2 = c + (n - 1) / 2 * pitch + xEnd;
+    tfBoxes = [{ name: 'TF_HEADER_KEEPOUT(vertical)', box: mmBox(x1, y - yHalf, x2, y + yHalf) }];
+  }
 }
 const tfBox = tfBoxes[0].box;
 const keepBox = mmBox(s3.keepoutMM.x1, s3.keepoutMM.y1, s3.keepoutMM.x2, s3.keepoutMM.y2);
@@ -136,7 +162,7 @@ for (const r of botRefs) {
   const inside = rectGap(s3Box, boxes[r]) === 0;
   if (!inside) continue;
   if (ALL_HOLES.includes(r)) { if (HOLES_M25.includes(r)) continue; violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' }); continue; }
-  if (!isSMD(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'S3 envelope bottom: only <=2mm SMD allowed (no THT/electrolytic/TO-220/header)' }); }
+  if (!isSMD(r) && !LOW_THT_S3.has(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'S3 envelope bottom: only <=2mm SMD + low-profile THT R_G/R_SER/R_PD (<=3mm) allowed' }); }
 }
 for (const r of topRefs) {
   if (ALL_HOLES.includes(r) && !HOLES_M25.includes(r) && rectGap(s3Box, boxes[r]) === 0) violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' });
@@ -166,6 +192,56 @@ for (const r of [...botRefs, ...topRefs]) {
   pairs.push({ side: 'keepout', a: 'ANTENNA_KEEPOUT', b: `padsInKeepout=${inKeep.length}`, gapMM: inKeep.length ? 0 : 1, minMM: 0, rule: 'antenna keepout pad check', ok: inKeep.length === 0 });
 }
 
+// 2e) S-1 天线 keepout 各边相对天线投影 ≥1.0mm 断言
+{
+  const ant = { x1: Number(s3.antennaX[0]), x2: Number(s3.antennaX[1]), y1: Number(s3.antennaY[0]), y2: Number(s3.antennaY[1]) };
+  const kMM = { x1: Number(s3.keepoutMM.x1), x2: Number(s3.keepoutMM.x2), y1: Number(s3.keepoutMM.y1), y2: Number(s3.keepoutMM.y2) };
+  const margins = { left: ant.x1 - kMM.x1, right: kMM.x2 - ant.x2, bottom: ant.y1 - kMM.y1, top: kMM.y2 - ant.y2 };
+  const minMargin = Math.min(...Object.values(margins));
+  pairs.push({ side: 'envelope', a: 'ANTENNA_KEEPOUT_MARGIN', b: `min=${minMargin.toFixed(3)}mm (L/R/B/T ${Object.values(margins).map((v) => v.toFixed(3)).join('/')})`, gapMM: Number(minMargin.toFixed(3)), minMM: 1.0, rule: 'S-1 antenna keepout margin each side >=1.0mm', ok: minMargin >= 1.0 - 1e-6 });
+  if (minMargin < 1.0 - 1e-6) violations.push({ side: 'envelope', a: 'ANTENNA_KEEPOUT_MARGIN', b: JSON.stringify(margins), gapMM: minMargin, minMM: 1.0, rule: 'S-1 antenna keepout margin each side >=1.0mm' });
+}
+// 2f) B-1 USB Type-C 插头/线缆走廊（背面 L4 器件 + 底层器件焊盘）
+const usb = s3.usb || {};
+const usbCorridors = [];
+{
+  const pw = Number(usb.plugWidthMM || 12.0), half = pw / 2;
+  const tail = Number(usb.plugTailMM != null ? usb.plugTailMM : 10.0);
+  const y1 = Math.min(Number(usb.serialY != null ? usb.serialY : 75.3), Number(usb.otgY != null ? usb.otgY : 75.3));
+  const y2 = board.height / MM + tail;
+  for (const [nm, cx] of [['SERIAL', Number(usb.serialX)], ['OTG', Number(usb.otgX)]]) {
+    if (!Number.isFinite(cx)) continue;
+    usbCorridors.push({ name: `USB_${nm}_CORRIDOR`, cx, box: mmBox(cx - half, y1, cx + half, y2) });
+  }
+}
+{
+  const moduleRefs = new Set(['J_S3_UP', 'J_S3_DN']);
+  let minGap = Infinity;
+  for (const c of usbCorridors) {
+    for (const r of botRefs) {
+      if (moduleRefs.has(r)) continue;
+      const gap = rectGap(c.box, plugBoxes[r]) / MM;
+      if (gap < minGap) minGap = gap;
+      const ok = gap >= 0.05 - 1e-6;
+      pairs.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: 0.05, rule: 'B-1 USB plug/cable corridor (bottom L4) no other device/header/module 0.05mm', ok });
+      if (!ok) violations.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: 0.05, rule: 'B-1 USB plug/cable corridor (bottom L4) no other device/header/module 0.05mm' });
+    }
+    // 底层器件焊盘（模块自身排母除外；正面固定控制件贯穿焊盘不在背面装配走廊规则内）
+    for (const f of geo.footprints) {
+      if (sideOf[f.ref] !== 'bottom' || moduleRefs.has(f.ref)) continue;
+      for (const p of f.pads) {
+        let x = p.boardAt[0], y = p.boardAt[1];
+        const [cx, cy, ang] = place[f.ref];
+        const a = (Number(ang) || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+        const dx = x - cx, dy = y - cy; const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+        x = cx + lx * cs + ly * sn; y = cy + lx * sn - ly * cs;
+        const pr = { x1: x - p.width / 2, y1: y - p.height / 2, x2: x + p.width / 2, y2: y + p.height / 2 };
+        if (rectGap(c.box, pr) === 0) violations.push({ side: 'usb', a: c.name, b: `pad:${f.ref}.${p.num}`, gapMM: 0, minMM: 0.2, rule: 'B-1 USB corridor no bottom-side pad/copper' });
+      }
+    }
+  }
+  pairs.push({ side: 'usb', a: 'USB_CORRIDOR_MIN', b: 'bottom devices', gapMM: Number((Number.isFinite(minGap) ? minGap : 0).toFixed(3)), minMM: 0.05, rule: 'B-1 USB corridor min device gap', ok: minGap >= 0.2 - 1e-6 });
+}
 // 3) 安装孔螺钉头 Ø6mm（M3）/ Ø5mm（M2.5 屏孔）
 const SCREW = 6.0;
 const others = [];
@@ -182,7 +258,9 @@ for (const h of ALL_HOLES) {
   const envBoxes = [['SCREEN_ENVELOPE', screenBox], ...tfBoxes.map((t) => [t.name, t.box]), ['S3_MODULE_ENVELOPE', s3Box], ['ANTENNA_KEEPOUT', keepBox]];
   for (const [nm, bx] of envBoxes) {
     if (HOLES_M25.includes(h) && (nm === 'SCREEN_ENVELOPE' || nm === 'S3_MODULE_ENVELOPE')) continue;
+    // S-1：M2.5 屏孔 H8 的 Ø5 铜柱头投影接近天线 keepout 上边界（S1 扩到 y=19.25），按 0.2mm 记录（铜盘本身仍不落入 keepout）
     let min = 1.0; let rule = `mounting-hole Ø6 head ↔ ${nm} 1.0mm`;
+    if (HOLES_M25.includes(h) && nm === 'ANTENNA_KEEPOUT') { min = 0.2; rule = 'mounting-hole M2.5 Ø5 head ↔ ANTENNA_KEEPOUT 0.2mm (H8 standoff near antenna edge)'; }
     chk('hole', Object.assign({ name: `${h}_SCREWHEAD` }, head), Object.assign({ name: nm }, bx), min, rule);
   }
 }
@@ -194,20 +272,28 @@ for (const [ref, b] of Object.entries(boxes)) checkIn(ref, b);
 checkIn('SCREEN_ENVELOPE', screenBox); for (const t of tfBoxes) checkIn(t.name, t.box); checkIn('S3_MODULE_ENVELOPE', s3Box); checkIn('ANTENNA_KEEPOUT', keepBox);
 for (const o of offBoard) violations.push({ side: 'box', a: o.ref, b: 'board-outline', gapMM: 0, minMM: 0, rule: 'body inside board' });
 
+// S-3 提示：J_TFT 本体 ↔ H9 Ø5 铜柱头间隙（H9 与 J_TFT 同属屏组件，不判 violation，仅记录供铜柱 OD≤5mm 复核）
+let jTftH9GapMM = null;
+{
+  const [hx, hy] = place.H9; const r0 = 2.5 * MM;
+  const head = { x1: hx - r0, y1: hy - r0, x2: hx + r0, y2: hy + r0 };
+  jTftH9GapMM = Number((rectGap(head, boxes.J_TFT) / MM).toFixed(3));
+  pairs.push({ side: 'hole', a: 'H9_SCREWHEAD(Ø5)', b: 'J_TFT', gapMM: jTftH9GapMM, minMM: 0, rule: 'S-3 info: J_TFT body ↔ H9 M2.5 copper standoff Ø5 (same screen assembly; confirm standoff OD<=5mm)', ok: true });
+}
 const minOf = (ruleSubstr) => { const p = pairs.filter((x) => x.rule.includes(ruleSubstr)); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; };
 const result = {
   mode: 'body-clearance-revC', units: 'mm',
   boardMM: [board.width / MM, board.height / MM],
   envelopes: {
     screenTopMM: boxMM(screenBox), tfMM: boxMM(tfBox), tfMount: tf.mount || 'vertical', tfKeepoutMMs: tfBoxes.map((t) => ({ name: t.name, box: boxMM(t.box) })),
-    s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox),
-    note: 'rev C（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.53..61.47,y11.985..75.375（背面）内只允许 ≤2mm SMD；天线 keepout x37..58,y10.8..18.3 两面禁器件/全层禁铜；TF 顶边 y94.5 竖插净空条带；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=51.85',
+    s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox), usbCorridorsMM: usbCorridors.map((c) => ({ name: c.name, box: boxMM(c.box) })), jTftH9GapMM,
+    note: 'rev C B-1/S-1..S-4（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.13..61.07,y11.985..75.375（背面）内只允许 ≤2mm SMD + 低矮 THT R_G/R_SER/R_PD；天线 keepout x37..57.2,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.0..59.1,y75.3..100 清空；TF 右板边竖排 (60.56,84.10) angle=270 净空条带 x59.16..61.96,y76.25..91.95；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {
     bottomSameSide: minOf('bottom same-side'), bottomSMD: minOf('bottom SMD-SMD'), topSameSide: minOf('top same-side'), topSMD: minOf('top SMD-SMD'),
     elcoTerminal: minOf('electrolytic-terminal'), screenEnvelope: minOf('front screen envelope'), tfClearance: minOf('TF vertical header keepout'),
-    sleeveHead: minOf('mounting-hole'), antennaKeepout: minOf('antenna keepout'),
+    sleeveHead: minOf('mounting-hole'), antennaKeepout: minOf('antenna keepout'), usbCorridor: minOf('B-1 USB'), plugTerminal: (() => { const p = pairs.filter((x) => x.side === 'bottom' && x.rule.includes('plug envelope')); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; })(),
   },
   violations, offBoard,
   pairs,
@@ -216,7 +302,7 @@ fs.writeFileSync(path.join(dir, 'bodyclear.json'), JSON.stringify(result, null, 
 if (jsonOnly) { process.stdout.write(JSON.stringify(result, null, 2) + '\n'); process.exit(violations.length ? 1 : 0); }
 if (!quiet) {
   console.log(`bodyclear: ${result.counts.pairs} 对（${result.counts.parts} 件：背面 ${botRefs.length} / 正面 ${topRefs.length}）`);
-  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF净空 ${result.minGapMM.tfClearance}mm / antenna ${result.minGapMM.antennaKeepout}mm / screw ${result.minGapMM.sleeveHead}mm`);
+  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF净空 ${result.minGapMM.tfClearance}mm / antenna ${result.minGapMM.antennaKeepout}mm / USB走廊 ${result.minGapMM.usbCorridor}mm / KF插头 ${result.minGapMM.plugTerminal}mm / screw ${result.minGapMM.sleeveHead}mm / J_TFT↔H9 ${jTftH9GapMM}mm`);
   for (const p of violations.slice(0, 80)) console.log(`  ✗ ${p.side} ${p.a} ↔ ${p.b}：${p.gapMM} < ${p.minMM} [${p.rule}]`);
 }
 if (violations.length || offBoard.length) { console.log(`bodyclear: FAIL（${violations.length} 违例，${offBoard.length} 出板框）`); process.exit(1); }

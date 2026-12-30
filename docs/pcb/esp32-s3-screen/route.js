@@ -14,7 +14,7 @@
  *     （5 mil 为最小线宽 10 mil 的一半）；线宽 = 10 mil（信号）/ 20 mil（GND）/ 50 mil（3V3）/
  *     60 mil（5V）/ 80 mil（24V,12V,ADJ,MOTOR_NEG）。宽线网络对 blocked 集做精确欧氏距离变换，
  *     要求中心距 blocked 集合 ≥ ceil(hw/STEP) 格，保证宽线间距 ≥ clearance。
- *   - 焊盘：SMD（全部 side=top）只在 L1；THT（side=bottom 端子/电解/EC11/K1/Q1 等及安装孔）在
+ *   - 焊盘：底部 SMD（side=bottom）只在 L4；正面 SMD 在 L1；THT（端子/电解/排母/按键/EC11/K1/Q1 等及安装孔）在
  *     L1/L4/L3 全部存在。通孔焊盘等同层连接（via 与通孔焊盘跨层）。
  *
  * 连通性：
@@ -82,7 +82,7 @@ for (const f of geo.footprints) {
     const d = Math.hypot(f.pads[i].boardAt[0] - f.pads[j].boardAt[0], f.pads[i].boardAt[1] - f.pads[j].boardAt[1]);
     if (d > 0.01 && d < minD) minD = d;
   }
-  padHaloOf.set(f.ref, minD >= 70 ? (CLEAR + HW_MIN + 5) : (CLEAR + HW_MIN));
+  padHaloOf.set(f.ref, CLEAR + HW_MIN);
 }
 for (const f of geo.footprints) {
   // rev B：THT 清单由 design.tht 给出（通孔焊盘在 L1/L3/L4）；其余为背面 SMD（仅 L4）
@@ -165,10 +165,20 @@ function initObstacles() {
       if (px < EDGE + HW_MIN + 0.01 || py < EDGE + HW_MIN + 0.01 || px > W - EDGE - HW_MIN - 0.01 || py > H - EDGE - HW_MIN - 0.01) setBlock(PERM, l, iy * NX + ix);
     }
   }
-  // 天线禁布区（L1/L4/L3 禁铜）
+  // 天线禁布区（L1/L4/L3 禁铜；S-1 keepout x37.0..57.2,y10.8..19.25）
   {
     const k = design.s3.keepoutMM;
     markRect(PERM, [0, 1, 2], k.x1 * 39.3701, k.y1 * 39.3701, k.x2 * 39.3701, k.y2 * 39.3701, CLEAR + HW_MIN);
+  }
+  // B-1：USB Type-C 插头/线缆走廊（L4 背面禁走线/过孔；THT 焊盘可用 L1/L3）
+  {
+    const u = design.s3.usb || {};
+    const half = Number(u.plugWidthMM || 12.0) / 2;
+    const y1 = Math.min(Number(u.serialY != null ? u.serialY : 75.3), Number(u.otgY != null ? u.otgY : 75.3));
+    for (const cx of [Number(u.serialX), Number(u.otgX)]) {
+      if (!Number.isFinite(cx)) continue;
+      markRect(PERM, [1], (cx - half) * 39.3701, y1 * 39.3701, (cx + half) * 39.3701, H, CLEAR + HW_MIN);
+    }
   }
   // 焊盘
   // rev B：背面 SMD 焊盘只在本层（L4）可出线；对常规间距 SMD 焊盘（同封装最小焊盘中心距 ≥70mil：
@@ -176,7 +186,8 @@ function initObstacles() {
   // 细间距封装（U_I2C SOP 1.27mm、U_LDO SOT-23-5 0.95mm，中心距 <70mil）保持 15mil，否则相邻焊盘保护晕互相覆盖。
   for (const p of pads) {
     const padExtra = p.halo || (CLEAR + HW_MIN);
-    if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
+    // 无网/NC 焊盘（按键 2/3 脚等）额外 +5mil 保护晕：避免宽线在焊盘圆角处按网格取整后只剩 9.6mil < 10mil（D001）。
+    if (!p.net) markRect(PERM, p.layers, p.x1, p.y1, p.x2, p.y2, padExtra + 5);
     else markRect(netIdxOf.get(p.net), p.layers, p.x1, p.y1, p.x2, p.y2, padExtra);
   }
 
@@ -574,6 +585,36 @@ if (failCount) {
 }
 console.log(`route.js: attempt ${failCount ? 'best' : 'ok'} → ${tracks.length} tracks, ${vias.length} vias, ${((Date.now() - t0) / 1000).toFixed(1)}s, failed=${failCount}`);
 console.log(`route.js: ${tracks.length} tracks, ${vias.length} vias, ${((Date.now() - t0) / 1000).toFixed(1)}s, failed=${failCount}`);
+
+// B-1/S-3 补充：若某焊盘被同网走线「穿过」但走线端点不在焊盘内（route 的 trivial 连接），
+// local DRC D004 仅按 track 端点判定连接，会报未布通；这里补一段焊盘内短桩（端点=焊盘中心）与穿过的走线相交。
+function addPadStubs() {
+  const added = [];
+  for (const p of pads) {
+    if (!p.net) continue;
+    const same = tracks.filter((t) => t.net === p.net && p.layers.includes(LAYER_IDS.indexOf(t.layer)));
+    let hasEnd = false;
+    for (const t of same) for (const [x, y] of t.points) if (x >= p.x1 - 1e-6 && x <= p.x2 + 1e-6 && y >= p.y1 - 1e-6 && y <= p.y2 + 1e-6) { hasEnd = true; break; }
+    if (hasEnd) continue;
+    for (const t of same) {
+      let hit = null;
+      for (let i = 1; i < t.points.length && !hit; i += 1) {
+        const [x1, y1] = t.points[i - 1], [x2, y2] = t.points[i];
+        const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1;
+        const clip = (pp, qq) => { if (Math.abs(pp) < 1e-12) return qq >= 0; const r = qq / pp; if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true; };
+        if (clip(-dx, x1 - p.x1) && clip(dx, p.x2 - x1) && clip(-dy, y1 - p.y1) && clip(dy, p.y2 - y1) && t0 <= t1) hit = [x1 + t0 * dx, y1 + t0 * dy];
+      }
+      if (hit) {
+        let [px, py] = hit;
+        if (Math.hypot(px - p.x, py - p.y) < 0.01) { px = p.x + 1; py = p.y; }
+        added.push({ net: p.net, layer: t.layer, width: t.width, points: [[p.x, p.y], [px, py]] });
+        break;
+      }
+    }
+  }
+  if (added.length) { tracks.push(...added); console.log(`route.js: +${added.length} pad stub(s) for D004 endpoint connectivity`); }
+}
+addPadStubs();
 if (process.argv.includes('--print')) process.exit(failCount ? 1 : 0);
 design.pcb.mode = 'routed';
 design.pcb.tracks = tracks;

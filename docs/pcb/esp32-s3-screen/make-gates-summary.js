@@ -25,7 +25,7 @@ const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top'
 const summary = {
   generatedAt: new Date().toISOString(),
   project: 'esp32-s3-screen v0.3 rev C 62×100 窄板（正面屏/控制件，背面主控+全部外设；PCF8574 P0-P7 全部板载按键，J_I2C 1×4 唯一外接 IO）',
-  board: { widthMM: Math.round(design.board.width / 39.3701 * 1000) / 1000, heightMM: Math.round(design.board.height / 39.3701 * 1000) / 1000, layers: design.board.layers, copperLayerIds: { L1: 1, L2: 15, L3: 16, L4: 2 }, stackupNote: 'L1 顶层正面（屏+控制件）/ L2=GND 平面（pour.js，天线禁投 x37..58,y10.8..18.3 挖空）/ L3=电源/交叉 / L4 底层背面（S3+全部外设+SMD 去耦）' },
+  board: { widthMM: Math.round(design.board.width / 39.3701 * 1000) / 1000, heightMM: Math.round(design.board.height / 39.3701 * 1000) / 1000, layers: design.board.layers, copperLayerIds: { L1: 1, L2: 15, L3: 16, L4: 2 }, stackupNote: 'L1 顶层正面（屏+控制件）/ L2=GND 平面（pour.js，天线禁投 x37..57.2,y10.8..19.25 挖空）/ L3=电源/交叉 / L4 底层背面（S3+全部外设+SMD 去耦）' },
   parts: design.parts.length,
   assembly: { top: design.parts.filter((p) => sideOf[p.id] === 'top').map((p) => p.id), bottom: design.parts.filter((p) => sideOf[p.id] === 'bottom').map((p) => p.id), tht: design.tht },
   nets: Object.keys(Object.fromEntries(design.parts.flatMap((p) => Object.values(p.pins || {}).filter((n) => n && !/^(NC|DNC\d*)$/i.test(n)).map((n) => [n, 1])))).length,
@@ -51,8 +51,8 @@ const summary = {
   },
   notes: [
     'rev B 补充：PCF8574 P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT；P4-P7=自定义键 F1-F4(CUSTOM1-4)，全部 8 路板载；取消 J_IO 外接排针；唯一外接 IO 排针 J_I2C 1×4（3V3/SDA/SCL/GND）。',
-    'rev C 62×100：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF 顶边 tf.mirror=true 顶视 pin1=51.85/pin6=39.15；S3 背面竖向 J_S3_DN(x=34.80)=YD J1 / J_S3_UP(x=60.20)=YD J2，含天线 63.39 全在板内；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。',
-    '本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例、silkcheck PASS、pincheck PASS、verify PASS。',
+    'rev C 62×100（B-1/S-1/S-2/S-3 修复后）：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF B-1 移至右板边竖排 (60.56,84.10) angle=270，顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)；S3 背面竖向 S-2 左移0.40mm：J_S3_DN(x=34.40)=YD J1 / J_S3_UP(x=59.80)=YD J2，含天线 63.39 全在板内，天线 keepout x37..57.2,y10.8..19.25；顶边 USB 插头走廊 x35.0..59.1,y75.3..100 清空；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。',
+    '本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例（含 B-1 USB 走廊 12mm×≥15mm 深度规则、S-1 天线 keepout 各边≥1mm 断言、S-3 KF2EDGK 插头包络）、silkcheck PASS、pincheck PASS、verify PASS；J_TFT↔H9 Ø5 铜柱头间隙 0.613mm（提示项）。',
   ],
 };
 const out = JSON.stringify(summary, null, 2) + '\n';
