@@ -276,3 +276,39 @@ sh build.sh && node make-boms.js && sh client/review.sh && node make-gates-summa
 ### 11.3 已知占位 / 剩余待实物项
 
 - 沿用 rev B README §8.5/§9.8：YD 模块到货 N8R8/N16R8 与 44pin 实物逐脚复核；USB Type-C 外壳开口（顶边 y≈75.3，OTG 封堵）；PCF8574 到货封装/地址 0x20 与 I2C 100kHz 实测；12 键键帽/面板开孔/手感、EC11 旋钮孔、屏试插与 J_TFT 线序；DCP3512 5V/3V3 带载纹波、CJ6107A33GW WiFi 压降/温升、USB VBUS 防反灌；TF 竖插机械/卡槽/外壳开孔；DNP/可选件默认不贴；SPI2 串阻与测试点未布；Q1/D1 移出天线区后的 WiFi/温升对比。rev C 新增待实物：M3 四角孔外壳柱位、S3 竖向安装后 USB 顶边与 TF 顶边外壳开孔、天线区非金属外壳、屏/按键/EC11 高度。
+
+---
+
+## 12. rev C B-1 修复与 S-1..S-4 处理（2026-12-30，最终版）
+
+> 依据 `REVIEW-2026-12-29-revC.md` 修阻塞项 **B-1**（背面 YD-ESP32-S3 顶部双 Type-C 插头走廊被 J_TF 等堵死）+ S-1..S-4；只改 `docs/pcb/esp32-s3-screen/`；器件/网络/引脚/封装/接口型号/正面屏与控制件不变（114 件 / 337 焊盘 / 50 网，正面 22 件坐标不变，屏包络 x12.45..49.55,y20..82 仍在板内）。
+
+### 12.1 B-1（方案②）与移动部件
+
+- **保留 S3 模块位置/竖向/44 脚映射**（pin k 顶视 y=20.13+(k-1)×2.54 = 20.13..73.47）；仅 S-2 左移 **0.40mm**（J_S3_DN x=34.40 / J_S3_UP x=59.80；再左移会撞正面右列按键焊盘 x=57.75，且布线保护晕会堵死 J_S3_UP 出线；右板边间隙排母 0.82mm / 模块包络 0.93mm，列入实测项）。
+- **顶边 USB 插头/线缆走廊**：串口 x=53.10 / OTG x=41.00，y≈75.3；每口宽 12.0mm（OTG x=35.0..47.0，串口 x=47.1..59.1，合并 x=35.0..59.1）从 y=75.3 到板顶边 y=100 + 尾套延伸 10mm；背面 L4 清空其他器件/排母/高大件/底层焊盘/走线/过孔/丝印，正面固定控制件/孔位不变；`bodyclear.js` 新增 `USB_SERIAL_CORRIDOR`/`USB_OTG_CORRIDOR` 规则（器件+底层焊盘，min 0.05mm）、`route.js` L4 禁走线/过孔。
+- **移出走廊/移动部件（mm，顶视；net/pin/封装不变）**：
+  - `J_TF` (60.56,84.10) angle=270 → 右板边竖排（tf.mirror=true 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)，1=MISO..6=GND）；
+  - `J14` (31.00,87.50) angle90；`J15` (27.50,98.05) angle0；`J_I2C` (27.50,93.90) angle0（pin1=23.69..pin4=31.31）；`J_BZ` (20.00,87.45) angle90；
+  - `R_SER` (47.48,44.39) angle90、`R_G` (43.74,37.70) angle90、`R_PD` (38.95,27.98) angle90，置于 S3 8.5mm 架空包络内（≤3mm 低矮 THT 白名单）；
+  - S-3 间距微调端子：`J1`(5,22.41)/`J2`(5,54.98)/`J9`(5,79.94) 左列；`J7`(16.67,36.23)/`J4`(16.67,56.01)/`J3`(16.67,70.67) 中列；`J6`(47.25,4.05) 底边（`J5` 29.20,4.05 不变）；`J13`(12,79.95)；
+  - 走廊/新位置冲突的 SMD 全部重排（C_TF2/C_TF3/R_TF_CS/R_TFT_CS/R_TFT_RST/R_TFT_BL/R_KEY_MENU/C_KEY_MENU/C_KC_LEFT/C_KD_RIGHT/C_KB_DOWN/R_KC_LEFT/R_KD_RIGHT/C7/C_HALL/C_SER 等），最终坐标见 README §12.6。
+
+### 12.2 S-1..S-4
+
+- **S-1**：天线 keepout 扩为 **x37.0..57.2,y10.8..19.25**（相对天线投影 x38.10..56.10,y11.985..18.225 四边裕量 1.10/1.10/1.185/1.025mm，均 ≥1mm）；bodyclear 加 `ANTENNA_KEEPOUT_MARGIN` 各边≥1mm 断言；route/pour 按新 keepout 重铺（pour hole `[1456.69,425.2..2251.97,757.87]mil`）。
+- **S-2**：左移 0.40mm（见上；未能 0.5~1mm 已记录为实测项）。
+- **S-3**：bodyclear 增加 KF2EDGK 插头包络（J1..J7/J9 沿针列两端各 +0.35mm，横向/深度按已含 8.4mm 本体 bbox）+ J8 舵机母头 +1.0mm + 2.54 排针/杜邦壳体本体包络；复核端子/排针互不撞（KF 插头最小间隙 1.003mm）；记录 `J_TFT` 本体↔`H9` Ø5 铜柱头间隙 **0.613mm**（bodyclear 输出 `jTftH9GapMM`，提示铜柱 OD≤5mm）。S3 包络内允许低矮 THT 电阻 `R_G/R_SER/R_PD`（≤3mm，白名单），其余高件仍禁止。
+- **S-4**：`bom-plugs.csv`/`make-boms.js` Type-C 方向改 rev C（双口朝上板顶边 y≈75.3，串口 x≈53.1/OTG x≈41.0）；`bom-optional.csv` C_TF4/C_SER 坐标改实际 (26.30,71.86)/(58.60,9.20)；`gen.js`/`client/pincheck.js`/`bodyclear.js` 旧 100×100/15.30/60.70 注释清理；README §7 流程/风险/待确认项的 100×100/H3/y≈61.0/TF pin1=60.70/15.30 等旧文字同步 rev C，并新增 README §12（方案/坐标/门禁/待实物）。
+
+### 12.3 门禁与重导（全部 PASS）
+
+- `sh build.sh`：route failed=0（**495 tracks / 302 vias**，含 3 条 D004 pad stub）；结构门禁 validate/erc/lint/schDrc 0、netcheck OK、audit ok；post 翻背面 92、+30/+142 STRING、丝印微调 47、drc 0E/1W（仅 D007 NC 警）；**本地 DRC `drc.json` routed 100/100，0E/0W，337 焊盘 / 2061 tracks / 302 vias / 1 pour**；**bodyclear 5543 对，0 违例 0 出板框**（min bottom 1.003 / SMD 0.3 / elco↔term 2.351 / screen 0.8 / TF 1.263 / antenna 0.563 / USB走廊 0.083 / KF插头 1.003 / screw 0.25 / J_TFT↔H9 0.613mm）。
+- `sh client/review.sh`（无头 LCEDA-Pro 4.1.128）：importChanges true/saved true 114→114 位置变化0；铺铜重建 pours=1/poured=1/fills=[147]/GND 焊盘 81；**客户端 DRC（重建后）0 条**；NC 46/46 已存在失败0；ERC 1 既有 warn；**pincheck PASS / verify PASS / silkcheck PASS**（底层142/顶层30/mirror全false；GBO镜像字/GTO正向字；焊盘区0笔画）；本地 DRC 0E/0W；bodyclear PASS；**GATE PASS**。
+- `node make-boms.js && node make-gates-summary.js` 重新生成 BOM 与 gates-summary（根+client-out）；`client-out/` 全套 rev C 重导：**Gerber `docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**、BOM、netlist、pick-place、PCB PDF、Sch PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08 json、silkcheck.json、gates-summary.json。
+
+### 12.4 剩余待实物项
+
+1. YD-ESP32-S3 到货 N8R8/N16R8、44pin 实物逐脚/行距/底视 pin1；B-1 顶边双 Type-C 位置/外壳开口与插头插拔（OTG 封堵）；J_TF 右板边竖排 (60.56,84.10) 卡槽朝向/插拔空间/外壳卡口（C-5）。
+2. S-2 实测：排母右间隙 0.82mm/模块包络 0.93mm、装配公差；S-3 实测：KF2EDGK 实际壳体在 1.003mm 最小插头间隙下不互撞、J_TFT↔H9 Ø5 铜柱间隙 0.613mm（铜柱 OD≤5mm）、J14/J15/J_BZ 顶部间隙插头外形。
+3. PCF8574 到货封装/0x20/100kHz；12 键键帽/EC11 旋钮孔/屏试插线序；DNP 24 项默认不贴；电源带载/温升/VBUS 防反灌；SPI2 串阻/测试点未布；天线区外壳非金属与 S3 架空 SMD 装配空间。
