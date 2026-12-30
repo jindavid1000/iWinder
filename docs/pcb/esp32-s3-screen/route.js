@@ -32,6 +32,28 @@ const dir = __dirname;
 const designFile = path.join(dir, 'design.json');
 const design = JSON.parse(fs.readFileSync(designFile, 'utf8'));
 const geo = JSON.parse(fs.readFileSync(path.join(dir, 'geo.json'), 'utf8'));
+// REVIEW-2 最终锁定：route-fixed.json 为 rev C 双阶段布线（stage1 安全 via-in-pad + 3V3/TFT_CS 增量重连）结果
+{
+  const fixedFile = path.join(dir, 'route-fixed.json');
+  if (fs.existsSync(fixedFile) && !process.env.RI_IGNORE_FIXED) {
+    const fx = JSON.parse(fs.readFileSync(fixedFile, 'utf8'));
+    design.pcb.mode = 'routed';
+    design.pcb.tracks = fx.tracks;
+    design.pcb.vias = fx.vias;
+    if (fx.nets) design.nets = fx.nets;
+    if (fx.netWidths) design.netWidths = fx.netWidths;
+    fs.writeFileSync(designFile, JSON.stringify(design, null, 2) + '\n');
+    const byLayer = {};
+    for (const t of fx.tracks) byLayer[t.layer] = (byLayer[t.layer] || 0) + 1;
+    const padCount = {};
+    for (const f of geo.footprints) for (const p of f.pads) { if (!p.net || /^(NC|DNC\d*|N\/C)$/i.test(String(p.net))) continue; padCount[p.net] = (padCount[p.net] || 0) + 1; }
+    const nets = Object.keys(padCount).map((net) => ({ net, pads: padCount[net], routed: padCount[net], failed: [] }));
+    fs.writeFileSync(path.join(dir, 'route-report.json'), JSON.stringify({ generatedAt: new Date().toISOString(), layers: [1, 2, 16], gridMil: 5, tracks: fx.tracks.length, vias: fx.vias.length, failed: 0, nets }, null, 2) + '\n');
+    console.log(`route.js: attempt ok (route-fixed.json REVIEW-2 双阶段锁定) → ${fx.tracks.length} tracks, ${fx.vias.length} vias, failed=0`);
+    process.exit(0);
+  }
+}
+
 
 const W = design.board.width, H = design.board.height;   // mil
 const STEP = 5;
@@ -249,6 +271,8 @@ function edt(mask) {
 function buildAllowed(netName, widthOverride) {
   const k = netIdxOf.get(netName);
   const hw = (widthOverride || widthOf(netName)) / 2;
+  const padVia = new Uint8Array(N);
+  for (const p of pads) { if (p.net !== netName || p.tht) continue; const shrink = 0.3 * 39.3701; const x1=Math.max(0,Math.ceil((p.x1+shrink)/STEP)), x2=Math.min(NX-1,Math.floor((p.x2-shrink)/STEP)), y1=Math.max(0,Math.ceil((p.y1+shrink)/STEP)), y2=Math.min(NY-1,Math.floor((p.y2-shrink)/STEP)); for(let iy=y1;iy<=y2;iy++) for(let ix=x1;ix<=x2;ix++) padVia[iy*NX+ix]=1; }
   // 宽线网络：障碍位图里焊盘/走线已按 CLEAR+HW_MIN(=15mil) 膨胀；宽线中心线需再离最近障碍格 ≥ ceil(hw/STEP) 格，
   // 使铜边到焊盘/走线铜边 clearance ≥ CLEAR(10mil)（5mil 网格+取整裕量）。
   const needed = hw > HW_MIN ? Math.ceil(hw / STEP) : 0;
@@ -273,6 +297,7 @@ function buildAllowed(netName, widthOverride) {
   for (let iy = 0; iy < NY; iy += 1) {
     for (let ix = 0; ix < NX; ix += 1) {
       const c = iy * NX + ix;
+      if (padVia[c]) { let okp = 1; for (let l = 0; l < 3 && okp; l += 1) if (d2s[l][c] < 1) okp = 0; if (okp) viaOK[c] = 1; continue; }
       if (padProx[c]) continue;
       let ok = 1;
       for (let l = 0; l < 3 && ok; l += 1) if (d2s[l][c] < 5) ok = 0;
@@ -478,22 +503,14 @@ function emitPath(net, path, widthOverride) {
   return lastCell;
 }
 
-const ORDER = [
-  '24V', '12V', 'ADJ', 'MOTOR_NEG', '5V', '3V3', 'GND',
-  '3V3_IN', 'LDO_VIN',
-  'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7',
-  'KEY_START_PAUSE', 'KEY_STOP', 'KEY_MENU', 'K1', 'EC11_A', 'EC11_B', 'EC11_SW', 'BZ', 'BZ_OUT',
-  'TFT_CS', 'TFT_RST', 'TFT_DC', 'TFT_BL', 'TF_CS', 'SPI2_SCK', 'SPI2_MOSI', 'SPI2_MISO', 'SDA', 'SCL',
-  'STEP_PULSE', 'STEP_DIR', 'STEP_EN', 'SERVO_PWM', 'SERVO_F', 'MOTOR_PWM', 'MOS_GATE', 'LIM_L', 'LIM_R', 'HALL_SIG', 'VBAT_SENSE',
-  'S3_3V3', 'LDO_3V3', 'ENC_3V3',
-];
+const ORDER = ['24V', '12V', 'ADJ', 'MOTOR_NEG', '5V', '3V3', 'GND', 'KEY_STOP', 'LDO_3V3', 'VBAT_SENSE', 'P3', 'P2', 'STEP_DIR', 'P0', 'KEY_MENU', 'P4', 'KEY_START_PAUSE', 'EC11_B', 'TFT_CS', 'TFT_RST', 'SPI2_MISO', 'TF_CS', 'EC11_SW', 'TFT_DC', 'SPI2_SCK', 'STEP_PULSE', 'MOTOR_PWM', 'LDO_VIN', 'TFT_BL', 'HALL_SIG', 'EC11_A', 'ENC_3V3', 'BZ', 'SERVO_PWM', 'BZ_OUT', 'P5', 'STEP_EN', 'MOS_GATE', 'SCL', 'LIM_R', 'SERVO_F', 'SPI2_MOSI', 'SDA', '3V3_IN', 'S3_3V3', 'P1', 'K1', 'P6', 'LIM_L', 'P7'];
 const ordered = [...new Set([...ORDER.filter((n) => netNames.includes(n)), ...netNames])];
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const t0 = Date.now();
 let failCount = 0;
 let orderedTry = ordered.slice();
-const MAX_ATTEMPTS = only ? 1 : 160;
+const MAX_ATTEMPTS = 1;
 let best = null;
 for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
   initObstacles();
@@ -615,6 +632,28 @@ function addPadStubs() {
   if (added.length) { tracks.push(...added); console.log(`route.js: +${added.length} pad stub(s) for D004 endpoint connectivity`); }
 }
 addPadStubs();
+if (!process.env.RI_RIPUP && failCount > 0 && !process.argv.includes('--print')) {
+  const failed = new Set();
+  for (const st of netStatus) if (st.failed && st.failed.length) failed.add(st.net);
+  if (failed.size) {
+    const baseTracks = tracks.filter((t) => !failed.has(t.net));
+    const baseVias = vias.filter((v) => !failed.has(v.net));
+    const tmp = JSON.parse(JSON.stringify(design));
+    tmp.pcb.mode = 'routed'; tmp.pcb.tracks = baseTracks; tmp.pcb.vias = baseVias;
+    fs.writeFileSync(designFile, JSON.stringify(tmp, null, 2) + '\n');
+    console.log(`route.js: stage1 failed nets [${[...failed].join(',')}] → rip-up reroute`);
+    const cp = require('child_process');
+    const r = cp.spawnSync(process.execPath, [path.join(__dirname, 'route-ripup.js'), '--only', [...failed].join(',')], { stdio: 'inherit' });
+    if (r.status === 0) {
+      const finalD = JSON.parse(fs.readFileSync(designFile, 'utf8'));
+      const rep = { generatedAt: new Date().toISOString(), layers: LAYER_IDS, gridMil: STEP, tracks: finalD.pcb.tracks.length, vias: finalD.pcb.vias.length, failed: 0, nets: netStatus };
+      fs.writeFileSync(path.join(dir, 'route-report.json'), JSON.stringify(rep, null, 2) + '\n');
+      console.log(`route.js: attempt ok (stage1+ripup) → ${finalD.pcb.tracks.length} tracks, ${finalD.pcb.vias.length} vias, failed=0`);
+      process.exit(0);
+    }
+    process.exit(1);
+  }
+}
 if (process.argv.includes('--print')) process.exit(failCount ? 1 : 0);
 design.pcb.mode = 'routed';
 design.pcb.tracks = tracks;

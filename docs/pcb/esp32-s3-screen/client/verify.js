@@ -68,7 +68,7 @@ function specPads(ref) {
     return TFT_NETS.map((net, i) => ({ num: i + 1, x: pin1 + i * 2.54, y: yt, net }));
   }
   if (ref === 'J_TF') {
-    const tf = design.tf || {}; const pitch = tf.pitchMM || 2.54, c = tf.centerX || 60.56, y = tf.centerY != null ? tf.centerY : 84.10, n = tf.pinCount || 6;
+    const tf = design.tf || {}; const pitch = tf.pitchMM || 2.54, c = tf.centerX || 30.60, y = tf.centerY != null ? tf.centerY : 25.00, n = tf.pinCount || 6;
     const vertical = tf.axis === 'y' || Math.abs(((Number(tf.angle) || 0) % 180 + 180) % 180 - 90) < 1;
     if (vertical) {
       const pin1 = y + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch; const dir = tf.mirror ? -1 : 1;
@@ -111,7 +111,7 @@ function specPads(ref) {
     if (ref === 'J_TF' && tf.mirror && g1 && gN) { const vertical = tf.axis === 'y' || Math.abs(((Number(tf.angle) || 0) % 180 + 180) % 180 - 90) < 1; if (vertical ? !(g1.boardAt[1] > gN.boardAt[1]) : !(g1.boardAt[0] > gN.boardAt[0])) fail.push('J_TF 背面视图方向错误：顶视 pin1 应在 pin6 上方/右侧'); }
   }
   if (design.parts.some((p) => p.id === 'J_IO')) fail.push('J_IO 应已取消（P0-P7 全部板载按键，外接仅 J_I2C 1×4）');
-  info('1×N 规格断言：J_TFT side=top angle=0 顶视 pin1=21.75/pin8=39.53（不镜像）；J_TF B-1 右板边竖排 (60.56,84.10) angle=270 tf.mirror=true 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)；J_I2C pin1=23.69..31.31（唯一外接 IO 排针）');
+  info('1×N 规格断言：J_TFT side=top angle=0 顶视 pin1=21.75/pin8=39.53（不镜像）；J_TF REVIEW-2 板内左中竖向 (30.60,25.00) angle=270 tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；J_I2C pin1=23.69..31.31（唯一外接 IO 排针）');
 }
 if (!padRes.components || padRes.components.length !== design.parts.length) fail.push(`元件数不符：${padRes.components ? padRes.components.length : '?'} ≠ ${design.parts.length}`);
 
@@ -250,11 +250,11 @@ if (zipped.length) {
   for (const e of tftSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okT = false; else tft.push(hits[0]); }
   info(`DRL J_TFT 1×8 孔：${tft.length}/8（y=${tftSpec[0].y.toFixed(2)}, x=${tftSpec[0].x.toFixed(2)}..${tftSpec[7].x.toFixed(2)}，pin1=${tftSpec[0].x.toFixed(2)} 顶层不镜像）`);
   if (!okT) fail.push(`DRL J_TFT 8 孔位不符（应为顶视 pin1=${tftSpec[0].x.toFixed(2)}..pin8=${tftSpec[7].x.toFixed(2)}, y=${tftSpec[0].y.toFixed(2)}，顶层不镜像）`);
-  // J_TF 1x6（B-1 右板边竖排；tf.mirror=true → 顶视 pin1=(60.56,90.45)、pin6=(60.56,77.75)）
+  // J_TF 1x6（REVIEW-2 板内左中竖向；tf.mirror=true → 顶视 pin1=(30.60,31.35)、pin6=(30.60,18.65)）
   let okF = true; let nF = 0; const tfSpec = specPads('J_TF');
   for (const e of tfSpec) { const hits = near(holes, e.x, e.y); if (!hits.length) okF = false; else nF += 1; }
   info(`DRL J_TF 1×6 孔：${nF}/6（x=${tfSpec[0].x.toFixed(2)}, y=${tfSpec[0].y.toFixed(2)}..${tfSpec[5].y.toFixed(2)}，pin1 y=${tfSpec[0].y.toFixed(2)}，tf.mirror=${design.tf && design.tf.mirror}）`);
-  if (!okF) fail.push(`DRL J_TF 6 孔位不符（tf.mirror=true 右板边竖排应为 x=${tfSpec[0].x.toFixed(2)}, pin1 y=${tfSpec[0].y.toFixed(2)}..pin6 y=${tfSpec[5].y.toFixed(2)}）`);
+  if (!okF) fail.push(`DRL J_TF 6 孔位不符（tf.mirror=true 板内左中竖向应为 x=${tfSpec[0].x.toFixed(2)}, pin1 y=${tfSpec[0].y.toFixed(2)}..pin6 y=${tfSpec[5].y.toFixed(2)}）`);
   // J_S3 2x22 竖向（S-2 左移 0.40mm）：左列 x=34.40（J_S3_DN=YD J1）/右列 x=59.80（J_S3_UP=YD J2），y=20.13+(k-1)*2.54
   let okS = true, nS = 0;
   const s3 = design.s3 || {};

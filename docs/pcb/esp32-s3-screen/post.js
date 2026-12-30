@@ -83,11 +83,11 @@ B('SERIAL CH343P 烧录', 42.0, 73.2, 10);
 // J_TFT 背面脚名（背面丝印要求）+ 标题
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 74.6, 12); });
 B('J_TFT ST7789V2 2.0"', 30.64, 72.6, 12);
-// J_TF 脚名 + 竖插说明 + 1 脚标记（B-1 右板边竖排 x=60.56，pin1 顶视 y=90.45 / pin6 y=77.75；文字放在走廊右侧 x=59.4）
+// J_TF 脚名 + 竖插说明 + 1 脚标记（REVIEW-2 板内左中竖向 x=30.60，pin1 顶视 y=31.35 / pin6 y=18.65；文字放左侧 x=28.4）
 const TF_NAMES = ['MISO', 'MOSI', 'SCK', 'CS', '3V3', 'GND'];
-TF_NAMES.forEach((nm, i) => { const [, y] = P('J_TF', i + 1); B(nm, 59.40, y, 7); });
-{ const tfP1 = P('J_TF', 1); B('1', 61.30, tfP1[1] + 1.45, 8); }
-B('TF 竖插 3V3', 33.8, 92.5, 9);
+TF_NAMES.forEach((nm, i) => { const [, y] = P('J_TF', i + 1); B(nm, 28.40, y, 7); });
+{ const tfP1 = P('J_TF', 1); B('1', 32.35, tfP1[1] + 1.20, 8); }
+B('TF 竖插 3V3', 30.60, 34.10, 8);
 // 左列端子 J1/J2/J9 脚名（标签在右侧 x=10.2）+ 标题
 const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [, y] = P('J1', i + 1); B(nm, i === 0 ? 11.25 : 10.25, y, 11); });
 const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [, y] = P('J2', i + 1); B(nm, 10.25, y, 11); });

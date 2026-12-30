@@ -11,7 +11,7 @@
  *  4) 电源/选择/连接器/新器件门禁：J1 6P、JP1（S3_3V3 仅 J_S3_DN.1/.2+JP1.1）、R_3V3_SEL1/2、U_LDO、
  *     U_I2C(PCF8574T 0x20 SOP-16，A2/A1/A0=GND，P0..P7→J_IO，SDA/SCL/VDD/VSS)、J_IO 1×8、J_I2C 1×4、
  *     R_SDA/R_SCL 4.7k 必焊、新 3 键 KEY_STOP(GPIO19)/KEY_START_PAUSE(GPIO38)/KEY_MENU(GPIO20) + 10k 上拉 +
- *     可选 100nF、J_TFT（顶层不镜像 pin1=21.75）、J_TF（B-1 右板边竖排 (60.56,84.10) angle=270，tf.mirror=true 顶视 pin1 y=90.45/pin6 y=77.75）等；
+ *     可选 100nF、J_TFT（顶层不镜像 pin1=21.75）、J_TF（REVIEW-2 板内左中竖向 (30.60,25.00) angle=270，tf.mirror=true 顶视 pin1 y=31.35/pin6 y=18.65）等；
  *  5) 信号网集合精确核对（27 路信号，无遗漏、无多余信号接到 YD 排针）；
  *  6) 非 design-only：用 client-out/07-padcheck.json 客户端读回焊盘逐脚双向核对（编号、网络、坐标、装配面 layer）。
  * 用法：node client/pincheck.js [--design-only]
@@ -100,7 +100,7 @@ const PINS_EXPECT = {
   J15: { 1: '3V3', 2: 'GND', 3: 'LIM_R' },
   J13: { 1: 'VBAT_SENSE', 2: 'GND' },
   J_BZ: { 1: 'BZ_OUT', 2: 'GND', 3: '3V3' },
-  // rev C B-1：J_TFT 顶层不镜像 pin1=GND x=21.75；J_TF 右板边竖排 tf.mirror=true 顶视 pin1 y=90.45
+  // rev C B-1：J_TFT 顶层不镜像 pin1=GND x=21.75；J_TF 板内左中竖向 tf.mirror=true 顶视 pin1 y=31.35
   J_TFT: { 1: 'GND', 2: '3V3', 3: 'SPI2_SCK', 4: 'SPI2_MOSI', 5: 'TFT_RST', 6: 'TFT_DC', 7: 'TFT_CS', 8: 'TFT_BL' },
   J_TF: { 1: 'SPI2_MISO', 2: 'SPI2_MOSI', 3: 'SPI2_SCK', 4: 'TF_CS', 5: '3V3', 6: 'GND' },
   // rev B：I2C 扩展
@@ -237,7 +237,7 @@ for (const [ref, exp] of Object.entries(PINS_EXPECT)) {
 
 // ---- 规格推导的 1×N 焊盘（不写死当前坐标，避免自证）----
 // 顶层 J_TFT 不镜像：pin1 = moduleLeft + pin1Offset（=21.75），pin8 = pin1 + 7*2.54 = 39.53
-// 背面 J_TF（B-1）：右板边竖排 x=60.56,y=84.10,angle=270；tf.mirror=true → 顶视 pin1 y=90.45/pin6 y=77.75
+// 背面 J_TF（B-1）：板内左中竖向 x=30.60,y=25.00,angle=270；tf.mirror=true → 顶视 pin1 y=31.35/pin6 y=18.65
 // 背面 J_IO/J_I2C：库封装 pin1 在 -x，angle=0 → 顶视 pin1 = center - (n-1)/2*pitch
 function specPads(ref) {
   if (ref === 'J_TFT') {
@@ -248,7 +248,7 @@ function specPads(ref) {
   }
   if (ref === 'J_TF') {
     const tf = design.tf || {};
-    const pitch = tf.pitchMM || 2.54, c = tf.centerX || 60.56, y = tf.centerY != null ? tf.centerY : 84.10, n = tf.pinCount || 6;
+    const pitch = tf.pitchMM || 2.54, c = tf.centerX || 30.60, y = tf.centerY != null ? tf.centerY : 25.00, n = tf.pinCount || 6;
     const vertical = tf.axis === 'y' || Math.abs(((Number(tf.angle) || 0) % 180 + 180) % 180 - 90) < 1;
     if (vertical) {
       const pin1 = y + (tf.mirror ? 1 : -1) * (n - 1) / 2 * pitch;
@@ -329,14 +329,14 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
     if (tf.mount !== 'vertical') fail.push(`design.tf.mount 应为 vertical，实际 ${tf.mount}`);
     const tfGeo = geo.footprints.find((q) => q.ref === 'J_TF');
     const f1 = tfGeo.pads.find((q) => String(q.num) === '1'), f6 = tfGeo.pads.find((q) => String(q.num) === '6');
-    if (f1 && f6 && tf.mirror && !(f1.boardAt[1] > f6.boardAt[1])) fail.push('J_TF 背面视图镜像方向错误：顶视 pin1 应在 pin6 上方（90.45 > 77.75）');
+    if (f1 && f6 && tf.mirror && !(f1.boardAt[1] > f6.boardAt[1])) fail.push('J_TF 背面视图镜像方向错误：顶视 pin1 应在 pin6 上方（31.35 > 18.65）');
     for (const e of specPads('J_TF')) {
       chkPad('J_TF', e.num, e.x, e.y);
       const p = tfGeo.pads.find((q) => String(q.num) === String(e.num));
       if (p && norm(p.net) !== e.net) fail.push(`geo J_TF.${e.num} 网络 ${norm(p.net)} ≠ ${e.net}`);
     }
-    if (f1 && (Math.abs(f1.boardAt[0] / MM - 60.56) > 0.05 || Math.abs(f1.boardAt[1] / MM - 90.45) > 0.05)) fail.push('J_TF 顶视 pin1=(60.56,90.45)（B-1 右板边竖排）');
-    if (f6 && (Math.abs(f6.boardAt[0] / MM - 60.56) > 0.05 || Math.abs(f6.boardAt[1] / MM - 77.75) > 0.05)) fail.push('J_TF 顶视 pin6=(60.56,77.75)（B-1 右板边竖排）');
+    if (f1 && (Math.abs(f1.boardAt[0] / MM - 30.60) > 0.05 || Math.abs(f1.boardAt[1] / MM - 31.35) > 0.05)) fail.push('J_TF 顶视 pin1=(30.60,31.35)（REVIEW-2 板内左中竖向）');
+    if (f6 && (Math.abs(f6.boardAt[0] / MM - 30.60) > 0.05 || Math.abs(f6.boardAt[1] / MM - 18.65) > 0.05)) fail.push('J_TF 顶视 pin6=(30.60,18.65)（REVIEW-2 板内左中竖向）');
 
     // 新 I2C 排针：J_IO pin1=43.61（P0）.. pin8=61.39（P7）；J_I2C pin1=32.19（3V3）.. pin4=39.81（GND）
     for (const ref of ['J_I2C']) {
@@ -453,6 +453,6 @@ if (!designOnly) {
 }
 if (fail.length) { console.error(`pincheck: FAIL（${fail.length}）`); for (const f of fail.slice(0, 80)) console.error('  ✗ ' + f); process.exit(1); }
 info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（rev C：J_S3_DN 左列 x=34.40=YD J1, J_S3_UP 右列 x=59.80=YD J2, 背面 side=bottom angle=90, pin1 顶视下端 y=20.13 / pin22 上端 y=73.47, 列距 25.40；模块含天线 63.39 全在 62×100 板内）`);
-info(`顶层不镜像校验：J_TFT side=top angle=0 → 顶视 pin1=21.75/pin8=39.53（中心 30.64,y=76.60）；背面 J_TF B-1 右板边竖排 tf.mirror=true → 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)；J_I2C pin1=23.69..31.31（唯一外接 IO 排针）`);
+info(`顶层不镜像校验：J_TFT side=top angle=0 → 顶视 pin1=21.75/pin8=39.53（中心 30.64,y=76.60）；背面 J_TF REVIEW-2 板内左中竖向 tf.mirror=true → 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；J_I2C pin1=23.69..31.31（唯一外接 IO 排针）`);
 info(`27 路信号+5Vin+GND×4+3V3(NC/JP1)+RST/UART0/PSRAM/strapping/GPIO48 NC 全对；GPIO19/20/38=KEY_STOP/KEY_MENU/KEY_START_PAUSE；S3_3V3 仅 J_S3_DN.1/.2+JP1.1`);
 info(`连接器/电源/新器件：J1..J9/J13/J14/J15/J_TFT/J_TF/J_BZ/J7/J8/U_I2C(PCF8574T 0x20)/J_I2C/R_SDA/R_SCL(4.7k 必焊)/KEY_*/R_KEY_*/KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT(P0-P3)/F1-F4(P4-P7)/R_KA_*/R_F*/C_KA_*/C_F* 网络一致；J_IO 已取消${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致'}`);

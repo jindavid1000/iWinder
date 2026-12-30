@@ -13,16 +13,19 @@
  *  2) 架空包络 / 禁布区：
  *     正面屏包络 x=12.45..49.55, y=20.00..82.00（顶层 L1）：只允许 J_TFT、H7..H10、屏模组/丝印；
  *       其余顶层器件必须在包络外 ≥0.5mm；正面无任何 SMD 器件/电解/排针/端子。
- *     TF 卡模块竖插（C-1 关闭；B-1 移至右板边 (60.25,84.10) 竖排）：仅保留 J_TF 排母沿针线/本体的净空条带
- *       x=59.16..61.96, y=76.25..91.95，底层其它器件距条带 ≥0.5mm。
+ *     TF 卡模块竖插（C-1 关闭；REVIEW-2 移至板内左中竖向 (30.60,25.00) angle=270）：J_TF 本体 x29.22..31.98,y17.00..33.00，
+ *       距板边 ≥17mm、距 USB 走廊 ≥42mm（bodyclear 断言 J_TF 本体距板边 ≥1.0mm）；净空条带 x=29.20..32.00,y=17.15..32.35，
+ *       底层其它器件距条带 ≥0.5mm。
  *     背面 S3 模块包络 x=33.13..61.07, y=11.985..75.375（L4，模块 H8.5 架空 8.5mm，S-2 左移 0.40mm）：
  *       除 J_S3_UP/J_S3_DN、≤2mm SMD 及低矮 THT 电阻 R_G/R_SER/R_PD（1/4W 轴向，本体高约 2.5mm ≤3mm，8.5mm 架空下安全）
  *       外，底层不得有高件（THT 电解/TO-220/排母/端子/蜂鸣器等）；正面 THT 焊点允许；安装孔不得落入。
  *     天线 keepout x=37.0..57.2, y=10.8..19.25（S-1 上边扩到 19.25，相对天线投影 x38.10..56.10,y11.985..18.225 各边 ≥1.0mm 断言）；
  *       L1~L4 禁铜（route.js/pour.js 实施）且两面禁器件本体（gap ≥0.5mm）；所有通孔/贴片焊盘不得落入禁布区。
- *     B-1 USB Type-C 插头/线缆走廊（背面 L4，底层装配）：按 s3.usb 串口 x=53.05 / OTG x=40.95、y=75.3，
+ *     B-1 USB Type-C 插头/线缆走廊（背面 L4，底层装配）：按 s3.usb 串口 x=53.10 / OTG x=41.00、y=75.3，
  *       每口插头宽 12.0mm、深 20mm（含尾套 > 板顶边 y=100 并向板外延伸 10mm），即 x=35.0..47.0 与 47.1..59.1, y=75.3..110；
- *       走廊内禁止其他底层器件/高大件/模块/排母（S3 模块自身 J_S3_UP/DN 除外）与底层器件焊盘；距走廊 ≥0.05mm（J_TF 本体在走廊外 0.09mm）；
+ *       走廊内禁止其他底层器件/高大件/模块/排母（S3 模块自身 J_S3_UP/DN 除外）与底层器件焊盘（含背面侧 THT 焊盘）；距走廊 ≥0.30mm（threshold 明确取 0.30mm：旧值 0.2 不自洽，且 0.5mm 会与顶部屏 3V3 去耦/按键去耦 C_TF2/C_KC_LEFT 等既有 0.32~0.46mm 裕量冲突；J_TF 移至板内后距走廊 ≥42mm，最小器件再接 0.32mm 已超旧门槛 60%）
+ *       （器件本体与背面焊盘均按此阈值计违例；S3 模块排母除外）；L4 走线/过孔由 route.js 禁布。允许正面低矮焊点/焊盘
+ *       （J_TFT/按键/H10/H4 等正面 THT 在 GBL 的焊盘 flash）、内层平面铜（L2 GND/L3）与丝印（GTO/GBO），需按 3D 确认与 USB 插头无干涉。
  *       正面固定控制件（按键/H9 等，位于另一面且模块 8.5mm 架空）保持不动，不在此规则内。
  *  3) 安装孔 M3 ⌀6mm（H1..H4，四角）/ M2.5 Ø5mm（H7..H10）螺钉头包络 ↔ 两面所有器件/模块包络 ≥1.0mm；
  *     屏孔 H7..H10 与 J_TFT/屏包络同属屏组件（另记录 J_TFT 本体 ↔ H9 Ø5 铜柱头间隙，供外壳/铜柱 OD≤5mm 复核）。
@@ -216,15 +219,17 @@ const usbCorridors = [];
 }
 {
   const moduleRefs = new Set(['J_S3_UP', 'J_S3_DN']);
-  let minGap = Infinity;
+  const USB_MIN_MM = Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5);
+  let minGap = Infinity; let minPadGap = Infinity;
+  const usbRule = `B-1 USB plug/cable corridor (bottom L4) no other device/header/module ${USB_MIN_MM.toFixed(2)}mm`;
   for (const c of usbCorridors) {
     for (const r of botRefs) {
       if (moduleRefs.has(r)) continue;
       const gap = rectGap(c.box, plugBoxes[r]) / MM;
       if (gap < minGap) minGap = gap;
-      const ok = gap >= 0.05 - 1e-6;
-      pairs.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: 0.05, rule: 'B-1 USB plug/cable corridor (bottom L4) no other device/header/module 0.05mm', ok });
-      if (!ok) violations.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: 0.05, rule: 'B-1 USB plug/cable corridor (bottom L4) no other device/header/module 0.05mm' });
+      const ok = gap >= USB_MIN_MM - 1e-6;
+      pairs.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: USB_MIN_MM, rule: usbRule, ok });
+      if (!ok) violations.push({ side: 'usb', a: c.name, b: r, gapMM: Number(gap.toFixed(3)), minMM: USB_MIN_MM, rule: usbRule });
     }
     // 底层器件焊盘（模块自身排母除外；正面固定控制件贯穿焊盘不在背面装配走廊规则内）
     for (const f of geo.footprints) {
@@ -236,11 +241,20 @@ const usbCorridors = [];
         const dx = x - cx, dy = y - cy; const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
         x = cx + lx * cs + ly * sn; y = cy + lx * sn - ly * cs;
         const pr = { x1: x - p.width / 2, y1: y - p.height / 2, x2: x + p.width / 2, y2: y + p.height / 2 };
-        if (rectGap(c.box, pr) === 0) violations.push({ side: 'usb', a: c.name, b: `pad:${f.ref}.${p.num}`, gapMM: 0, minMM: 0.2, rule: 'B-1 USB corridor no bottom-side pad/copper' });
+        const gap = rectGap(c.box, pr) / MM;
+        if (gap < minPadGap) minPadGap = gap;
+        if (gap < USB_MIN_MM - 1e-6) violations.push({ side: 'usb', a: c.name, b: `pad:${f.ref}.${p.num}`, gapMM: Number(gap.toFixed(3)), minMM: USB_MIN_MM, rule: `B-1 USB corridor no bottom-side pad/copper <${USB_MIN_MM.toFixed(2)}mm` });
       }
     }
   }
-  pairs.push({ side: 'usb', a: 'USB_CORRIDOR_MIN', b: 'bottom devices', gapMM: Number((Number.isFinite(minGap) ? minGap : 0).toFixed(3)), minMM: 0.05, rule: 'B-1 USB corridor min device gap', ok: minGap >= 0.2 - 1e-6 });
+  const minGapMM = Number((Number.isFinite(minGap) ? minGap : 0).toFixed(3));
+  const okMin = minGap >= USB_MIN_MM - 1e-6;
+  pairs.push({ side: 'usb', a: 'USB_CORRIDOR_MIN', b: 'bottom devices', gapMM: minGapMM, minMM: USB_MIN_MM, rule: `B-1 USB corridor min device gap ${USB_MIN_MM.toFixed(2)}mm`, ok: okMin });
+  if (!okMin) violations.push({ side: 'usb', a: 'USB_CORRIDOR_MIN', b: 'bottom devices', gapMM: minGapMM, minMM: USB_MIN_MM, rule: `B-1 USB corridor min device gap ${USB_MIN_MM.toFixed(2)}mm` });
+  const padGapMM = Number((Number.isFinite(minPadGap) ? minPadGap : 0).toFixed(3));
+  const okPad = minPadGap >= USB_MIN_MM - 1e-6;
+  pairs.push({ side: 'usb', a: 'USB_CORRIDOR_PAD_MIN', b: 'bottom pads', gapMM: padGapMM, minMM: USB_MIN_MM, rule: `B-1 USB corridor min bottom pad gap ${USB_MIN_MM.toFixed(2)}mm`, ok: okPad });
+  if (!okPad) violations.push({ side: 'usb', a: 'USB_CORRIDOR_PAD_MIN', b: 'bottom pads', gapMM: padGapMM, minMM: USB_MIN_MM, rule: `B-1 USB corridor min bottom pad gap ${USB_MIN_MM.toFixed(2)}mm` });
 }
 // 3) 安装孔螺钉头 Ø6mm（M3）/ Ø5mm（M2.5 屏孔）
 const SCREW = 6.0;
@@ -271,6 +285,15 @@ const checkIn = (name, box) => { if (box.x1 < -1e-6 || box.y1 < -1e-6 || box.x2 
 for (const [ref, b] of Object.entries(boxes)) checkIn(ref, b);
 checkIn('SCREEN_ENVELOPE', screenBox); for (const t of tfBoxes) checkIn(t.name, t.box); checkIn('S3_MODULE_ENVELOPE', s3Box); checkIn('ANTENNA_KEEPOUT', keepBox);
 for (const o of offBoard) violations.push({ side: 'box', a: o.ref, b: 'board-outline', gapMM: 0, minMM: 0, rule: 'body inside board' });
+// REVIEW-2：J_TF 本体距板边四边均 ≥1.0mm（C-1 裕量）
+{
+  const b = boxes.J_TF; const margins = { left: b.x1 / MM, right: board.width / MM - b.x2 / MM, bottom: b.y1 / MM, top: board.height / MM - b.y2 / MM };
+  const minMargin = Math.min(...Object.values(margins));
+  const mmVal = Number(minMargin.toFixed(3));
+  const ok = minMargin >= 1.0 - 1e-6;
+  pairs.push({ side: 'box', a: 'J_TF_BODY_EDGE_MARGIN', b: `min=${mmVal}mm (L/R/B/T ${Object.values(margins).map((v) => v.toFixed(3)).join('/')})`, gapMM: mmVal, minMM: 1.0, rule: 'REVIEW-2 J_TF body edge margin each side >=1.0mm', ok });
+  if (!ok) violations.push({ side: 'box', a: 'J_TF_BODY_EDGE_MARGIN', b: JSON.stringify(margins), gapMM: mmVal, minMM: 1.0, rule: 'REVIEW-2 J_TF body edge margin each side >=1.0mm' });
+}
 
 // S-3 提示：J_TFT 本体 ↔ H9 Ø5 铜柱头间隙（H9 与 J_TFT 同属屏组件，不判 violation，仅记录供铜柱 OD≤5mm 复核）
 let jTftH9GapMM = null;
@@ -287,7 +310,8 @@ const result = {
   envelopes: {
     screenTopMM: boxMM(screenBox), tfMM: boxMM(tfBox), tfMount: tf.mount || 'vertical', tfKeepoutMMs: tfBoxes.map((t) => ({ name: t.name, box: boxMM(t.box) })),
     s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox), usbCorridorsMM: usbCorridors.map((c) => ({ name: c.name, box: boxMM(c.box) })), jTftH9GapMM,
-    note: 'rev C B-1/S-1..S-4（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.13..61.07,y11.985..75.375（背面）内只允许 ≤2mm SMD + 低矮 THT R_G/R_SER/R_PD；天线 keepout x37..57.2,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.0..59.1,y75.3..100 清空；TF 右板边竖排 (60.56,84.10) angle=270 净空条带 x59.16..61.96,y76.25..91.95；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)',
+    usbCorridorMinGapMM: Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5),
+    note: 'rev C B-1/S-1..S-4 + REVIEW-2（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.13..61.07,y11.985..75.375（背面）内只允许 ≤2mm SMD + 低矮 THT R_G/R_SER/R_PD；天线 keepout x37.0..57.2,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.0..59.1,y75.3..100（每口12mm宽，+尾套10mm）：禁背面器件/背面焊盘/走线/过孔，允许正面低矮焊点/焊盘 flash/内层平面铜/丝印（需 3D 无干涉），器件/焊盘距走廊 ≥' + Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5).toFixed(2) + 'mm（S3 模块排母除外）；TF 板内左中竖向 (30.60,25.00) angle=270 净空条带 x29.20..32.00,y17.15..32.35，J_TF 本体距板边≥17mm、距走廊≥42mm；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；H9/H10 螺钉头朝正面装配，背面不得有高螺钉头',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {

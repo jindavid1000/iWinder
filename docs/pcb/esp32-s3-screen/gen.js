@@ -13,7 +13,7 @@
  *   THT 清单输出到 design.tht（route.js/post.js/verify.js 共用；SMD 全部在底层，0805/1206/SOT-23-5/SOP-16）。
  * 顶层正面不镜像：屏模块 37.1×62 竖放 x=12.45..49.55,y=20..82；J_TFT 顶层 angle=0，pin1 x=12.45+9.30=21.75，pin8=39.53，中心 30.64,y=76.60。
  * 背面 S3 模块（L4，rev C 竖向 90°，含天线 63.39 全在 62×100 板内；B-1 方案②清顶边 USB 走廊；S-2 部分左移 0.40mm——再左移会撞正面右列按键焊盘 x=57.75）：J_S3_DN(x=34.40)=YD 左排 J1；J_S3_UP(x=59.80)=YD 右排 J2；pin k 顶视 y=20.13+(k-1)*2.54（pin1 下端天线侧 / pin22 上端 USB 侧）；USB 串口 x=53.10 / OTG x=41.00，y≈75.3。
- * 背面 1×N 器件装配按底视核对：J_TF 移至右板边竖排 angle=270（x=60.56,y=84.10；tf.mirror=true，顶视 pin1 x=60.56,y=90.45 / pin6 y=77.75，仍为 1=MISO..6=GND）；J_I2C angle=0（x=27.50,y=93.90，pin1 x=23.69..pin4 x=31.31）。
+ * 背面 1×N 器件装配按底视核对：J_TF 移至板内左中竖向 (x=30.60,y=25.00) angle=270（tf.mirror=true，顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)，仍为 1=MISO..6=GND；本体距板边≥17mm、距走廊≥42mm）；J_I2C angle=0（x=27.50,y=93.90，pin1 x=23.69..pin4 x=31.31）。
  */
 const pad = (num, x, y, w, h, d) => [num, x, y, w, h, d];
 const mhole = () => ({ name: 'MOUNT_HOLE_M3', designator: 'H', pads: [pad(1, 0, 0, 160, 160, 126)], outline: [-80, -80, 80, 80] });
@@ -63,15 +63,16 @@ const J_TFT_PIN1_TOP = DISP.moduleLeft + DISP.pin1Offset;          // 21.75（�
 const J_TFT_CENTER_X = J_TFT_PIN1_TOP + 3.5 * 2.54;                // 24.19（angle=0：pin1=center-8.89）
 const J_TFT_Y = DISP.moduleTop - DISP.pinRowFromTop;               // 76.60
 // TF 卡模块（C-1 关闭：竖插，垂直插入底板 1×6 2.54 排母；不关心模块长宽）
-//   B-1 方案②：移出 USB 顶边走廊，改到右板边竖排（angle=270），保持竖插/1×6 2.54/脚序不变。
-//   针序 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；背面装配底视 pin1 在左 → tf.mirror=true；
-//   顶视 pin1=(60.56,90.45) / pin6=(60.56,77.75)（沿 y 自上而下 1→6）。
+//   B-1 方案② + REVIEW-2：右板边宽度不足（走廊右缘 59.1 与板边 62.0 仅 2.9mm），改到板内左中竖向
+//   (30.60,25.00) angle=270（D1 与 J_S3_DN 之间，本体 x29.22..31.98,y17..33）：距板边均 ≥17mm、距 USB 走廊 ≥42mm；
+//   保持竖插/1×6 2.54/脚序不变。针序 1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND；背面装配底视 pin1 在左 → tf.mirror=true；
+//   顶视 pin1=(30.60,31.35) / pin6=(30.60,18.65)（沿 y 自上而下 1→6）。
 const TFP = {
   mount: 'vertical', mirror: true, angle: 270, axis: 'y', pitchMM: 2.54, pinCount: 6,
-  centerX: 60.56, centerY: 84.10, y: 84.10,
+  centerX: 30.60, centerY: 25.00, y: 25.00,
   clearanceMM: { yHalf: 1.4, xEnd: 1.5 },
 };
-const J_TF_PIN1_TOP = TFP.centerX; // B-1: 竖排 pin1 在 +y 端（y=90.45），保留镜像/脚序
+const J_TF_PIN1_TOP = TFP.centerX; // 竖排 pin1 在 +y 端（y=31.35），保留镜像/脚序
 const parts = [];
 function part(def) { parts.push(def); return def.id; }
 
@@ -152,8 +153,8 @@ for (const [id, net, name, x, y] of dirKeys) {
 // ===================== 3) 背面（L4）：TF 竖插 / J_BZ / I2C 扩展 =====================
 part({
   id: 'J_TF', ...DEV.hdr6f, side: 'bottom', autoNC: true, value: 'KH-2.54FH-1X6P-H8.5',
-  name: 'TF 卡模块座 1×6 2.54 排母（B-1 移至右板边竖排 x=60.56,y=84.10,angle=270；背面 L4，模块竖插/垂直板面；顶视 pin1=(60.56,90.45)..pin6=(60.56,77.75)（底视 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND，C-1 已关闭）',
-  pinoutSource: '用户 2026-12-26 图片确认 C-1：TF 模块竖插（垂直插入 1×6 2.54 排母，模块 PCB 平面垂直板面），6 针顺序 MISO/MOSI/SCK/CS/3V3/GND，带板上上拉，3V3 直供；底层视图 pin1 在左（tf.mirror=true）→ B-1 右板边竖排顶视 pin1=(60.56,90.45)→pin6=(60.56,77.75)',
+  name: 'TF 卡模块座 1×6 2.54 排母（REVIEW-2 移至板内左中竖向 x=30.60,y=25.00,angle=270；背面 L4，模块竖插/垂直板面；顶视 pin1=(30.60,31.35)..pin6=(30.60,18.65)（底视 pin1 在左，tf.mirror=true）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND，C-1 已关闭）',
+  pinoutSource: '用户 2026-12-26 图片确认 C-1：TF 模块竖插（垂直插入 1×6 2.54 排母，模块 PCB 平面垂直板面），6 针顺序 MISO/MOSI/SCK/CS/3V3/GND，带板上上拉，3V3 直供；底层视图 pin1 在左（tf.mirror=true）→ 板内左中竖向顶视 pin1=(30.60,31.35)→pin6=(30.60,18.65）；距板边≥17mm、距 USB 走廊≥42mm，TF 竖插净空条带 x29.20..32.00,y17.15..32.35',
   pins: { 1: 'SPI2_MISO', 2: 'SPI2_MOSI', 3: 'SPI2_SCK', 4: 'TF_CS', 5: '3V3', 6: 'GND' },
 });
 part({
@@ -218,7 +219,7 @@ part({ id: 'R_PD', ...DEV.r10k, side: 'bottom', autoNC: true, value: '10kΩ 1/4W
 part({ id: 'R_SER', ...DEV.r0, side: 'bottom', autoNC: true, value: '0Ω 1/4W（默认直通）',
   name: '舵机信号串联电阻（背面 (38.93,19.42) 90°，S3 8.5mm 架空下低矮 THT；默认 0Ω 直通，可换 1kΩ；SERVO_PWM→SERVO_F）', pins: { 1: 'SERVO_PWM', 2: 'SERVO_F' } });
 part({ id: 'C_SER', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X7R 0805（DNP）',
-  name: '舵机信号对地滤波电容 100nF（DNP 背面 (46.5,89.5)；SERVO_F→GND）', pins: { 1: 'SERVO_F', 2: 'GND' } });
+  name: '舵机信号对地滤波电容 100nF（DNP 背面 (60.65,84.70)；SERVO_F→GND）', pins: { 1: 'SERVO_F', 2: 'GND' } });
 
 // ===================== 6) 电源去耦（全部背面 L4） =====================
 part({ id: 'C1', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X7R 0805', name: '24V 去耦 100nF（背面）', pins: { 1: '24V', 2: 'GND' } });
@@ -227,21 +228,21 @@ part({ id: 'C3', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X
 part({ id: 'C4', ...DEV.e220_25, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '220µF/25V', name: '12V 电解 220µF/25V（背面 (31.5,23)）', pins: { 1: '12V', 2: 'GND' } });
 part({ id: 'C5', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X7R 0805', name: 'ADJ 去耦 100nF（背面）', pins: { 1: 'ADJ', 2: 'GND' } });
 part({ id: 'C6', ...DEV.e220_35, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '220µF/35V（DNP 步进版）', name: 'ADJ 电解 220µF/35V（DNP 背面 (42,22)）', pins: { 1: 'ADJ', 2: 'GND' } });
-part({ id: 'C7', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X7R 0805', name: '3V3 去耦 100nF（背面 (23.6,82.0)，J_TFT.2 过孔旁）', pins: { 1: '3V3', 2: 'GND' } });
+part({ id: 'C7', ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 50V X7R 0805', name: '3V3 去耦 100nF（背面 (48.20,71.20)）', pins: { 1: '3V3', 2: 'GND' } });
 part({ id: 'C8', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V', name: '3V3 主储能 100µF/16V（背面 (55.5,84.0)；避开 EC11 焊盘）', pins: { 1: '3V3', 2: 'GND' } });
 part({ id: 'C_5V1', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V', name: '5V 入口储能 100µF/16V（背面 (13,16.5)，J1.3 5V 上方（距 J1 端子 ≥2mm））', pins: { 1: '5V', 2: 'GND' } });
 part({ id: 'C_TFT1', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V', name: '屏 VCC 储能 100µF/16V（背面 (30.0,80.0)）', pins: { 1: '3V3', 2: 'GND' } });
-part({ id: 'C_TF4', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V（DNP 选贴）', name: 'TF 3V3 储能 100µF/16V（DNP，背面 (82.73,31.5)）', pins: { 1: '3V3', 2: 'GND' } });
+part({ id: 'C_TF4', ...DEV.e100_16, side: 'bottom', autoNC: true, polarity: { 1: '+' }, value: '100µF/16V（DNP 选贴）', name: 'TF 3V3 储能 100µF/16V（DNP，背面 (26.30,71.86)）', pins: { 1: '3V3', 2: 'GND' } });
 
 const smdCaps = [
   ['C_5V2', DEV.c10u, '10µF/16V X5R 1206', '5Vin 中频去耦（背面 (12.5,46) 靠 J_S3_DN.21 5Vin 过孔）', '5V'],
   ['C_5V3', DEV.c100n, '100nF 0805', '5Vin 高频去耦（背面 (12.5,49.5)）', '5V'],
   ['C_TFT2', DEV.c10u, '10µF/16V X5R 1206', '屏 VCC 去耦（背面 (17.84,82.0) 靠 J_TFT.2 过孔）', '3V3'],
   ['C_TFT3', DEV.c100n, '100nF 0805', '屏 VCC 高频去耦（背面 (17.84,78.5)）', '3V3'],
-  ['C_TF2', DEV.c10u, '10µF/16V X5R 1206', 'TF 3V3 去耦（背面 (61.0,46.0)，TF 净空条带外）', '3V3'],
-  ['C_TF3', DEV.c100n, '100nF 0805', 'TF 3V3 高频去耦（背面 (61.0,49.5)）', '3V3'],
+  ['C_TF2', DEV.c10u, '10µF/16V X5R 1206', 'TF 3V3 去耦（背面 (46.60,73.80)，USB 走廊外 ≥0.3mm）', '3V3'],
+  ['C_TF3', DEV.c100n, '100nF 0805', 'TF 3V3 高频去耦（背面 (26.40,87.00)）', '3V3'],
   ['C_ENC1', DEV.c10u, '10µF/16V X5R 1206', 'AS5600 3V3 滤波（L_ENC 后，背面 (87.5,79.0)）', 'ENC_3V3'],
-  ['C_ENC2', DEV.c100n, '100nF 0805', 'AS5600 3V3 高频滤波（背面 (87.5,74.5)）', 'ENC_3V3'],
+  ['C_ENC2', DEV.c100n, '100nF 0805', 'AS5600 3V3 高频滤波（背面 (60.65,91.30)）', 'ENC_3V3'],
   ['C_HALL', DEV.c100n, '100nF 0805', '霍尔 J6 去耦（背面 (75.5,55.0)）', '3V3'],
   ['C_LDO_IN', DEV.c10u, '10µF/16V X5R 1206', 'U_LDO 输入 10µF（背面 (19.0,46.0)）', 'LDO_VIN'],
   ['C_LDO_IN2', DEV.c100n, '100nF 0805', 'U_LDO 输入 100nF（背面 (19.0,49.5)）', 'LDO_VIN'],
@@ -257,7 +258,7 @@ for (const [id, dev, val, name, net] of smdCaps) {
 
 // ===================== 7) 上拉/下拉/选择/滤波（全部背面 L4） =====================
 const r10 = (id, name, a, b) => part({ id, ...DEV.r0805_10k, side: 'bottom', autoNC: true, value: '10kΩ 0805 1%', name, pins: { 1: a, 2: b } });
-r10('R_TFT_CS', 'TFT_CS 上拉 10k（→3V3；背面 (54,60)）', 'TFT_CS', '3V3');
+r10('R_TFT_CS', 'TFT_CS 上拉 10k（→3V3；背面 (12.00,87.40)）', 'TFT_CS', '3V3');
 r10('R_TFT_RST', 'TFT_RST 上拉 10k（→3V3；背面 (54,56.5)）', 'TFT_RST', '3V3');
 r10('R_TFT_BL', 'TFT_BL 下拉 10k（→GND，默认背光灭；背面 (54,53)）', 'TFT_BL', 'GND');
 r10('R_EC11_A', 'EC11_A 上拉 10k（→3V3；背面 (48,60)）', 'EC11_A', '3V3');
@@ -267,7 +268,7 @@ r10('R_K1', 'K1 上拉 10k（→3V3；背面 (52,63.5)）', 'K1', '3V3');
 r10('R_KEY_STOP', 'KEY_STOP(GPIO19) 上拉 10k（→3V3；背面 (30,63.5)）', 'KEY_STOP', '3V3');
 r10('R_KEY_START_PAUSE', 'KEY_START_PAUSE(GPIO38) 上拉 10k（→3V3；背面 (40,63.5)）', 'KEY_START_PAUSE', '3V3');
 r10('R_KEY_MENU', 'KEY_MENU(GPIO20) 上拉 10k（→3V3；背面 (35,63.5)）', 'KEY_MENU', '3V3');
-r10('R_BZ_PD', 'BZ(GPIO46 strapping) 强制 10k 下拉（→GND；背面 (36.5,46)）', 'BZ', 'GND');
+r10('R_BZ_PD', 'BZ(GPIO46 strapping) 强制 10k 下拉（→GND；背面 (60.65,78.10)）', 'BZ', 'GND');
 r10('R_TF_CS', 'TF_CS 上拉 10k（DNP，模块自带时可不贴；背面 (38,56.5)）', 'TF_CS', '3V3');
 r10('R_TF_MISO', 'SPI2_MISO 上拉 10k（DNP；背面 (33,56.5)）', 'SPI2_MISO', '3V3');
 // rev B：R_SDA/R_SCL 4.7k 由 DNP 改默认必焊
@@ -275,7 +276,7 @@ part({ id: 'R_SDA', ...DEV.r0805_4k7, side: 'bottom', autoNC: true, value: '4.7k
 part({ id: 'R_SCL', ...DEV.r0805_4k7, side: 'bottom', autoNC: true, value: '4.7kΩ 0805 1%', name: 'I2C SCL 上拉 4.7k（→3V3；背面 (54.40,30.00)；rev B 默认必焊）', pins: { 1: 'SCL', 2: '3V3' } });
 part({ id: 'R_BZ_SER', ...DEV.r0805_1k, side: 'bottom', autoNC: true, value: '1kΩ 0805 1%', name: 'BZ 串阻 1k（GPIO46→J_BZ.1；背面 (41.5,46)）', pins: { 1: 'BZ', 2: 'BZ_OUT' } });
 part({ id: 'R_LDO_IN', ...DEV.r0805_0, side: 'bottom', autoNC: true, value: '0Ω 0805（默认贴）', name: 'U_LDO 输入 0Ω 隔离（5V→LDO_VIN；背面 (31,46)）', pins: { 1: '5V', 2: 'LDO_VIN' } });
-part({ id: 'R_3V3_SEL1', ...DEV.r0805_0, side: 'bottom', autoNC: true, value: '0Ω 0805（默认贴）', name: '3V3 选择：J1.5 3V3_IN → 板 3V3（默认贴；背面 (24.4,13.5)）', pins: { 1: '3V3_IN', 2: '3V3' } });
+part({ id: 'R_3V3_SEL1', ...DEV.r0805_0, side: 'bottom', autoNC: true, value: '0Ω 0805（默认贴）', name: '3V3 选择：J1.5 3V3_IN → 板 3V3（默认贴；背面 (34.00,11.60)）', pins: { 1: '3V3_IN', 2: '3V3' } });
 part({ id: 'R_3V3_SEL2', ...DEV.r0805_0, side: 'bottom', autoNC: true, value: '0Ω 0805（DNP）', name: '3V3 选择：U_LDO 输出 → 板 3V3（DNP；与 R_3V3_SEL1 只贴一个；背面 (21.2,32)）', pins: { 1: 'LDO_3V3', 2: '3V3' } });
 part({ id: 'JP1', ...DEV.r0805_0, side: 'bottom', autoNC: true, value: '0Ω 0805（DNP 跳线）', name: 'JP1 3V3_SRC 焊盘跳线（DNP 断开；短接时板 3V3 由 YD 板载 LDO 供电；背面 (47,46)）', pins: { 1: 'S3_3V3', 2: '3V3' } });
 part({ id: 'L_ENC', ...DEV.bead, side: 'bottom', autoNC: true, value: 'BLM21PG600SN1D 600Ω@100MHz', name: 'AS5600 3V3 磁珠滤波（3V3→ENC_3V3；背面 (87.5,84)）', pins: { 1: '3V3', 2: 'ENC_3V3' } });
@@ -288,7 +289,7 @@ const dirPullups = [
 ];
 for (const [id, net, x, y] of dirPullups) r10(id, `${id} 上拉 10k（${net}→3V3；背面 (${x},${y})）`, net, '3V3');
 const dirCaps = [
-  ['C_KA_UP', 'P0', 28.0, 56.5], ['C_KB_DOWN', 'P1', 23.0, 56.5], ['C_KC_LEFT', 'P2', 18.0, 56.5], ['C_KD_RIGHT', 'P3', 13.0, 56.5],
+  ['C_KA_UP', 'P0', 28.0, 56.5], ['C_KB_DOWN', 'P1', 23.0, 56.5], ['C_KC_LEFT', 'P2', 38.85, 74.00], ['C_KD_RIGHT', 'P3', 42.30, 72.80],
   ['C_F1', 'P4', 25.1, 63.5], ['C_F2', 'P5', 37.0, 76.5], ['C_F3', 'P6', 37.0, 81.0], ['C_F4', 'P7', 42.1, 81.0],
 ];
 for (const [id, net, x, y] of dirCaps) part({ id, ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 0805（DNP）', name: `${id} 方向键可选 100nF 去抖（DNP 背面 (${x},${y})；${net}→GND）`, pins: { 1: net, 2: 'GND' } });
@@ -297,7 +298,7 @@ for (const [id, net, x, y] of dirCaps) part({ id, ...DEV.c100n, side: 'bottom', 
 const keyCaps = [
   ['C_KEY_STOP', 'KEY_STOP', 'KEY_STOP 可选 100nF 去抖（DNP 背面 (30,60)）'],
   ['C_KEY_START_PAUSE', 'KEY_START_PAUSE', 'KEY_START_PAUSE 可选 100nF 去抖（DNP 背面 (40.4,60)）'],
-  ['C_KEY_MENU', 'KEY_MENU', 'KEY_MENU 可选 100nF 去抖（DNP 背面 (35.2,60)）'],
+  ['C_KEY_MENU', 'KEY_MENU', 'KEY_MENU 可选 100nF 去抖（DNP 背面 (53.40,72.80)）'],
 ];
 for (const [id, net, name] of keyCaps) part({ id, ...DEV.c100n, side: 'bottom', autoNC: true, value: '100nF 0805（DNP）', name, pins: { 1: net, 2: 'GND' } });
 
@@ -325,8 +326,8 @@ const P_MM = {
   F1: [54.5, 45.7, 0], F2: [54.5, 53.1, 0], F3: [54.5, 60.5, 0], F4: [54.5, 67.9, 0],
   // 背面 S3 排母（rev C 竖向 90°，模块含天线 63.39 全在板内；S-2 左移 0.40mm）：J_S3_DN 左列 x=34.40=YD J1；J_S3_UP 右列 x=59.80=YD J2；pin k 顶视 y=20.13+(k-1)*2.54
   J_S3_UP: [59.80, 46.80, 90], J_S3_DN: [34.40, 46.80, 90],
-  // B-1 方案②：TF 竖插移到右板边 (60.52,84.10) angle=270；J_I2C 上移
-  J_TF: [60.56, 84.10, 270],
+  // REVIEW-2：TF 竖插移到板内左中竖向 (30.60,25.00) angle=270（右板边走廊外仅 2.9mm 放不下）；J_I2C 上移
+  J_TF: [30.60, 25.00, 270],
   U_I2C: [43.00, 61.00, 0], J_I2C: [27.50, 93.90, 0],
   // 背面连接器（5.08 端子沿左右长边/T 型可飞线；本体焊盘在板内）
   J1: [5.0, 22.41, 90], J2: [5.0, 54.98, 90], J9: [5.0, 79.94, 90],
@@ -342,21 +343,21 @@ const P_MM = {
   C4: [26.30, 49.03, 0], C6: [26.30, 56.64, 0], C8: [10.08, 96.50, 0],
   C_5V1: [26.30, 64.25, 0], C_TFT1: [17.64, 96.50, 0], C_TF4: [26.30, 71.86, 0],
   // 背面 SMD（全部底层 L4，靠过孔/可在 S3 模块 8.5mm 架空下）
-  C1: [8.00, 3.40, 90], C3: [30.40, 19.20, 90], C5: [30.40, 23.80, 90], C7: [48.20, 71.20, 0], C_SER: [58.60, 9.20, 0],
+  C1: [8.00, 3.40, 90], C3: [39.00, 52.40, 0], C5: [58.60, 9.20, 0], C7: [48.20, 71.20, 0], C_SER: [60.65, 84.70, 90],
   C_5V2: [53.60, 65.20, 90], C_5V3: [38.90, 50.00, 0],
   C_TFT2: [15.40, 86.60, 90], C_TFT3: [50.80, 60.60, 0],
   C_TF2: [46.60, 73.80, 0], C_TF3: [26.40, 87.00, 0],
-  C_ENC1: [12.00, 21.80, 90], C_ENC2: [30.40, 28.40, 90], C_HALL: [19.10, 5.00, 90],
+  C_ENC1: [12.00, 21.80, 90], C_ENC2: [60.65, 91.30, 90], C_HALL: [19.10, 5.00, 90],
   C_LDO_IN: [47.40, 34.40, 90], C_LDO_IN2: [39.20, 35.80, 0], C_LDO_OUT: [44.00, 29.60, 0], C_LDO_OUT2: [43.80, 27.00, 0],
   C_BL: [54.20, 60.00, 90], C_EC11A: [14.00, 10.20, 0], C_EC11B: [15.78, 6.20, 0],
-  R_TFT_CS: [38.70, 71.60, 0], R_TFT_RST: [44.70, 70.20, 90], R_TFT_BL: [40.80, 69.20, 0],
+  R_TFT_CS: [12.00, 87.40, 0], R_TFT_RST: [44.70, 70.20, 90], R_TFT_BL: [40.80, 69.20, 0],
   R_EC11_A: [13.60, 13.80, 90], R_EC11_B: [12.40, 6.80, 90], R_EC11_SW: [14.20, 2.60, 90],
   R_K1: [53.80, 25.60, 90],
   R_KEY_STOP: [53.80, 33.20, 90], R_KEY_START_PAUSE: [53.80, 45.00, 90], R_KEY_MENU: [54.40, 69.40, 0],
-  R_BZ_PD: [39.00, 52.40, 0], R_BZ_SER: [43.20, 51.40, 0],
+  R_BZ_PD: [60.65, 78.10, 90], R_BZ_SER: [43.20, 51.40, 0],
   R_TF_CS: [25.60, 89.40, 0], R_TF_MISO: [37.78, 46.60, 90],
   R_SDA: [54.40, 37.20, 0], R_SCL: [54.40, 30.00, 0],
-  R_3V3_SEL1: [30.40, 32.80, 90], R_3V3_SEL2: [39.40, 38.20, 0], JP1: [35.40, 15.60, 90],
+  R_3V3_SEL1: [34.00, 11.60, 90], R_3V3_SEL2: [39.40, 38.20, 0], JP1: [35.40, 15.60, 90],
   R_LDO_IN: [40.93, 45.60, 0], L_ENC: [17.00, 14.80, 0], U_LDO: [39.30, 42.20, 0],
   C_KEY_STOP: [48.80, 29.20, 90], C_KEY_START_PAUSE: [53.40, 40.60, 90], C_KEY_MENU: [53.40, 72.80, 90],
   R_KA_UP: [11.20, 14.00, 90], R_KB_DOWN: [14.40, 90.60, 0], R_KC_LEFT: [25.60, 84.60, 0], R_KD_RIGHT: [48.00, 68.80, 0],
@@ -446,17 +447,17 @@ const design = {
     placeholderNotes: [
       'rev C 装配面：62×100mm 4 层；正面 L1（用户面）仅 = LCD_MOD 包络(x12.45..49.55,y20..82) + J_TFT + 4×M2.5 屏孔 + EC11 + K1 + 11 键（3 直连+4 方向+4 F）；其余全部在背面 L4（含全部 SMD）。',
       '顶层正面不镜像：J_TFT angle=0，顶视 pin1 = 12.45+9.30 = 21.75（方焊盘），pin8 = 39.53，中心 x=30.64，y=76.60。',
-      '背面 S3 模块（L4，rev C 竖向 90°，含天线 63.39 全在板内；B-1 方案② 清顶边 USB 走廊；S-2 左移 0.45mm）：J_S3_DN(x=34.40)=YD 左排 J1；J_S3_UP(x=59.80)=YD 右排 J2；pin k 顶视 y=20.13+(k-1)*2.54（pin1 下端 y=20.13 / pin22 上端 y=73.47）；模块含天线包络 x33.08..61.02,y11.985..75.375；天线 keepout x37..58,y10.8..19.25；USB 串口 x=53.10 / OTG x=41.00，y≈75.3；顶边 USB 插头走廊 x35.0..59.1,y75.3..100+ 清空（B-1）。',
-      '背面 1×N：J_TF B-1 移至右板边竖排 (60.56,84.10) angle=270，tf.mirror=true 顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)；J_I2C angle=0 (27.50,93.90) → 顶视 pin1=23.69..pin4=31.31。',
+      '背面 S3 模块（L4，rev C 竖向 90°，含天线 63.39 全在板内；B-1 方案② 清顶边 USB 走廊；S-2 左移 0.40mm）：J_S3_DN(x=34.40)=YD 左排 J1；J_S3_UP(x=59.80)=YD 右排 J2；pin k 顶视 y=20.13+(k-1)*2.54（pin1 下端 y=20.13 / pin22 上端 y=73.47）；模块含天线包络 x33.13..61.07,y11.985..75.375；天线 keepout x37.0..57.2,y10.8..19.25；USB 串口 x=53.10 / OTG x=41.00，y≈75.3；顶边 USB 插头走廊 x35.0..59.1,y75.3..100+（走廊内禁背面器件/背面焊盘/L4 走线过孔；允许正面低矮焊点/内层铜/丝印，需与插头 3D 无干涉）。',
+      '背面 1×N：J_TF REVIEW-2 移至板内左中竖向 (30.60,25.00) angle=270，tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)，本体距板边≥17mm、距 USB 走廊≥42mm，竖插净空条带 x29.20..32.00,y17.15..32.35；J_I2C angle=0 (27.50,93.90) → 顶视 pin1=23.69..pin4=31.31。',
       'rev B 新器件：PCF8574T SOP-16（C398075，0x20，A2/A1/A0=GND）；rev B 补充：P0-P3=4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7=4 个板载自定义键 F1-F4（CUSTOM1-4），全部 P0-P7 8 路在板上用（正面 6×6 轻触 C2837515，各 10k 上拉 + 可选 100nF DNP）；取消 J_IO 外接排针（原 1×8/1×6 均取消），背面外接只保留 J_I2C 1×4 排针（C56434581，3V3/SDA/SCL/GND）；3 个直连键 KEY_STOP/KEY_START_PAUSE/KEY_MENU（C2837515，GPIO19/38/20）；R_SDA/R_SCL 4.7k 必焊。',
-      'rev C 布局：板 62×100；屏竖放居中 x12.45..49.55,y20..82；正面 EC11(14,10)、上排4方向键 y87（x14.5/25.5/36.5/47.5）、右列8键 x54.5（K1 23.5/STOP 30.9/START 38.3/F1 45.7/F2 53.1/F3 60.5/F4 67.9/MENU 75.3）；背面 S3 模块竖向（S-2 左移0.45mm，含天线 63.39 全在板内，天线 keepout x37..58,y10.8..19.25）；USB 顶边走廊 x34.95..59.05,y75.3..100 清空；J_TF 右板边竖排 (60.56,84.10)；J14 (31,87.5) / J15 (27.5,98.05) / J_I2C (27.5,93.9)；R_G/R_SER/R_PD 置于 S3 架空包络内低矮 THT；端子沿左边/中列/底边排布；电解集中列 x26.3 与顶部 y96.5；M3 安装孔四角4个。',
+      'rev C 布局：板 62×100；屏竖放居中 x12.45..49.55,y20..82；正面 EC11(14,10)、上排4方向键 y87（x14.5/25.5/36.5/47.5）、右列8键 x54.5（K1 23.5/STOP 30.9/START 38.3/F1 45.7/F2 53.1/F3 60.5/F4 67.9/MENU 75.3）；背面 S3 模块竖向（S-2 左移0.40mm，含天线 63.39 全在板内，天线 keepout x37.0..57.2,y10.8..19.25）；USB 顶边走廊 x35.0..59.1,y75.3..100（禁背面器件/背面焊盘/L4 走线过孔，允许正面低矮焊点/内层铜/丝印）；J_TF 板内左中竖向 (30.60,25.00) angle=270；J14 (31,87.5) / J15 (27.5,98.05) / J_I2C (27.5,93.9)；R_G/R_SER/R_PD 置于 S3 架空包络内低矮 THT；端子沿左边/中列/底边排布；电解集中列 x26.3 与顶部 y96.5；M3 安装孔四角4个。',
       '同类键位号：KEY_STOP/KEY_START_PAUSE/KEY_MENU（README §4.3/§5 命名）；上拉 R_KEY_STOP/R_KEY_START_PAUSE/R_KEY_MENU；可选 100nF C_KEY_*（DNP）。',
       'J13 (12,79.3) 为 DNP 2P 排针；SMD 全部背面（可在 S3 模块 8.5mm 架空下），正面无 SMD。',
       'N8R8/N16R8 与 PCB 无关；DCP3512 5V/3V3 带载、USB VBUS 防反灌、OTG 口 0Ω 拆除属样机实测项（README §7）。',
     ],
   },
   display: DISP,
-  s3: { pcbW: 27.94, pcbH: 57.15, totalLen: 63.39, antennaExtend: 6.24, orientation: 'vertical', rowPitch: 25.40, rowX: [34.40, 59.80], pin1Y: 20.13, pinStepY: 2.54, moduleX: [33.13, 61.07], moduleY: [11.985, 75.375], antennaX: [38.10, 56.10], antennaY: [11.985, 18.225], keepoutMM: { x1: 37.0, x2: 57.2, y1: 10.8, y2: 19.25 }, side: 'bottom', usb: { serialX: 53.10, otgX: 41.00, serialY: 75.3, otgY: 75.3, otgEnabled: false, plugWidthMM: 12.0, plugDepthMM: 20.0, plugTailMM: 10.0 } },
+  s3: { pcbW: 27.94, pcbH: 57.15, totalLen: 63.39, antennaExtend: 6.24, orientation: 'vertical', rowPitch: 25.40, rowX: [34.40, 59.80], pin1Y: 20.13, pinStepY: 2.54, moduleX: [33.13, 61.07], moduleY: [11.985, 75.375], antennaX: [38.10, 56.10], antennaY: [11.985, 18.225], keepoutMM: { x1: 37.0, x2: 57.2, y1: 10.8, y2: 19.25 }, side: 'bottom', usb: { serialX: 53.10, otgX: 41.00, serialY: 75.3, otgY: 75.3, otgEnabled: false, plugWidthMM: 12.0, plugDepthMM: 20.0, plugTailMM: 10.0, corridorMinGapMM: 0.3 } },
   tf: TFP,
   keys: { EC11: { a: 42, b: 41, sw: 40, center: [14, 10], side: 'top' }, K1: { gpio: 47, center: [54.5, 23.5], side: 'top' },
     KEY_STOP: { gpio: 19, center: [54.5, 30.9], side: 'top' }, KEY_START_PAUSE: { gpio: 38, center: [54.5, 38.3], side: 'top' }, KEY_MENU: { gpio: 20, center: [54.5, 75.3], side: 'top' },
