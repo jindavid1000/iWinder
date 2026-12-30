@@ -51,8 +51,8 @@ const summary = {
   },
   notes: [
     'rev B 补充：PCF8574 P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT；P4-P7=自定义键 F1-F4(CUSTOM1-4)，全部 8 路板载；取消 J_IO 外接排针；唯一外接 IO 排针 J_I2C 1×4（3V3/SDA/SCL/GND）。',
-    'rev C 62×100（B-1/S-1/S-2/S-3 修复后）：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF B-1 移至右板边竖排 (60.56,84.10) angle=270，顶视 pin1=(60.56,90.45)/pin6=(60.56,77.75)；S3 背面竖向 S-2 左移0.40mm：J_S3_DN(x=34.40)=YD J1 / J_S3_UP(x=59.80)=YD J2，含天线 63.39 全在板内，天线 keepout x37..57.2,y10.8..19.25；顶边 USB 插头走廊 x35.0..59.1,y75.3..100 清空；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。',
-    '本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例（含 B-1 USB 走廊 12mm×≥15mm 深度规则、S-1 天线 keepout 各边≥1mm 断言、S-3 KF2EDGK 插头包络）、silkcheck PASS、pincheck PASS、verify PASS；J_TFT↔H9 Ø5 铜柱头间隙 0.613mm（提示项）。',
+    'rev C 62×100（B-1/S-1/S-2/S-3 修复后）：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF REVIEW-2 移至板内左中竖向 (30.60,25.00) angle=270，本体 x29.22..31.98,y17.00..33.00（距板边≥17mm、距 USB 走廊≥42mm），顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；S3 背面竖向 S-2 左移0.40mm：J_S3_DN(x=34.40)=YD J1 / J_S3_UP(x=59.80)=YD J2，含天线 63.39 全在板内，天线 keepout x37.0..57.2,y10.8..19.25；顶边 USB 插头走廊 x35.0..59.1,y75.3..100（禁背面器件/背面焊盘/L4走线过孔，允许正面低矮焊点/内层铜/丝印，阈值0.30mm）；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。',
+    '本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例（USB 走廊阈值统一 0.30mm 并计背面器件/背面焊盘违例、S-1 天线 keepout 各边≥1mm、S-3 KF2EDGK 插头包络）、silkcheck PASS、pincheck PASS、verify PASS；J_TF 距板边≥17mm/距走廊≥42mm；H9/H10 螺钉头朝正面装配、背面不得有高螺钉头；J_TFT↔H9 Ø5 铜柱头间隙 0.613mm（提示项）。',
   ],
 };
 const out = JSON.stringify(summary, null, 2) + '\n';
