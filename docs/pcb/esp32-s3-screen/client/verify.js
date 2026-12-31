@@ -163,13 +163,15 @@ else {
   const lines = text.split(/\r?\n/).filter((l) => l.length);
   const header = lines[0].split('\t');
   const col = (n) => header.findIndex((h) => h.trim() === n);
-  const iDes = col('Designator'), iSup = col('Supplier Part');
-  if (iDes < 0 || iSup < 0) fail.push(`BOM 表头缺列：${header.join(' | ')}`);
-  if (iDes >= 0 && iSup >= 0) {
+  const iDes = col('Designator'), iSup = col('Supplier Part'), iQty = col('Quantity');
+  if (iDes < 0 || iSup < 0 || iQty < 0) fail.push(`BOM 表头缺列：${header.join(' | ')}`);
+  if (iDes >= 0 && iSup >= 0 && iQty >= 0) {
     const seen = new Set();
     for (const line of lines.slice(1)) {
       const cells = line.split('\t'); const des = (cells[iDes] || '').split(',').map((s) => s.trim()).filter(Boolean); const lcsc = (cells[iSup] || '').trim();
       bomRows += 1; if (lcsc) bomLcsc += 1;
+      const qty = Number(cells[iQty]);
+      if (!Number.isFinite(qty) || qty !== des.length) fail.push(`BOM Quantity 不符第 ${bomRows} 行：${cells[iQty]} ≠ ${des.length}（${cells[iDes]}）`);
       const isMount = des.length && des.every((r) => HOLES.has(r));
       if (!lcsc && !isMount) { bomNoLcsc += 1; fail.push(`BOM 行缺 LCSC：${line.slice(0, 100)}`); }
       for (const r of des) seen.add(r);
@@ -177,7 +179,7 @@ else {
     for (const p of design.parts) if (!seen.has(p.id)) fail.push(`BOM 未包含器件 ${p.id}`);
   }
 }
-info(`BOM：${bomRows} 行，带 LCSC ${bomLcsc}，非安装孔缺 LCSC ${bomNoLcsc}`);
+info(`BOM：${bomRows} 行，带 LCSC ${bomLcsc}，非安装孔缺 LCSC ${bomNoLcsc}；Quantity 逐行=位号数`);
 // 4b) Assembly/DNP
 {
   const lines = fs.readFileSync(bomFile, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);

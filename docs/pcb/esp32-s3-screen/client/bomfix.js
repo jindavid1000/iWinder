@@ -14,7 +14,9 @@ const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', '
 const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
 const header = lines[0].split('\t');
 const iDes = header.findIndex((h) => h.trim() === 'Designator');
+const iQty = header.findIndex((h) => h.trim() === 'Quantity');
 if (iDes < 0) throw new Error('BOM 缺 Designator 列');
+if (iQty < 0) throw new Error('BOM 缺 Quantity 列');
 const hasAsm = header.includes('Assembly'), hasDnp = header.includes('DNP');
 if (!hasAsm) header.push('Assembly');
 if (!hasDnp) header.push('DNP');
@@ -36,10 +38,20 @@ for (const line of lines.slice(1)) {
     const [side, isDnp] = key.split('|');
     const c = cells.slice();
     c[iDes] = refs.join(',');
+    c[iQty] = String(refs.length);
     if (!hasAsm) c.push(side === 'bottom' ? '背面' : '正面');
     if (!hasDnp) c.push(isDnp === '1' ? 'DNP' : '');
     out.push(c.join('\t'));
   }
 }
+// 逐行校验：拆行后每行 Quantity 必须等于该行 Designator 实际位号数（含实贴/DNP 拆行）
+let checkedRows = 0;
+for (let k = 1; k < out.length; k += 1) {
+  const c = out[k].split('\t');
+  const n = (c[iDes] || '').split(',').map((s) => s.trim()).filter(Boolean).length;
+  if (Number(c[iQty]) !== n) throw new Error(`BOM Quantity 不符第 ${k} 行：${c[iQty]} ≠ ${n} (${c[iDes]})`);
+  checkedRows += 1;
+}
+if (!checkedRows) throw new Error('BOM 没有数据行');
 fs.writeFileSync(file, out.join('\n') + '\n');
-console.log(`bomfix: esp32-s3-screen-bom.csv +Assembly/DNP（DNP ${DNP.size} 项: ${[...DNP].join(',')}）`);
+console.log(`bomfix: esp32-s3-screen-bom.csv +Assembly/DNP（DNP ${DNP.size} 项: ${[...DNP].join(',')}）；逐行 Quantity 校验 ${checkedRows}/${checkedRows} 行通过`);

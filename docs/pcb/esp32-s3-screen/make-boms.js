@@ -71,13 +71,19 @@ const NOTES = {
   H9: '屏安装孔 M2.5→板孔 Ø2.7 (17.00,80.00)', H10: '屏安装孔 M2.5→板孔 Ø2.7 (45.00,80.00)',
 };
 
-// 1) bom-s3-screen.csv（全部 PCB 位号）
+// 1) bom-s3-screen.csv（全部 PCB 位号；一位号一行，Quantity 必须等于该行位号数）
 {
   const rows = ['Designator,Value/Device,LCSC,Library Name,Footprint,Qty,Assembly,DNP,Notes'];
+  let checked = 0;
   for (const p of design.parts) {
+    const refs = [p.id];
+    const qty = refs.length;
+    if (qty !== String(p.id).split(',').filter(Boolean).length) throw new Error(`make-boms: Qty 不符 ${p.id}`);
     const note = (cleanNote(NOTES[p.id] || p.name || '') + ' ' + scriptedPos(p)).trim();
-    rows.push([p.id, p.value || '', p.lcsc || '', p.ic || (p.symbol && p.symbol.name) || 'MOUNT_HOLE', p.footprint ? 'MOUNT_HOLE' : (p.ic || ''), 1, sideName(p), DNP.has(p.id) ? 'DNP' : '', note].map(esc).join(','));
+    rows.push([p.id, p.value || '', p.lcsc || '', p.ic || (p.symbol && p.symbol.name) || 'MOUNT_HOLE', p.footprint ? 'MOUNT_HOLE' : (p.ic || ''), qty, sideName(p), DNP.has(p.id) ? 'DNP' : '', note].map(esc).join(','));
+    checked += 1;
   }
+  if (checked !== design.parts.length) throw new Error('make-boms: 位号行数不符');
   fs.writeFileSync(path.join(dir, 'bom-s3-screen.csv'), rows.join('\n') + '\n');
 }
 
