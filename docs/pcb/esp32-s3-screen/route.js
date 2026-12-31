@@ -35,7 +35,7 @@ const geo = JSON.parse(fs.readFileSync(path.join(dir, 'geo.json'), 'utf8'));
 // REVIEW-2 最终锁定：route-fixed.json 为 rev C 双阶段布线（stage1 安全 via-in-pad + 3V3/TFT_CS 增量重连）结果
 {
   const fixedFile = path.join(dir, 'route-fixed.json');
-  if (fs.existsSync(fixedFile) && !process.env.RI_IGNORE_FIXED) {
+  if (fs.existsSync(fixedFile) && !process.env.RI_IGNORE_FIXED && !/rev D/.test((design.meta && design.meta.version) || '')) {
     const fx = JSON.parse(fs.readFileSync(fixedFile, 'utf8'));
     design.pcb.mode = 'routed';
     design.pcb.tracks = fx.tracks;
@@ -510,7 +510,7 @@ const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf
 const t0 = Date.now();
 let failCount = 0;
 let orderedTry = ordered.slice();
-const MAX_ATTEMPTS = 1;
+const MAX_ATTEMPTS = 120;
 let best = null;
 for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
   initObstacles();
