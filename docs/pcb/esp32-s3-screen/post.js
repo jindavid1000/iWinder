@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* post.js — esp32-s3-screen rev D 后处理（build.js 之后、pour.js 之后运行一次）：
- *  rev D：全板 THT 直插，丝印按减配后保留件更新；保留 1e0299d USB 朝向/用途丝印与箭头。
+ *  rev D：9 被动全 THT + U_I2C SOP-16 唯一 SMD，丝印按修复后布局更新；保留 1e0299d USB 朝向/用途丝印与箭头。
  *  原：
  *  1) EC11 固定脚 6/7 焊盘 150×150（消除 D010 -3.9mil 环宽）；J_TFT pin1 改方焊盘 RECT（顶层正面不镜像，顶视 pin1 x=21.75）；
  *  2) 去掉 EC11/K1 库封装丝印（压焊盘 → 用自定义丝印标注），PCB 与 sch 里的 FOOTPRINT 文档同步清；
@@ -73,22 +73,22 @@ for (const [txt, y] of [['K1', 23.5], ['STOP', 30.9], ['START', 38.3], ['F1', 45
 }
 
 // ===== 底层（背面）丝印 =====
-// S3 排母 44 脚名（左列 J_S3_DN x=34.40 标签在右侧 x=36.4；右列 J_S3_UP x=59.80 标签在左侧 x=57.8）
+// S3 排母 44 脚名（左列 J_S3_DN x=35.15 标签在右侧 x=37.15；右列 J_S3_UP x=60.55 标签在左侧 x=58.55）
 const UP_LABELS = ['GND', 'TX', 'RX', 'IO1', 'IO2', 'IO42', 'IO41', 'IO40', 'IO39', 'IO38', 'IO37', 'IO36', 'IO35', 'IO0', 'IO45', 'IO48', 'IO47', 'IO21', 'IO20', 'IO19', 'GND', 'GND'];
 const DN_LABELS = ['3V3', '3V3', 'RST', 'IO4', 'IO5', 'IO6', 'IO7', 'IO15', 'IO16', 'IO17', 'IO18', 'IO8', 'IO3', 'IO46', 'IO9', 'IO10', 'IO11', 'IO12', 'IO13', 'IO14', '5Vin', 'GND'];
-for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_UP', k); B(UP_LABELS[k - 1], 57.8, y, 11); }
-for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_DN', k); B(DN_LABELS[k - 1], 36.4, y, 11); }
+for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_UP', k); B(UP_LABELS[k - 1], 58.55, y, 11); }
+for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_DN', k); B(DN_LABELS[k - 1], 37.15, y, 11); }
 B('S3 YD-ESP32-S3 N16R8 44P 竖向', 45.5, 73.7, 10);
 // USB 双 Type-C 朝向/用途（背面 L4，靠近模块 USB 端/板顶边走廊空白区；底视可读；保留 1e0299d 丝印）
-B('USB PORT UP / INSERT TOP', 47.0, 94.65, 32);
-B('USB-UART FLASH', 53.1, 92.2, 34);
-B('OTG NC NO PLUG', 41.0, 92.2, 34);
+B('USB PORT UP / INSERT TOP', 47.75, 94.65, 32);
+B('USB-UART FLASH', 53.85, 92.2, 34);
+B('OTG NC NO PLUG', 41.75, 92.2, 34);
 // ↑ 箭头（指向板顶边 y=100）用底层 POLY 画，避免默认字体缺箭头字形
 const polys = [];
 const addArrow = (pts) => polys.push({ layer: LAYER_BOT, width: 10, pts: pts.map(([x, y]) => [mm(x), mm(y)]) });
-addArrow([[47.0, 95.9], [47.0, 98.6]]);
-addArrow([[45.5, 96.8], [47.0, 98.6]]);
-addArrow([[48.5, 96.8], [47.0, 98.6]]);
+addArrow([[47.75, 95.9], [47.75, 98.6]]);
+addArrow([[46.25, 96.8], [47.75, 98.6]]);
+addArrow([[49.25, 96.8], [47.75, 98.6]]);
 
 // J_TFT 背面脚名（背面丝印要求）+ 标题
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 74.6, 12); });
@@ -99,40 +99,40 @@ TF_NAMES.forEach((nm, i) => { const [, y] = P('J_TF', i + 1); B(nm, 28.40, y, 7)
 { const tfP1 = P('J_TF', 1); B('1', 32.35, tfP1[1] + 1.20, 8); }
 B('TF 竖插 3V3', 30.60, 34.10, 8);
 // 左列端子 J1/J2/J9 脚名 + 标题
-const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [, y] = P('J1', i + 1); B(nm, i === 0 ? 11.25 : 10.25, y, 11); });
+const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [, y] = P('J1', i + 1); B(nm, 10.25, y, 11); });
 const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [, y] = P('J2', i + 1); B(nm, 10.25, y, 11); });
 const J9L = ['12V', 'GND', 'PWM']; J9L.forEach((nm, i) => { const [, y] = P('J9', i + 1); B(nm, 10.25, y, 11); });
-B('J1 PWR', 5.0, 5.6, 14); B('J2 DRV8825', 5.0, 70.8, 11); B('J9 L298N', 5.0, 89.6, 11);
+B('J1 PWR', 5.0, 10.8, 14); B('J2 DRV8825', 5.0, 43.6, 10); B('J9 L298N', 5.0, 94.0, 10);
 // 第二列端子 J7/J4/J3 脚名
-{ const p = [1, 2, 3, 4].map((n) => P('J7', n)); ['3V3', 'SDA', 'SCL', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J7 AS5600', 13.8, 24.9, 10); }
-{ const p = [1, 2, 3].map((n) => P('J4', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J4 LIM_L', 13.5, 44.6, 10); }
-{ const p = [1, 2].map((n) => P('J3', n)); ['12V', 'M-'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J3 MOTOR', 13.5, 63.6, 10); }
+{ const p = [1, 2, 3, 4].map((n) => P('J7', n)); ['3V3', 'SDA', 'SCL', 'GND'].forEach((nm, i) => B(nm, 20.8, p[i][1], 10)); B('J7 AS5600', 13.3, 24.9, 10); }
+{ const p = [1, 2, 3].map((n) => P('J4', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, 20.8, p[i][1], 10)); B('J4 LIM_L', 13.0, 44.6, 10); }
+{ const p = [1, 2].map((n) => P('J3', n)); ['12V', 'M-'].forEach((nm, i) => B(nm, 20.8, p[i][1], 10)); B('J3 MOTOR', 13.0, 63.6, 10); }
 // 底边 J5/J6 脚名 + 标题
 { const p = [1, 2, 3].map((n) => P('J5', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J5', 29.2, 0.95, 9); }
 { const p = [1, 2, 3].map((n) => P('J6', n)); ['3V3', 'HALL', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J6', 47.25, 0.95, 9); }
 // 顶部/其他排针（J14 竖向键列间隙、J15 顶边、J8 舵机）
-{ const p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, 33.1, p[i][1], 7)); B('J14', 31.0, 82.85, 7); }
-{ const p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, p[i][0], 99.15, 7)); B('J15', 20.8, 98.05, 7); }
+{ const p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, p[i][0], 96.3, 7)); B('J14', 31.43, 91.3, 7); }
+{ const p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, p[i][0], 74.6, 7)); B('J15', 21.8, 72.02, 7); }
 { const p = [1, 2, 3].map((n) => P('J8', n)); ['SIG', 'ADJ', 'GND'].forEach((nm, i) => B(nm, p[i][0], 77.9, 9)); B('J8 SERVO', 27.0, 83.6, 9); }
 { const p = [1, 2].map((n) => P('J13', n)); ['VBAT', 'GND'].forEach((nm, i) => B(nm, 15.2, p[i][1], 9)); B('J13 DNP', 12.0, 74.6, 9); }
-// I2C 扩展 + PCF8574N DIP-16 + RN_PCF 排阻
-B('U_I2C PCF8574N DIP-16 0x20', 26.8, 58.0, 9);
-B('P0-P3 / P4-P7', 26.8, 52.0, 7);
+// I2C 扩展 + PCF8574T SOP-16 SMD（唯一贴片）+ RN_PCF 排阻
+B('U_I2C PCF8574T SOP-16 SMD 0x20', 27.15, 44.6, 8);
+B('P0-P3 / P4-P7', 27.15, 51.9, 7);
 B('RN_PCF 9P 10k', 50.8, 52.8, 7);
-B('J_I2C', 27.5, 91.8, 8);
-{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x] = P('J_I2C', k); B(jn[k - 1], x, 95.9, 7); } }
+B('J_I2C', 27.2, 66.1, 8);
+{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x] = P('J_I2C', k); B(jn[k - 1], x, 70.0, 7); } }
 // 功率/电阻/电解/去耦标注（rev D 仅保留 9 个直插被动件）
-B('Q1 G-D-S', 26.5, 10.4, 9);
+B('Q1 G-D-S', 26.65, 10.4, 9);
 B('D1', 25.2, 14.6, 9);
 B('R_G', 43.7, 35.0, 8);
 B('R_PD', 36.6, 27.8, 8);
 B('R_TFT_BL 10k', 48.0, 47.2, 7);
 B('C2 100uF/50V', 27.2, 40.54, 7);
-B('C4 220uF/25V', 14.6, 9.0, 7);
-B('C5V1 100uF/16V', 14.6, 16.9, 7);
-B('100uF/16V 3V3', 31.6, 70.3, 7);
-B('C_PCF 100nF', 12.5, 90.9, 7);
-B('rev D THT', 45.0, 71.5, 8);
+B('C4 220uF/25V', 14.6, 98.6, 7);
+B('C5V1 100uF/16V', 22.2, 98.6, 7);
+B('100uF/16V 3V3', 25.36, 66.3, 7);
+B('C_PCF 100nF', 32.6, 62.38, 7);
+B('rev D 1SMD', 45.0, 71.5, 8);
 
 // ---------- 焊盘/过孔自检 ----------
 const EM_W = 0.6, EM_H = 0.7;
