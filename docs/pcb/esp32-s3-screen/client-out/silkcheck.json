@@ -37,7 +37,7 @@
   "padInk": {
     "top": {
       "entry": "Gerber_TopSilkscreenLayer.GTO",
-      "padsChecked": 212,
+      "padsChecked": 196,
       "strokesInPads": 0,
       "padsWithInk": 0,
       "bottomPartPadsWithInk": 0,
@@ -56,21 +56,21 @@
   },
   "usbSilk": {
     "USB PORT UP / INSERT TOP": {
-      "x": 47,
+      "x": 47.75,
       "y": 94.65,
       "fontSize": 32,
       "inCorridor": true,
       "mirror": false
     },
     "USB-UART FLASH": {
-      "x": 53.1,
+      "x": 53.85,
       "y": 92.2,
       "fontSize": 34,
       "inCorridor": true,
       "mirror": false
     },
     "OTG NC NO PLUG": {
-      "x": 41,
+      "x": 41.75,
       "y": 92.2,
       "fontSize": 34,
       "inCorridor": true,

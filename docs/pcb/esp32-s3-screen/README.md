@@ -1,6 +1,6 @@
 # ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev D / v0.3 窄板 100×62）
 
-> 当前状态：**rev D 已实现 / PCB 重排重布与 Gerber 导出完成（2026-12-31）—— 62.0 × 100.0 mm 4 层，大幅减配 + 全直插（除 DIP-16 芯片外零贴片；实际全板零 SMD 焊盘、被动件仅 9 个全 THT）；板 62×100 4 层、正面 22 件（屏+控制件+安装孔）、背面 28 件；全部保留接口/脚序/网络（3 处直连简化见 §15）；USB 走廊/朝向丝印/J_TF 板内竖向位置保持；全部门禁 PASS（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS、GATE PASS；当前有效设计与坐标以 §15 为准，§9/§12/§13/§14 为 rev C 历史记录）。**
+> 当前状态：**rev D 已修复并重导（2026-12-31，含 REVIEW-2026-12-31-revD 阻塞项与用户补充要求）—— 62.0 × 100.0 mm 4 层，大幅减配；被动件 9 个全部直插（THT），芯片 U_I2C 改回 **PCF8574T SOP-16 贴片（C398075）为全板唯一 SMD（16 个 SMD 焊盘，paste 层 GBP 仅该芯片 16 焊盘）**，其余 49 件全 THT；板 62×100 4 层、正面 22 件（屏+控制件+安装孔，坐标全沿用）、背面 28 件；接口型号/脚序/50→43 网不变（3 处直连简化见 §15）；USB 走廊/朝向丝印/J_TF 板内竖向/天线 keepout 仍满足；bodyclear 新增跨面 body↔对面 THT 焊盘/槽孔 ≥0.50mm 规则并 0 违例；全部门禁 PASS（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS、GATE PASS）；当前有效设计与坐标以 **§16** 为准，§15 为 rev D 初版（U_I2C DIP-16/旧坐标已被 §16 修订），§9/§12/§13/§14 为 rev C 历史记录。**
 > 历史状态（rev B，已被 rev C 取代，见 §9）：**rev B 已实现 / PCB 重画与 Gerber 导出完成（2026-12-28）｜取代 rev A（PCB commit `7a53242` / v0.1）**。`proj/`、`gen.js`/`design.json`/`geo.json`/脚本与 `client-out/` 已按 rev B 重生成并通过全部门禁（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS；见文末 §8 与 `PROGRESS.md` §10）。**rev B 补充（coordinator 2026-12-27/28，见 §8）**：PCF8574 P0-P3 接 4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7 接 4 个板载自定义键 F1-F4（CUSTOM1-4），8 路全部板载；**J_IO 1×8/1×6 外接排针取消**，背面唯一外接 IO 排针为 J_I2C 1×4（3V3/SDA/SCL/GND）。本文 §8 的布局/BOM/坐标实现记录优先于 §4.3/§5 草案中与之不一致的部分。
 > **屏幕 UI 可视化说明**：[S3-UI-GUIDE.html](../../local-ui/S3-UI-GUIDE.html)（240×320 逐页仿真、按键总表与跳转矩阵；基于 `iWinder-core` `b84d093`，2026-12-29）。
 >
@@ -1326,7 +1326,9 @@ assets,   data, spiffs,  0x590000, 0x270000,
 
 ---
 
-## 15. rev D：大幅减配 + 全直插（2026-12-31，当前有效版本）
+## 15. rev D：大幅减配 + 全直插（2026-12-31，rev D 初版记录）
+
+> 注：本节记录 rev D 初版（U_I2C=PCF8574N DIP-16、全 THT、C4/C_5V1 位于左下）。后续按用户补充要求 U_I2C 改回 **PCF8574T SOP-16 贴片（唯一 SMD）**，并按 `REVIEW-2026-12-31-revD.md` 修复 B-1/B-2 跨面干涉与 C_PCF 位置；最终坐标、规则与门禁结果以 **§16** 为准。
 
 ### 15.1 目标与最终结果
 
@@ -1428,3 +1430,51 @@ assets,   data, spiffs,  0x590000, 0x270000,
 - 布局：正面 22 件不动；J_TF/USB 走廊/丝印/S3 排母/J1..J9 保持；新增 10 个直插件按 15.6 放置；J8 (27.00,80.14) 横向；J_I2C/J14/J15 沿用 rev C 位置。
 - 布线：451/263（rev C 修后 503/412）→ **208 tracks/131 vias**（route-fixed.json 不再用于 rev D）；本地 DRC 0E/0W。
 - 文档/门禁：本 README §15、PROGRESS §15；pincheck/verify/bodyclear/make-boms/make-gates-summary 全部按 rev D 更新；client-out 全套重导。
+
+
+---
+
+## 16. rev D 修复：REVIEW-2026-12-31-revD 阻塞项 + 跨面规则 + U_I2C 回 SOP-16 贴片（2026-12-31，当前有效版本）
+
+> 依据 `REVIEW-2026-12-31-revD.md`（NO-GO：B-1 C4 压 EC11.D、B-2 J1 压 EC11 固定脚 7）与 coordinator 补充要求（芯片改回 PCF8574T SOP-16 贴片，其余 9 被动全直插）；只改 `docs/pcb/esp32-s3-screen/`。元件清单/数量仍 50 件（正 22 / 背 28，9 被动全 THT、零 SMD 被动）；U_I2C 为唯一 SMD（SOP-16，16 个 SMD 焊盘，layer2，paste GBP 仅该芯片 16 焊盘）；接口型号/脚序/43 网/DNP 仅 J13 不变；板框 62×100 4 层不变；正面 22 件坐标全沿用（EC11 仍 (14,10) α180，屏/12 键/安装孔未动）。
+
+### 16.1 跨面干涉修复与新坐标（mm，顶视；net/pin/封装不变）
+
+| 位号 | rev D 初版 | **修复后坐标/角度** | 修复目的与最小间距 |
+|---|---|---|---|
+| **C4** | (14.60,4.95) | **(14.60,94.20) α0**（顶边左） | 原罐体压 EC11.D/E/固定脚 7；现距 EC11 焊盘 >72mm，跨面 0 干涉 |
+| **C_5V1** | (14.60,12.60) | **(22.20,94.20) α0**（顶边左） | 原罐体距 EC11 固定脚 6 仅 0.16mm；现跨面 0 干涉，与 C4 间隙 1.05mm |
+| **C8** | (27.30,70.30) | **(25.36,62.38) α0**（中央列） | 让位 C_PCF/U_I2C 并保持 3V3 主储能；距 C_PCF 体边 1.079mm、距 U_I2C 1.09mm |
+| **C_PCF** | (12.50,92.50) 横向 | **(31.24,62.38) α90**（紧邻 U_I2C） | 专作 U_I2C VDD 去耦：**pin16(3V3) @(31.60,56.90) 距离 2.97mm**，体边距 U_I2C **1.09mm**，中心距 11.25mm（比原 39.7mm 缩短至 ~1/3；走线短）；避开焊盘/模块包络/电解/走廊 |
+| **U_I2C** | PCF8574N DIP-16 (26.80,55.42) α270 | **PCF8574T SOP-16 贴片 (27.15,51.90) α180**（C398075） | 唯一 SMD；16 脚序不变；SOP 体 x21.74..32.57,y45.75..58.05；距 C2 1.09mm、距 S3_DN 1.20mm；VDD pin16 朝上靠 C_PCF |
+| **EC11** | (14.00,10.00) α180 | **(14.00,10.00) α180 不变** | 正面 22 件沿用；B-2 通过上移左列端子解决 |
+| **J1** | (5.00,22.41) α90 | **(5.00,27.60) α90** | 本体下移（y 方向）避让 EC11 固定脚 7 槽孔/焊盘；J1 本体↔EC11.7 焊盘跨面间隙 **0.515mm**（≥0.5）；6P 脚序/网络不变 |
+| **J2** | (5.00,54.98) α90 | **(5.00,60.15) α90** | 随 J1 上移并保持 KF2EDGK 插头包络间距 ≥1.0mm（1.03mm） |
+| **J9** | (5.00,79.94) α90 | **(5.00,85.00) α90** | 随左列上移；距 H3 螺钉头 1.30mm（≥1.0） |
+| **J7/J4/J3** | x=16.67 | **x=16.07**（y 不变 36.23/56.01/70.67） | 第二列整体左移 0.60mm 让出中央列 + J3↔J_TFT.1 焊盘跨面 **0.916mm**（≥0.5） |
+| **Q1** | (26.50,13.00) | **(26.65,13.00) α0** | 让开 EC11.6 焊盘：跨面间隙 **0.617mm**（≥0.5） |
+| **J_S3_DN / J_S3_UP** | x=34.40 / 59.80 | **x=35.15 / 60.55**（整体右移 0.75mm） | J_S3_UP 本体↔F1..F4 键焊盘跨面间隙 **0.523mm**（≥0.5）；列距仍 25.40mm；模块包络 x33.88..61.82,y11.985..75.375；天线 keepout x37.75..57.95,y10.8..19.25；USB 串口 x=53.85 / OTG x=41.75；USB 走廊 x35.75..59.85,y75.3..100 |
+| **J14** | (31.00,87.50) α90 | **(31.43,94.00) α0**（顶边左，横向） | 原与 KB_DOWN.2/KC_LEFT.1 焊盘贴合；现跨面间隙 **2.453mm**；与 C_5V1 体边 2.02mm（elco↔term≥2.0） |
+| **J15** | (27.50,98.05) α0 | **(27.50,72.02) α0**（中央列） | 让位顶边左侧两电解/J14；与 J_I2C 间隙 1.005mm（≥1.0） |
+| **J_I2C** | (27.50,93.90) α0 | **(27.20,68.25) α0** | 中央列（pin1 x=23.39..pin4 x=31.01）；与 J15 1.005mm、与 C_PCF 1.258mm、与 J3 1.37mm |
+| J_TF | (30.60,25.00) α270 | **不变** | 板内左中竖向，净空条带 x29.20..32.00,y17.15..32.35 仍满足 |
+| C2 / RN_PCF / R_G / R_PD / R_TFT_BL / J5 / J6 / J8 / J13 / 屏与按键 | — | **位置不变** | C2 (27.20,40.54)、RN_PCF (46.00,63.00) α90、J13 DNP |
+
+### 16.2 bodyclear 新增跨面规则（不靠豁免）
+
+- 在 `bodyclear.js` 新增 **2g) 跨面 body ↔ 对面 THT 焊盘/槽孔**：每面全部 42 个非孔器件本体（含电解罐体、全部端子本体、排母/屏座/连接器封装包络；屏模组与 S3 模组本体为 8.5mm 铜柱/排母架空、不贴板，其投影覆盖由既有屏/S3 包络规则约束）对另一面全部 THT 焊盘/槽孔矩形投影检查（焊盘位置按底层本地 Y 镜像/旋转后的实际有效坐标；EC11 固定脚 6/7 按 post 后 150mil 焊盘覆盖 G85 Ø1.9 槽孔；安装孔位号 H* 由既有螺钉头/孔径规则单独约束；U_I2C SMD 焊盘不参与 THT 目标），安全间距 **≥0.50mm**，低于即计入 `violations`（无白名单/豁免）。
+- 结果：`bodyclear` **4484 对（其中跨面 3515 对），0 违例 / 0 出板框**；跨面最小 **0.515mm**（J1↔EC11.7），其它关键：Q1↔EC11.6 0.617、J_S3_UP↔F1/F4 0.523、J3↔J_TFT.1 0.916、J14↔KB_DOWN.2/KC_LEFT.1 2.453mm；原有同面 min bottom 1.001 / elco↔term 2.016 / screen-top 0.8 / TF净空 1.073 / antenna 1.0 / USB走廊 0.383 / KF插头 1.003 / screw 0.25 / J_TFT↔H9 0.613mm。
+
+### 16.3 器件/SMD/BOM 口径（U_I2C SOP-16 唯一贴片）
+
+- `design.tht` = 除 U_I2C 外 49 件（含 8 安装孔）；`revD`: `smdPadCount=16`、`smdComponentCount=1`、`smdRefs=['U_I2C']`、`chip=PCF8574T SOP-16/C398075`；9 被动件 `C2/C4/C_5V1/C8/C_PCF/R_G/R_PD/R_TFT_BL/RN_PCF` 全部 THT；`J13` 仍唯一 DNP。
+- 焊盘统计：50 件 212 焊盘 = **SMD 16（仅 U_I2C SOP-16，layer2，底部 paste）+ THT 196（layer12，多层）**；无其它 SMD 焊盘/位号；U_I2C 无钻孔（DRL 孔总数 512 全为 THT/过孔，直插件 30/30）。
+- Gerber zip 新增 **`Gerber_BottomPasteMaskLayer.GBP`**：仅 16 个 U_I2C 焊盘 flash（0.6×2.3mm oval），无顶部 paste 焊盘；`client/verify.js` 新增 paste 层 16/16 匹配 U_I2C 焊盘且非芯片焊盘 0 断言。zip 共 15 文件（GTL/GBL/GTS/GBS/GTO/GBO/GBP/GKO/G1/G2/GDD/2×DRL/FlyingProbe/说明）。
+- BOM：`client-out/esp32-s3-screen-bom.csv` 24 行（bomfix 拆行后 Quantity=位号数逐行校验 24/24），DNP 仅 J13；U_I2C 行 Assembly=`背面·贴片(SMD)`，其余 49 件 `正面`/`背面`；根 `bom-s3-screen.csv` 50 行一位号一行 Qty=1，U_I2C Assembly=`背面 L4 · 贴片(SMD)`；LCSC 无缺，U_I2C=C398075、RN_PCF=C8692、C_PCF=C1620057 等不变。
+
+### 16.4 门禁/重导结果（全部 PASS）
+
+- `sh build.sh` PASS：gen→geometry→gen→`route.js` A* **239 tracks / 158 vias / failed=0**（L1/L4/L3 + L2 GND 平面；天线 keepout x37.75..57.95 挖空）→pincheck --design-only PASS→build.js 结构门禁 validate/erc/lint/schDrc 0、netcheck OK、audit ok→pour→post（翻背面 28、+30 顶层/+139 底层 STRING/+3 底层 POLY、丝印微调 40、drc 0E/1W 仅 D007 NC 警）→**本地 DRC `drc.json`：routed 100/100，0 错 0 警，score 100，pads 212 / tracks 1215 / vias 158 / pours 1**→bodyclear PASS。
+- `sh client/review.sh`（无头 LCEDA-Pro 4.1.128）**GATE PASS**：importChanges 50→50 位置变化 0；铺铜重建 pours=1/poured=1/fills=[152]/GND 焊盘 44（期望 44）；**客户端 DRC（重建后）0 条**（铺铜前 41 条 GND 预期）；NC 46/46 失败 0；ERC 1 条既有 ATTRMATCHCODE warn；**pincheck PASS**（44 脚表 x=35.15/60.55、26 路信号、U_I2C 唯一 SMD/16 脚/SOP-16、PCF8574T C398075、RN_PCF C8692、SMD 16/THT 49）；**verify PASS**（212 焊盘：SMD 16 仅 U_I2C layer2 / THT 196 layer12、50 件、43 网、BOM 24 行 UTF-8+LCSC+DNP 仅 J13+Quantity 逐行+U_I2C 贴片标记、GKO 62.001×100.000、Paste GBP 16/16 仅 U_I2C、DRL 关键孔 J_TFT 8/J_TF 6/S3 44/M3 4/M2.5 4/直插件 30/30、U_I2C 0 孔）；**silkcheck PASS**（底层 139/顶层 30 STRING，mirror 全 false，GBO 镜像字/GTO 正向字，USB 丝印 3 条+箭头 3 条在走廊内 x=47.75/53.85/41.75，双面焊盘区 0 笔画）；本地 DRC 0E/0W；bodyclear PASS。
+- `node make-boms.js` + `node make-gates-summary.js` 重生成根 BOM 四表与根/`client-out` `gates-summary.json`（两者一致）；`client-out/` 全套重导：Gerber zip、BOM CSV、netlist enet、pick-place xlsx、PCB PDF、Sch PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08 json、silkcheck.json、gates-summary.json。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
+- 剩余实物项（沿用/新增）：U_I2C SOP-16 到货丝印 pin1/地址 0x20 实测；C_PCF 现紧邻 U_I2C VDD（pin16 2.97mm）先焊；YD 44pin 实物逐脚；USB 双 Type-C 插头/尾套与正面键 3D 间隙；J_TF 竖插高度/卡槽；H9/H10 铜柱外径；屏/键帽/EC11 外壳高度；GPIO46 悬空/OTG 禁插；I2C 上拉依赖 AS5600 模块自带（无则补 4.7k×2）；12 键/EC11 内部上拉与去抖；3V3 纹波实测；更换 SOP-16 后 U_I2C 附近走线/焊接（唯一贴片，paste 仅该芯片）到货复核。
