@@ -18,6 +18,8 @@ const CHECK = {
   bottom: { text: 'J1 5V IN', layer: 4, entry: 'Gerber_BottomSilkscreenLayer.GBO', mirrored: true },
   top: { text: 'J1 5V IN', layer: 3, entry: 'Gerber_TopSilkscreenLayer.GTO', mirrored: false },
 };
+// USB 朝向/用途丝印（必须位于背面 L4、USB 顶边走廊空白区，GBO 有实际笔画）
+const USB_SILK = ['USB PORT UP / INSERT TOP', 'USB-UART FLASH', 'OTG NC NO PLUG'];
 const fail = [];
 const info = (m) => console.log(`silkcheck: ${m}`);
 const lines = E.readLines(PCB_FILE);
@@ -35,6 +37,24 @@ info(`工程：底层 STRING ${botStrings.length} / 顶层 ${topStrings.length} 
 for (const r of badBot) fail.push(`底层 STRING "${r.body.text}" mirror=${r.body.mirror}`);
 for (const r of badTop) fail.push(`顶层 STRING "${r.body.text}" mirror=${r.body.mirror}`);
 for (const r of badAttr) fail.push(`底层位号 ${r.body.value} mirror=${r.body.mirror}`);
+const usbSilk = {};
+for (const text of USB_SILK) {
+  const rec = botStrings.find((r) => r.body.text === text);
+  if (!rec) { fail.push(`缺少底层 USB 丝印「${text}」`); continue; }
+  const x = rec.body.x / MM, y = rec.body.y / MM;
+  const inCorridor = x >= 35.0 && x <= 59.1 && y >= 75.3 && y <= 99.5;
+  usbSilk[text] = { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, fontSize: rec.body.fontSize, inCorridor, mirror: rec.body.mirror };
+  if (!inCorridor) fail.push(`底层 USB 丝印「${text}」位置 (${x.toFixed(2)},${y.toFixed(2)}) 不在顶边 USB 走廊空白区`);
+  info(`USB 丝印「${text}」@(${x.toFixed(2)},${y.toFixed(2)})mm size=${rec.body.fontSize} mirror=${rec.body.mirror}`);
+}
+const arrowPolys = records.filter((r) => r.type === 'POLY' && r.body && r.body.layerId === 4 && Array.isArray(r.body.path)).filter((r) => {
+  const a = r.body.path.filter((v) => typeof v === 'number');
+  const xs = [], ys = [];
+  for (let i = 0; i + 1 < a.length; i += 2) { xs.push(a[i] / MM); ys.push(a[i + 1] / MM); }
+  return xs.length && Math.min(...xs) >= 43 && Math.max(...xs) <= 51 && Math.min(...ys) >= 95 && Math.max(...ys) <= 99.5;
+});
+if (arrowPolys.length < 3) fail.push(`底层 USB 朝向箭头 POLY 不足（${arrowPolys.length}/3，预期在 x43..51,y95..99.5mm）`);
+info(`USB 朝向箭头：底层 POLY ${arrowPolys.length} 条（顶边区域）`);
 
 function gerberStrokes(entry, maxLen = 45) {
   const text = execFileSync('unzip', ['-p', GERBER, entry], { encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -73,6 +93,8 @@ function expectedRect(rec) {
 }
 const gerber = {};
 let padInk = null;
+const usbInk = {};
+let arrowStrokes = 0;
 if (!fs.existsSync(GERBER)) fail.push('缺少 esp32-s3-screen-gerber.zip');
 else {
   for (const [key, c] of Object.entries(CHECK)) {
@@ -92,6 +114,25 @@ else {
     info(`Gerber ${key === 'bottom' ? '底层 GBO' : '顶层 GTO'}「${c.text}」：范围内 ${inText.length} 字形，最左宽 ${w}mil/${left ? left.strokes : 0}段 → ${isN ? '镜像 N' : isJ ? '正向 J' : '认不出'}，期望 ${c.mirrored ? '镜像字' : '正向字'} → ${ok ? 'OK' : 'FAIL'}`);
     if (!ok) fail.push(`Gerber ${c.entry}「${c.text}」字形不符`);
   }
+  // USB 丝印与箭头在 GBO 中的实际笔画核对（确保导出可见）
+  const gboStrokes = gerberStrokes('Gerber_BottomSilkscreenLayer.GBO', Infinity);
+  for (const text of USB_SILK) {
+    const rec = botStrings.find((r) => r.body.text === text);
+    if (!rec) continue;
+    const box = expectedRect(rec); const k = (Number(rec.body.fontSize) || 40) / 40; const pad = 14 * k;
+    const n = gboStrokes.filter(([a, b]) => {
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      return mx >= box.x1 - pad && mx <= box.x2 + pad && my >= box.y1 - pad && my <= box.y2 + pad;
+    }).length;
+    usbInk[text] = n;
+    if (!n) fail.push(`Gerber GBO 中 USB 丝印「${text}」无笔画`);
+  }
+  arrowStrokes = gboStrokes.filter(([a, b]) => {
+    const mx = (a[0] + b[0]) / 2 / MM, my = (a[1] + b[1]) / 2 / MM;
+    return mx >= 43 && mx <= 51 && my >= 95 && my <= 99.5;
+  }).length;
+  if (arrowStrokes < 3) fail.push(`Gerber GBO 中 USB 朝向箭头笔画不足（${arrowStrokes}）`);
+  info(`Gerber GBO USB 丝印笔画：${USB_SILK.map((t) => `${t}=${usbInk[t] || 0}`).join('，')}；箭头 ${arrowStrokes} 段`);
   // 使用项目内 drc-local 的 pcbGeometry（已修底层器件本地 Y 镜像）；共享 tool 版对 U_LDO/U_I2C 等会算错焊盘坐标
   const { pcbGeometry } = require(path.join(__dirname, 'drc-local'));
   const pg = pcbGeometry(PCB_FILE);
@@ -119,7 +160,7 @@ else {
     if (strokesInPads) fail.push(`${c.entry} 有 ${strokesInPads} 段笔画压在焊盘上`);
   }
 }
-const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印 mirror=false 才是 Gerber 镜像字、板底可读', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, gerber, padInk, ok: fail.length === 0, fail };
+const result = { mode: 'silk-readability', clientVersion: '4.1.128', note: '底层丝印 mirror=false 才是 Gerber 镜像字、板底可读', file: { bottomStrings: botStrings.length, topStrings: topStrings.length, bottomAttrs: attrsBot.length, badMirror: badBot.length + badTop.length + badAttr.length }, gerber, padInk, usbSilk, usbArrowPolys: arrowPolys.length, usbInk, arrowStrokes, ok: fail.length === 0, fail };
 fs.writeFileSync(OUT, JSON.stringify(result, null, 2) + '\n');
 if (fail.length) { console.error(`silkcheck: FAIL（${fail.length}）`); for (const f of fail) console.error('  ✗ ' + f); process.exit(1); }
 console.log(`silkcheck: PASS —— mirror 全 false；底层字镜像可读、顶层字正向；两面焊盘区 0 笔画`);

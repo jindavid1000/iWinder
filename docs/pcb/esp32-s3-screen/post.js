@@ -77,8 +77,16 @@ const DN_LABELS = ['3V3', '3V3', 'RST', 'IO4', 'IO5', 'IO6', 'IO7', 'IO15', 'IO1
 for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_UP', k); B(UP_LABELS[k - 1], 57.8, y, 11); }
 for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_DN', k); B(DN_LABELS[k - 1], 36.4, y, 11); }
 B('S3 YD-ESP32-S3 N16R8 44P 竖向', 45.5, 73.7, 10);
-B("OTG 禁用 DON'T PLUG", 45.0, 16.5, 10);
-B('SERIAL CH343P 烧录', 42.0, 73.2, 10);
+// USB 双 Type-C 朝向/用途（背面 L4，靠近模块 USB 端/板顶边走廊空白区；底视可读）
+B('USB PORT UP / INSERT TOP', 47.0, 94.65, 32);
+B('USB-UART FLASH', 53.1, 92.2, 34);
+B('OTG NC NO PLUG', 41.0, 92.2, 34);
+// ↑ 箭头（指向板顶边 y=100）用底层 POLY 画，避免默认字体缺箭头字形
+const polys = [];
+const addArrow = (pts) => polys.push({ layer: LAYER_BOT, width: 10, pts: pts.map(([x, y]) => [mm(x), mm(y)]) });
+addArrow([[47.0, 95.9], [47.0, 98.6]]);
+addArrow([[45.5, 96.8], [47.0, 98.6]]);
+addArrow([[48.5, 96.8], [47.0, 98.6]]);
 
 // J_TFT 背面脚名（背面丝印要求）+ 标题
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 74.6, 12); });
@@ -147,7 +155,7 @@ function conflicts(s, r, pads, accepted) {
   if (r.x1 < 20 || r.y1 < 20 || r.x2 > BOARD.width - 20 || r.y2 > BOARD.height - 20) return 'edge';
   for (const p of pads) if (overlaps(r, p)) return 'pad';
   for (const v of viaList) if (overlaps(r, { x1: v.x - v.r, x2: v.x + v.r, y1: v.y - v.r, y2: v.y + v.r })) return 'via';
-  for (const a of accepted) if (a.layer === s.layer && overlaps(r, a.rect)) return 'text';
+  for (const a of accepted) if (a.layer === s.layer && !(s.arrow && a.arrow) && overlaps(r, a.rect)) return 'text';
   return null;
 }
 const OFFS = [[0, 0], [0, 0.55], [0, -0.55], [0, 1.1], [0, -1.1], [0.6, 0.55], [-0.6, 0.55], [0.6, -0.55], [-0.6, -0.55], [0, 1.65], [0, -1.65], [1.2, 0], [-1.2, 0]];
@@ -165,8 +173,17 @@ for (const s0 of items) {
   if (!ok) { problems.push(`silk "${s0.text}" L${s0.layer} @${(s0.x).toFixed(1)},${(s0.y).toFixed(1)} cannot be placed (${s0.x})`); continue; }
   accepted.push(s);
 }
+for (const p0 of polys) {
+  const xs = p0.pts.map((q) => q[0]), ys = p0.pts.map((q) => q[1]);
+  const r = { x1: Math.min(...xs) - p0.width / 2, x2: Math.max(...xs) + p0.width / 2, y1: Math.min(...ys) - p0.width / 2, y2: Math.max(...ys) + p0.width / 2 };
+  const pads = p0.layer === LAYER_TOP ? padBoxesTop : padBoxesBot;
+  const c = conflicts(Object.assign({}, p0, { arrow: true }), r, pads, accepted);
+  if (c) { problems.push(`silk arrow L${p0.layer} @${(p0.pts[0][0]).toFixed(1)},${(p0.pts[0][1]).toFixed(1)} cannot be placed (${c})`); continue; }
+  accepted.push(Object.assign({}, p0, { rect: r, arrow: true }));
+}
 if (problems.length) { console.error('post.js: 丝印自检失败：'); for (const p of problems.slice(0, 60)) console.error('  ✗ ' + p); process.exit(1); }
-const top = accepted.filter((s) => s.layer === LAYER_TOP), bot = accepted.filter((s) => s.layer === LAYER_BOT);
+const top = accepted.filter((s) => s.layer === LAYER_TOP && !s.arrow), bot = accepted.filter((s) => s.layer === LAYER_BOT && !s.arrow);
+const botArrows = accepted.filter((s) => s.layer === LAYER_BOT && s.arrow);
 
 // ---------- 操作 PCB 文件 ----------
 const doc = new PcbDoc();
@@ -256,11 +273,12 @@ const hidden = doc.replace((r) => r.type === 'ATTR' && r.body.key === 'Designato
 // 4) 追加丝印（STRING：layer 3/4，mirror=false）
 for (const s of top) doc.add('STRING', silkString({ layer: LAYER_TOP, x: s.x, y: s.y, text: s.text, size: s.size, stroke: s.stroke, origin: 'CENTER_MIDDLE', angle: 0 }));
 for (const s of bot) doc.add('STRING', silkString({ layer: LAYER_BOT, x: s.x, y: s.y, text: s.text, size: s.size, stroke: s.stroke, origin: 'CENTER_MIDDLE', angle: 0 }));
+for (const s of botArrows) doc.add('POLY', silkPoly({ layer: LAYER_BOT, width: s.width, path: [s.pts[0][0], s.pts[0][1], 'L', ...s.pts.slice(1).flat()] }));
 const n = doc.flush();
 // 5) 写后判定
 const val = runValidate(path.join(__dirname, 'proj'));
 const drc = runDrc(doc.file, { rules: { clearance: 10, minTrack: 8, edgeClearance: 12, minDrill: 12, minRing: 4, minAngle: 45 } });
-console.log(`post.js: 翻到背面 ${flipped}（ATTR 改层 ${relayered}）；隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING；丝印微调 ${moved.length} 处；drc ${drc.errors}E/${drc.warnings}W；validate ${val.errors.length}E/${val.warnings.length}W`);
+console.log(`post.js: 翻到背面 ${flipped}（ATTR 改层 ${relayered}）；隐藏位号 ${hidden}；+${top.length} 顶层 / +${bot.length} 底层 STRING / +${botArrows.length} 底层 POLY；丝印微调 ${moved.length} 处；drc ${drc.errors}E/${drc.warnings}W；validate ${val.errors.length}E/${val.warnings.length}W`);
 for (const f of drc.findings.slice(0, 20)) console.log('  drc ' + f.code + ': ' + f.msg);
 if (moved.length) fs.writeFileSync(path.join(__dirname, 'silk-moved.json'), JSON.stringify({ moved }, null, 2) + '\n');
 if (drc.errors || val.errors.length) process.exit(1);

@@ -3,7 +3,7 @@
   "clientVersion": "4.1.128",
   "note": "底层丝印 mirror=false 才是 Gerber 镜像字、板底可读",
   "file": {
-    "bottomStrings": 142,
+    "bottomStrings": 143,
     "topStrings": 30,
     "bottomAttrs": 92,
     "badMirror": 0
@@ -54,6 +54,36 @@
       "examples": []
     }
   },
+  "usbSilk": {
+    "USB PORT UP / INSERT TOP": {
+      "x": 47,
+      "y": 94.65,
+      "fontSize": 32,
+      "inCorridor": true,
+      "mirror": false
+    },
+    "USB-UART FLASH": {
+      "x": 53.1,
+      "y": 92.2,
+      "fontSize": 34,
+      "inCorridor": true,
+      "mirror": false
+    },
+    "OTG NC NO PLUG": {
+      "x": 41,
+      "y": 92.2,
+      "fontSize": 34,
+      "inCorridor": true,
+      "mirror": false
+    }
+  },
+  "usbArrowPolys": 3,
+  "usbInk": {
+    "USB PORT UP / INSERT TOP": 181,
+    "USB-UART FLASH": 102,
+    "OTG NC NO PLUG": 124
+  },
+  "arrowStrokes": 3,
   "ok": true,
   "fail": []
 }

@@ -324,3 +324,12 @@ sh build.sh && node make-boms.js && sh client/review.sh && node make-gates-summa
 - **布线**：`route.js` 采用 rev C 双阶段锁定（`route-fixed.json`，安全 via-in-pad + 3V3/TFT_CS/P1/SERVO_F 增量重连与碰撞清理，R_TFT_CS 12.00,87.40）：503 tracks / 412 vias，failed=0；本地 DRC 0E/0W（337 pads / 2455 tracks / 412 vias / 1 pour）；post drc 0E/1W（D007）；bodyclear 0 违例 0 出板框（min USB 0.32 / TF 1.023 / antenna0.563 / J_TFT↔H9 0.613mm）。
 - **门禁/导出**：`sh build.sh` PASS；`sh client/review.sh` PASS（客户端 DRC 0 条、pincheck/verify/silkcheck PASS、GATE PASS）；`make-boms.js`/`make-gates-summary.js` 更新；client-out 全套 Gerber/BOM/PDF/PNG/报告重导，Gerber 路径 `docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`。
 - **剩余实物**：见 README §13.4（C-2..C-5：YD 模块 44pin/USB 插头与外壳、J_TF 竖插卡槽/插拔/高度、KF2EDGK 与 H9/H10 螺钉方向/铜柱、PCF8574/键帽/屏试插/电源实测）。
+
+---
+
+## 14. rev C 收尾（2026-12-31）：BOM Quantity 修复 + S3 USB 朝向丝印
+
+- **BOM Quantity 修复**：`client/bomfix.js` 拆行后设 `Quantity = refs.length` 并逐行断言；`client/verify.js` 校验 BOM 每行 `Quantity == Designator 位号数`；`make-boms.js` 根 BOM 一位号一行并加断言。修正后 client-out BOM 37/37 行通过：100nF 实贴 11 / DNP 15（旧 26/26）、10kΩ 实贴 19 / DNP 2（旧 21/21）、0Ω 实贴 2 / DNP 2（旧 4/4）、100uF 实贴 3 / DNP 1、J8/J14/J15=3 / J_BZ=1；根 `bom-s3-screen.csv` 114 行 Qty=1，`client-out/esp32-s3-screen-bom.csv` 与 `gates-summary.json` 已重生成。
+- **背面 S3 USB 朝向/用途丝印（L4，mirror=false，英文简洁标识）**：`USB PORT UP / INSERT TOP` @(47.00,94.65)mm size32；向上箭头（x=47.0,y=95.9..98.6，3 条底层 POLY、线宽10mil，指向板顶边 y=100）；`USB-UART FLASH` @(53.10,92.20)mm size34（串口 x=53.1，烧录/日志）；`OTG NC NO PLUG` @(41.00,92.20)mm size34（OTG x=41.0，禁用禁插）。全部在顶边 USB 走廊空白区（x35.0..59.1,y75.3..100），不压焊盘/孔/过孔/丝印；旧底部 `OTG 禁用`/`SERIAL CH343P` 标注已替代。
+- **断言/门禁**：`post.js` 避让自检新增 POLY 箭头检查；`client/silkcheck.js` 新增三条 USB 丝印位置/文本/镜像、GBO 实际笔画与箭头 POLY 断言；`client/verify.js` BOM Quantity 断言。`sh build.sh` PASS（post：翻背面92 / +30顶层 / +143底层 STRING / +3底层 POLY，丝印微调44，本地 DRC 0E/0W，pads 337/tracks 2455/vias 412/pours 1，bodyclear 0 违例）；`node make-boms.js` PASS；`sh client/review.sh` PASS（客户端 DRC 重建后 0 条，pincheck/verify/silkcheck PASS，GATE PASS）；`node make-gates-summary.js` 重生成根与 client-out。
+- **导出**：`client-out/` 全套重导（Gerber zip、BOM、PDF、PNG、pick-place、netlist、07-padcheck、gates-summary）；Gerber 路径 `docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`（GBO 含新丝印与箭头，双面焊盘区 0 笔画）。

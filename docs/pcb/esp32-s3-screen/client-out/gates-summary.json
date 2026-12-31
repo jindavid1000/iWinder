@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T20:58:16.209Z",
+  "generatedAt": "2026-12-31T10:29:26.880Z",
   "project": "esp32-s3-screen v0.3 rev C 62×100 窄板（正面屏/控制件，背面主控+全部外设；PCF8574 P0-P7 全部板载按键，J_I2C 1×4 唯一外接 IO）",
   "board": {
     "widthMM": 62.001,
@@ -435,7 +435,7 @@
     "silkcheck": {
       "ok": true,
       "file": {
-        "bottomStrings": 142,
+        "bottomStrings": 143,
         "topStrings": 30,
         "bottomAttrs": 92,
         "badMirror": 0

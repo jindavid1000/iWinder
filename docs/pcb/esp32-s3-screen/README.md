@@ -1,6 +1,6 @@
 # ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev C / v0.3 窄板 100×62）
 
-> 当前状态：**rev C 已实现 / PCB 重画与 Gerber 导出完成（2026-12-31，REVIEW-2026-12-29-revC-2 最终修订）—— 板 62.0 × 100.0 mm 窄板，4 层；B-1（顶边 USB 走廊）按方案②清空，S-1..S-4 已处理；J_TF 移至板内左中 (30.60,25.00) 距板边≥17mm、距走廊≥42mm；USB 走廊阈值统一 0.30mm 并计违例；全部门禁 PASS（§9 首轮 + §12 + **§13 最终修订/坐标/门禁，当前有效坐标以 §13 为准**）**。rev B（100×100）的规格/布局/生成记录保留在 §4/§8 作为历史。
+> 当前状态：**rev C 已实现 / PCB 重画与 Gerber 导出完成（2026-12-31，REVIEW-2026-12-29-revC-2 最终修订）—— 板 62.0 × 100.0 mm 窄板，4 层；B-1（顶边 USB 走廊）按方案②清空，S-1..S-4 已处理；J_TF 移至板内左中 (30.60,25.00) 距板边≥17mm、距走廊≥42mm；USB 走廊阈值统一 0.30mm 并计违例；全部门禁 PASS（§9 首轮 + §12 + **§13 最终修订/坐标/门禁，当前有效坐标以 §13 为准** + §14 BOM Quantity 修复与背面 S3 USB 朝向丝印）**。rev B（100×100）的规格/布局/生成记录保留在 §4/§8 作为历史。
 > 历史状态（rev B，已被 rev C 取代，见 §9）：**rev B 已实现 / PCB 重画与 Gerber 导出完成（2026-12-28）｜取代 rev A（PCB commit `7a53242` / v0.1）**。`proj/`、`gen.js`/`design.json`/`geo.json`/脚本与 `client-out/` 已按 rev B 重生成并通过全部门禁（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS；见文末 §8 与 `PROGRESS.md` §10）。**rev B 补充（coordinator 2026-12-27/28，见 §8）**：PCF8574 P0-P3 接 4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7 接 4 个板载自定义键 F1-F4（CUSTOM1-4），8 路全部板载；**J_IO 1×8/1×6 外接排针取消**，背面唯一外接 IO 排针为 J_I2C 1×4（3V3/SDA/SCL/GND）。本文 §8 的布局/BOM/坐标实现记录优先于 §4.3/§5 草案中与之不一致的部分。
 > **屏幕 UI 可视化说明**：[S3-UI-GUIDE.html](../../local-ui/S3-UI-GUIDE.html)（240×320 逐页仿真、按键总表与跳转矩阵；基于 `iWinder-core` `b84d093`，2026-12-29）。
 >
@@ -1311,3 +1311,15 @@ assets,   data, spiffs,  0x590000, 0x270000,
 1. YD-ESP32-S3 到货 N8R8/N16R8、44pin 实物逐脚/行距 25.40/底视 pin1；B-1 顶边双 Type-C 实际位置/外壳开口与插头插拔（OTG 禁插封堵）；J_TF 板内左中竖向 (30.60,25.00) 卡槽朝向/插拔空间/外壳卡口及竖插高度不撞件。
 2. S-2 右板边间隙（排母 0.82 / 模块 0.93mm）装配公差；S-3 KF2EDGK 实际壳体在 1.003mm 最小间隙、J_TFT↔H9 铜柱 OD≤5mm、H9/H10 螺钉头正面装配且背面无高螺钉头；J14/J15/J_BZ/J_I2C 杜邦插头外形。
 3. PCF8574T 到货 SOP-16/地址 0x20/I2C 100kHz；12 键键帽/EC11 旋钮孔/屏试插与 J_TFT 线序；DNP 24 项默认不贴；电源带载/纹波/温升、USB VBUS 防反灌（D1/D2/D3、0Ω）；天线区外壳非金属与 S3 架空 SMD 装配。
+
+---
+
+## 14. rev C 收尾：BOM Quantity 修复 + S3 USB 朝向丝印（2026-12-31）
+
+- **BOM Quantity 修复**：`client/bomfix.js` 在按 `Assembly|DNP` 拆行后把 `Quantity` 设为该行 `Designator` 实际位号数，写盘前逐行校验（client-out 37/37 行 `Quantity == len(Designator.split(','))`）；`client/verify.js` 增加同一逐行断言；`make-boms.js` 根 `bom-s3-screen.csv` 保持一位号一行（114 行 Qty=1）并加逐行校验。修正例子：100nF 实贴 11 / DNP 15（旧两行均 26）；10kΩ 实贴 19 / DNP 2（旧均 21）；0Ω 实贴 2 / DNP 2（旧均 4）；100uF 实贴 C8,C_5V1,C_TFT1=3 / DNP C_TF4=1；J8,J14,J15=3 / J_BZ=1。根与 `client-out` BOM、`gates-summary.json` 已重生成。
+- **背面 S3 USB 朝向/用途丝印（底层 L4，`mirror=false`，板底可读，英文标识避免中文小字栅格化不清）**：
+  - `USB PORT UP / INSERT TOP` @ **(47.00,94.65)mm** 字号 32mil，指示双 Type-C 朝板顶边插入；其上方 x=47.0,y=95.9..98.6 为由 3 条底层 POLY 线段组成的向上箭头（线宽 10mil，指向板顶边 y=100）；
+  - `USB-UART FLASH` @ **(53.10,92.20)mm** 字号 34mil（对应串口口 x=53.1，CH343P 烧录/日志）；
+  - `OTG NC NO PLUG` @ **(41.00,92.20)mm** 字号 34mil（对应 OTG 口 x=41.0，禁用禁插）；
+  - 三条文字与箭头全部位于顶边 USB 走廊空白区（x35.0..59.1,y75.3..100 内），不压焊盘/孔/过孔/其它丝印；`post.js` 自动避让自检，`client/silkcheck.js` 增加位置/文本/GBO 实际笔画/箭头 POLY 断言（0 违例）。旧底部 `OTG 禁用` 与 `SERIAL CH343P` 标注由新位置标注替代。
+- **门禁/导出**：`sh build.sh` PASS（post 翻背面 92，+30 顶层 / +143 底层 STRING / +3 底层 POLY，本地 DRC 0E/0W，bodyclear 0 违例）；`sh client/review.sh` PASS（客户端 DRC 重建后 0 条，pincheck/verify/silkcheck PASS，GATE PASS）；`node make-gates-summary.js` 重生成根与 client-out。Gerber：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`（GBO 含新丝印，双面焊盘区 0 丝印笔画）。

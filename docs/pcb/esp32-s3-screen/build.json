@@ -1,6 +1,6 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/volute/docs/pcb/esp32-s3-screen/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/volute/docs/pcb/esp32-s3-screen/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/archerfish/docs/pcb/esp32-s3-screen/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/archerfish/docs/pcb/esp32-s3-screen/design.json",
   "name": "esp32-s3-screen",
   "schematic": {
     "parts": 114,
@@ -826,8 +826,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 76247,
-  "generatedAt": "2026-12-30T20:56:44.300Z",
+  "elapsed_ms": 80152,
+  "generatedAt": "2026-12-31T10:27:31.225Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -846,116 +846,116 @@
           {
             "name": "K1($1I14)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "fa0d3cff7040c18f"
+            "sheet": "43a8af7ff1129b14",
+            "id": "43d29c99a36590b0"
           },
           {
             "name": "KEY_STOP($1I15)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "c082554019bd863a"
+            "sheet": "43a8af7ff1129b14",
+            "id": "83a466b44ff67c4e"
           },
           {
             "name": "KEY_START_PAUSE($1I16)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "3b6d8ceb8d878e22"
+            "sheet": "43a8af7ff1129b14",
+            "id": "34d7fe325ab8f46a"
           },
           {
             "name": "KEY_MENU($1I17)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "92dc465fd1b86a3c"
+            "sheet": "43a8af7ff1129b14",
+            "id": "7c6bae0f8d5e615e"
           },
           {
             "name": "KA_UP($1I18)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "73964e61de5d47b6"
+            "sheet": "43a8af7ff1129b14",
+            "id": "2cc843029aa81d78"
           },
           {
             "name": "KB_DOWN($1I19)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "c70665721e9b8ac5"
+            "sheet": "43a8af7ff1129b14",
+            "id": "c835793c9eae9c0a"
           },
           {
             "name": "KC_LEFT($1I20)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "4c735053d0481156"
+            "sheet": "43a8af7ff1129b14",
+            "id": "f6e32ec97a3abd63"
           },
           {
             "name": "KD_RIGHT($1I21)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "13273388507e0103"
+            "sheet": "43a8af7ff1129b14",
+            "id": "659787b2521cf2a8"
           },
           {
             "name": "F1($1I22)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "93330fd9e1cfd410"
+            "sheet": "43a8af7ff1129b14",
+            "id": "449204027f35d2b7"
           },
           {
             "name": "F2($1I23)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "a8c5a2cf6d2ba8a7"
+            "sheet": "43a8af7ff1129b14",
+            "id": "de4a4a01fd6de5b2"
           },
           {
             "name": "F3($1I24)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "66c57ade5a365d5d"
+            "sheet": "43a8af7ff1129b14",
+            "id": "996b9f1fcd53efaf"
           },
           {
             "name": "F4($1I25)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "f4ab5e7a2f0856f8"
+            "sheet": "43a8af7ff1129b14",
+            "id": "577159b9d6a4b6b7"
           },
           {
             "name": "R_PD($1I45)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "2fcfa59dd8e5222d"
+            "sheet": "43a8af7ff1129b14",
+            "id": "bf6e6b210557fe06"
           },
           {
             "name": "C_5V2($1I59)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "e4e636a2bbd41179"
+            "sheet": "43a8af7ff1129b14",
+            "id": "6fc9cf7935b98d29"
           },
           {
             "name": "C_TFT2($1I61)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "fd8922ddc84416da"
+            "sheet": "43a8af7ff1129b14",
+            "id": "4f906b4e165511de"
           },
           {
             "name": "C_TF2($1I63)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "8abd2fbbfb53b65a"
+            "sheet": "43a8af7ff1129b14",
+            "id": "044cbcc9f4bf971f"
           },
           {
             "name": "C_ENC1($1I65)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "fd40fa03673df1db"
+            "sheet": "43a8af7ff1129b14",
+            "id": "0cd4e9a9d27f21c6"
           },
           {
             "name": "C_LDO_IN($1I68)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "66dc5ca633c2b3f3"
+            "sheet": "43a8af7ff1129b14",
+            "id": "55c6165a69e3c058"
           },
           {
             "name": "C_LDO_OUT($1I70)",
             "designator": null,
-            "sheet": "2fc5b511d672c88c",
-            "id": "cd9c4f15551564cb"
+            "sheet": "43a8af7ff1129b14",
+            "id": "edaa59d260ed2101"
           }
         ]
       }
@@ -1056,7 +1056,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/volute/docs/pcb/esp32-s3-screen/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/archerfish/docs/pcb/esp32-s3-screen/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
