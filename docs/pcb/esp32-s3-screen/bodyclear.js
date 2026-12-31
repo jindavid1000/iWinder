@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* bodyclear.js — esp32-s3-screen rev C 机械间隙门禁（mm，62×100 窄板；含 B-1/S-1/S-3 规则）。
+/* bodyclear.js — esp32-s3-screen rev D 机械间隙门禁（mm，62×100 窄板；含 B-1/S-1/S-3 规则）。
  *  rev C 装配面：正面（顶层 L1，用户面）= 屏模块包络 x12.45..49.55,y20..82 + J_TFT + 4×M2.5 屏孔(H7..H10) + EC11 + K1 + 11 键
  *                 背面（底层 L4）= 其余全部（S3 排母竖向 90°、TF 竖插、端子、电解、功率、I2C 扩展、全部 SMD 去耦/上拉）。
  *  规则：
@@ -83,9 +83,9 @@ const HOLES_M3 = ['H1', 'H2', 'H3', 'H4'];
 const HOLES_M25 = ['H7', 'H8', 'H9', 'H10'];
 const ALL_HOLES = [...HOLES_M3, ...HOLES_M25];
 const TERMS = new Set(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15']);
-const ELCO = new Set(['C2', 'C4', 'C6', 'C8', 'C_TFT1', 'C_5V1', 'C_TF4']);
-// B-1：S3 8.5mm 架空下允许的低矮 THT 电阻（1/4W 轴向，本体高约 2.5mm ≤3mm）
-const LOW_THT_S3 = new Set(['R_G', 'R_SER', 'R_PD']);
+const ELCO = new Set(['C2', 'C4', 'C8', 'C_5V1']);
+// B-1/rev D：S3 8.5mm 架空下允许的低矮 THT 电阻（1/4W 轴向，本体高约 2.5mm ≤3mm）；R_SER 已删，新增 R_TFT_BL 同规格轴向
+const LOW_THT_S3 = new Set(['R_G', 'R_PD', 'R_TFT_BL', 'RN_PCF']);
 
 const pairs = []; const violations = [];
 function chk(side, a, b, minMM, rule) {
@@ -165,7 +165,7 @@ for (const r of botRefs) {
   const inside = rectGap(s3Box, boxes[r]) === 0;
   if (!inside) continue;
   if (ALL_HOLES.includes(r)) { if (HOLES_M25.includes(r)) continue; violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' }); continue; }
-  if (!isSMD(r) && !LOW_THT_S3.has(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'S3 envelope bottom: only <=2mm SMD + low-profile THT R_G/R_SER/R_PD (<=3mm) allowed' }); }
+  if (!isSMD(r) && !LOW_THT_S3.has(r)) { violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'S3 envelope bottom: only <=2mm SMD + low-profile THT R_G/R_PD/R_TFT_BL (<=3mm) / RN_PCF SIP (<=5mm, S3 standoff 8.5mm) allowed' }); }
 }
 for (const r of topRefs) {
   if (ALL_HOLES.includes(r) && !HOLES_M25.includes(r) && rectGap(s3Box, boxes[r]) === 0) violations.push({ side: 'envelope', a: 'S3_MODULE_ENVELOPE', b: r, gapMM: 0, minMM: 1, rule: 'no hole under S3 module envelope' });
@@ -305,13 +305,13 @@ let jTftH9GapMM = null;
 }
 const minOf = (ruleSubstr) => { const p = pairs.filter((x) => x.rule.includes(ruleSubstr)); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; };
 const result = {
-  mode: 'body-clearance-revC', units: 'mm',
+  mode: 'body-clearance-revD', units: 'mm',
   boardMM: [board.width / MM, board.height / MM],
   envelopes: {
     screenTopMM: boxMM(screenBox), tfMM: boxMM(tfBox), tfMount: tf.mount || 'vertical', tfKeepoutMMs: tfBoxes.map((t) => ({ name: t.name, box: boxMM(t.box) })),
     s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox), usbCorridorsMM: usbCorridors.map((c) => ({ name: c.name, box: boxMM(c.box) })), jTftH9GapMM,
     usbCorridorMinGapMM: Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5),
-    note: 'rev C B-1/S-1..S-4 + REVIEW-2（62×100）：正面 L1 屏/控制件，背面 L4 其余全部；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.13..61.07,y11.985..75.375（背面）内只允许 ≤2mm SMD + 低矮 THT R_G/R_SER/R_PD；天线 keepout x37.0..57.2,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.0..59.1,y75.3..100（每口12mm宽，+尾套10mm）：禁背面器件/背面焊盘/走线/过孔，允许正面低矮焊点/焊盘 flash/内层平面铜/丝印（需 3D 无干涉），器件/焊盘距走廊 ≥' + Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5).toFixed(2) + 'mm（S3 模块排母除外）；TF 板内左中竖向 (30.60,25.00) angle=270 净空条带 x29.20..32.00,y17.15..32.35，J_TF 本体距板边≥17mm、距走廊≥42mm；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；H9/H10 螺钉头朝正面装配，背面不得有高螺钉头',
+    note: 'rev D（62×100 减配全直插）：正面 L1 屏/控制件 22 件，背面 L4 其余全部 THT；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.13..61.07,y11.985..75.375（背面）内只允许 ≤2mm SMD + 低矮 THT R_G/R_PD/R_TFT_BL（≤3mm）与 RN_PCF SIP 排阻（高约 5mm < 8.5mm 架空）；天线 keepout x37.0..57.2,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.0..59.1,y75.3..100（每口12mm宽，+尾套10mm）：禁背面器件/背面焊盘/走线/过孔，允许正面低矮焊点/焊盘 flash/内层平面铜/丝印（需 3D 无干涉），器件/焊盘距走廊 ≥' + Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5).toFixed(2) + 'mm（S3 模块排母除外）；TF 板内左中竖向 (30.60,25.00) angle=270 净空条带 x29.20..32.00,y17.15..32.35，J_TF 本体距板边≥17mm、距走廊≥42mm；J_TFT 顶层不镜像 pin1=21.75；J_TF 背面 tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；H9/H10 螺钉头朝正面装配，背面不得有高螺钉头',
   },
   counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length },
   minGapMM: {

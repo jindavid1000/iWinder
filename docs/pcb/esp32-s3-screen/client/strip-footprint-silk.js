@@ -6,24 +6,14 @@
 const path = require('path');
 const { E, PCB_FILE } = require('../post-lib');
 const files = [PCB_FILE, path.join(__dirname, '..', 'proj', 'sch', 'Schematic1', 'P1.esch2')];
-let fpUuids = null, total = 0;
+let total = 0;
 for (const file of files) {
   const lines = E.readLines(file);
-  let mainStart = -1; lines.forEach((l, i) => { if (E.isDocHeadLine(l) && /"docType":"PCB"/.test(l)) mainStart = i; });
-  if (fpUuids === null) {
-    const main = (mainStart >= 0 ? lines.slice(mainStart + 1) : lines).map((l) => E.parseRecord(l)).filter(Boolean);
-    fpUuids = new Set();
-    for (const ref of ['EC11', 'K1']) {
-      const da = main.find((r) => r.type === 'ATTR' && r.body && r.body.key === 'Designator' && r.body.value === ref);
-      const fa = da && main.find((r) => r.type === 'ATTR' && r.body && r.body.parentId === da.body.parentId && r.body.key === 'Footprint');
-      if (fa) fpUuids.add(fa.body.value);
-    }
-  }
-  let dt = null, du = null, stripped = 0;
+  let dt = null, stripped = 0;
   const out = lines.filter((l) => {
     const r = E.parseRecord(l); if (!r) return true;
-    if (r.type === 'DOCHEAD') { dt = r.body && r.body.docType; du = r.body && r.body.uuid; return true; }
-    if (dt === 'FOOTPRINT' && fpUuids.has(du) && ['POLY', 'FILL', 'STRING'].includes(r.type)) { stripped += 1; return false; }
+    if (r.type === 'DOCHEAD') { dt = r.body && r.body.docType; return true; }
+    if (dt === 'FOOTPRINT' && ['POLY', 'FILL', 'STRING'].includes(r.type)) { stripped += 1; return false; }
     return true;
   });
   if (stripped) E.writeLines(file, out);

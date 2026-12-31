@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* make-gates-summary.js — 汇总 rev C 门禁结果（根 gates-summary.json 与 client-out/gates-summary.json） */
+/* make-gates-summary.js — 汇总 rev D 门禁结果（根 gates-summary.json 与 client-out/gates-summary.json） */
 const fs = require('fs');
 const path = require('path');
 const dir = __dirname;
@@ -24,9 +24,10 @@ const widthsMil = Object.fromEntries(Object.entries(widths).map(([k, v]) => [k, 
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 const summary = {
   generatedAt: new Date().toISOString(),
-  project: 'esp32-s3-screen v0.3 rev C 62×100 窄板（正面屏/控制件，背面主控+全部外设；PCF8574 P0-P7 全部板载按键，J_I2C 1×4 唯一外接 IO）',
+  project: 'esp32-s3-screen v0.3 rev D 62×100 减配全直插（正面屏/控制件 22 件，背面主控+外设；被动件 9 个全 THT + PCF8574N DIP-16；SMD 焊盘 0；DNP 仅 J13）',
   board: { widthMM: Math.round(design.board.width / 39.3701 * 1000) / 1000, heightMM: Math.round(design.board.height / 39.3701 * 1000) / 1000, layers: design.board.layers, copperLayerIds: { L1: 1, L2: 15, L3: 16, L4: 2 }, stackupNote: 'L1 顶层正面（屏+控制件）/ L2=GND 平面（pour.js，天线禁投 x37..57.2,y10.8..19.25 挖空）/ L3=电源/交叉 / L4 底层背面（S3+全部外设+SMD 去耦）' },
   parts: design.parts.length,
+  revD: design.revD || { smdPadCount: 0, passiveCount: 9 },
   assembly: { top: design.parts.filter((p) => sideOf[p.id] === 'top').map((p) => p.id), bottom: design.parts.filter((p) => sideOf[p.id] === 'bottom').map((p) => p.id), tht: design.tht },
   nets: Object.keys(Object.fromEntries(design.parts.flatMap((p) => Object.values(p.pins || {}).filter((n) => n && !/^(NC|DNC\d*)$/i.test(n)).map((n) => [n, 1])))).length,
   route: { tracks: route.tracks, vias: route.vias, failed: route.failed, gridMil: route.gridMil, layers: route.layers, tracksPerLayer: byLayer, widthsMil },
@@ -50,9 +51,12 @@ const summary = {
     pcbPng: ['client-out/esp32-s3-screen-pcb-top.png', 'client-out/esp32-s3-screen-pcb-bottom.png', 'client-out/esp32-s3-screen-pcb-bottom-view.png'],
   },
   notes: [
-    'rev B 补充：PCF8574 P0-P3=方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT；P4-P7=自定义键 F1-F4(CUSTOM1-4)，全部 8 路板载；取消 J_IO 外接排针；唯一外接 IO 排针 J_I2C 1×4（3V3/SDA/SCL/GND）。',
-    'rev C 62×100（B-1/S-1/S-2/S-3 修复后）：屏包络 x12.45..49.55,y20..82；J_TFT 顶层不镜像 pin1=21.75/pin8=39.53；J_TF REVIEW-2 移至板内左中竖向 (30.60,25.00) angle=270，本体 x29.22..31.98,y17.00..33.00（距板边≥17mm、距 USB 走廊≥42mm），顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；S3 背面竖向 S-2 左移0.40mm：J_S3_DN(x=34.40)=YD J1 / J_S3_UP(x=59.80)=YD J2，含天线 63.39 全在板内，天线 keepout x37.0..57.2,y10.8..19.25；顶边 USB 插头走廊 x35.0..59.1,y75.3..100（禁背面器件/背面焊盘/L4走线过孔，允许正面低矮焊点/内层铜/丝印，阈值0.30mm）；M3 四角 4 孔；线宽按 README §4.1 全段执行（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil，含 SMD 焊盘段）。',
-    '本地 DRC 0E/0W、客户端 DRC（铺铜重建后）0 条、bodyclear 0 违例（USB 走廊阈值统一 0.30mm 并计背面器件/背面焊盘违例、S-1 天线 keepout 各边≥1mm、S-3 KF2EDGK 插头包络）、silkcheck PASS、pincheck PASS、verify PASS；J_TF 距板边≥17mm/距走廊≥42mm；H9/H10 螺钉头朝正面装配、背面不得有高螺钉头；J_TFT↔H9 Ø5 铜柱头间隙 0.613mm（提示项）。',
+    'rev D 减配：相对 rev C 删除 66 件（U_LDO/JP1/3V3 选择/LDO 电容、全部 10µF/100nF 贴片、全部消抖电容与按键/EC11/K1/TFT_CS/RST 上拉、R_TF_CS/MISO、R_BZ_PD/SER+J_BZ、R_SER、L_ENC、R_SDA/R_SCL）；保留被动件恰好 9 个全部直插：C2 100µF/50V、C4 220µF/25V、C_5V1/C8 100µF/16V、C_PCF 100nF、R_G 150Ω、R_PD/R_TFT_BL 10k、RN_PCF 9 脚 SIP 10k 排阻（C8692，pin1 公共=3V3，pin2..9=P0..P7）。',
+    'rev D 芯片：U_I2C = PCF8574N DIP-16 直插（C2879047），同 SOP-16 引脚序（A0-A2/VSS=GND、INT=NC、地址 0x20）；全板 50 件全部 THT（正 22 / 背 28），SMD 焊盘 0。',
+    'rev D 直连改动：J1.5=3V3（删 3V3_IN/R_3V3_SEL1）、J7.1=3V3（删 ENC_3V3/L_ENC）、J8.1=SERVO_PWM（删 SERVO_F/R_SER）；S3_3V3 仅 J_S3_DN.1/.2（删 JP1）；J_S3_DN.14(GPIO46)=NC（删 BZ/蜂鸣器）；J13 保留焊盘标 DNP 不焊。',
+    '模块自带依赖：屏模块 1µF+10µF；YD-ESP32-S3 板载 LDO+10µF；AS5600 模块去耦与 I2C 上拉（若无上拉需补 4.7k×2）；TF 模块板上电容；12 键/EC11/K1 改 ESP32-S3 内部上拉（固件同步改），TFT_CS/TFT_RST 内部上拉，仅保留 R_TFT_BL 10k 下拉。',
+    'rev D 布局：62×100 4 层；正面 22 件位置沿用（屏/控制件/安装孔）；J_TF 保持板内竖向 (30.60,25.00) angle=270；USB 走廊 x35.0..59.1,y75.3..100 保持清空并保留 USB PORT UP / INSERT TOP / USB-UART FLASH / OTG NC NO PLUG 丝印；J_I2C (27.50,93.90)、J14 (31.00,87.50)、J15 (27.50,98.05) 沿用 rev C；U_I2C DIP-16 (26.80,55.42) α270；RN_PCF 9 脚 SIP (46.00,63.00) α90 + R_G/R_PD/R_TFT_BL 置于 S3 8.5mm 架空包络内低矮 THT；C2 (27.20,40.54)/C_PCF(12.50,92.50)/C8(27.30,70.30)/C4(14.60,4.95)/C_5V1(14.60,12.60)。',
+    '门禁：本地 DRC 0E/0W score 100；客户端 DRC（铺铜重建后）0 条；bodyclear 0 违例；silkcheck/pincheck/verify 全 PASS；线宽按 README §4.1（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil）。',
   ],
 };
 const out = JSON.stringify(summary, null, 2) + '\n';

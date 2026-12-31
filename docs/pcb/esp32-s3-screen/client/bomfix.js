@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 'use strict';
-/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 追加 Assembly(装配面) 与 DNP 列。
- * rev B：R_SDA/R_SCL 4.7k 改必焊（不在 DNP）；U_I2C/J_I2C/R_KA_xx/R_Fxx/R_KEY_xx/按键均必焊；
- * DNP = J_BZ、J13、C6、C_TF4、C_SER、C_BL、C_EC11A/B、R_TF_CS/MISO、R_3V3_SEL2、JP1、U_LDO、
- *       各按键可选 100nF 消抖 C_KEY_STOP/START_PAUSE/MENU、C_KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT、C_F1..C_F4。 */
+/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 追加 Assembly(装配面) 与 DNP 列（rev D 减配全直插）。
+ * DNP 仅 J13（电池电压 2P 排针，保留焊盘不焊）；其余 49 件全部必焊（含 8 个安装孔/屏孔）。
+ * rev D：被动件仅 9 个直插（C2/C4/C_5V1/C8/C_PCF + R_G/R_PD/R_TFT_BL/RN_PCF），U_I2C=PCF8574N DIP-16；其余被删件不在 design/BOM。 */
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..');
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
 const file = path.join(dir, 'client-out', 'esp32-s3-screen-bom.csv');
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
-const DNP = new Set(['J_BZ', 'J13', 'C6', 'C_TF4', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'R_TF_CS', 'R_TF_MISO', 'R_3V3_SEL2', 'JP1', 'U_LDO', 'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4']);
+const DNP = new Set(['J13']);
 const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
 const header = lines[0].split('\t');
 const iDes = header.findIndex((h) => h.trim() === 'Designator');

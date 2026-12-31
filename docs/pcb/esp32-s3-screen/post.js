@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-/* post.js — esp32-s3-screen 后处理（build.js 之后、pour.js 之后运行一次）：
+/* post.js — esp32-s3-screen rev D 后处理（build.js 之后、pour.js 之后运行一次）：
+ *  rev D：全板 THT 直插，丝印按减配后保留件更新；保留 1e0299d USB 朝向/用途丝印与箭头。
+ *  原：
  *  1) EC11 固定脚 6/7 焊盘 150×150（消除 D010 -3.9mil 环宽）；J_TFT pin1 改方焊盘 RECT（顶层正面不镜像，顶视 pin1 x=21.75）；
  *  2) 去掉 EC11/K1 库封装丝印（压焊盘 → 用自定义丝印标注），PCB 与 sch 里的 FOOTPRINT 文档同步清；
  *  3) 翻背面件（parts[].side=bottom → COMPONENT layerId=2；ATTR 改底层丝印 layer 4, mirror=false）；
  *  4) 隐藏全部位号（用丝印替代）；
- *  5) 追加双面丝印（板名、S3 每脚 GPIO 名、J_TFT/J_TF/J1..J9/J13..J15 每脚名、EC11/K1/J_BZ 标注等）；
+ *  5) 追加双面丝印（板名、S3 每脚 GPIO 名、J_TFT/J_TF/J1..J9/J13..J15 每脚名、EC11/K1/U_I2C/RN_PCF/被动件标注等）；
  *     丝印自动避让焊盘/过孔/其它丝印（只做小范围 y/x 微调），自检不过则报错退出。
  */
 const fs = require('fs');
@@ -16,7 +18,7 @@ const { runValidate } = require(path.join(TOOL, 'lib', 'checks'));
 const MM = 39.3701;
 const mm = (v) => Math.round(v * MM * 100) / 100;
 const FS = 24, STROKE = 6, LAYER_TOP = 3, LAYER_BOT = 4;
-const BOARD_NAME = 'iWinder S3-SCREEN v0.3 revC';
+const BOARD_NAME = 'iWinder S3-SCREEN v0.3 revD';
 const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), 'utf8'));
 const geo = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
@@ -71,13 +73,13 @@ for (const [txt, y] of [['K1', 23.5], ['STOP', 30.9], ['START', 38.3], ['F1', 45
 }
 
 // ===== 底层（背面）丝印 =====
-// S3 排母 44 脚名（左列 J_S3_DN=YD J1 x=34.80 标签在右侧 x=36.7；右列 J_S3_UP=YD J2 x=60.20 标签在左侧 x=58.3）
+// S3 排母 44 脚名（左列 J_S3_DN x=34.40 标签在右侧 x=36.4；右列 J_S3_UP x=59.80 标签在左侧 x=57.8）
 const UP_LABELS = ['GND', 'TX', 'RX', 'IO1', 'IO2', 'IO42', 'IO41', 'IO40', 'IO39', 'IO38', 'IO37', 'IO36', 'IO35', 'IO0', 'IO45', 'IO48', 'IO47', 'IO21', 'IO20', 'IO19', 'GND', 'GND'];
 const DN_LABELS = ['3V3', '3V3', 'RST', 'IO4', 'IO5', 'IO6', 'IO7', 'IO15', 'IO16', 'IO17', 'IO18', 'IO8', 'IO3', 'IO46', 'IO9', 'IO10', 'IO11', 'IO12', 'IO13', 'IO14', '5Vin', 'GND'];
 for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_UP', k); B(UP_LABELS[k - 1], 57.8, y, 11); }
 for (let k = 1; k <= 22; k += 1) { const [, y] = P('J_S3_DN', k); B(DN_LABELS[k - 1], 36.4, y, 11); }
 B('S3 YD-ESP32-S3 N16R8 44P 竖向', 45.5, 73.7, 10);
-// USB 双 Type-C 朝向/用途（背面 L4，靠近模块 USB 端/板顶边走廊空白区；底视可读）
+// USB 双 Type-C 朝向/用途（背面 L4，靠近模块 USB 端/板顶边走廊空白区；底视可读；保留 1e0299d 丝印）
 B('USB PORT UP / INSERT TOP', 47.0, 94.65, 32);
 B('USB-UART FLASH', 53.1, 92.2, 34);
 B('OTG NC NO PLUG', 41.0, 92.2, 34);
@@ -91,47 +93,46 @@ addArrow([[48.5, 96.8], [47.0, 98.6]]);
 // J_TFT 背面脚名（背面丝印要求）+ 标题
 TFT_NAMES.forEach((nm, i) => { const [x] = P('J_TFT', i + 1); B(nm, x, 74.6, 12); });
 B('J_TFT ST7789V2 2.0"', 30.64, 72.6, 12);
-// J_TF 脚名 + 竖插说明 + 1 脚标记（REVIEW-2 板内左中竖向 x=30.60，pin1 顶视 y=31.35 / pin6 y=18.65；文字放左侧 x=28.4）
+// J_TF 脚名 + 竖插说明 + 1 脚标记（板内左中竖向 x=30.60，pin1 顶视 y=31.35 / pin6 y=18.65）
 const TF_NAMES = ['MISO', 'MOSI', 'SCK', 'CS', '3V3', 'GND'];
 TF_NAMES.forEach((nm, i) => { const [, y] = P('J_TF', i + 1); B(nm, 28.40, y, 7); });
 { const tfP1 = P('J_TF', 1); B('1', 32.35, tfP1[1] + 1.20, 8); }
 B('TF 竖插 3V3', 30.60, 34.10, 8);
-// 左列端子 J1/J2/J9 脚名（标签在右侧 x=10.2）+ 标题
+// 左列端子 J1/J2/J9 脚名 + 标题
 const J1L = ['24V', '12V', '5V', 'ADJ', '3V3', 'GND']; J1L.forEach((nm, i) => { const [, y] = P('J1', i + 1); B(nm, i === 0 ? 11.25 : 10.25, y, 11); });
 const J2L = ['24V', 'GND', '3V3', 'EN', 'DIR', 'STEP']; J2L.forEach((nm, i) => { const [, y] = P('J2', i + 1); B(nm, 10.25, y, 11); });
 const J9L = ['12V', 'GND', 'PWM']; J9L.forEach((nm, i) => { const [, y] = P('J9', i + 1); B(nm, 10.25, y, 11); });
 B('J1 PWR', 5.0, 5.6, 14); B('J2 DRV8825', 5.0, 70.8, 11); B('J9 L298N', 5.0, 89.6, 11);
-// 第二列端子 J7/J4/J3 脚名（标签 x=21.4）
+// 第二列端子 J7/J4/J3 脚名
 { const p = [1, 2, 3, 4].map((n) => P('J7', n)); ['3V3', 'SDA', 'SCL', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J7 AS5600', 13.8, 24.9, 10); }
 { const p = [1, 2, 3].map((n) => P('J4', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J4 LIM_L', 13.5, 44.6, 10); }
 { const p = [1, 2].map((n) => P('J3', n)); ['12V', 'M-'].forEach((nm, i) => B(nm, 21.4, p[i][1], 10)); B('J3 MOTOR', 13.5, 63.6, 10); }
 // 底边 J5/J6 脚名 + 标题
 { const p = [1, 2, 3].map((n) => P('J5', n)); ['3V3', 'LIM_L', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J5', 29.2, 0.95, 9); }
 { const p = [1, 2, 3].map((n) => P('J6', n)); ['3V3', 'HALL', 'GND'].forEach((nm, i) => B(nm, p[i][0], 1.9, 9)); B('J6', 47.25, 0.95, 9); }
-// 顶部/其他排针
-{ const p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, 33.7, p[i][1], 8)); B('J14', 31.0, 82.6, 8); }
-{ const p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, p[i][0], 99.15, 8)); B('J15', 20.6, 98.05, 8); }
-{ const p = [1, 2, 3].map((n) => P('J8', n)); ['SIG', 'ADJ', 'GND'].forEach((nm, i) => B(nm, p[i][0], 77.9, 9)); B('J8 SERVO', 27.0, 83.6, 10); }
+// 顶部/其他排针（J14 竖向键列间隙、J15 顶边、J8 舵机）
+{ const p = [1, 2, 3].map((n) => P('J14', n)); ['3V3', 'GND', 'LIM_L'].forEach((nm, i) => B(nm, 33.1, p[i][1], 7)); B('J14', 31.0, 82.85, 7); }
+{ const p = [1, 2, 3].map((n) => P('J15', n)); ['3V3', 'GND', 'LIM_R'].forEach((nm, i) => B(nm, p[i][0], 99.15, 7)); B('J15', 20.8, 98.05, 7); }
+{ const p = [1, 2, 3].map((n) => P('J8', n)); ['SIG', 'ADJ', 'GND'].forEach((nm, i) => B(nm, p[i][0], 77.9, 9)); B('J8 SERVO', 27.0, 83.6, 9); }
 { const p = [1, 2].map((n) => P('J13', n)); ['VBAT', 'GND'].forEach((nm, i) => B(nm, 15.2, p[i][1], 9)); B('J13 DNP', 12.0, 74.6, 9); }
-{ const p = [1, 2, 3].map((n) => P('J_BZ', n)); ['BZ', 'GND', '3V3'].forEach((nm, i) => B(nm, 22.3, p[i][1], 8)); B('J_BZ DNP', 20.0, 82.4, 8); }
-// I2C 扩展 + PCF8574
-B('U_I2C PCF8574 0x20', 43.0, 61.0, 11);
-B('P0-P7 板载按键', 43.0, 57.4, 9);
-B('J_I2C', 27.5, 90.2, 10);
-{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x] = P('J_I2C', k); B(jn[k - 1], x, 92.05, 8); } }
-B('R_SDA/SCL 4.7k', 49.5, 31.6, 9);
-// 功率/电解/去耦标注
+// I2C 扩展 + PCF8574N DIP-16 + RN_PCF 排阻
+B('U_I2C PCF8574N DIP-16 0x20', 26.8, 58.0, 9);
+B('P0-P3 / P4-P7', 26.8, 52.0, 7);
+B('RN_PCF 9P 10k', 50.8, 52.8, 7);
+B('J_I2C', 27.5, 91.8, 8);
+{ const jn = ['3V3', 'SDA', 'SCL', 'GND']; for (let k = 1; k <= 4; k += 1) { const [x] = P('J_I2C', k); B(jn[k - 1], x, 95.9, 7); } }
+// 功率/电阻/电解/去耦标注（rev D 仅保留 9 个直插被动件）
 B('Q1 G-D-S', 26.5, 10.4, 9);
 B('D1', 25.2, 14.6, 9);
 B('R_G', 43.7, 35.0, 8);
 B('R_PD', 36.6, 27.8, 8);
-B('R_SER', 50.2, 44.4, 8);
-B('100uF/50V', 31.8, 40.6, 9);
-B('220uF/25V', 31.8, 49.0, 9);
-B('220uF/35V DNP', 31.8, 56.6, 8);
-B('100uF/16V', 31.8, 64.3, 9);
-B('100uF/16V DNP', 31.8, 71.9, 8);
-B('100uF/16V 3V3', 17.6, 91.6, 8);
+B('R_TFT_BL 10k', 48.0, 47.2, 7);
+B('C2 100uF/50V', 27.2, 40.54, 7);
+B('C4 220uF/25V', 14.6, 9.0, 7);
+B('C5V1 100uF/16V', 14.6, 16.9, 7);
+B('100uF/16V 3V3', 31.6, 70.3, 7);
+B('C_PCF 100nF', 12.5, 90.9, 7);
+B('rev D THT', 45.0, 71.5, 8);
 
 // ---------- 焊盘/过孔自检 ----------
 const EM_W = 0.6, EM_H = 0.7;
@@ -232,33 +233,38 @@ function compOf(ref) {
     doc.records = doc.lines.slice(doc.mainStart + 1).map((l) => E.parseRecord(l)).filter(Boolean);
   }
 }
-// 2) 去掉 EC11/K1 库封装丝印
+// 2) 去掉全部库封装丝印（rev D 全板 THT + 自定义双面丝印；库封装 POLY/FILL/STRING 容易压到通孔焊盘）
 {
-  const fpUuids = new Set();
-  for (const ref of ['EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4', 'J1', 'J_S3_DN', 'J_S3_UP']) { const u = compOf(ref); if (u) fpUuids.add(u); }
-  let stripped = 0, dt2 = null, du2 = null;
-  const lines2 = doc.lines.filter((l) => {
-    const r = E.parseRecord(l); if (!r) return true;
-    if (r.type === 'DOCHEAD') { dt2 = r.body && r.body.docType; du2 = r.body && r.body.uuid; return true; }
-    if (dt2 === 'FOOTPRINT' && fpUuids.has(du2) && ['POLY', 'FILL', 'STRING'].includes(r.type)) { stripped += 1; return false; }
-    return true;
-  });
-  if (stripped) { E.writeLines(doc.file, lines2); doc.lines = E.readLines(doc.file); }
+  let stripped = 0;
+  {
+    let dt2 = null;
+    const lines2 = doc.lines.filter((l) => {
+      const r = E.parseRecord(l); if (!r) return true;
+      if (r.type === 'DOCHEAD') { dt2 = r.body && r.body.docType; return true; }
+      if (dt2 === 'FOOTPRINT' && ['POLY', 'FILL', 'STRING'].includes(r.type)) { stripped += 1; return false; }
+      return true;
+    });
+    if (stripped) { E.writeLines(doc.file, lines2); doc.lines = E.readLines(doc.file); }
+  }
   const schFile = path.join(__dirname, 'proj', 'sch', 'Schematic1', 'P1.esch2');
   if (fs.existsSync(schFile)) {
-    let dt3 = null, du3 = null, st3 = 0;
+    let dt3 = null, st3 = 0;
     const l3 = E.readLines(schFile).filter((l) => {
       const r = E.parseRecord(l); if (!r) return true;
-      if (r.type === 'DOCHEAD') { dt3 = r.body && r.body.docType; du3 = r.body && r.body.uuid; return true; }
-      if (dt3 === 'FOOTPRINT' && fpUuids.has(du3) && ['POLY', 'FILL', 'STRING'].includes(r.type)) { st3 += 1; return false; }
+      if (r.type === 'DOCHEAD') { dt3 = r.body && r.body.docType; return true; }
+      if (dt3 === 'FOOTPRINT' && ['POLY', 'FILL', 'STRING'].includes(r.type)) { st3 += 1; return false; }
       return true;
     });
     if (st3) E.writeLines(schFile, l3);
     stripped += st3;
   }
-  console.log(`post.js: stripped footprint silk ${stripped}`);
   doc.lines = E.readLines(doc.file);
+  {
+    const ms = doc.lines.findIndex((l) => E.isDocHeadLine(l) && /"docType":"PCB"/.test(l));
+    if (ms >= 0) doc.mainStart = ms;
+  }
   doc.records = doc.lines.slice(doc.mainStart + 1).map((l) => E.parseRecord(l)).filter(Boolean);
+  console.log(`post.js: stripped footprint silk ${stripped}`);
 }
 // 3) 翻背面件
 const bottomRefs = design.parts.filter((p) => p.side === 'bottom').map((p) => p.id);
