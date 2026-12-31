@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 追加 Assembly(装配面) 与 DNP 列（rev D 减配全直插）。
+/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 写 Assembly(装配面/贴片) 与 DNP 列（rev D 减配）。
  * DNP 仅 J13（电池电压 2P 排针，保留焊盘不焊）；其余 49 件全部必焊（含 8 个安装孔/屏孔）。
- * rev D：被动件仅 9 个直插（C2/C4/C_5V1/C8/C_PCF + R_G/R_PD/R_TFT_BL/RN_PCF），U_I2C=PCF8574N DIP-16；其余被删件不在 design/BOM。 */
+ * rev D：被动件 9 个全直插（C2/C4/C_5V1/C8/C_PCF + R_G/R_PD/R_TFT_BL/RN_PCF），U_I2C=PCF8574T SOP-16 唯一贴片(SMD)；其余被删件不在 design/BOM。 */
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..');
@@ -16,9 +16,11 @@ const iDes = header.findIndex((h) => h.trim() === 'Designator');
 const iQty = header.findIndex((h) => h.trim() === 'Quantity');
 if (iDes < 0) throw new Error('BOM 缺 Designator 列');
 if (iQty < 0) throw new Error('BOM 缺 Quantity 列');
-const hasAsm = header.includes('Assembly'), hasDnp = header.includes('DNP');
-if (!hasAsm) header.push('Assembly');
-if (!hasDnp) header.push('DNP');
+let iAsm = header.findIndex((h) => h.trim() === 'Assembly');
+let iDnp = header.findIndex((h) => h.trim() === 'DNP');
+const hasAsm = iAsm >= 0, hasDnp = iDnp >= 0;
+if (!hasAsm) { header.push('Assembly'); iAsm = header.length - 1; }
+if (!hasDnp) { header.push('DNP'); iDnp = header.length - 1; }
 // 客户端 BOM 按 Value/Footprint 合并同行（多个位号逗号分隔）；Assembly/DNP 按位号拆行，避免必焊件被整行标 DNP。
 const out = [header.join('\t')];
 for (const line of lines.slice(1)) {
@@ -28,18 +30,20 @@ for (const line of lines.slice(1)) {
   for (const r of des) {
     const side = sideOf[r] || 'top';
     const dnp = DNP.has(r) ? '1' : '0';
-    const key = side + '|' + dnp;
+    const smd = r === 'U_I2C' ? '1' : '0';
+    const key = side + '|' + dnp + '|' + smd;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
   if (groups.size === 0) { out.push(line); continue; }
   for (const [key, refs] of groups) {
-    const [side, isDnp] = key.split('|');
+    const [side, isDnp, isSmd] = key.split('|');
     const c = cells.slice();
+    while (c.length < header.length) c.push('');
     c[iDes] = refs.join(',');
     c[iQty] = String(refs.length);
-    if (!hasAsm) c.push(side === 'bottom' ? '背面' : '正面');
-    if (!hasDnp) c.push(isDnp === '1' ? 'DNP' : '');
+    c[iAsm] = side === 'bottom' ? (isSmd === '1' ? '背面·贴片(SMD)' : '背面') : '正面';
+    c[iDnp] = isDnp === '1' ? 'DNP' : '';
     out.push(c.join('\t'));
   }
 }
