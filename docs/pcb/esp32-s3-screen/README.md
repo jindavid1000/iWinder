@@ -1,6 +1,6 @@
-# ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev C / v0.3 窄板 100×62）
+# ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev D / v0.3 窄板 100×62）
 
-> 当前状态：**rev C 已实现 / PCB 重画与 Gerber 导出完成（2026-12-31，REVIEW-2026-12-29-revC-2 最终修订）—— 板 62.0 × 100.0 mm 窄板，4 层；B-1（顶边 USB 走廊）按方案②清空，S-1..S-4 已处理；J_TF 移至板内左中 (30.60,25.00) 距板边≥17mm、距走廊≥42mm；USB 走廊阈值统一 0.30mm 并计违例；全部门禁 PASS（§9 首轮 + §12 + **§13 最终修订/坐标/门禁，当前有效坐标以 §13 为准** + §14 BOM Quantity 修复与背面 S3 USB 朝向丝印）**。rev B（100×100）的规格/布局/生成记录保留在 §4/§8 作为历史。
+> 当前状态：**rev D 已实现 / PCB 重排重布与 Gerber 导出完成（2026-12-31）—— 62.0 × 100.0 mm 4 层，大幅减配 + 全直插（除 DIP-16 芯片外零贴片；实际全板零 SMD 焊盘、被动件仅 9 个全 THT）；板 62×100 4 层、正面 22 件（屏+控制件+安装孔）、背面 28 件；全部保留接口/脚序/网络（3 处直连简化见 §15）；USB 走廊/朝向丝印/J_TF 板内竖向位置保持；全部门禁 PASS（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS、GATE PASS；当前有效设计与坐标以 §15 为准，§9/§12/§13/§14 为 rev C 历史记录）。**
 > 历史状态（rev B，已被 rev C 取代，见 §9）：**rev B 已实现 / PCB 重画与 Gerber 导出完成（2026-12-28）｜取代 rev A（PCB commit `7a53242` / v0.1）**。`proj/`、`gen.js`/`design.json`/`geo.json`/脚本与 `client-out/` 已按 rev B 重生成并通过全部门禁（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS；见文末 §8 与 `PROGRESS.md` §10）。**rev B 补充（coordinator 2026-12-27/28，见 §8）**：PCF8574 P0-P3 接 4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7 接 4 个板载自定义键 F1-F4（CUSTOM1-4），8 路全部板载；**J_IO 1×8/1×6 外接排针取消**，背面唯一外接 IO 排针为 J_I2C 1×4（3V3/SDA/SCL/GND）。本文 §8 的布局/BOM/坐标实现记录优先于 §4.3/§5 草案中与之不一致的部分。
 > **屏幕 UI 可视化说明**：[S3-UI-GUIDE.html](../../local-ui/S3-UI-GUIDE.html)（240×320 逐页仿真、按键总表与跳转矩阵；基于 `iWinder-core` `b84d093`，2026-12-29）。
 >
@@ -1323,3 +1323,108 @@ assets,   data, spiffs,  0x590000, 0x270000,
   - `OTG NC NO PLUG` @ **(41.00,92.20)mm** 字号 34mil（对应 OTG 口 x=41.0，禁用禁插）；
   - 三条文字与箭头全部位于顶边 USB 走廊空白区（x35.0..59.1,y75.3..100 内），不压焊盘/孔/过孔/其它丝印；`post.js` 自动避让自检，`client/silkcheck.js` 增加位置/文本/GBO 实际笔画/箭头 POLY 断言（0 违例）。旧底部 `OTG 禁用` 与 `SERIAL CH343P` 标注由新位置标注替代。
 - **门禁/导出**：`sh build.sh` PASS（post 翻背面 92，+30 顶层 / +143 底层 STRING / +3 底层 POLY，本地 DRC 0E/0W，bodyclear 0 违例）；`sh client/review.sh` PASS（客户端 DRC 重建后 0 条，pincheck/verify/silkcheck PASS，GATE PASS）；`node make-gates-summary.js` 重生成根与 client-out。Gerber：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`（GBO 含新丝印，双面焊盘区 0 丝印笔画）。
+
+---
+
+## 15. rev D：大幅减配 + 全直插（2026-12-31，当前有效版本）
+
+### 15.1 目标与最终结果
+
+- 用户要求手焊尽量轻松：不是把 rev C 的 43 颗 SMD 被动件逐颗换直插，而是**先大幅删元件再全部直插**。
+- **最终 50 件（正 22 / 背 28）**：板框/层叠不变 **62.001×100.000mm 4 层**（L1 顶层正面、L2 GND 完整平面、L3 电源/交叉、L4 底层背面）；**SMD 焊盘 0**（`design.tht` = 全部 50 个位号，含 8 个安装孔/屏孔；Gerber/DRL 已核）。
+- 正面 22 件位置全部沿用 rev C：屏包络 x12.45..49.55,y20..82、J_TFT、H7..H10、EC11、K1、KEY_STOP/KEY_START_PAUSE/KEY_MENU、KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT、F1..F4、H1..H4；无 SMD。
+- 背面 28 件：J_S3_UP/J_S3_DN、J_TF、U_I2C、J_I2C、J1..J9、J14/J15/J13(DNP)、Q1、D1、9 个直插被动件（见 15.2）。
+
+### 15.2 保留元件清单（被动件恰好 9 个，全部直插）
+
+| 类别 | 位号 | 规格 / 料号 | 封装 / 备注 |
+|---|---|---|---|
+| 芯片 | **U_I2C** | **PCF8574N**（TI，立创 **C2879047**，DIP-16 直插） | PDIP-16_L19.3-W6.4-P2.54-LS7.9；引脚序同 SOP-16：1 A0 2 A1 3 A2 4 P0 5 P1 6 P2 7 P3 8 VSS 9 P4 10 P5 11 P6 12 P7 13 INT 14 SCL 15 SDA 16 VDD；A0-A2/VSS=GND 地址 0x20、INT=NC；背面 (26.80,55.42) α270，位置/脚网由 pincheck 逐脚核 |
+| 电解 | C2 | 100µF/50V 直插电解（C46867072） | D8×12 P3.5，1=+；24V；背面 (27.20,40.54) |
+| 电解 | C4 | 220µF/25V 直插电解（C49332845） | D6.3×12 P2.5，1=+；12V；背面 (14.60,4.95) |
+| 电解 | C_5V1 | 100µF/16V 直插电解（C49304900） | D6.3×11 P2.5，1=+；5V 入口；背面 (14.60,12.60) |
+| 电解 | C8 | 100µF/16V 直插电解（C49304900） | D6.3×11 P2.5，1=+；3V3 主储能；背面 (27.30,70.30) |
+| 独石/瓷片 | C_PCF | 100nF/50V X7R 直插（C1620057，A104K15X7RF5UAA） | P5.08 径向；PCF8574 3V3 去耦；背面 (12.50,92.50) 横向 |
+| 电阻 | R_G | 150Ω 1/4W ±5% 直插轴向（C1365790） | 电机 MOS 栅极串阻；MOTOR_PWM→MOS_GATE；背面 (43.74,37.70) 90°（S3 8.5mm 架空下低矮 THT） |
+| 电阻 | R_PD | 10kΩ 1/4W ±5% 直插轴向（C5618323） | MOS 栅极下拉；MOS_GATE→GND；背面 (38.95,27.98) 90°（S3 架空下） |
+| 电阻 | R_TFT_BL | 10kΩ 1/4W ±5% 直插轴向（C5618323） | 屏背光上电下拉，默认背光灭；TFT_BL→GND；背面 (48.00,40.00) 90°（S3 架空下） |
+| 排阻 | RN_PCF | **10kΩ×8 9 脚 SIP bussed 直插**（C8692，A09-103JP，±5%） | pin1 公共=3V3，pin2..9=P0..P7；背面 (46.00,63.00) α90（S3 8.5mm 架空包络内低矮 THT，SIP 高约 5mm < 8.5mm）；若买不到 9 脚可用 2×5 脚 4 路 bussed 排阻替代（公共端接 3V3，见 bom-optional.csv） |
+
+其它必留（型号/脚序/网络不变）：J_S3_UP/J_S3_DN（2×22 排母 H8.5）、J_TFT（1×8 H8.5）、J_TF（1×6 H8.5，板内左中竖向 (30.60,25.00) α270，顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)）、J1..J9（KF2EDGV-5.08）、J14/J15（1×3 2.54，J14 (31.00,87.50) α90 位于键列间隙 / J15 (27.50,98.05) 横向顶边）、J_I2C（1×4 2.54，背面 (27.50,93.90)，pin1..4=23.69/26.23/28.77/31.31 = 3V3/SDA/SCL/GND）、EC11、K1、12 个 6×6 轻触键（3 直连 + 4 方向 + 4 F）、Q1 IRLB8721PBF、D1 1N5822、H1..H4、H7..H10、J13（2P 排针保留焊盘，**DNP 不焊**）。J13 记录：保留丝印/焊盘/可选插头，BOM 标 DNP，不列入焊接件。
+
+### 15.3 删除清单（相对 rev C 共 66 件）与原因
+
+- **电源备选 LDO 整套（9）**：U_LDO、JP1、R_3V3_SEL1、R_3V3_SEL2、R_LDO_IN、C_LDO_IN、C_LDO_IN2、C_LDO_OUT、C_LDO_OUT2 —— 3V3 实际由电源板 J1.5 供电，备选 LDO/选择跳线不需要。
+- **贴片/多余去耦与储能（20）**：C1、C3、C5、C7、C_5V2、C_5V3、C_TFT2、C_TFT3、C_TF2、C_TF3、C_ENC1、C_ENC2、C_HALL、C_SER、C_BL、C_EC11A、C_EC11B、C6、C_TFT1、C_TF4 —— 全部 10µF/100nF 小贴片、冗余电解/DNP 电容、15 个 DNP 消抖电容统一删除；保留 4 个主电解（C2/C4/C_5V1/C8）+ 1 个 C_PCF。
+- **电阻/排阻与上拉（上拉共 18）**：R_TF_CS、R_TF_MISO、R_BZ_PD、R_BZ_SER、R_SER、R_SDA、R_SCL、R_TFT_CS、R_TFT_RST、R_EC11_A、R_EC11_B、R_EC11_SW、R_K1、R_KEY_STOP、R_KEY_START_PAUSE、R_KEY_MENU、R_KA_UP、R_KB_DOWN、R_KC_LEFT、R_KD_RIGHT、R_F1、R_F2、R_F3、R_F4；其中 12 键/EC11/K1 改 **ESP32-S3 内部上拉**（固件同步改；板上无外部上拉），TFT_CS/TFT_RST 改内部上拉，**仅保留 R_TFT_BL 10k 下拉**；I2C 上拉删除后依赖 AS5600 模块自带（见 15.4）。
+- **蜂鸣器/磁珠/座子（4）**：J_BZ、R_BZ_PD、R_BZ_SER（可选蜂鸣器功能去掉，GPIO46 不再使用→S3 pin14 NC）、L_ENC（AS5600 3V3 直连，依赖模块滤波）、R_SER（舵机信号直连）。
+
+### 15.4 依赖模块自带 / 软件配合（务必打样前确认）
+
+- **屏模块**：自带 1µF+10µF 去耦（rev D 不再放 C_TFT1/2/3）。
+- **YD-ESP32-S3 模块**：板载 LDO CJ6107A33GW + 10µF/去耦；S3 3V3 针（J_S3_DN.1/.2）保持独立网络 S3_3V3、不接板 3V3（JP1 已删）。
+- **AS5600 模块**：自带去耦与 I2C 上拉；J7.1 3V3 直连（L_ENC 已删）；**R_SDA/R_SCL 已删，整条 I2C（AS5600 0x36 + PCF8574 0x20 + J_I2C）上拉依赖 AS5600 模块自带**；若购买的 AS5600 模块无上拉，必须先补 2 颗 4.7k 直插上拉到 3V3，否则 PCF8574/外部 I2C 不工作（已写 bom-modules.csv/bom-optional.csv/README）。
+- **TF 模块**：自带板上上拉与电容（R_TF_CS/R_TF_MISO/C_TF2/3/4 已删）。
+- **固件配合**：12 键、EC11 A/B/SW、K1、KEY_STOP/KEY_START_PAUSE/KEY_MENU 改内部上拉（`INPUT_PULLUP`/等价），TFT_CS/TFT_RST 改内部上拉；GPIO46 (J_S3_DN.14) 功能取消；其它 GPIO 映射不变。
+- **独立 3V3 去耦减少**：只保留 C8 100µF + C_PCF 100nF；若实测 WiFi/屏/TF 峰值纹波不足，下版按 BOM 可选说明加直插电容并重排/重跑门禁。
+
+### 15.5 直连连线改动（接口型号/脚序不变，"网络"层面 3 处合并）
+
+| 位置 | rev C | rev D | 说明 |
+|---|---|---|---|
+| J1.5 | 3V3_IN（经 R_3V3_SEL1→3V3） | **3V3** | 去 R_3V3_SEL1，J1.5 3V3_IN 直接接板 3V3；J1 脚序仍 1=24V 2=12V 3=5V 4=ADJ 5=3V3 6=GND |
+| J7.1 | ENC_3V3（经 L_ENC 磁珠） | **3V3** | 去 L_ENC，AS5600 3V3 直连；J7 脚序仍 1=3V3 2=SDA 3=SCL 4=GND |
+| J8.1 | SERVO_F（经 R_SER 0Ω） | **SERVO_PWM** | 去 R_SER，PWM 直连 J8.1；J8 脚序仍 1=SERVO_PWM 2=ADJ 3=GND |
+| J_S3_DN.14 | BZ（可选蜂鸣器） | **NC** | 去 J_BZ/R_BZ_PD/R_BZ_SER；GPIO46 strapping 悬空，固件/装配不要再使用；如担心可外部 10k 下拉 |
+| J_S3_DN.1/.2 | S3_3V3（+JP1.1） | **S3_3V3**（仅 .1/.2） | JP1 删除；S3 3V3 与板 3V3 隔离不变 |
+
+其余端子/排针/模块/按键/屏/排母 44 脚网络与 rev C 完全一致（verify 43 网逐成员/客户端网表比对一致；pincheck 26 路信号+GND×4+5V+S3_3V3+NC 全对）。
+
+### 15.6 布局与重布线（62×100 4 层）
+
+- 正面 22 件位置全部沿用 rev C；屏包络/孔位/H1..H4/H7..H10、EC11/K1/12 键坐标不变。
+- 背面保留：S3 排母 S-2 位置 J_S3_DN x=34.40 / J_S3_UP x=59.80、J_TF 板内竖向 (30.60,25.00) α270、S3 天线 keepout x37.0..57.2,y10.8..19.25、顶边 USB 走廊 x35.0..59.1,y75.3..100（底面器件/焊盘/L4 走线过孔全清空）、USB 朝向/用途丝印（`USB PORT UP / INSERT TOP`、`USB-UART FLASH`、`OTG NC NO PLUG` 与 3 条箭头 POLY，保留 1e0299d）在走廊内、J1..J9 端子位置沿用 rev C、J_I2C (27.50,93.90)/J14 (31.00,87.50)/J15 (27.50,98.05) 沿用 rev C 修订位置。
+- 重排后的 10 个新直插件：U_I2C DIP-16 (26.80,55.42) α270；C2 (27.20,40.54)；C_PCF (12.50,92.50)；C8 (27.30,70.30)；C4 (14.60,4.95)；C_5V1 (14.60,12.60)；R_G (43.74,37.70) α90；R_PD (38.95,27.98) α90；R_TFT_BL (48.00,40.00) α90；RN_PCF (46.00,63.00) α90。R_G/R_PD/R_TFT_BL（1/4W 轴向 ≤3mm）与 RN_PCF（SIP 高约 5mm）置于 S3 模块 8.5mm 架空包络内，电解/高件/排母/端子不进入 S3 包络；bodyclear 白名单 `LOW_THT_S3={R_G,R_PD,R_TFT_BL,RN_PCF}`（其余高件仍禁入）。
+- 端子/排针插头包络、电解↔端子≥2.0mm、屏包络/天线 keepout/USB 走廊/安装孔螺钉头规则全部保留；bodyclear 969 对 0 违例 0 出板框（min bottom 1.003 / elco↔term 2.321 / screen-top 0.8 / TF净空 1.023 / antenna 1.0 / USB走廊 0.673 / screw 0.25 / J_TFT↔H9 0.613mm）。
+- 重布线 `route.js`（rev D 下不再读取 rev C 的 route-fixed.json，走 4 层网格 A*）：**208 tracks / 131 vias / failed=0**；线宽按 README §4.1（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil）；L2 完整 GND 平面（pour.js，天线区挖空）。
+- 本地 DRC `drc.json`：routed 100/100，**0 错 0 警**，pads 212 / tracks 1118 / vias 131 / pours 1。
+
+### 15.7 门禁与导出（全部 PASS）
+
+- `sh build.sh` PASS：gen→geometry→gen→route（failed=0）→pincheck --design-only PASS→客户端构建（结构门禁 validate/erc/lint/schDrc 0、netcheck OK、audit ok）→pour→post（翻背面 28、隐藏位号 50、+30 顶层/+139 底层 STRING/+3 底层 POLY、丝印微调 39、drc 0E/1W 仅 D007 NC 警）→本地 DRC 0E/0W→bodyclear PASS。
+- `sh client/review.sh`（无头 LCEDA-Pro 4.1.128）**GATE PASS**：importChanges 50→50 位置变化 0；铺铜重建 pours=1/poured=1/fills=[161]/GND 焊盘 44；**客户端 DRC（重建后）0 条**；NC 46/46 已存在失败 0；ERC 1 条既有 ATTRMATCHCODE warn（不影响）；**pincheck PASS**（44 脚表/全部网络/PCF P0-P7 8 键/新料号/无 SMD）；**verify PASS**（212 焊盘全 THT SMD=0、50 件、43 网、BOM 24 行 UTF-8+LCSC+DNP 仅 J13+每行 Quantity=位号数、GKO 62.001×100.000、DRL 关键孔含 U_I2C 16/RN_PCF 9/被动件 2 孔 46/46）；**silkcheck PASS**（底层 139/顶层 30 STRING，mirror 全 false，GBO 镜像字/GTO 正向字，USB 丝印 3 条+箭头 3 条均在走廊内，两面焊盘区 0 丝印笔画）；本地 DRC 0E/0W；bodyclear PASS。
+- `node make-boms.js`：根 `bom-s3-screen.csv` 50 行一位号一行 Qty=1（DNP 仅 J13）、bom-modules/bom-plugs/bom-optional 同步 rev D；`node make-gates-summary.js`：根与 client-out `gates-summary.json` 重生成（含 revD 元数据）。
+- 重导 `client-out` 全套：Gerber zip（GTL/GBL/GTS/GBS/GTO/GBO/GKO/GDL/G1/G2/GDD/2×DRL 共 16 文件）、BOM CSV、netlist enet、pick-place xlsx、PCB PDF、Sch PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08 json、silkcheck.json、gates-summary.json。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
+
+### 15.8 焊接注意（rev D 全直插）
+
+1. **U_I2C = PCF8574N DIP-16**（若买立创 C2879047 原型号最稳；丝印 pin1 缺口/圆点对 PCB 丝印 1 脚；如用同系列 DIP-16 替代须确认同 SOP-16 引脚序：1 A0 2 A1 3 A2 4 P0 5 P1 6 P2 7 P3 8 VSS 9 P4 10 P5 11 P6 12 P7 13 INT 14 SCL 15 SDA 16 VDD；A0-A2/VSS 接地→0x20，INT 悬空）。**不要再买/焊 PCF8574T SOP-16**（rev D 已换 DIP-16，PCB 无 SOP 焊盘）。
+2. **RN_PCF 9 脚 SIP 排阻**：pin1 为公共端（方焊盘/圆点），接 3V3；pin2..9 依次接 P0..P7（对应 U_I2C pin4..7 + pin9..12，以及 KA_UP..KD_RIGHT + F1..F4）。焊接前用万用表确认 pin1 与其余 8 脚各约 10k；若采购 2×5 脚 4 路排阻替代，两片公共端都接 3V3，分别覆盖 P0..P3 / P4..P7。排阻在 S3 模块 8.5mm 架空下、本体高约 5mm，模块插装前先焊好。
+3. **电解电容极性**：C2/C4/C_5V1/C8 为直插电解，**1 脚=正极（+，方形焊盘/丝印 +）**、2 脚=负极（GND）；C2 100µF/50V 在 24V 轨，C4 220µF/25V 在 12V 轨，C_5V1 100µF/16V 在 5V，C8 100µF/16V 在 3V3；装反会鼓包/短路。C2/C4/C_5V1/C8 高度 11~12mm，不放在 S3 模块架空区。
+4. **C_PCF 100nF 独石/瓷片**（无极性）：P5.08 直插，靠近 3V3/PCF 供电；C_PCF 位于顶部 (12.50,92.50) 的 3V3 去耦点，离 U_I2C 约 30mm 走线，若 PCF 抗扰不足可先补短线/加焊 100nF 直插（见 15.9）。
+5. **R_G/R_PD/R_TFT_BL 直插 1/4W 轴向**：位于 S3 模块 8.5mm 架空包络内，本体高约 2.5mm，先焊电阻再插 S3 排母/模块；R_G 150Ω、R_PD/R_TFT_BL 10k，色环核对；R_TFT_BL 是背光上电下拉（不装则背光上电可能闪）。
+6. **DIP-16/SIP 排阻/排母/端子先低后高**：先焊 U_I2C、RN_PCF、R_G/R_PD/R_TFT_BL、C_PCF、0.1µF 级与电阻，再焊电解、端子/排针/排母；S3 2×22 排母 H8.5 最后装，模块最后插。J13 为可选 DNP：只留焊盘不焊 2P 排针。
+7. **J_TF 竖插**：1×6 排母在板内左中竖向 (30.60,25.00) α270，顶视 pin1=(30.60,31.35) MISO / pin6=(30.60,18.65) GND；TF 模块垂直插入，卡槽朝向/插拔空间按外壳核对。
+8. **USB 双 Type-C 朝向**：模块在背面，USB 端朝板顶边 y≈75.3；底视丝印 `USB PORT UP / INSERT TOP`、`USB-UART FLASH`（串口口 x≈53.1 烧录）、`OTG NC NO PLUG`（OTG 禁用禁插）；顶边走廊 x35.0..59.1,y75.3..100 勿放任何背面件/焊盘/L4 走线。
+
+### 15.9 风险与打样前实测项
+
+1. **内部上拉**：12 键/EC11/K1 与 TFT_CS/TFT_RST 改 ESP32-S3 内部上拉（约 30~50kΩ）；固件必须同步设置 `INPUT_PULLUP`（未改时按键/TFT 会读不到）。长线/干扰下内部上拉抗扰少于 10k 外部上拉，若按键误触发需在固件加 20ms 去抖/必要时下版补外部直插上拉（无现成焊盘）。
+2. **I2C 上拉依赖 AS5600 模块**：必须确认到货 AS5600 模块 SDA/SCL 自带 4.7k 上拉（PCF8574+AS5600+J_I2C 共总线，总线电容/上拉过强需实测 100kHz 波形）；若无上拉需手工在 SDA/SCL 与 3V3 间补 2 颗 4.7k 直插（当前 PCB 未预留专用焊盘）。
+3. **去耦减少**：已删全部 10µF/100nF 贴片与 C_TFT/C_TF/C_ENC/C_HALL 电容，仅保留 C2/C4/C_5V1/C8 四个主电解 + C_PCF 100nF；依赖屏（1µF+10µF）/YD 模块/AS5600/TF 模块自带去耦。若实测 3V3/5V 纹波/WiFi 峰值压降/ADC 噪声不足，下版加直插电容并重排/重跑全部门禁。
+4. **C_PCF 位置**：(12.50,92.50) 在顶部 3V3 走线处，不是紧贴 U_I2C VDD 脚；如 PCF8574 抗扰异常，优先在 U_I2C pin16/pin8 附近飞线补 100nF 直插并评估下版改布局。
+5. **RN_PCF 9 脚购买/替代**：C8692（A09-103JP）需确认 pin1 公共端与 8×10k；买不到用 2×5 脚 4 路排阻替代（BOM 可选说明）；焊接前万用表逐脚确认。
+6. **GPIO46 Strapping (J_S3_DN.14 NC)**：rev D 删掉了 R_BZ_PD 10k 下拉，GPIO46 在排针上悬空；固件不得将其配置为输出高/使用；如遇启动模式异常需外部补 10k 下拉到 GND。
+7. **机械/接口实物项**（沿用 rev C 未关闭项）：YD-ESP32-S3 44pin 实物/行距/底视 pin1、USB 双口位置/外壳开口/插头插拔、J_TF 竖插高度/卡槽/外壳、KF2EDGK 插头互撞（J1/J2/J9 与 J7/J4/J3 间隙 1.0mm 级）、J_TFT↔H9 Ø5 铜柱 OD≤5mm、12 键键帽/EC11 旋钮孔、屏试插线序、电源带载/温升/VBUS 防反灌、天线区外壳非金属。
+8. **S3 架空区低矮 THT**：R_G/R_PD/R_TFT_BL（≤3mm）与 RN_PCF（SIP 高约 5mm）在模块 8.5mm 架空内；电解/排母/端子/TO-220 均禁入。模块插装前确认排阻高度不顶模块。
+
+---
+
+### 15.10 rev C → rev D 差异摘要
+
+- 器件：114 → **50**；被动件 43 → **9**（全 THT）；SMD 焊盘 337 中除 THT 外全部清零 → **0 SMD**（芯片也改 DIP-16）；DNP 24 → **1**（仅 J13）。
+- 料号：U_I2C C398075(SOP-16) → **C2879047(PCF8574N DIP-16)**；C2/C4/C_5V1/C8 沿用直插电解料号；新增 C_PCF C1620057、RN_PCF C8692；R_G/R_PD/R_TFT_BL 沿用 C1365790/C5618323。
+- 网络：全保留；仅直连合并 J1.5→3V3、J7.1→3V3、J8.1→SERVO_PWM；J_S3_DN.14→NC；S3_3V3 仅 J_S3_DN.1/.2；删除 3V3_IN/ENC_3V3/SERVO_F/BZ/BZ_OUT/LDO_VIN/LDO_3V3 等网络。
+- 布局：正面 22 件不动；J_TF/USB 走廊/丝印/S3 排母/J1..J9 保持；新增 10 个直插件按 15.6 放置；J8 (27.00,80.14) 横向；J_I2C/J14/J15 沿用 rev C 位置。
+- 布线：451/263（rev C 修后 503/412）→ **208 tracks/131 vias**（route-fixed.json 不再用于 rev D）；本地 DRC 0E/0W。
+- 文档/门禁：本 README §15、PROGRESS §15；pincheck/verify/bodyclear/make-boms/make-gates-summary 全部按 rev D 更新；client-out 全套重导。
