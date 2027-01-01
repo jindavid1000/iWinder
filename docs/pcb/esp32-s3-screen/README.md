@@ -1,6 +1,6 @@
 # ESP32-S3 单机屏版扩展板（YD-ESP32-S3 · 设计规格 · rev D.1 / v0.3 窄板 100×62）
 
-> 当前状态：**rev D.1 已重导（2026-12-31，在当前 rev D 修复版上允许少量好手焊 0805 SMD）—— 62.0 × 100.0 mm 4 层，减配继续；SMD 恰好 5 件 / 24 焊盘（全部背面 L4，GBP paste 24 焊盘）：U_I2C PCF8574T SOP-16（C398075，16 焊盘）+ C_PCF 100nF/50V X7R 0805（C49678）+ R_TFT_BL 10k 0805（C38522）+ R_SDA/R_SCL 4.7k 0805（C60816，I2C 上拉回归）；其余 47 件全 THT（含 8 安装孔：电机驱动区 Q1 IRLB8721PBF TO-220 / D1 1N5822 / R_G 150Ω / R_PD 10k、4 个电解 C2/C4/C_5V1/C8、RN_PCF 9 脚 SIP、全部端子/排针/排母/EC11/K1/12 键保持直插）；全板 52 件（正面 22 件无 SMD / 背面 30 件）；板框/层叠、接口型号/脚序/43 网不变（3 处直连简化沿用 §15）；USB 走廊/朝向丝印/J_TF 板内竖向/天线 keepout 仍满足；bodyclear 含跨面 ≥0.50mm 与 SMD 焊盘间距（SMD↔THT≥0.50、SMD↔SMD≥0.30、距板边≥0.50）0 违例；全部门禁 PASS（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS、GATE PASS）；当前有效设计与坐标以 **§17** 为准，§16 为 rev D 修复版（唯一 SMD）历史记录，§15 为 rev D 初版，§9/§12/§13/§14 为 rev C 历史记录。**
+> 当前状态：**rev D.1 最终版已重导（2026-12-31/2027-01-01，12 微动改正面 SMD；EC11 保持直插）—— 62.0 × 100.0 mm 4 层，减配继续；SMD 见 §17：共 17 件 / 72 焊盘**：12 个微动 K1/KEY_STOP/KEY_START_PAUSE/KEY_MENU/KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT/F1-F4 改为正面 6×6×4.3 SMD 4脚轻触 **C50176683（TS1088RS-6.2x6.2x4.3-4PR，48 焊盘，正面 L1/顶部 paste GTP 48）**；背面 5 件=U_I2C PCF8574T SOP-16（C398075，16 焊盘）+ C_PCF 100nF 0805（C49678）+ R_TFT_BL 10k 0805（C38522）+ R_SDA/R_SCL 4.7k 0805（C60816，I2C 上拉回归）；底部 paste GBP 24；其余 35 件全 THT（EC11 直插 EC11B152442D C2830186；电机驱动区 Q1 IRLB8721PBF TO-220 / D1 1N5822 / R_G 150Ω / R_PD 10k、4 电解 C2/C4/C_5V1/C8、RN_PCF 9 脚 SIP、全部端子/排针/排母、H* 安装孔）；全板 52 件（正 22 = 12 SMD 微动 + EC11/J_TFT/屏孔直插，背 30）；板框/层叠、接口型号/脚序/43 网不变；USB 走廊/朝向丝印/J_TF 板内竖向/天线 keepout 保持；bodyclear 含跨面 ≥0.50mm、SMD 焊盘↔THT ≥0.50、SMD↔SMD ≥0.30、SMD 键本体↔屏包络 ≥0.50/焊盘↔屏包络 ≥0.20 规则并 0 违例；全部门禁 PASS（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS、GATE PASS）；当前有效设计与坐标以 **§17** 为准，§16 为 rev D 修复版历史，§15 为 rev D 初版，§9/§12/§13/§14 为 rev C 历史记录。**
 > 历史状态（rev B，已被 rev C 取代，见 §9）：**rev B 已实现 / PCB 重画与 Gerber 导出完成（2026-12-28）｜取代 rev A（PCB commit `7a53242` / v0.1）**。`proj/`、`gen.js`/`design.json`/`geo.json`/脚本与 `client-out/` 已按 rev B 重生成并通过全部门禁（本地 DRC 0E/0W、客户端 DRC 0 条、bodyclear 0 违例、pincheck/verify/silkcheck PASS；见文末 §8 与 `PROGRESS.md` §10）。**rev B 补充（coordinator 2026-12-27/28，见 §8）**：PCF8574 P0-P3 接 4 个板载方向键 KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT，P4-P7 接 4 个板载自定义键 F1-F4（CUSTOM1-4），8 路全部板载；**J_IO 1×8/1×6 外接排针取消**，背面唯一外接 IO 排针为 J_I2C 1×4（3V3/SDA/SCL/GND）。本文 §8 的布局/BOM/坐标实现记录优先于 §4.3/§5 草案中与之不一致的部分。
 > **屏幕 UI 可视化说明**：[S3-UI-GUIDE.html](../../local-ui/S3-UI-GUIDE.html)（240×320 逐页仿真、按键总表与跳转矩阵；基于 `iWinder-core` `b84d093`，2026-12-29）。
 >
@@ -1482,49 +1482,53 @@ assets,   data, spiffs,  0x590000, 0x270000,
 
 ---
 
-## 17. rev D.1：少量好手焊 0805 SMD + I2C 上拉回归（2026-12-31，当前有效版本）
+## 17. rev D.1 最终版：12 微动改正面 6×6 SMD + 0805/I2C 上拉 + 电机驱动仍直插（2026-12-31/2027-01-01，当前有效版本）
 
-> 依据用户补充要求：允许少量好处理的贴片（类似普通版 esp32-shield），但**电机驱动区必须插件**；在 secret rev D 修复版基础上做小改版：**仅 4 个小信号件改为 0805 SMD 并加回 I2C 上拉，其余减配/直插保持不变**；只改 `docs/pcb/esp32-s3-screen/`。板框/层叠 62×100 4 层、正面 22 件（屏+控制件+安装孔，无 SMD）、J_TF 位置、USB 走廊/朝向丝印、天线 keepout、跨面规则均保持。
+> 依据用户两轮补充要求：① 用户允许少量好手焊 SMD，但电机驱动必须插件；恢复 C_PCF 100nF 0805、R_SDA/R_SCL 4.7k 0805（I2C 上拉）、R_TFT_BL 10k 0805；② 用户明确 **EC11 可直插，但 12 个轻触微动（K1 + 3 直连键 + 4 方向键 + 4 自定义键）必须改 SMD 贴片 6×6 4脚**。只改 `docs/pcb/esp32-s3-screen/`。最终 SMD 17 件/72 焊盘；其余 35 件 THT；EC11 保持 THT；电机驱动区/电解/端子/排母全部 THT；板框/层叠、正面 22 件布局与位置、J_TF、USB 走廊/朝向丝印、天线 keepout、跨面规则全部保持。
 
-### 17.1 最终贴片清单（5 件 / 24 焊盘，全部背面 L4）
+### 17.1 最终贴片清单（17 件 / 72 焊盘；正面 12 + 背面 5）
 
-| 位号 | 规格 / 料号 | 封装 | 数量/焊盘 | 装配面/位置 (mm) | 作用 |
+| 位号 | 规格 / LCSC 料号 | 封装 / 装配面 | 数量/焊盘 | 位置 (mm, 顶视) | 说明 |
 |---|---|---|---|---|---|
-| **U_I2C** | PCF8574T（C398075） | SOP-16 | 1 件 / 16 焊盘 | 背面 L4 (27.15,51.90) α180 | I2C 8 位 GPIO 扩展 0x20；P0-P7=8 键；引脚序/网表不变 |
-| **C_PCF** | 100nF 50V X7R（C49678，同款 CC0805KRX7R9BB104） | 0805 | 1 件 / 2 焊盘 | 背面 L4 (31.20,61.50) α90 | U_I2C VDD pin16 去耦；**同面紧邻 pin16**（3V3 焊盘 @31.20,60.50，距 pin16 @31.60,56.90 约 3.62mm；体边距 U_I2C 1.41mm）；pin2 GND 接 3V3 地/平面，短回路 |
-| **R_SDA** | 4.7kΩ 1%（C60816，RC0805FR-074K7L） | 0805 | 1 件 / 2 焊盘 | 背面 L4 (39.70,47.00) α0（S3 架空内） | SDA 上拉到 3V3，默认必焊；SDA 焊盘靠 J_S3_DN.12/J_I2C/U_I2C |
-| **R_SCL** | 4.7kΩ 1%（C60816） | 0805 | 1 件 / 2 焊盘 | 背面 L4 (39.70,50.00) α0（S3 架空内） | SCL 上拉到 3V3，默认必焊；与 R_SDA 成对 |
-| **R_TFT_BL** | 10kΩ 1%（C38522，0805W8F1002T5E） | 0805 | 1 件 / 2 焊盘 | 背面 L4 (54.50,63.31) α90（S3 架空内） | TFT_BL 上电默认下拉到 GND，保留原功能（固件内部下拉仍在）；靠 J_S3_UP.18 TFT_BL (60.55,63.31) |
+| **K1, KEY_STOP, KEY_START_PAUSE, KEY_MENU, KA_UP, KB_DOWN, KC_LEFT, KD_RIGHT, F1, F2, F3, F4**（12 键） | **TS1088RS-6.2x6.2x4.3-4PR**（CAX 创都，LCSC **C50176683**，6×6×4.3 SMD 4脚轻触，2.5N，工作寿命 10 万次级） | **正面 L1 SMD**，封装 KEY-SMD_4P-L6.5-W6.2-P4.50-LS8.6-1（4 SMD 焊盘/键，焊盘中心 x±4.0mm/y±2.25mm，1.5×0.9mm） | 12 件 / **48 焊盘**（顶部 paste GTP 48） | 位置全沿用：K1(54.5,23.5)、KEY_STOP(54.5,30.9)、KEY_START_PAUSE(54.5,38.3)、KEY_MENU(54.5,75.3)、KA_UP(14.5,87)、KB_DOWN(25.5,87)、KC_LEFT(36.5,87)、KD_RIGHT(47.5,87)、F1(54.5,45.7)、F2(54.5,53.1)、F3(54.5,60.5)、F4(54.5,67.9)，全部 α0 | 位号/网络/GND/丝印/位置保持；1=信号(左/上)，4=GND(右/下) 对角为开关两端，2/3 NC；6×6 键帽兼容（高度 4.3mm，按实物键帽核对）；普通 4 脚 6×6 THT 轻触 C2837515 已不再使用 |
+| **U_I2C** | **PCF8574T**（LCSC **C398075**） | 背面 L4，SOP-16 | 1 件 / **16 焊盘**（底部 paste GBP） | 背面 (27.15,51.90) α180 | 唯一 IC 贴片；0x20、P0-P7 8 键、引脚序/网表不变 |
+| **C_PCF** | 100nF/50V X7R（LCSC **C49678**，CC0805KRX7R9BB104） | 背面 L4，**0805** | 1 件 / 2 焊盘 | 背面 (31.20,61.50) α90 | U_I2C VDD pin16 同面紧贴去耦（3V3 焊盘距 pin16 约 3.62mm、体边 1.41mm） |
+| **R_TFT_BL** | 10kΩ 1%（LCSC **C38522**，0805W8F1002T5E） | 背面 L4，**0805** | 1 件 / 2 焊盘 | 背面 (54.50,63.31) α90（S3 架空内） | TFT_BL 上电默认下拉到 GND，保留原功能（固件内部下拉仍在）；靠 J_S3_UP.18 |
+| **R_SDA** | 4.7kΩ 1%（LCSC **C60816**，RC0805FR-074K7L） | 背面 L4，**0805** | 1 件 / 2 焊盘 | 背面 (39.70,47.00) α0（S3 架空内） | SDA 上拉到 3V3，默认必焊 |
+| **R_SCL** | 4.7kΩ 1%（LCSC **C60816**，RC0805FR-074K7L） | 背面 L4，**0805** | 1 件 / 2 焊盘 | 背面 (39.70,50.00) α0（S3 架空内） | SCL 上拉到 3V3，默认必焊 |
 
-- **SMD 汇总**：5 个位号 = U_I2C SOP-16（16）+ 4×0805（8）= **24 个 SMD 焊盘**（全部 layer2）；无顶层 SMD。
-- **0805 paste/焊接**：库封装 0805 的 paste expansion 为哨兵值 -3937.008mil（易导致不生成 paste），`post.js` 在翻面前把 C_PCF/R 共享封装共 4 条库焊盘记录改为 0，重导 GBP 为 **24 焊盘**（U_I2C=16、C_PCF=2、R_TFT_BL=2、R_SDA=2、R_SCL=2），无 GTP；0805 全部在背面，手焊/热风都好处理，且位于 S3 8.5mm 架空区内或边缘不压 THT 焊盘/槽孔/电解/模块包络。
+- **SMD 汇总**：17 件 = 正面 12 微动（4 焊盘/键=48，layer1）+ 背面 U_I2C SOP-16（16，layer2）+ 背面 4×0805（8，layer2）= **72 个 SMD 焊盘**（**正面顶部 paste GTP 48 焊盘** + **背面底部 paste GBP 24 焊盘**）；无其它 SMD。
+- **料号选择说明**：C318884 实际为 5.1×5.1mm 4脚 SMD（TS-1187A-B-A-B），不满足 6×6 要求；选用立创实际可购的 6.2×6.2mm（通用 6×6）高度 4.3mm 4脚 SMD 轻触 C50176683（TS1088RS-6.2x6.2x4.3-4PR），封装焊盘 x±4.0mm 比 4.5mm 款更窄，适配现有键位/屏包络/跨面间隙。
+- **0805 paste/焊接**：`post.js` 对 0805 库封装 paste expansion 哨兵值 -3937.008mil 修正为 0（4 条库 PAD 记录）；12 微动库封装 paste 正常（未改）；GBP 24 焊盘、GTP 48 焊盘已重导。
 
-### 17.2 保持 THT 直插的清单（47 件，含 8 安装孔）
+### 17.2 保持 THT 直插清单（35 件 = 27 电件 + 8 安装孔）
 
-- **电机驱动区（必须插件，全部 THT）**：Q1 **IRLB8721PBF TO-220**（C153222）、D1 **1N5822 axial**（C2476）、R_G **150Ω 1/4W axial**（C1365790）、R_PD **10kΩ 1/4W axial**（C5618323）；位置沿用 rev D（Q1 (26.65,13.00)、D1 (25.20,26.27) α90、R_G (43.74,37.70) α90、R_PD (38.95,27.98) α90）。
-- **大电解（全部 THT）**：C2 100µF/50V（C46867072，D8×12）、C4 220µF/25V（C49332845，D6.3×12）、C8 100µF/16V（C49304900，D6.3×11）、C_5V1 100µF/16V（C49304900）；位置沿用 rev D。
-- **排阻**：RN_PCF 9 脚 SIP bussed 10k×8（C8692，A09-103JP，pin1 公共=3V3，pin2..9=P0..P7），THT 不变。
-- **全部端子/排针/排母（全部 THT）**：J1-J9、J14/J15、J13（DNP 仅保留焊盘不焊）、J_I2C、J_S3_DN/J_S3_UP、J_TF、J_TFT；EC11、K1、12 个 6×6 轻触键；H1-H4 / H7-H10 安装孔。接口型号/脚序/网络不变。
-- **缺失件保持减配**：不恢复 19 颗按键上拉/15 颗消抖电容/蜂鸣器/LDO/磁珠等已删件；DNP 仍仅 J13；`design.tht` 47 件，5 个 SMD 不在其中。
+- **EC11**：EC11 带按压编码器 **EC11B152442D（C2830186）直插 THT**，正面 (14.0,10.0) α180 不变（用户明确 EC11 可直插）。
+- **电机驱动区（全部 THT，保持插件）**：Q1 **IRLB8721PBF TO-220**（C153222）、D1 **1N5822 axial**（C2476）、R_G **150Ω 1/4W axial**（C1365790）、R_PD **10kΩ 1/4W axial**（C5618323）；位置沿用。
+- **大电解（全部 THT）**：C2 100µF/50V（C46867072）、C4 220µF/25V（C49332845）、C8 100µF/16V（C49304900）、C_5V1 100µF/16V（C49304900）；位置沿用。
+- **排阻**：RN_PCF 9 脚 SIP bussed 10k×8（C8692，pin1 公共=3V3，pin2..9=P0..P7），THT 不变。
+- **全部端子/排针/排母（全部 THT）**：J1-J9、J14/J15、J13（DNP 仅保留焊盘不焊）、J_I2C、J_S3_DN/J_S3_UP、J_TF、J_TFT；以及 H1-H4 / H7-H10 安装孔。
+- **正面 22 件**：12 个 SMD 微动 + EC11（THT）+ J_TFT（THT）+ 8 个安装孔；无其它正面 SMD；背面 30 件（5 SMD + 25 THT）。
+- **保持减配**：不恢复 19 颗按键上拉/15 颗消抖电容/蜂鸣器/LDO/磁珠等已删件；DNP 仍仅 J13；`design.tht` 35 件，17 个 SMD 不在其中。
 
-### 17.3 bodyclear / 布局与布线
+### 17.3 布局 / bodyclear / 布线
 
-- **bodyclear 新规则 2h（rev D.1 SMD 焊盘间距）**：5 个 SMD 必须在背面且不在 tht；全部 SMD 焊盘 ↔ 同面 THT 焊盘/槽孔 ≥0.50mm、SMD↔SMD（异位号）≥0.30mm、SMD 距板边 ≥0.50mm；沿用 2g 跨面 body↔对面 THT 焊盘/槽孔 ≥0.50mm 与 USB 走廊 0.30mm / TF 净空 / 天线 keepout / S3 包络规则。
-- 结果：**7694 对（含 smdPairs 3059 / 跨面 3585），0 违例 / 0 出板框**；关键最小：bottom 同面 1.001mm、SMD-SMD 体边 1.014mm、SMD 焊盘↔THT 焊盘 **2.184mm**、SMD 焊盘↔SMD 焊盘 **1.623mm**、SMD 焊盘距板边 **6.813mm**、跨面 0.515mm（J1↔EC11.7）、USB 走廊 0.383mm、TF 1.073mm、天线 1.0mm、J_TFT↔H9 0.613mm。
-- 新 SMD 位置全部不压通孔焊盘/槽孔/电解/模块包络：C_PCF 在 U_I2C 上方原 C_PCF THT 位置（与 C8 1.58mm、S3_DN 1.59mm、J_I2C 3.34mm）；R_SDA/R_SCL 在 S3_DN 右侧与 RN_PCF/R_G 之间（与 S3_DN 体边 1.13mm、彼此 1.04mm）；R_TFT_BL 竖向位于正面 F3/F4 键焊盘列间隙 x=54.50（体 x53.52..55.48，对 F3/F4 通孔焊盘跨面 x 间隙 ≥1.37mm，与 S3_UP 3.69mm），靠 J_S3_UP.18。
-- **布线**：`route.js` 全自动重布 **247 tracks / 163 vias / failed=0**（L1/L4/L3 + L2 GND 平面；L2=GND 保留）；新增清理同网近距双过孔（LIM_R (1135,2065)↔(1155,2055) 22.36mil，合并到 L2），避免客户端 otherClearance；线宽沿用 README §4.1（24V/12V/ADJ/MOTOR_NEG 80mil、5V 60mil、3V3 50mil、GND 20mil、信号 10mil）。
-- 丝印：板名改 `iWinder S3-SCREEN v0.3 revD.1`；新增/移位 `C_PCF 100nF 0805`、`R_SDA 4.7k 0805`、`R_SCL 4.7k 0805`、`R_TFT_BL 10k 0805`、`rev D.1 5SMD`；保留 USB 3 条丝印与箭头、J_TF 竖插标注、双面焊盘区 0 笔画。
+- 12 微动位置/网络/GND/丝印全部沿用原坐标；EC11 直插不动；J_TF (30.60,25.00) α270、USB 走廊 x35.75..59.85,y75.3..100、天线 keepout x37.75..57.95,y10.8..19.25、S3 排母 x=35.15/60.55、正面 22 件布局均保持；0805 与 U_I2C 位置保持（C_PCF (31.20,61.50)、R_SDA (39.70,47.00)、R_SCL (39.70,50.00)、R_TFT_BL (54.50,63.31)）。
+- **bodyclear rev D.1 规则更新**：2a 正面允许 12 个 SMD 微动（其它顶层 SMD 仍禁止）；微动用 **6.2×6.2 塑料本体**判屏包络（≥0.50mm，实测 1.75mm），同时新增微动焊盘↔屏包络 **≥0.20mm**（实测 0.20mm；屏模块 8.5mm 架空、微动高 4.3mm）；2h 对全部 17 SMD 焊盘检查：SMD 焊盘↔THT 焊盘/槽孔（PTH 双面铜）≥0.50mm、同面 SMD↔SMD（异位号）≥0.30mm、距板边 ≥0.50mm；沿用跨面 body↔对面 THT 焊盘/槽孔 ≥0.50mm、USB 走廊 0.30mm、TF 净空、天线 keepout。
+- 结果：**14199 对（smdPairs 11003 / 跨面 2145），0 违例 / 0 出板框**；关键最小：bottom 同面 1.001mm、bottomSMD 体边 1.014mm、topSMD 0.646mm、SMD 焊盘↔THT **0.50mm**（微动焊盘 vs J_S3_UP 通孔焊盘）、SMD 焊盘↔SMD **1.50mm**、SMD 焊盘距板边 2.751mm、跨面 **0.50mm**、屏包络 1.75mm、微动焊盘↔屏包络 0.20mm、TF 1.073mm、天线 0.873mm、USB 走廊 0.383mm、J_TFT↔H9 0.613mm。
+- **布线**：`route.js` 全自动重布 **273 tracks / 178 vias / failed=0**（L1/L4/L3 + L2 GND 平面，保留同网近距双过孔合并清理）；线宽沿用 §4.1；丝印保留 USB 3 条+箭头、J_TF 竖插标注、12 键正面标注，板名 `iWinder S3-SCREEN v0.3 revD.1`。
 
 ### 17.4 BOM / 门禁 / 导出（全部 PASS）
 
-- **BOM**：`client-out/esp32-s3-screen-bom.csv` **26 行**（bomfix 拆行后逐行 Quantity=位号数 26/26）；SMD 5 件均标 `背面·贴片(SMD)`（`C_PCF`/`R_TFT_BL`/`R_SDA,R_SCL`/`U_I2C` 行），其余 47 件 `正面`/`背面`；DNP 仅 J13；LCSC 无缺。根 `bom-s3-screen.csv` **52 行一位号一行 Qty=1**（DNP 仅 J13），SMD 5 件 Assembly=`背面 L4 · 贴片(SMD)`；`bom-modules` 更新 AS5600 说明（I2C 上拉由底板提供）、`bom-plugs` 更新 J_I2C、`bom-optional` I2C 上拉行改为已回归板上。
-- **`sh build.sh` PASS**：gen→geometry→gen→route（**247 tracks/163 vias/failed=0**）→pincheck --design-only PASS→build 结构门禁 validate/erc/lint/schDrc 0、netcheck OK、audit ok→pour→post（patch SMD paste 4 记录；翻背面 30、隐藏位号 52、+30 顶层/+141 底层 STRING/+3 底层 POLY、丝印微调 38、drc 0E/1W 仅 D007）→**本地 DRC `drc.json` routed 100/100，0 错 0 警，score 100，pads 216 / tracks 1256 / vias 163 / pours 1**→bodyclear PASS。
-- **`sh client/review.sh`（无头 LCEDA-Pro 4.1.128）GATE PASS**：importChanges 52→52 位置变化 0；铺铜重建 pours=1/poured=1/fills=[145]/GND 焊盘 44（期望 44）；**客户端 DRC（重建后）0 条**；NC 46/46 失败 0；ERC 1 条既有 ATTRMATCHCODE warn；**pincheck PASS**（44 脚/26 路信号/PCF8574T SOP-16 0x20/5 SMD/24 焊盘/电机区+4 电解+全部端子键全 THT）；**verify PASS**（**216 焊盘 = SMD 24（5 件：U_I2C 16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805 各 2，layer2）+ THT 192（layer12）**；52 件；43 网；BOM 26 行 UTF-8+LCSC+DNP 仅 J13+Quantity 逐行+SMD 贴片标记；GKO 62.001×100.000；Paste GBP **24/24 仅 5 SMD**、无 GTP；DRL 关键孔 J_TFT 8/J_TF 6/S3 44/M3 4/M2.5 4/THT 新直插件 26/26；SMD 钻孔 0）；**silkcheck PASS**（底层 141/顶层 30 STRING，mirror 全 false，GBO 镜像字/GTO 正向字，USB 丝印 3 条+箭头 3 条均在走廊内，两面焊盘区 0 笔画）；本地 DRC 0E/0W；bodyclear PASS。
-- `node make-boms.js` + `node make-gates-summary.js` 重生成根 BOM 四表与根/`client-out` `gates-summary.json`（两者一致，含 revD 元数据 smdPadCount=24/smdComponentCount=5/smdRefs 5 件）；`client-out/` 全套重导：Gerber zip、BOM CSV、netlist enet、pick-place xlsx、PCB PDF、Sch PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08 json、silkcheck.json、gates-summary.json。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
+- **BOM**：`client-out/esp32-s3-screen-bom.csv` **26 行**，Quantity 逐行=位号数 26/26；12 微动合并一行 `F1,F2,F3,F4,K1,KA_UP,KB_DOWN,KC_LEFT,KD_RIGHT,KEY_MENU,KEY_START_PAUSE,KEY_STOP` Quantity=12，Assembly=`正面·贴片(SMD)`，LCSC=C50176683；背面 SMD 5 件行标 `背面·贴片(SMD)`；其余 35 件 `正面`/`背面`；DNP 仅 J13；LCSC 无缺。根 `bom-s3-screen.csv` **52 行一位号一行 Qty=1**（SMD 17 件 Assembly=`正面 L1 · 贴片(SMD)` / `背面 L4 · 贴片(SMD)`）；`bom-modules` 更新键帽行（适配 6×6 SMD C50176683）与 AS5600 上拉说明；`bom-plugs` 更新 J_I2C；`bom-optional` I2C 上拉行标注已回归板上。
+- **`sh build.sh` PASS**：route **273 tracks/178 vias/failed=0**；build 结构门禁 validate/erc/lint/schDrc 0、netcheck OK、audit ok；post 修 4 条 0805 paste 记录、翻背面 30、隐藏位号 52、+30 顶层/+141 底层 STRING/+3 底层 POLY、丝印微调 27、drc 0E/1W 仅 D007；**本地 DRC `drc.json` routed 100/100，0 错 0 警，score 100，pads 216 / tracks 1221 / vias 178 / pours 1**；bodyclear PASS。
+- **`sh client/review.sh`（无头 LCEDA-Pro 4.1.128）GATE PASS**：importChanges 52→52 位置变化 0；铺铜重建 pours=1/poured=1/fills=[96]/GND 焊盘 44；**客户端 DRC（重建后）0 条**；NC 46/46 失败 0；ERC 1 条既有 ATTRMATCHCODE warn（R_PD）；**pincheck PASS**（44 脚/26 路信号/PCF8574T SOP-16 0x20/12 微动正面 SMD C50176683/EC11 直插/电机区+4 电解+全部端子排母 THT）；**verify PASS**（**216 焊盘 = SMD 72（17 件：12 微动 48 layer1 + U_I2C 16 + 4×0805 8 layer2）+ THT 144（layer12）**；52 件；43 网；BOM 26 行 UTF-8+LCSC+DNP 仅 J13+Quantity 逐行+17 SMD 标贴片；GKO 62.001×100.000；**GTP 顶部 paste 48/48 仅 12 微动、GBP 底部 paste 24/24 仅背面 5 SMD**；DRL 孔总数 500，关键孔 J_TFT 8/J_TF 6/S3 44/M3 4/M2.5 4/THT 新直插件 26/26；17 SMD 钻孔 0）；**silkcheck PASS**（底层 141/顶层 30 STRING，mirror 全 false，GBO 镜像字/GTO 正向字，USB 丝印 3 条+箭头 3 条均在走廊内，顶层 192 焊盘/底层 168 焊盘丝印笔画 0）；本地 DRC 0E/0W；bodyclear PASS。
+- `node make-boms.js` + `node make-gates-summary.js` 重生成根 BOM 四表与根/`client-out` `gates-summary.json`（一致，含 `revD` 元数据 smdPadCount=72 / smdComponentCount=17 / smdRefs 17 件 / keyRefs/smdKey C50176683）；`client-out/` 全套重导：Gerber zip、BOM CSV、netlist enet、pick-place xlsx、PCB PDF、Sch PDF/PNG、PCB top/bottom/bottom-view PNG、01/02/03/04/07/08 json、silkcheck.json、gates-summary.json。**Gerber 路径：`docs/pcb/esp32-s3-screen/client-out/esp32-s3-screen-gerber.zip`**。
 
 ### 17.5 剩余实物/风险项
 
-1. **SMD 到货/手焊**：U_I2C SOP-16 pin1/0x20 与 4 颗 0805（C_PCF/R_SDA/R_SCL/R_TFT_BL）料号/丝印/极性复核；C_PCF 先焊（紧邻 U_I2C VDD），注意 0805 焊盘间距与短路；paste 开钢网按 GBP 24 焊盘。
-2. **I2C 上拉**：底板 R_SDA/R_SCL 4.7k 已实贴；若 AS5600 模块自带 4.7k 上拉，并联后等效上拉约 2.35k，需实测 100kHz 波形/上升沿与总线电容（必要时拆模块上拉或换 10k）。
-3. **电机驱动区/电解/插件**：Q1/D1/R_G/R_PD/4 电解/RN_PCF/全部端子/排针/排母/EC11/K1/12 键保持 THT；焊接顺序先低后高（0805/SOP-16 → 轴向电阻/排阻/独石 → 电解/端子/排母 → S3 模块）。
-4. **沿用实物项**：YD 44pin 模块实物逐脚（x=35.15/60.55，pin1 y=20.13）；USB 双 Type-C 插头/尾套与正面键 3D 间隙（OTG 禁插、串口 x≈53.85 烧录）；J_TF 竖插高度/卡槽/外壳；H9/H10 铜柱外径；屏/键帽/EC11 外壳与高度；GPIO46 悬空（J_S3_DN.14 NC）；12 键/EC11/TFT_CS/RST 内部上拉与去抖；3V3/5V 纹波实测（C_PCF 100nF 就近 + C8 100µF 仍为 3V3 主储能）；AS5600 模块去耦；电源带载/温升/VBUS 防反灌。
+1. **12 颗 SMD 微动到货/手焊**：核对 C50176683（TS1088RS-6.2x6.2x4.3-4PR）引脚 1/4 对角、6×6 键帽适配与高度 4.3mm（比原 5.5mm 略矮，键帽/面板间隙按实物核对）；贴片回流/手焊后逐个测通断，2/3 NC 不接线；注意正面 12 键与屏模块 8.5mm 架空、右侧键焊盘距 J_S3_UP 通孔焊盘仅 0.50mm 的焊接桥连风险。
+2. **背面 SMD/上拉**：U_I2C SOP-16 pin1/0x20；C_PCF 紧邻 VDD 先焊；R_SDA/R_SCL 4.7k 若与 AS5600 模块自带上拉并联，等效约 2.35k，需实测 100kHz 波形/总线电容（必要时拆模块上拉或换 10k）；R_TFT_BL 10k 默认背光灭。
+3. **paste/钢网**：正面 GTP 48 焊盘（12 微动）+ 背面 GBP 24 焊盘（U_I2C/0805）；确认钢网双面开孔与 pick-place 贴片坐标。
+4. **保持 THT 的插件**：电机驱动 Q1/D1/R_G/R_PD、4 电解、RN_PCF、全部端子/排针/排母、EC11 直插；焊接顺序先小 SMD 后高插件/排母/电解。
+5. **沿用实物项**：YD 44pin 模块逐脚（x=35.15/60.55，pin1 y=20.13）；USB 双 Type-C 插头/尾套与正面键 3D 间隙（OTG 禁插、串口 x≈53.85 烧录）；J_TF 竖插高度/卡槽/外壳；H9/H10 铜柱外径；屏/键帽/EC11 外壳高度；GPIO46 悬空（J_S3_DN.14 NC）；12 键/EC11/TFT_CS/RST 内部上拉与去抖；3V3/5V 纹波实测；AS5600 模块去耦；电源带载/温升/VBUS 防反灌。
