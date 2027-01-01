@@ -1,12 +1,12 @@
 {
-  "dir": "/Users/jty/orca/workspaces/iWinder/halfbeak/docs/pcb/esp32-s3-screen/proj",
-  "design": "/Users/jty/orca/workspaces/iWinder/halfbeak/docs/pcb/esp32-s3-screen/design.json",
+  "dir": "/Users/jty/orca/workspaces/iWinder/lionfish/docs/pcb/esp32-s3-screen/proj",
+  "design": "/Users/jty/orca/workspaces/iWinder/lionfish/docs/pcb/esp32-s3-screen/design.json",
   "name": "esp32-s3-screen",
   "schematic": {
-    "parts": 50,
+    "parts": 52,
     "blocks": [],
     "wiring": "ai-authored",
-    "segments": 166,
+    "segments": 170,
     "flags": 6,
     "ports": 0,
     "layout": {
@@ -14,12 +14,12 @@
     }
   },
   "pcb": {
-    "parts": 50,
+    "parts": 52,
     "mode": "routed",
     "source": "client-update",
     "layout": "ai-authored",
-    "tracks": 1215,
-    "vias": 158,
+    "tracks": 1256,
+    "vias": 163,
     "board": {
       "width": 2441,
       "height": 3937
@@ -274,10 +274,10 @@
     },
     {
       "ref": "R_TFT_BL",
-      "device": "CFR-25JB-52-10K",
-      "value": "10kΩ 1/4W ±5%（直插）",
-      "footprint": "RES-TH_BD2.4-L6.3-P10.30-D0.6",
-      "lcsc": "C5618323"
+      "device": "0805W8F1002T5E",
+      "value": "10kΩ 0805 1%",
+      "footprint": "R0805",
+      "lcsc": "C38522"
     },
     {
       "ref": "C2",
@@ -309,10 +309,24 @@
     },
     {
       "ref": "C_PCF",
-      "device": "A104K15X7RF5UAA",
-      "value": "100nF/50V X7R（直插独石/瓷片 P5.08）",
-      "footprint": "CAP-TH_L3.8-W2.5-P5.08-D0.50",
-      "lcsc": "C1620057"
+      "device": "CC0805KRX7R9BB104",
+      "value": "100nF/50V X7R 0805",
+      "footprint": "C0805",
+      "lcsc": "C49678"
+    },
+    {
+      "ref": "R_SDA",
+      "device": "RC0805FR-074K7L",
+      "value": "4.7kΩ 0805 1%",
+      "footprint": "R0805",
+      "lcsc": "C60816"
+    },
+    {
+      "ref": "R_SCL",
+      "device": "RC0805FR-074K7L",
+      "value": "4.7kΩ 0805 1%",
+      "footprint": "R0805",
+      "lcsc": "C60816"
     },
     {
       "ref": "RN_PCF",
@@ -378,8 +392,8 @@
       "lcsc": null
     }
   ],
-  "elapsed_ms": 64706,
-  "generatedAt": "2026-12-31T13:41:18.805Z",
+  "elapsed_ms": 68632,
+  "generatedAt": "2027-01-01T10:26:44.004Z",
   "issues": [],
   "schDrc": {
     "passed": true,
@@ -398,86 +412,80 @@
           {
             "name": "K1($1I14)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "67abd424c8fecbf3"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "18053227b9ea515f"
           },
           {
             "name": "KEY_STOP($1I15)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "c1ddef58763731ad"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "13f6a3aa1e812f83"
           },
           {
             "name": "KEY_START_PAUSE($1I16)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "14742ffd13286c1d"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "16f647d03f99e767"
           },
           {
             "name": "KEY_MENU($1I17)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "2ef8a5da64591f10"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "0e2e5b136c71e9e9"
           },
           {
             "name": "KA_UP($1I18)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "cc4aef06365d3796"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "a5e2811a6ad164dd"
           },
           {
             "name": "KB_DOWN($1I19)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "adc2ac0ff7fd18af"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "7275fdb1e4a8ed28"
           },
           {
             "name": "KC_LEFT($1I20)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "4db2a48d56a5022d"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "a3d2ac56e3d6274f"
           },
           {
             "name": "KD_RIGHT($1I21)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "2400d679bc5facec"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "3f3b14f1af21a23b"
           },
           {
             "name": "F1($1I22)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "621a05f126b2eccd"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "42ceb8eb2681f5cd"
           },
           {
             "name": "F2($1I23)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "e23fb19780701812"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "a8d4fa65756c7dc1"
           },
           {
             "name": "F3($1I24)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "fcab08f4eb6653bc"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "f954d94a59ab66ea"
           },
           {
             "name": "F4($1I25)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "61edc57324641040"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "f812e4fc12f06c02"
           },
           {
             "name": "R_PD($1I44)",
             "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "8d6451ad4a73028b"
-          },
-          {
-            "name": "R_TFT_BL($1I45)",
-            "designator": null,
-            "sheet": "3778ea951bddce75",
-            "id": "df57eab570f7fd9f"
+            "sheet": "1a1a7228c2c7e847",
+            "id": "1618a032ccf3cb40"
           }
         ]
       }
@@ -494,8 +502,8 @@
       "sheets": [
         {
           "sheet": "Schematic1/P1",
-          "components": 57,
-          "pins": 218,
+          "components": 59,
+          "pins": 222,
           "nets": 43,
           "unconnected": 46
         }
@@ -503,7 +511,7 @@
       "pcbs": [
         {
           "pcb": "PCB1",
-          "pads": 212,
+          "pads": 216,
           "nets": 43
         }
       ]
@@ -513,14 +521,14 @@
     "match": true,
     "summary": {
       "schematic": {
-        "pins": 166,
+        "pins": 170,
         "nets": 43,
-        "parts": 50
+        "parts": 52
       },
       "pcb": [
         {
           "pcb": "PCB1",
-          "pads": 212
+          "pads": 216
         }
       ],
       "unconnected": 0
@@ -534,14 +542,14 @@
       "match": true,
       "summary": {
         "schematic": {
-          "pins": 166,
+          "pins": 170,
           "nets": 43,
-          "parts": 50
+          "parts": 52
         },
         "pcb": [
           {
             "pcb": "PCB1",
-            "pads": 212
+            "pads": 216
           }
         ],
         "unconnected": 0
@@ -578,7 +586,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "/Users/jty/orca/workspaces/iWinder/halfbeak/docs/pcb/esp32-s3-screen/proj/sch/Schematic1/P1.esch2",
+        "file": "/Users/jty/orca/workspaces/iWinder/lionfish/docs/pcb/esp32-s3-screen/proj/sch/Schematic1/P1.esch2",
         "findings": [
           {
             "code": "L010",
@@ -1129,26 +1137,26 @@
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 675,2075 touches nothing",
-            "at": "675,2075"
+            "msg": "wire endpoint 1015,2075 touches nothing",
+            "at": "1015,2075"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 675,2065 touches nothing",
-            "at": "675,2065"
+            "msg": "wire endpoint 1015,2065 touches nothing",
+            "at": "1015,2065"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 675,2055 touches nothing",
-            "at": "675,2055"
+            "msg": "wire endpoint 1015,2055 touches nothing",
+            "at": "1015,2055"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 675,2045 touches nothing",
-            "at": "675,2045"
+            "msg": "wire endpoint 1015,2045 touches nothing",
+            "at": "1015,2045"
           },
           {
             "code": "L010",
@@ -1477,14 +1485,38 @@
           {
             "code": "L010",
             "level": "warn",
+            "msg": "wire endpoint 575,2060 touches nothing",
+            "at": "575,2060"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
             "msg": "wire endpoint 505,2060 touches nothing",
             "at": "505,2060"
           },
           {
             "code": "L010",
             "level": "warn",
-            "msg": "wire endpoint 575,2060 touches nothing",
-            "at": "575,2060"
+            "msg": "wire endpoint 745,2060 touches nothing",
+            "at": "745,2060"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 675,2060 touches nothing",
+            "at": "675,2060"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 915,2060 touches nothing",
+            "at": "915,2060"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 845,2060 touches nothing",
+            "at": "845,2060"
           },
           {
             "code": "L010",
@@ -1543,8 +1575,8 @@
         ],
         "score": 0,
         "counts": {
-          "parts": 50,
-          "wires": 166
+          "parts": 52,
+          "wires": 170
         }
       }
     ],
@@ -2098,26 +2130,26 @@
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 675,2075 touches nothing",
-        "at": "675,2075"
+        "msg": "wire endpoint 1015,2075 touches nothing",
+        "at": "1015,2075"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 675,2065 touches nothing",
-        "at": "675,2065"
+        "msg": "wire endpoint 1015,2065 touches nothing",
+        "at": "1015,2065"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 675,2055 touches nothing",
-        "at": "675,2055"
+        "msg": "wire endpoint 1015,2055 touches nothing",
+        "at": "1015,2055"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 675,2045 touches nothing",
-        "at": "675,2045"
+        "msg": "wire endpoint 1015,2045 touches nothing",
+        "at": "1015,2045"
       },
       {
         "code": "L010",
@@ -2446,14 +2478,38 @@
       {
         "code": "L010",
         "level": "warn",
+        "msg": "wire endpoint 575,2060 touches nothing",
+        "at": "575,2060"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
         "msg": "wire endpoint 505,2060 touches nothing",
         "at": "505,2060"
       },
       {
         "code": "L010",
         "level": "warn",
-        "msg": "wire endpoint 575,2060 touches nothing",
-        "at": "575,2060"
+        "msg": "wire endpoint 745,2060 touches nothing",
+        "at": "745,2060"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 675,2060 touches nothing",
+        "at": "675,2060"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 915,2060 touches nothing",
+        "at": "915,2060"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 845,2060 touches nothing",
+        "at": "845,2060"
       },
       {
         "code": "L010",
@@ -2511,7 +2567,7 @@
       }
     ],
     "errors": 0,
-    "warnings": 160,
+    "warnings": 164,
     "score": 0
   },
   "drc": {
@@ -2545,119 +2601,203 @@
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1233,2200] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1265,2245] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1233,
-          2200
+          1265,
+          2245
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1233,2200] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1250,2250] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1233,
-          2200
+          1250,
+          2250
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 4.3 mil from pad U_I2C.3 (GND) at [1233,2200] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1228,2255] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1233,
-          2200
+          1228,
+          2255
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1083,2303] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1228,2255] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1083,
-          2303
+          1228,
+          2255
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.3 (GND) at [1083,2303] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1208,2258] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1083,
-          2303
+          1208,
+          2258
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.4 (P0) at [1083,2303] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1208,2258] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1208,
+          2258
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 2.1 mil from pad U_I2C.1 (GND) at [1203,2260] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1203,
+          2260
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1203,2260] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1203,
+          2260
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 7.1 mil from pad U_I2C.1 (GND) at [1198,2263] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1198,
+          2263
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1198,2263] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1198,
+          2263
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1158,2265] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1158,
+          2265
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.3 (GND) at [1158,2265] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1158,
+          2265
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.4 (P0) at [1158,2265] — min 10",
         "a": "3V3",
         "b": "P0",
         "at": [
-          1083,
-          2303
+          1158,
+          2265
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 6.0 mil from pad U_I2C.5 (P1) at [1083,2303] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.3 (GND) at [1050,2335] — min 10",
+        "a": "3V3",
+        "b": "GND",
+        "at": [
+          1050,
+          2335
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.4 (P0) at [1050,2335] — min 10",
+        "a": "3V3",
+        "b": "P0",
+        "at": [
+          1050,
+          2335
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (3V3) is 6.0 mil from pad U_I2C.5 (P1) at [1050,2335] — min 10",
         "a": "3V3",
         "b": "P1",
         "at": [
-          1083,
-          2303
+          1050,
+          2335
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
         "code": "D001",
         "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.2 (GND) at [1168,2303] — min 10",
+        "msg": "track (3V3) is 0.0 mil from pad U_I2C.1 (GND) at [1275,2303] — min 10",
         "a": "3V3",
         "b": "GND",
         "at": [
-          1168,
-          2303
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.3 (GND) at [1168,2303] — min 10",
-        "a": "3V3",
-        "b": "GND",
-        "at": [
-          1168,
-          2303
-        ],
-        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
-      },
-      {
-        "code": "D001",
-        "level": "error",
-        "msg": "track (3V3) is 0.0 mil from pad U_I2C.4 (P0) at [1168,2303] — min 10",
-        "a": "3V3",
-        "b": "P0",
-        "at": [
-          1168,
+          1275,
           2303
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
@@ -2695,6 +2835,18 @@
         "at": [
           1260,
           1778
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (VBAT_SENSE) is 0.0 mil from pad C_PCF.2 (GND) at [1195,2510] — min 10",
+        "a": "VBAT_SENSE",
+        "b": "GND",
+        "at": [
+          1195,
+          2510
         ],
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
@@ -2797,6 +2949,78 @@
       {
         "code": "D001",
         "level": "error",
+        "msg": "track (TFT_CS) is 0.0 mil from pad R_SDA.2 (3V3) at [1623,1783] — min 10",
+        "a": "TFT_CS",
+        "b": "3V3",
+        "at": [
+          1623,
+          1783
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (TFT_CS) is 9.1 mil from pad R_SCL.1 (SCL) at [1560,2418] — min 10",
+        "a": "TFT_CS",
+        "b": "SCL",
+        "at": [
+          1560,
+          2418
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (TFT_RST) is 0.0 mil from pad R_SCL.1 (SCL) at [1535,2223] — min 10",
+        "a": "TFT_RST",
+        "b": "SCL",
+        "at": [
+          1535,
+          2223
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "track (SPI2_MISO) is 0.0 mil from pad R_SCL.1 (SCL) at [1500,2200] — min 10",
+        "a": "SPI2_MISO",
+        "b": "SCL",
+        "at": [
+          1500,
+          2200
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "pad U_I2C.1 (GND) is 9.3 mil from via (3V3) at [1244,2240] — min 10",
+        "a": "GND",
+        "b": "3V3",
+        "at": [
+          1244,
+          2240
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
+        "msg": "pad U_I2C.7 (P3) is 4.6 mil from via (P5) at [944,2240] — min 10",
+        "a": "P3",
+        "b": "P5",
+        "at": [
+          944,
+          2240
+        ],
+        "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
+      },
+      {
+        "code": "D001",
+        "level": "error",
         "msg": "pad U_I2C.16 (3V3) is 9.3 mil from via (GND) at [1244,1846] — min 10",
         "a": "3V3",
         "b": "GND",
@@ -2831,9 +3055,37 @@
         "fix": "space is tight: move the parts with pcb.place, reroute the segment in pcb.tracks, enlarge board.width/height in design.json, or lower pcb.rules.clearance for fine-pitch parts"
       },
       {
+        "code": "D013",
+        "level": "error",
+        "msg": "footprints F3 and R_TFT_BL overlap",
+        "refs": [
+          "F3",
+          "R_TFT_BL"
+        ],
+        "at": [
+          2146,
+          2468
+        ],
+        "fix": "move one of them in pcb.place — parts[].footprint outlines must not intersect"
+      },
+      {
+        "code": "D013",
+        "level": "error",
+        "msg": "footprints F4 and R_TFT_BL overlap",
+        "refs": [
+          "F4",
+          "R_TFT_BL"
+        ],
+        "at": [
+          2146,
+          2552
+        ],
+        "fix": "move one of them in pcb.place — parts[].footprint outlines must not intersect"
+      },
+      {
         "code": "D004",
         "level": "error",
-        "msg": "net \"GND\" is not fully routed (44 pads in 44 disconnected groups)",
+        "msg": "net \"GND\" is not fully routed (44 pads in 43 disconnected groups)",
         "net": "GND",
         "pads": 44,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
@@ -2841,9 +3093,9 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"3V3\" is not fully routed (15 pads in 2 disconnected groups)",
+        "msg": "net \"3V3\" is not fully routed (17 pads in 3 disconnected groups)",
         "net": "3V3",
-        "pads": 15,
+        "pads": 17,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -2881,17 +3133,17 @@
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"SCL\" is not fully routed (4 pads in 3 disconnected groups)",
+        "msg": "net \"SCL\" is not fully routed (5 pads in 3 disconnected groups)",
         "net": "SCL",
-        "pads": 4,
+        "pads": 5,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
         "code": "D004",
         "level": "error",
-        "msg": "net \"SDA\" is not fully routed (4 pads in 2 disconnected groups)",
+        "msg": "net \"SDA\" is not fully routed (5 pads in 3 disconnected groups)",
         "net": "SDA",
-        "pads": 4,
+        "pads": 5,
         "fix": "connect the isolated pad groups with explicit pcb.tracks and use pcb.vias where the layer changes"
       },
       {
@@ -2949,13 +3201,13 @@
         "fix": "grow the pad in the footprint (generate-footprint.js pads num:x:y:w:h[:drill]) so the ring reaches 4 mil"
       }
     ],
-    "errors": 38,
+    "errors": 54,
     "warnings": 3,
     "score": 0,
     "counts": {
-      "pads": 212,
-      "tracks": 1215,
-      "vias": 158,
+      "pads": 216,
+      "tracks": 1256,
+      "vias": 163,
       "pours": 0
     }
   }

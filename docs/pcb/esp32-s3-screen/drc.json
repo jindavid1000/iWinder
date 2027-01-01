@@ -6,9 +6,9 @@
   "warnings": 0,
   "score": 100,
   "counts": {
-    "pads": 212,
-    "tracks": 1215,
-    "vias": 158,
+    "pads": 216,
+    "tracks": 1256,
+    "vias": 163,
     "pours": 1
   }
 }
