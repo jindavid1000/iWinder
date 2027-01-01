@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* post.js — esp32-s3-screen rev D.1 后处理（build.js 之后、pour.js 之后运行一次）：
- *  rev D.1：5 个 SMD（U_I2C SOP-16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805）+ 其余全 THT，丝印按 rev D.1 布局更新；保留 1e0299d USB 朝向/用途丝印与箭头。
+ *  rev D.1：17 个 SMD（12 微动正面 6×6×4.3 SMD 4脚 + U_I2C SOP-16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805）+ 其余 35 件 THT，丝印按 rev D.1 布局更新；保留 1e0299d USB 朝向/用途丝印与箭头。
  *  原：
  *  1) EC11 固定脚 6/7 焊盘 150×150（消除 D010 -3.9mil 环宽）；J_TFT pin1 改方焊盘 RECT（顶层正面不镜像，顶视 pin1 x=21.75）；
  *  2) 去掉 EC11/K1 库封装丝印（压焊盘 → 用自定义丝印标注），PCB 与 sch 里的 FOOTPRINT 文档同步清；
@@ -19,6 +19,7 @@ const MM = 39.3701;
 const mm = (v) => Math.round(v * MM * 100) / 100;
 const FS = 24, STROKE = 6, LAYER_TOP = 3, LAYER_BOT = 4;
 const BOARD_NAME = 'iWinder S3-SCREEN v0.3 revD.1';
+const KEY_REFS_FALLBACK = ['K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4'];
 const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'design.json'), 'utf8'));
 const geo = JSON.parse(fs.readFileSync(path.join(__dirname, 'geo.json'), 'utf8'));
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
@@ -235,28 +236,34 @@ function compOf(ref) {
     doc.records = doc.lines.slice(doc.mainStart + 1).map((l) => E.parseRecord(l)).filter(Boolean);
   }
 }
-// 1c) rev D.1 修正 0805 库封装 paste expansion 哨兵值（-3937.008mil → 0，保证 GBP 24 焊盘齐全）
+// 1c) rev D.1 修正 SMD 库封装 paste expansion 哨兵值（-3937.008mil → 0，保证 GTP 48 + GBP 24 焊盘齐全）
 {
-  const SMD_REFS = (design.revD && design.revD.smdRefs) || ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
+  const SMD_REFS = (design.revD && design.revD.smdRefs) || [...KEY_REFS_FALLBACK, 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
   const fpSet = new Set(SMD_REFS.map((r) => compOf(r)).filter(Boolean));
-  let dt = null, du = null, patched = 0;
+  let dt = null, du = null, patched = 0, smdPadRecords = 0, stillBad = 0;
   const lP = doc.lines.map((l) => {
     const r = E.parseRecord(l); if (!r) return l;
     if (r.type === 'DOCHEAD') { dt = r.body && r.body.docType; du = r.body && r.body.uuid; return l; }
     if (r.type === 'PAD' && dt === 'FOOTPRINT' && fpSet.has(du)) {
+      smdPadRecords += 1;
       const b = r.body;
       const tpe = Number(b.topPasteExpansion), bpe = Number(b.bottomPasteExpansion);
-      if ((Number.isFinite(tpe) && tpe < -1000) || (Number.isFinite(bpe) && bpe < -1000)) {
+      const badT = Number.isFinite(tpe) && tpe < -1000, badB = Number.isFinite(bpe) && bpe < -1000;
+      if (badT || badB) {
         patched += 1;
-        return E.formatRecord(r.head, Object.assign({}, b, { topPasteExpansion: 0, bottomPasteExpansion: 0 }));
+        return E.formatRecord(r.head, Object.assign({}, b, {
+          topPasteExpansion: badT ? 0 : (b.topPasteExpansion == null ? null : b.topPasteExpansion),
+          bottomPasteExpansion: badB ? 0 : (b.bottomPasteExpansion == null ? null : b.bottomPasteExpansion)
+        }));
       }
+      if ((Number.isFinite(tpe) && tpe < -1000) || (Number.isFinite(bpe) && bpe < -1000)) stillBad += 1;
     }
     return l;
   });
-  if (patched !== 4) { console.error(`post.js: SMD paste expansion 补丁期望 4 个库焊盘记录（C_PCF 2 + R 0805 共享封装 2；U_I2C 默认已正常）实际 ${patched}`); process.exit(1); }
+  if (stillBad) { console.error(`post.js: SMD paste expansion 仍有 ${stillBad} 条哨兵值`); process.exit(1); }
   E.writeLines(doc.file, lP); doc.lines = E.readLines(doc.file);
   doc.records = doc.lines.slice(doc.mainStart + 1).map((l) => E.parseRecord(l)).filter(Boolean);
-  console.log(`post.js: patched SMD paste expansion ${patched} pads (0805 footprint sentinel -3937.008 -> 0)`);
+  console.log(`post.js: patched SMD paste expansion ${patched} library PAD records (SMD unique footprint pads ${smdPadRecords}; 0805/6×6 SMD sentinel -3937.008 -> 0)`);
 }
 // 2) 去掉全部库封装丝印（rev D.1 仅 5 个 SMD + 自定义双面丝印；库封装 POLY/FILL/STRING 容易压到通孔焊盘）
 {

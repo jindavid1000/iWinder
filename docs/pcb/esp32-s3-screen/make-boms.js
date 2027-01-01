@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-/* make-boms.js — 从 design.json 生成 rev D.1 的 BOM/模块/插头/可选件清单（62×100 减配+少量 0805 SMD）。
- * rev D.1：52 件（正 22 / 背 30）；SMD 5 件=U_I2C SOP-16（C398075）+ C_PCF 100nF（C49678）/R_TFT_BL 10k（C38522）/R_SDA,R_SCL 4.7k（C60816）0805，共 24 焊盘；
- *        THT 被动 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ 其余全 THT；DNP 仅 J13（保留焊盘不焊）。
+/* make-boms.js — 从 design.json 生成 rev D.1 的 BOM/模块/插头/可选件清单（62×100 减配+少量 SMD）。
+ * rev D.1：52 件（正 22 / 背 30）；SMD 17 件=12 微动正面 6×6×4.3 SMD 4脚（C50176683，48 焊盘）+ U_I2C SOP-16（C398075）+ C_PCF 100nF（C49678）/R_TFT_BL 10k（C38522）/R_SDA,R_SCL 4.7k（C60816）0805（24 焊盘），共 72 焊盘；
+ *        THT 被动 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ EC11/电机/电解/端子/排母全 THT（35 件）；DNP 仅 J13（保留焊盘不焊）。
  * 用法：node make-boms.js   （在 build.sh / review.sh 后运行；输出 4 个 CSV 到本目录） */
 const fs = require('fs');
 const path = require('path');
@@ -10,10 +10,10 @@ const dir = __dirname;
 const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8'));
 const DNP = new Set(['J13']);
 const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
-const SMD = new Set((design.revD && design.revD.smdRefs) || ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL']);
+const SMD = new Set((design.revD && design.revD.smdRefs) || ['K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4', 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL']);
 const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
 const sideName = (p) => (p.side === 'bottom' ? '背面 L4' : '正面 L1');
-const assemblyName = (p) => (SMD.has(p.id) ? '背面 L4 · 贴片(SMD)' : sideName(p));
+const assemblyName = (p) => (SMD.has(p.id) ? `${p.side === 'bottom' ? '背面 L4' : '正面 L1'} · 贴片(SMD)` : sideName(p));
 const fmtMM = (v) => (Math.round(v / 39.3701 * 100) / 100);
 const scriptedPos = (p) => { const pl = design.pcb.place[p.id]; if (!pl) return ''; const ang = Number(pl[2]) || 0; return `（${sideName(p)} x=${fmtMM(pl[0])}, y=${fmtMM(pl[1])}${ang ? `, ${ang}°` : ''}）`; };
 const NOTES = {
@@ -22,18 +22,18 @@ const NOTES = {
   J_TFT: 'ST7789V2 2.0寸屏座 1×8 H8.5 正面 L1（顶层不镜像 angle=0；顶视 pin1 方焊盘 x=21.75，pin8 x=39.53，中心 x=30.64，y=76.60）；1=GND 2=VCC/3V3 3=SCK 4=MOSI 5=RST 6=DC 7=CS 8=BL',
   J_TF: 'TF 卡模块座 1×6 H8.5 背面 L4（板内左中竖向 (30.60,25.00) angle=270；tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；模块竖插/垂直板面，3V3 直供）；1=MISO 2=MOSI 3=SCK 4=CS 5=3V3 6=GND（模块自带板上上拉/电容）',
   EC11: 'EC11 带按压编码器（正面 L1 (14,10) 180°）；A=GPIO42 B=GPIO41 SW=GPIO40 C/E=GND；rev D 改 ESP32 内部上拉（无外部上拉/消抖电容）',
-  K1: 'K1 6×6 轻触（正面 L1 右列 (54.5,23.5)；返回/急停）；1=GPIO47 4=GND；内部上拉',
-  KEY_STOP: 'KEY_STOP 全局停止键（正面 L1 右列 (54.5,30.9)；GPIO19）；1=KEY_STOP 4=GND；内部上拉',
-  KEY_START_PAUSE: 'KEY_START_PAUSE 启动/暂停键（正面 L1 右列 (54.5,38.3)；GPIO38）；1=KEY_START_PAUSE 4=GND；内部上拉',
-  KEY_MENU: 'KEY_MENU 主菜单/主页键（正面 L1 右列 (54.5,75.3)；GPIO20，原 USB D+）；1=KEY_MENU 4=GND；内部上拉',
-  KA_UP: 'KA_UP 上方向键（正面 L1 上排 (14.5,87)；PCF8574 P0 0x20）；1=P0 4=GND；RN_PCF 10k 上拉',
-  KB_DOWN: 'KB_DOWN 下方向键（正面 L1 上排 (25.5,87)；PCF8574 P1）；1=P1 4=GND；RN_PCF 10k 上拉',
-  KC_LEFT: 'KC_LEFT 左方向键（正面 L1 上排 (36.5,87)；PCF8574 P2）；1=P2 4=GND；RN_PCF 10k 上拉',
-  KD_RIGHT: 'KD_RIGHT 右方向键（正面 L1 上排 (47.5,87)；PCF8574 P3）；1=P3 4=GND；RN_PCF 10k 上拉',
-  F1: 'F1 / CUSTOM1 自定义键（正面 L1 右列 (54.5,45.7)；PCF8574 P4）；1=P4 4=GND；RN_PCF 10k 上拉',
-  F2: 'F2 / CUSTOM2 自定义键（正面 L1 右列 (54.5,53.1)；PCF8574 P5）；1=P5 4=GND',
-  F3: 'F3 / CUSTOM3 自定义键（正面 L1 右列 (54.5,60.5)；PCF8574 P6）；1=P6 4=GND',
-  F4: 'F4 / CUSTOM4 自定义键（正面 L1 右列 (54.5,67.9)；PCF8574 P7）；1=P7 4=GND',
+  K1: 'K1 6×6×4.3 SMD 轻触 4脚 C50176683（正面 L1 贴片(SMD) 右列 (54.5,23.5)；返回/急停）；1=GPIO47 4=GND（1/4 对角=开关两端）；内部上拉',
+  KEY_STOP: 'KEY_STOP 全局停止键（正面 L1 贴片(SMD) 右列 (54.5,30.9)；GPIO19）；1=KEY_STOP 4=GND；内部上拉',
+  KEY_START_PAUSE: 'KEY_START_PAUSE 启动/暂停键（正面 L1 贴片(SMD) 右列 (54.5,38.3)；GPIO38）；1=KEY_START_PAUSE 4=GND；内部上拉',
+  KEY_MENU: 'KEY_MENU 主菜单/主页键（正面 L1 贴片(SMD) 右列 (54.5,75.3)；GPIO20，原 USB D+）；1=KEY_MENU 4=GND；内部上拉',
+  KA_UP: 'KA_UP 上方向键（正面 L1 贴片(SMD) 6×6×4.3 C50176683 上排 (14.5,87)；PCF8574 P0 0x20）；1=P0 4=GND；RN_PCF 10k 上拉',
+  KB_DOWN: 'KB_DOWN 下方向键（正面 L1 贴片(SMD) 6×6×4.3 C50176683 上排 (25.5,87)；PCF8574 P1）；1=P1 4=GND；RN_PCF 10k 上拉',
+  KC_LEFT: 'KC_LEFT 左方向键（正面 L1 贴片(SMD) 6×6×4.3 C50176683 上排 (36.5,87)；PCF8574 P2）；1=P2 4=GND；RN_PCF 10k 上拉',
+  KD_RIGHT: 'KD_RIGHT 右方向键（正面 L1 贴片(SMD) 6×6×4.3 C50176683 上排 (47.5,87)；PCF8574 P3）；1=P3 4=GND；RN_PCF 10k 上拉',
+  F1: 'F1 / CUSTOM1 自定义键（正面 L1 贴片(SMD) 右列 (54.5,45.7)；PCF8574 P4）；1=P4 4=GND；RN_PCF 10k 上拉',
+  F2: 'F2 / CUSTOM2 自定义键（正面 L1 贴片(SMD) 右列 (54.5,53.1)；PCF8574 P5）；1=P5 4=GND',
+  F3: 'F3 / CUSTOM3 自定义键（正面 L1 贴片(SMD) 右列 (54.5,60.5)；PCF8574 P6）；1=P6 4=GND',
+  F4: 'F4 / CUSTOM4 自定义键（正面 L1 贴片(SMD) 右列 (54.5,67.9)；PCF8574 P7）；1=P7 4=GND',
   U_I2C: 'PCF8574T I2C 8 位 GPIO 扩展 SOP-16 贴片（C398075；背面 L4 (27.15,51.90) angle=180；rev D.1 SMD 5 件之一（SOP-16 16 焊盘，paste 共 24 焊盘）；必焊；1=A0 2=A1 3=A2 4=P0 5=P1 6=P2 7=P3 8=VSS 9=P4 10=P5 11=P6 12=P7 13=INT 14=SCL 15=SDA 16=VDD；A0-A2/VSS=GND 地址 0x20；INT=NC；P0-P3=方向键 KA_UP..KD_RIGHT，P4-P7=F1-F4；I2C 100kHz 与 AS5600 0x36 共总线）',
   J_I2C: 'I2C 扩展排针 1×4 2.54 背面 L4 (27.20,68.25) angle=0：pin1 x=23.39(3V3) / 25.93(SDA) / 28.47(SCL) / 31.01(GND)；唯一外接 IO 排针（可接外部 I2C 或第二片 PCF8574 0x21-0x27）；rev D.1 板上 R_SDA/R_SCL 4.7kΩ 0805 已实贴到 3V3',
   J1: '电源输入 6P 背面左列 x=5.0 (y=27.60) 竖向：1=24V 2=12V 3=5V 4=ADJ 5=3V3（rev D 直连板 3V3，去 R_3V3_SEL1） 6=GND；配对插头 KF2EDGK-5.08-6P C440884',
@@ -96,8 +96,8 @@ const NOTES = {
     ['ENC_AS5600', 'AS5600 磁编码器模块（J7 4P，自带去耦；I2C 上拉由底板提供）', '随模块采购', '4pin 2.54：1=3V3 2=SDA 3=SCL 4=GND；模块自带去耦电容；I2C 上拉由底板 R_SDA/R_SCL 4.7k 0805 提供（与模块自带上拉并联时实测总线波形）', 1,
       'rev D.1：J7.1 3V3 直连（删 L_ENC 磁珠）、删 C_ENC1/2；板上 R_SDA/R_SCL 4.7k 0805 默认必焊，不再依赖 AS5600 模块自带上拉'],
     ['EC11_KNOB', 'EC11 旋钮帽（Φ15 推荐）', '市购', '适配 EC11 轴（15/20mm 轴长按实物选）', 1, 'EC11 在正面 L1 (14,10)；旋钮 Ø15 包络 x6.5..21.5,y2.5..17.5'],
-    ['KEY_CAPS', '6×6 轻触键帽（可选，K1 + 11 个按键共 12 个）', '市购', '适配 6×6 轻触（C2837515）', 12,
-      '正面 L1：方向键上排 KA_UP(14.5,87)/KB_DOWN(25.5,87)/KC_LEFT(36.5,87)/KD_RIGHT(47.5,87)；右列 8 键 K1(54.5,23.5)/KEY_STOP(54.5,30.9)/KEY_START_PAUSE(54.5,38.3)/F1(54.5,45.7)/F2(54.5,53.1)/F3(54.5,60.5)/F4(54.5,67.9)/KEY_MENU(54.5,75.3)；共 1 旋钮 + 12 键'],
+    ['KEY_CAPS', '6×6 SMD 轻触键帽（可选，K1 + 11 个按键共 12 个）', '市购', '适配 6×6×4.3 SMD 4脚轻触（C50176683，TS1088RS-6.2x6.2x4.3-4PR，正面顶层贴片）', 12,
+      '正面 L1 贴片(SMD)：方向键上排 KA_UP(14.5,87)/KB_DOWN(25.5,87)/KC_LEFT(36.5,87)/KD_RIGHT(47.5,87)；右列 8 键 K1(54.5,23.5)/KEY_STOP(54.5,30.9)/KEY_START_PAUSE(54.5,38.3)/F1(54.5,45.7)/F2(54.5,53.1)/F3(54.5,60.5)/F4(54.5,67.9)/KEY_MENU(54.5,75.3)；共 1 旋钮(EC11 直插) + 12 键(SMD)'],
     ['J_I2C_EXT', 'I2C 扩展排针 J_I2C 1×4 2.54（3V3/SDA/SCL/GND）', 'C56434581（PCB 必焊）', '1×4 2.54 直排针', 1, '背面 L4 (27.20,68.25)；唯一外接 IO 排针，可接外部 I2C 模块或第二片 PCF8574（0x21-0x27，需改地址）；PCF8574 P0-P7 已全部用于板载 8 个按键（KA_UP..KD_RIGHT + F1-F4）'],
   ];
   for (const r of data) rows.push(r.map(esc).join(','));
@@ -140,4 +140,4 @@ const NOTES = {
   for (const r of data) rows.push(r.map(esc).join(','));
   fs.writeFileSync(path.join(dir, 'bom-optional.csv'), rows.join('\n') + '\n');
 }
-console.log('make-boms: wrote rev D.1 bom-s3-screen.csv / bom-modules.csv / bom-plugs.csv / bom-optional.csv（DNP 仅 J13；SMD 5 件=U_I2C SOP-16 + 4×0805；其余 THT）');
+console.log('make-boms: wrote rev D.1 bom-s3-screen.csv / bom-modules.csv / bom-plugs.csv / bom-optional.csv（DNP 仅 J13；SMD 17 件=12 微动正面 6×6 + U_I2C SOP-16 + 4×0805；其余 THT）');

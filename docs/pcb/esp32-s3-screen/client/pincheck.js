@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* pincheck.js — YD-ESP32-S3 44pin 逐脚硬编码门禁 + rev D.1 减配/少量 SMD 核对（62×100；5 SMD=U_I2C SOP-16 + 4×0805；其余 THT）。
+/* pincheck.js — YD-ESP32-S3 44pin 逐脚硬编码门禁 + rev D.1 减配/少量 SMD 核对（62×100；17 SMD=12 微动正面 6×6 SMD + 背面 U_I2C SOP-16 + 4×0805；其余 THT）。
  *
  * rev D.1 核对：
  *  1) J_S3_DN（x=35.15=YD 左排 J1）/ J_S3_UP（x=60.55=YD 右排 J2），back side=bottom angle=90，
@@ -10,11 +10,11 @@
  *     J_I2C(15.80,85.60，1×4 3V3/SDA/SCL/GND)、EC11/K1/3 直连键/4 方向键/4 F 键、Q1/D1；
  *  3) rev D 直连改动：J1.5=3V3（原 3V3_IN 经 R_3V3_SEL1）、J7.1=3V3（原 ENC_3V3 经 L_ENC）、J8.1=SERVO_PWM（原 SERVO_F 经 R_SER）；
  *  4) 减配+少量 SMD：被动件恰好 11 个：THT 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ SMD 0805 4 个（C_PCF/R_TFT_BL/R_SDA/R_SCL）；
- *     SMD 共 5 件（U_I2C SOP-16 16 焊盘 + 4×0805×2 = 24 焊盘，全部背面 L4，paste 仅这 24 焊盘）；
- *     电机驱动区 Q1/D1/R_G/R_PD 全部 THT；4 电解 C2/C4/C_5V1/C8 全部 THT；全部端子/排针/排母/按键/EC11/K1 全部 THT；
+ *     SMD 共 17 件（12 微动正面 6×6×4.3 4脚 C50176683 = 48 焊盘 + U_I2C SOP-16 16 焊盘 + 4×0805 8 焊盘 = 72 焊盘；顶 paste 48 + 底 paste 24）；
+ *     电机驱动区 Q1/D1/R_G/R_PD 全部 THT；4 电解 C2/C4/C_5V1/C8 全部 THT；全部端子/排针/排母/EC11 全部 THT；12 微动 K1/KEY_STOP/KEY_START_PAUSE/KEY_MENU/KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT/F1-F4 为正面 SMD；
  *     U_I2C=PCF8574T SOP-16（C398075，0x20）；C_PCF=100nF 0805 C49678；R_SDA/R_SCL=4.7k 0805 C60816；R_TFT_BL=10k 0805 C38522；RN_PCF=C8692；
  *     被删件（U_LDO/JP1/R_3V3_SEL1/2/LDO 电容/全部 10µF/100nF 贴片/全部按键与 EC11 消抖与上拉/TFT_CS/TFT_RST 上拉/R_TF_CS/MISO/R_BZ_PD/R_BZ_SER/J_BZ/R_SER/L_ENC 等）不得存在；
- *     design.tht = 除 5 个 SMD 外全部 47 件（含 8 安装孔）；5 个 SMD 不在 tht；
+ *     design.tht = 除 17 个 SMD 外全部 35 件（含 8 安装孔）；17 个 SMD 不在 tht；
  *  5) 非 design-only：用 client-out/07-padcheck.json 客户端读回焊盘逐脚核对（编号/网络/坐标/装配面 layer）。
  * 用法：node client/pincheck.js [--design-only]
  */
@@ -135,7 +135,8 @@ const THT_REFS = new Set(design.tht || []);
 const THT_PASSIVE = ['C2', 'C4', 'C_5V1', 'C8', 'R_G', 'R_PD', 'RN_PCF'];
 const SMD_PASSIVE = ['C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
 const PASSIVE_11 = [...THT_PASSIVE, ...SMD_PASSIVE];
-const SMD_REFS = ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
+const KEY_REFS = ['K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4'];
+const SMD_REFS = [...KEY_REFS, 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
 const DELETED = ['U_LDO', 'JP1', 'R_3V3_SEL1', 'R_3V3_SEL2', 'R_LDO_IN', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2',
   'C1', 'C3', 'C5', 'C6', 'C7', 'C_TFT1', 'C_TF4', 'C_5V2', 'C_5V3', 'C_TFT2', 'C_TFT3', 'C_TF2', 'C_TF3', 'C_ENC1', 'C_ENC2', 'C_HALL', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B',
   'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4',
@@ -145,7 +146,7 @@ const DELETED = ['U_LDO', 'JP1', 'R_3V3_SEL1', 'R_3V3_SEL2', 'R_LDO_IN', 'C_LDO_
 for (const r of DELETED) if (partOf(r)) fail.push(`rev D.1 应已删除 ${r}`);
 for (const p of design.parts) {
   if (SMD_REFS.includes(p.id)) { if (THT_REFS.has(p.id)) fail.push(`${p.id} 不应列入 design.tht（rev D.1 SMD）`); }
-  else if (!THT_REFS.has(p.id)) fail.push(`${p.id} 未列入 design.tht（要求除 5 个 SMD 外全直插）`);
+  else if (!THT_REFS.has(p.id)) fail.push(`${p.id} 未列入 design.tht（要求除 17 个 SMD 外全直插）`);
 }
 if (THT_REFS.size !== design.parts.length - SMD_REFS.length) fail.push(`design.tht 数量 ${THT_REFS.size} ≠ ${design.parts.length - SMD_REFS.length}`);
 for (const r of THT_PASSIVE) {
@@ -159,19 +160,26 @@ for (const r of SMD_PASSIVE) {
   if (THT_REFS.has(r)) fail.push(`${r} 不应列入 tht（0805 SMD）`);
   if (!/0805/.test(p.value || '')) fail.push(`${r} value 未标 0805：${p.value}`);
 }
-// 电机驱动区与全部端子/排母/按键必须保持 THT；4 电解保持 THT
+// 电机驱动区/4 电解/全部端子排针排母/EC11 必须保持 THT；12 微动必须为正面 SMD
 for (const r of ['Q1', 'D1', 'R_G', 'R_PD', 'C2', 'C4', 'C_5V1', 'C8', 'RN_PCF',
-  'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15', 'J13', 'J_I2C', 'J_S3_DN', 'J_S3_UP', 'J_TF', 'J_TFT',
-  'EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4']) {
-  if (!THT_REFS.has(r)) fail.push(`${r} 必须保持 THT（rev D.1 只允许 5 个 SMD）`);
+  'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15', 'J13', 'J_I2C', 'J_S3_DN', 'J_S3_UP', 'J_TF', 'J_TFT', 'EC11']) {
+  if (!THT_REFS.has(r)) fail.push(`${r} 必须保持 THT（rev D.1 只允许 12 微动+5 背面 SMD）`);
+}
+for (const r of KEY_REFS) {
+  const p = partOf(r); if (!p) { fail.push(`缺微动 ${r}`); continue; }
+  if ((p.side || 'top') !== 'top') fail.push(`${r} 应在正面顶层 side=top`);
+  if (THT_REFS.has(r)) fail.push(`${r} 应为正面 SMD（不在 tht）`);
+  if (p.lcsc !== 'C50176683') fail.push(`${r} 应为 SMD 6×6×4.3 轻触 C50176683（实际 ${p.lcsc}）`);
+  if (!/SMD|贴片/i.test(p.value || '')) fail.push(`${r} value 应标 SMD：${p.value}`);
 }
 {
   const passives = design.parts.filter((p) => /^(C\d|C_|R_|RN_)/.test(p.id)).map((p) => p.id).sort();
   const want = PASSIVE_11.slice().sort();
   if (JSON.stringify(passives) !== JSON.stringify(want)) fail.push(`被动件清单 ${JSON.stringify(passives)} ≠ 目标 11 件 ${JSON.stringify(want)}`);
   const revD = design.revD || {};
-  if (revD.smdPadCount !== 24) fail.push('design.revD.smdPadCount 应为 24（SOP-16 16 + 4×0805×2）');
-  if (revD.smdComponentCount !== 5 || JSON.stringify(revD.smdRefs || []) !== JSON.stringify(SMD_REFS)) fail.push('design.revD SMD 应为 5 件 U_I2C/C_PCF/R_TFT_BL/R_SDA/R_SCL（24 焊盘）');
+  if (revD.smdPadCount !== 72) fail.push('design.revD.smdPadCount 应为 72（12×4 微动 + SOP-16 16 + 4×0805×2）');
+  if (revD.smdComponentCount !== 17 || JSON.stringify(revD.smdRefs || []) !== JSON.stringify(SMD_REFS)) fail.push('design.revD SMD 应为 17 件（12 微动+U_I2C+C_PCF+R_TFT_BL+R_SDA+R_SCL，72 焊盘）');
+  if (JSON.stringify(revD.keyRefs || []) !== JSON.stringify(KEY_REFS) || !revD.smdKey || revD.smdKey.lcsc !== 'C50176683' || revD.smdKey.package !== 'SMD 6x6x4.3 4P' || revD.smdKey.padsPerKey !== 4) fail.push('design.revD.keyRefs/smdKey 应为 12 微动 C50176683 SMD 6×6×4.3 4脚（4 焊盘/键）');
   if (revD.passiveCount !== 11) fail.push('design.revD.passiveCount 应为 11');
   if (JSON.stringify((revD.thtPassives || []).slice().sort()) !== JSON.stringify(THT_PASSIVE.slice().sort())) fail.push('design.revD.thtPassives 应为 C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF');
   if (JSON.stringify((revD.smdPassives || []).slice().sort()) !== JSON.stringify(SMD_PASSIVE.slice().sort())) fail.push('design.revD.smdPassives 应为 C_PCF/R_TFT_BL/R_SDA/R_SCL');
@@ -211,7 +219,8 @@ for (const r of ['Q1', 'D1', 'R_G', 'R_PD', 'C2', 'C4', 'C_5V1', 'C8', 'RN_PCF',
     const p = partOf(ref);
     if (!p) { fail.push(`缺新键 ${ref}`); continue; }
     if ((p.side || 'top') !== 'top') fail.push(`${ref} 应在正面顶层`);
-    if (p.lcsc !== 'C2837515') fail.push(`${ref} 应为 6×6 轻触 C2837515`);
+    if (p.lcsc !== 'C50176683') fail.push(`${ref} 应为 SMD 6×6×4.3 轻触 C50176683`);
+    if (THT_REFS.has(ref)) fail.push(`${ref} 不应列入 tht（正面 SMD 微动）`);
     if (!keys[ref] || keys[ref].gpio !== gpio) fail.push(`design.keys.${ref}.gpio 应为 ${gpio}`);
     if (norm(p.pins && p.pins[1]) !== net) fail.push(`${ref}.1 网络应为 ${net}`);
     if (norm(p.pins && p.pins[4]) !== 'GND') fail.push(`${ref}.4 应为 GND`);
@@ -221,7 +230,8 @@ for (const r of ['Q1', 'D1', 'R_G', 'R_PD', 'C2', 'C4', 'C_5V1', 'C8', 'RN_PCF',
     const p = partOf(ref);
     if (!p) { fail.push(`缺方向/自定义键 ${ref}`); continue; }
     if ((p.side || 'top') !== 'top') fail.push(`${ref} 应在正面顶层`);
-    if (p.lcsc !== 'C2837515') fail.push(`${ref} 应为 6×6 轻触 C2837515`);
+    if (p.lcsc !== 'C50176683') fail.push(`${ref} 应为 SMD 6×6×4.3 轻触 C50176683`);
+    if (THT_REFS.has(ref)) fail.push(`${ref} 不应列入 tht（正面 SMD 微动）`);
     if (!keys[ref] || keys[ref].pcf !== pcf) fail.push(`design.keys.${ref}.pcf 应为 ${pcf}`);
     if (norm(p.pins && p.pins[1]) !== pcf) fail.push(`${ref}.1 网络应为 ${pcf}`);
     if (norm(p.pins && p.pins[4]) !== 'GND') fail.push(`${ref}.4 应为 GND`);
@@ -371,6 +381,19 @@ for (const ref of ['J_S3_UP', 'J_S3_DN']) {
       }
     }
   }
+  // 正面 12 微动 SMD 4 焊盘/网络（geo）
+  for (const ref of KEY_REFS) {
+    const kf = geo.footprints.find((q) => q.ref === ref);
+    if (!kf) { fail.push(`geo 缺微动 ${ref}`); continue; }
+    if (kf.pads.length !== 4) fail.push(`geo ${ref} 焊盘数 ${kf.pads.length} ≠ 4（SMD 6×6 4脚）`);
+    for (const [num, net] of Object.entries(PINS_EXPECT[ref])) {
+      const p = kf.pads.find((q) => String(q.num) === String(num));
+      if (!p) fail.push(`geo ${ref}.${num} 缺焊盘`); else if (norm(p.net) !== net) fail.push(`geo ${ref}.${num} 网络 ${norm(p.net)} ≠ ${net}`);
+    }
+  }
+  // EC11 保持 THT
+  if (!THT_REFS.has('EC11')) fail.push('EC11 必须保持 THT');
+  if (partOf('EC11') && partOf('EC11').lcsc !== 'C2830186') fail.push('EC11 应为直插 EC11B152442D C2830186');
   // 屏 4×M2.5 孔
   for (const [ref, x, y] of [['H7', 17.00, 22.00], ['H8', 45.00, 22.00], ['H9', 17.00, 80.00], ['H10', 45.00, 80.00]]) {
     const f = geo.footprints.find((q) => q.ref === ref); const p = f && f.pads[0];
@@ -481,4 +504,4 @@ if (!designOnly) {
 if (fail.length) { console.error(`pincheck: FAIL（${fail.length}）`); for (const f of fail.slice(0, 80)) console.error('  ✗ ' + f); process.exit(1); }
 info(`PASS —— YD-ESP32-S3 44pin 硬编码表逐脚一致（rev D.1：J_S3_DN x=35.15=YD J1, J_S3_UP x=60.55=YD J2, 背面 side=bottom angle=90, pin1 顶视下端 y=20.13 / pin22 上端 y=73.47, 列距 25.40；26 路信号 + 5Vin + GND×4 + S3_3V3(仅 J_S3_DN.1/.2) + NC 全对；GPIO46 pin14=NC）`);
 info(`顶层不镜像：J_TFT side=top angle=0 → pin1=21.75/pin8=39.53（30.64,76.60）；J_TF 板内竖向 (30.60,25.00) angle=270 → pin1=(30.60,31.35)/pin6=(30.60,18.65)；J_I2C (27.20,68.25) → pin1=23.39..pin4=31.01`);
-info(`rev D.1 减配+少量 SMD：SMD 5 件（U_I2C PCF8574T SOP-16 16 焊盘 + C_PCF 100nF/R_TFT_BL 10k/R_SDA/R_SCL 4.7k 0805 共 8 焊盘 = 24 焊盘，全背面 L4）；THT 被动 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ 电机驱动区 Q1/D1/R_G/R_PD/4 电解/全部端子排针排母/EC11/K1/12 键全 THT；其余 47 件 THT；直连 J1.5/J7.1=3V3、J8.1=SERVO_PWM；被删 ${DELETED.length} 项均不存在${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致'}`);
+info(`rev D.1 减配+少量 SMD：SMD 17 件（12 微动正面 6×6×4.3 SMD 4脚 C50176683 = 48 焊盘 + U_I2C PCF8574T SOP-16 16 焊盘 + C_PCF 100nF/R_TFT_BL 10k/R_SDA/R_SCL 4.7k 0805 共 8 焊盘 = 72 焊盘；顶 paste 48 + 底 paste 24）；THT 被动 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ 电机驱动区 Q1/D1/R_G/R_PD/4 电解/全部端子排针排母/EC11 全 THT；其余 35 件 THT；直连 J1.5/J7.1=3V3、J8.1=SERVO_PWM；被删 ${DELETED.length} 项均不存在${designOnly ? '（design-only）' : '，design+geo+客户端 07-padcheck 双向逐脚一致'}`);

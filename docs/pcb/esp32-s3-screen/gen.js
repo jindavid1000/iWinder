@@ -3,22 +3,22 @@
 /*
  * iWinder ESP32-S3 单机屏版扩展板（esp32-s3-screen）v0.3 rev D.1 — design.json 生成器（Node 无依赖）。
  *
- * rev D.1：在 rev D 减配/直插基础上允许少量好手焊的 0805 小信号件：U_I2C=PCF8574T SOP-16 贴片；
- *   C_PCF 100nF 0805、R_SDA/R_SCL 4.7k 0805（I2C 上拉回归）、R_TFT_BL 10k 0805，共 5 个 SMD 位号 / 24 个 SMD 焊盘；
- *   其余全部 THT（电机驱动区 Q1/D1/R_G/R_PD、4 个电解、全部端子/排针/排母/按键/EC11/K1、RN_PCF 排阻保持直插）。
+ * rev D.1：在 rev D 减配基础上：12 个微动改正面 6×6×4.3 SMD 4 脚轻触（C50176683，4 SMD 焊盘/键）；
+ *   U_I2C=PCF8574T SOP-16 贴片；C_PCF 100nF/R_TFT_BL 10k/R_SDA/R_SCL 4.7k 共 4 个背面 0805（8 焊盘）；
+ *   共 17 个 SMD 位号 / 72 个 SMD 焊盘（12×4 + 16 + 4×2）；其余 35 件全部 THT（电机驱动区 Q1/D1/R_G/R_PD、4 电解、全部端子/排针/排母/EC11、RN_PCF 排阻保持直插）。
  * 板：62 × 100 mm（2441 × 3937 mil）4 层；坐标 mm，原点左下，y 向上（design.json 内为 mil）。
  *   层号：L1=1 顶层（正面/用户面：屏模块 + J_TFT + 4×M2.5 屏孔 + EC11 + K1 + 11 键）
  *        L2=15 内层 GND 完整平面（pour.js，天线投影挖空）
  *        L3=16 内层电源/交叉走线
  *        L4=2 底层（背面：YD-ESP32-S3 2×22 排母、TF 竖插、全部端子、Q1/D1/电解/直插电阻/排阻/PCF8574T SOP-16 SMD/J_I2C）
- * 装配面：parts[].side=top|bottom（post.js 把 side=bottom 翻到底层 layer 2）；SMD 5 件（U_I2C/C_PCF/R_TFT_BL/R_SDA/R_SCL）全部在背面 L4，其余全部 THT（design.tht 排除这 5 件）。
+ * 装配面：parts[].side=top|bottom（post.js 把 side=bottom 翻到底层 layer 2）；SMD 17 件：12 微动在正面 L1（KEY_REFS）、U_I2C/C_PCF/R_TFT_BL/R_SDA/R_SCL 5 件在背面 L4；其余 35 件为 THT（design.tht 排除这 17 件）。
  * 顶层正面不镜像：屏模块 37.1×62 竖放 x=12.45..49.55,y=20..82；J_TFT 顶层 angle=0，pin1 x=12.45+9.30=21.75，pin8=39.53，中心 30.64,y=76.60。
  * 背面 S3 模块（L4，竖向 90°，含天线 63.39 全在 62×100 板内；B-1 方案② 清顶边 USB 走廊；S-2 左移 0.40mm）：
  *   J_S3_DN(x=35.15)=YD 左排 J1；J_S3_UP(x=60.55)=YD 右排 J2（整体右移 0.75mm 避开 F 键焊盘）；pin k 顶视 y=20.13+(k-1)*2.54；USB 串口 x=53.85 / OTG x=41.75，y≈75.3。
  * 背面 1×N：J_TF 竖向 (30.60,25.00) angle=270（顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)）；J_I2C (27.20,68.25) angle=0。
  * rev D 减配清单（相对 rev C）：
  *   保留被动件 11：THT 7 个（C2 100µF/50V、C4 220µF/25V、C_5V1 100µF/16V、C8 100µF/16V、R_G 150Ω、R_PD 10k、RN_PCF 9 脚 SIP 10k 排阻 A09-103JP）；
- *   SMD 4 个 0805（C_PCF 100nF C49678、R_SDA/R_SCL 4.7k C60816、R_TFT_BL 10k C38522）。
+ *   SMD 4 个 0805（C_PCF 100nF C49678、R_SDA/R_SCL 4.7k C60816、R_TFT_BL 10k C38522）；12 微动 K1/KEY_STOP/KEY_START_PAUSE/KEY_MENU/KA_UP/KB_DOWN/KC_LEFT/KD_RIGHT/F1-F4 = SMD 6×6×4.3 4脚 C50176683。
  *   芯片 1：U_I2C = PCF8574T SOP-16 贴片（C398075，1 A0..8 VSS、9 P4..12 P7、13 INT、14 SCL、15 SDA、16 VDD；A0-A2/VSS=GND、INT=NC、地址 0x20）。
  *   删除：U_LDO/JP1/R_3V3_SEL1/R_3V3_SEL2/R_LDO_IN/C_LDO_IN/C_LDO_IN2/C_LDO_OUT/C_LDO_OUT2/C1/C3/C5/C6/C7/C_TFT1/C_TF4/C_5V2/C_5V3/C_TFT2/C_TFT3/
  *         C_TF2/C_TF3/C_ENC1/C_ENC2/C_HALL/C_SER/C_BL/C_EC11A/C_EC11B/全部 12 键消抖电容/R_TF_CS/R_TF_MISO/R_BZ_PD/
@@ -46,6 +46,7 @@ const DEV = {
   pcf8574: LC('PCF8574T', 'C398075'),                        // U_I2C SOP-16 贴片（唯一 SMD；仓库已用封装）
   ec11: LC('EC11B152442D-STEC11B03', 'C2830186'),
   key6: LC('Key_TH_6x6x5.5', 'C2837515'),
+  keySMD: LC('TS1088RS-6.2x6.2x4.3-4PR', 'C50176683'),   // 6×6×4.3 SMD 4 脚轻触（正面贴片，引脚1/4 对角=信号/GND）
   // v2.9 沿用（esp32-shield）
   q1fet: LC('IRLB8721PBF', 'C153222'),
   kf2: LC('KF2EDGV-5.08-2P', 'C441354'), kf3: LC('KF2EDGV-5.08-3P', 'C441355'),
@@ -119,15 +120,15 @@ part({
   pins: { A: 'EC11_A', B: 'EC11_B', C: 'GND', D: 'EC11_SW', E: 'GND' },
 });
 part({
-  id: 'K1', ...DEV.key6, side: 'top', autoNC: true, value: '6×6×5.5 轻触',
-  name: 'K1 6×6 轻触键（正面顶层 (54.5,23.5)；返回/急停；1=K1(GPIO47)，4=GND，2/3 未用；内部上拉）',
-  pinoutSource: 'ui-board v1 同料号 C2837515：1/3 同侧、2/4 同侧；顶层不镜像',
+  id: 'K1', ...DEV.keySMD, side: 'top', autoNC: true, value: '6×6×4.3 SMD 轻触',
+  name: 'K1 6×6 轻触键 SMD 4脚（正面顶层 L1 (54.5,23.5)；返回/急停；1=K1(GPIO47)，4=GND，2/3 未用；内部上拉）',
+  pinoutSource: '立创 C50176683 TS1088RS-6.2x6.2x4.3-4PR：6×6×4.3 4脚 SMD 轻触，1/2/3/4 四角，1/4 对角为开关两端（2/3 NC）；正面顶层贴装，不镜像',
   pins: { 1: 'K1', 4: 'GND' },
 });
 const keyDef = (id, net, name, x, y) => part({
-  id, ...DEV.key6, side: 'top', autoNC: true, value: '6×6×5.5 轻触',
-  name: `${name}（正面顶层 (${x},${y})；${net} 对 GND + 固件内部上拉 + 20ms 去抖；1=${net}，4=GND，2/3 未用）`,
-  pinoutSource: 'C2837515（同 K1）：1/3 同侧、2/4 同侧；顶层不镜像',
+  id, ...DEV.keySMD, side: 'top', autoNC: true, value: '6×6×4.3 SMD 轻触',
+  name: `${name}（正面顶层 L1 SMD (${x},${y})；${net} 对 GND + 固件内部上拉 + 20ms 去抖；1=${net}，4=GND，2/3 未用）`,
+  pinoutSource: '立创 C50176683 TS1088RS-6.2x6.2x4.3-4PR：6×6×4.3 4脚 SMD 轻触，1/4 对角为开关两端；正面顶层贴装，不镜像',
   pins: { 1: net, 4: 'GND' },
 });
 keyDef('KEY_STOP', 'KEY_STOP', 'KEY_STOP 全局停止键 (GPIO19)', 54.5, 30.9);
@@ -144,9 +145,9 @@ const dirKeys = [
   ['F4', 'P7', 'F4 / CUSTOM4 自定义键（PCF8574 P7）', 54.5, 67.9],
 ];
 for (const [id, net, name, x, y] of dirKeys) {
-  part({ id, ...DEV.key6, side: 'top', autoNC: true, value: '6×6×5.5 轻触',
-    name: `${name}（正面顶层 (${x},${y})；1=${net}，4=GND，2/3 未用；RN_PCF 10k 上拉）`,
-    pinoutSource: 'C2837515（同 K1）：1/3 同侧、2/4 同侧；顶层不镜像；经 PCF8574 0x20 读取',
+  part({ id, ...DEV.keySMD, side: 'top', autoNC: true, value: '6×6×4.3 SMD 轻触',
+    name: `${name}（正面顶层 L1 SMD (${x},${y})；1=${net}，4=GND，2/3 未用；RN_PCF 10k 上拉）`,
+    pinoutSource: '立创 C50176683 TS1088RS-6.2x6.2x4.3-4PR：6×6×4.3 4脚 SMD 轻触，1/4 对角为开关两端；正面顶层贴装，不镜像；经 PCF8574 0x20 读取',
     pins: { 1: net, 4: 'GND' } });
 }
 
@@ -243,8 +244,9 @@ for (const id of ['H7', 'H8', 'H9', 'H10']) {
   part({ id, symbol: { name: 'MOUNT_HOLE', designator: 'H', pins: ['1'] }, footprint: mhole25(), side: 'top', value: 'M2.5', name: '屏安装孔 M2.5（板孔 Ø2.7，配 8.5mm 铜柱；正面屏包络内）', pins: { 1: 'NC' } });
 }
 
-// SMD 位号（rev D.1）：U_I2C SOP-16 + 4 个 0805（C_PCF/R_TFT_BL/R_SDA/R_SCL）= 5 件 / 24 个 SMD 焊盘；其余全部通孔直插
-const SMD_REF_SET = new Set(['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL']);
+// SMD 位号（rev D.1）：12 个正面微动 SMD 6×6×4.3（48 焊盘）+ 背面 U_I2C SOP-16（16）+ 4 个 0805（8）= 17 件 / 72 焊盘；其余 35 件通孔直插
+const KEY_REFS = ['K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4'];
+const SMD_REF_SET = new Set([...KEY_REFS, 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL']);
 const THT_REFS = parts.map((p) => p.id).filter((id) => !SMD_REF_SET.has(id));
 
 // ===================== PCB 摆放（mm → mil） =====================
@@ -360,7 +362,7 @@ const design = {
       '背面 S3 模块（竖向 90°；J_S3_DN x=35.15=YD J1 / J_S3_UP x=60.55=YD J2，整体右移 0.75mm；pin k 顶视 y=20.13+(k-1)*2.54；含天线包络 x33.88..61.82,y11.985..75.375；天线 keepout x37.75..57.95,y10.8..19.25；USB 串口 x=53.85 / OTG x=41.75, y≈75.3）。',
       '顶边 USB 插头走廊 x35.75..59.85,y75.3..100+（每口宽 12mm、深 20mm+尾套）：禁背面器件/背面焊盘/L4 走线过孔；允许正面低矮焊点/内层铜/丝印（需 3D 确认与插头无干涉）。',
       'J_TF 板内左中竖向 (30.60,25.00) angle=270，tf.mirror=true 顶视 pin1=(30.60,31.35)/pin6=(30.60,18.65)；TF 竖插净空条带 x29.20..32.00,y17.15..32.85。',
-      'rev D.1 减配+少量 SMD：THT 被动件 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF，电机驱动区 Q1/D1/R_G/R_PD 全 THT、4 电解全 THT、全部端子/排针/排母/按键/EC11/K1 全 THT）；SMD 5 件：U_I2C PCF8574T SOP-16（C398075，0x20）+ C_PCF 100nF 0805（C49678）+ R_SDA/R_SCL 4.7k 0805（C60816）+ R_TFT_BL 10k 0805（C38522），共 24 个 SMD 焊盘（16+4×2），全部背面 L4；J13 保留焊盘标 DNP。',
+      'rev D.1 减配+少量 SMD：12 个微动改正面 6×6×4.3 SMD 4脚轻触（C50176683，48 焊盘，正面顶层 L1）；U_I2C PCF8574T SOP-16（C398075）+ 4 个背面 0805（C_PCF 100nF C49678、R_SDA/R_SCL 4.7k C60816、R_TFT_BL 10k C38522，共 8 焊盘）；SMD 合计 17 件/72 焊盘；EC11 仍 THT（C2830186）；电机驱动区 Q1 IRLB8721PBF/D1 1N5822/R_G 150Ω/R_PD 10k 全 THT，4 电解全 THT，全部端子/排针/排母/RN_PCF 全 THT；J13 仍唯一 DNP。',
       '直连改动：J1.5=3V3（去 R_3V3_SEL1）；J7.1=3V3（去 L_ENC）；J8.1=SERVO_PWM（去 R_SER）；S3_3V3 仅 J_S3_DN.1/.2（去 JP1）；J_S3_DN.14(GPIO46)=NC（去蜂鸣器 BZ）；rev D.1 恢复板上 R_SDA/R_SCL 4.7k 0805 I2C 上拉（接 3V3），不再依赖 AS5600 模块自带上拉。',
       '依赖模块自带去耦：屏模块自带 1µF+10µF；YD-ESP32-S3 模块自带 LDO 及 10µF；AS5600 模块自带去耦；TF 模块自带板上电容；12 键/EC11/K1 用 ESP32-S3 内部上拉（固件同步改），TFT_CS/TFT_RST 用内部上拉，仅保留 R_TFT_BL 10k 下拉（0805）。',
       'rev D.1 背面布局：U_I2C SOP-16 贴片 (27.15,51.90) α180；C_PCF 0805 (31.20,61.50) α90 紧贴 U_I2C VDD pin16；R_SDA (39.70,47.00) / R_SCL (39.70,50.00) 0805 靠 SDA/SCL；R_TFT_BL (54.50,63.31) α90 0805 靠 J_S3_UP.18 TFT_BL；C2 (27.20,40.54) / C8 (25.36,62.38) 中央列；C4 (14.60,94.20) / C_5V1 (22.20,94.20) 顶边左；J1 (5.00,27.60) / J2 (5.00,60.15) / J9 (5.00,85.00) 左列；J7/J4/J3 x=16.07；J_I2C (27.20,68.25)；J14 (31.43,94.00) / J15 (27.50,72.02)；J_TF 位置不变。',
@@ -387,7 +389,7 @@ const design = {
     R_SCL: { value: '4.7k', lcsc: 'C60816', package: '0805', smd: true, side: 'bottom', center: [39.70, 50.00] },
     externalIO: 'J_I2C only (PCF8574 P0-P7 all onboard keys; no J_IO header)',
     J_I2C: { pins: 4, map: ['3V3', 'SDA', 'SCL', 'GND'], populate: true, side: 'bottom', center: [27.20, 68.25], pin1: [23.39, 68.25] } },
-  revD: { smdPadCount: 24, smdComponentCount: 5, smdRefs: ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'], passiveCount: 11, thtPassives: ['C2', 'C4', 'C_5V1', 'C8', 'R_G', 'R_PD', 'RN_PCF'], smdPassives: ['C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'], chip: { ref: 'U_I2C', package: 'SOP-16', ic: 'PCF8574T', lcsc: 'C398075', smd: true }, frontParts: 22, deleted: ['U_LDO', 'JP1', 'R_3V3_SEL1', 'R_3V3_SEL2', 'R_LDO_IN', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2', 'C1', 'C3', 'C5', 'C6', 'C7', 'C_TFT1', 'C_TF4', 'C_5V2', 'C_5V3', 'C_TFT2', 'C_TFT3', 'C_TF2', 'C_TF3', 'C_ENC1', 'C_ENC2', 'C_HALL', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4', 'R_TF_CS', 'R_TF_MISO', 'R_BZ_PD', 'R_BZ_SER', 'J_BZ', 'R_SER', 'L_ENC', 'R_TFT_CS', 'R_TFT_RST', 'R_EC11_A', 'R_EC11_B', 'R_EC11_SW', 'R_K1', 'R_KEY_STOP', 'R_KEY_START_PAUSE', 'R_KEY_MENU', 'R_KA_UP', 'R_KB_DOWN', 'R_KC_LEFT', 'R_KD_RIGHT', 'R_F1', 'R_F2', 'R_F3', 'R_F4'] },
+  revD: { smdPadCount: 72, smdComponentCount: 17, smdRefs: [...KEY_REFS, 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'], keyRefs: KEY_REFS, smdKey: { ref: 'KEY_REFS(12)', package: 'SMD 6x6x4.3 4P', ic: 'TS1088RS-6.2x6.2x4.3-4PR', lcsc: 'C50176683', smd: true, side: 'top', padsPerKey: 4 }, passiveCount: 11, thtPassives: ['C2', 'C4', 'C_5V1', 'C8', 'R_G', 'R_PD', 'RN_PCF'], smdPassives: ['C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'], chip: { ref: 'U_I2C', package: 'SOP-16', ic: 'PCF8574T', lcsc: 'C398075', smd: true }, frontParts: 22, deleted: ['U_LDO', 'JP1', 'R_3V3_SEL1', 'R_3V3_SEL2', 'R_LDO_IN', 'C_LDO_IN', 'C_LDO_IN2', 'C_LDO_OUT', 'C_LDO_OUT2', 'C1', 'C3', 'C5', 'C6', 'C7', 'C_TFT1', 'C_TF4', 'C_5V2', 'C_5V3', 'C_TFT2', 'C_TFT3', 'C_TF2', 'C_TF3', 'C_ENC1', 'C_ENC2', 'C_HALL', 'C_SER', 'C_BL', 'C_EC11A', 'C_EC11B', 'C_KEY_STOP', 'C_KEY_START_PAUSE', 'C_KEY_MENU', 'C_KA_UP', 'C_KB_DOWN', 'C_KC_LEFT', 'C_KD_RIGHT', 'C_F1', 'C_F2', 'C_F3', 'C_F4', 'R_TF_CS', 'R_TF_MISO', 'R_BZ_PD', 'R_BZ_SER', 'J_BZ', 'R_SER', 'L_ENC', 'R_TFT_CS', 'R_TFT_RST', 'R_EC11_A', 'R_EC11_B', 'R_EC11_SW', 'R_K1', 'R_KEY_STOP', 'R_KEY_START_PAUSE', 'R_KEY_MENU', 'R_KA_UP', 'R_KB_DOWN', 'R_KC_LEFT', 'R_KD_RIGHT', 'R_F1', 'R_F2', 'R_F3', 'R_F4'] },
   assembly: {
     top: parts.filter((p) => (p.side || 'top') !== 'bottom').map((p) => p.id),
     bottom: parts.filter((p) => p.side === 'bottom').map((p) => p.id),

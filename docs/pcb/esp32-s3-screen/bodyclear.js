@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* bodyclear.js — esp32-s3-screen rev D.1 机械间隙门禁（mm，62×100 窄板；含 B-1/S-1/S-3、跨面 body↔THT 焊盘与 SMD 焊盘间距规则）。
+/* bodyclear.js — esp32-s3-screen rev D.1 机械间隙门禁（mm，62×100 窄板；12 微动=正面 6×6 SMD；含 B-1/S-1/S-3、跨面 body↔THT 焊盘与 SMD 焊盘间距规则）。
  *  rev C 装配面：正面（顶层 L1，用户面）= 屏模块包络 x12.45..49.55,y20..82 + J_TFT + 4×M2.5 屏孔(H7..H10) + EC11 + K1 + 11 键
  *                 背面（底层 L4）= 其余全部（S3 排母竖向 90°、TF 竖插、端子、电解、功率、I2C 扩展、全部 SMD 去耦/上拉）。
  *  规则：
@@ -149,14 +149,25 @@ if (tf.mount === 'horizontal' && tf.envelopeMM) {
 const tfBox = tfBoxes[0].box;
 const keepBox = mmBox(s3.keepoutMM.x1, s3.keepoutMM.y1, s3.keepoutMM.x2, s3.keepoutMM.y2);
 
-// 2a) 正面屏包络（顶层）：只允许 J_TFT、H7..H10；其余顶层器件距包络 ≥0.5mm；正面不得有 SMD
+// 2a) 正面屏包络（顶层）：只允许 J_TFT、H7..H10 与 12 个正面 SMD 微动；其余顶层器件距包络 ≥0.5mm；
+//     rev D.1：12 微动=正面 SMD 6×6×4.3 4脚（C50176683），本体 6.2×6.2 用本体判屏包络（焊脚低矮外伸，焊盘→屏包络另记录 ≥0.20mm）；
+//     除这 12 个微动外不允许其它顶层 SMD（0805/SOP-16 全在背面）。
+const KEY_REFS = ['K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4'];
+const KEY_SET = new Set(KEY_REFS);
+let keyPadScreenMin = Infinity;
 for (const r of topRefs) {
   if (r === 'J_TFT' || HOLES_M25.includes(r)) continue;
-  if (sideOf[r] !== 'bottom' && isSMD(r)) {
-    // 顶层 SMD 禁止（rev B：全部 SMD 在背面）
-    violations.push({ side: 'envelope', a: 'TOP_SMD_FORBIDDEN', b: r, gapMM: 0, minMM: 1, rule: 'rev B: no SMD on top (front face only screen/controls)' });
+  if (sideOf[r] !== 'bottom' && isSMD(r) && !KEY_SET.has(r)) {
+    violations.push({ side: 'envelope', a: 'TOP_SMD_FORBIDDEN', b: r, gapMM: 0, minMM: 1, rule: 'rev D.1: top SMD only allowed for 12 keys (front face otherwise screen/THT controls)' });
   }
-  chk('envelope', Object.assign({ name: 'SCREEN_ENVELOPE(top)' }, screenBox), Object.assign({ name: r }, boxes[r]), 0.5, 'front screen envelope (top non-screen part exclusion) 0.5mm');
+  if (KEY_SET.has(r)) {
+    const [kx, ky] = place[r];
+    const h = 3.10 * MM; // 6.2×6.2 plastic body
+    const kb = { x1: kx - h, y1: ky - h, x2: kx + h, y2: ky + h };
+    chk('envelope', Object.assign({ name: 'SCREEN_ENVELOPE(top)' }, screenBox), Object.assign({ name: r }, kb), 0.5, 'front screen envelope vs SMD key plastic body 6.2x6.2 0.5mm');
+  } else {
+    chk('envelope', Object.assign({ name: 'SCREEN_ENVELOPE(top)' }, screenBox), Object.assign({ name: r }, boxes[r]), 0.5, 'front screen envelope (top non-screen part exclusion) 0.5mm');
+  }
 }
 // 2b) TF 竖插净空条带（底层）
 for (const r of botRefs) {
@@ -306,9 +317,9 @@ const usbCorridors = [];
   pairs.push({ side: 'cross', a: 'CROSS_SIDE_MIN', b: 'all bodies ↔ opposite THT pads/slots', gapMM: Number((Number.isFinite(crossMin) ? crossMin : 0).toFixed(3)), minMM: CROSS_MIN_MM, rule: 'cross-side body ↔ opposite THT pad/slot min 0.50mm', ok: crossMin >= CROSS_MIN_MM - 1e-6 });
   if (crossMin < CROSS_MIN_MM - 1e-6) violations.push({ side: 'cross', a: 'CROSS_SIDE_MIN', b: 'all bodies ↔ opposite THT pads/slots', gapMM: Number(crossMin.toFixed(3)), minMM: CROSS_MIN_MM, rule: 'cross-side body ↔ opposite THT pad/slot min 0.50mm' });
 }
-// 2h) rev D.1：5 个 SMD（背面 L4）焊盘间距与边界（0805 与 U_I2C SOP-16；新 SMD 不压通孔焊盘/槽孔）
+// 2h) rev D.1：SMD 17 件（12 微动正面 6×6 SMD + 背面 U_I2C SOP-16 + 4×0805）焊盘间距与边界
 {
-  const SMD_REFS = ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
+  const SMD_REFS = [...KEY_REFS, 'U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
   const SMD0805 = ['C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
   const effPadXY = (ref, bx, by) => {
     if (sideOf[ref] !== 'bottom') return [bx, by];
@@ -319,7 +330,8 @@ const usbCorridors = [];
   };
   for (const r of SMD_REFS) {
     if (!boxes[r]) { violations.push({ side: 'smd', a: 'SMD_MISSING', b: r, gapMM: 0, minMM: 0, rule: 'rev D.1 SMD ref must exist' }); continue; }
-    if (sideOf[r] !== 'bottom') violations.push({ side: 'smd', a: 'SMD_SIDE', b: r, gapMM: 0, minMM: 0, rule: 'rev D.1 all SMD on bottom L4' });
+    const wantSide = KEY_SET.has(r) ? 'top' : 'bottom';
+    if (sideOf[r] !== wantSide) violations.push({ side: 'smd', a: 'SMD_SIDE', b: r, gapMM: 0, minMM: 0, rule: `rev D.1 SMD side must be ${wantSide}` });
     if (THT.has(r)) violations.push({ side: 'smd', a: 'SMD_IN_THT', b: r, gapMM: 0, minMM: 0, rule: 'rev D.1 SMD ref must not be in design.tht' });
   }
   const smdPads = [], thtPads = [];
@@ -336,14 +348,22 @@ const usbCorridors = [];
       else if (THT.has(f.ref)) thtPads.push({ ref: f.ref, num: String(p.num), box, side: sideOf[f.ref] });
     }
   }
+  // 正面 SMD 微动焊盘 ↔ 屏包络（屏 8.5mm 架空；焊脚低矮外伸，仍要求 ≥0.20mm 不粘连/不越界）
+  for (const sp of smdPads) {
+    if (!KEY_SET.has(sp.ref)) continue;
+    const gapMM = Number((rectGap(screenBox, sp.box) / MM).toFixed(3));
+    if (gapMM < keyPadScreenMin) keyPadScreenMin = gapMM;
+  }
+  const keyPadScreenMM = Number((Number.isFinite(keyPadScreenMin) ? keyPadScreenMin : 0).toFixed(3));
+  pairs.push({ side: 'envelope', a: 'SCREEN_ENVELOPE(top)', b: 'SMD_KEY_PADS_MIN', gapMM: keyPadScreenMM, minMM: 0.2, rule: 'rev D.1 SMD key pad ↔ screen envelope (elevated 8.5mm) 0.20mm', ok: keyPadScreenMM >= 0.2 - 1e-6 });
+  if (keyPadScreenMM < 0.2 - 1e-6) violations.push({ side: 'envelope', a: 'SCREEN_ENVELOPE(top)', b: 'SMD_KEY_PADS_MIN', gapMM: keyPadScreenMM, minMM: 0.2, rule: 'rev D.1 SMD key pad ↔ screen envelope 0.20mm' });
   const SMD_THT_MIN = 0.50, SMD_SMD_MIN = 0.30, EDGE_MIN = 0.50;
   let minSMDTHT = Infinity, minSMDSMD = Infinity, minEdge = Infinity;
-  const smdRuleTHT = `rev D.1 SMD pad ↔ same-side THT pad/slot ${SMD_THT_MIN.toFixed(2)}mm`;
-  const smdRuleSMD = `rev D.1 SMD pad ↔ SMD pad (other ref) ${SMD_SMD_MIN.toFixed(2)}mm`;
+  const smdRuleTHT = `rev D.1 SMD pad ↔ THT pad/slot (any side, PTH copper both layers) ${SMD_THT_MIN.toFixed(2)}mm`;
+  const smdRuleSMD = `rev D.1 SMD pad ↔ same-side SMD pad (other ref) ${SMD_SMD_MIN.toFixed(2)}mm`;
   for (const sp of smdPads) {
     minEdge = Math.min(minEdge, sp.box.x1 / MM, sp.box.y1 / MM, (board.width - sp.box.x2) / MM, (board.height - sp.box.y2) / MM);
     for (const tp of thtPads) {
-      if (tp.side !== sp.side) continue;
       const gapMM = Number((rectGap(sp.box, tp.box) / MM).toFixed(3));
       if (gapMM < minSMDTHT) minSMDTHT = gapMM;
       const ok = gapMM >= SMD_THT_MIN - 1e-6;
@@ -352,7 +372,7 @@ const usbCorridors = [];
     }
     for (const qp of smdPads) {
       if (qp.ref === sp.ref || qp.side !== sp.side) continue;
-      if (qp.ref < sp.ref) continue; // 每对只计一次
+      if (qp.ref < sp.ref) continue;
       const gapMM = Number((rectGap(sp.box, qp.box) / MM).toFixed(3));
       if (gapMM < minSMDSMD) minSMDSMD = gapMM;
       const ok = gapMM >= SMD_SMD_MIN - 1e-6;
@@ -366,10 +386,10 @@ const usbCorridors = [];
   const thtGapMM = Number((Number.isFinite(minSMDTHT) ? minSMDTHT : 0).toFixed(3));
   const smdGapMM = Number((Number.isFinite(minSMDSMD) ? minSMDSMD : 0).toFixed(3));
   pairs.push({ side: 'smd', a: 'SMD_PAD_THT_MIN', b: `pads ${smdPads.length} vs THT ${thtPads.length}`, gapMM: thtGapMM, minMM: SMD_THT_MIN, rule: smdRuleTHT, ok: thtGapMM >= SMD_THT_MIN - 1e-6 });
-  if (thtGapMM < SMD_THT_MIN - 1e-6) violations.push({ side: 'smd', a: 'SMD_PAD_THT_MIN', b: 'same-side THT pads', gapMM: thtGapMM, minMM: SMD_THT_MIN, rule: smdRuleTHT });
-  pairs.push({ side: 'smd', a: 'SMD_PAD_SMD_MIN', b: 'SMD pads (other ref)', gapMM: smdGapMM, minMM: SMD_SMD_MIN, rule: smdRuleSMD, ok: smdGapMM >= SMD_SMD_MIN - 1e-6 });
+  if (thtGapMM < SMD_THT_MIN - 1e-6) violations.push({ side: 'smd', a: 'SMD_PAD_THT_MIN', b: 'THT pads', gapMM: thtGapMM, minMM: SMD_THT_MIN, rule: smdRuleTHT });
+  pairs.push({ side: 'smd', a: 'SMD_PAD_SMD_MIN', b: 'same-side SMD pads (other ref)', gapMM: smdGapMM, minMM: SMD_SMD_MIN, rule: smdRuleSMD, ok: smdGapMM >= SMD_SMD_MIN - 1e-6 });
   if (smdGapMM < SMD_SMD_MIN - 1e-6) violations.push({ side: 'smd', a: 'SMD_PAD_SMD_MIN', b: 'SMD pads', gapMM: smdGapMM, minMM: SMD_SMD_MIN, rule: smdRuleSMD });
-  globalThis.__smdSummary = { smdRefs: SMD_REFS, smd0805: SMD0805, smdPadCount: smdPads.length, minPadToThtMM: thtGapMM, minPadToSmdMM: smdGapMM, minPadEdgeMM: edgeMM };
+  globalThis.__smdSummary = { smdRefs: SMD_REFS, smdKeys: KEY_REFS, smd0805: SMD0805, smdPadCount: smdPads.length, minPadToThtMM: thtGapMM, minPadToSmdMM: smdGapMM, minPadEdgeMM: edgeMM, minKeyPadToScreenMM: keyPadScreenMM };
 }
 // 3) 安装孔螺钉头 Ø6mm（M3）/ Ø5mm（M2.5 屏孔）
 const SCREW = 6.0;
@@ -428,13 +448,13 @@ const result = {
     s3ModuleMM: boxMM(s3Box), antennaKeepoutMM: boxMM(keepBox), usbCorridorsMM: usbCorridors.map((c) => ({ name: c.name, box: boxMM(c.box) })), jTftH9GapMM,
     usbCorridorMinGapMM: Number(usb.corridorMinGapMM != null ? usb.corridorMinGapMM : 0.5), crossSideMinGapMM: 0.50, crossSideMinMeasuredMM: crossMinGap,
     smd: globalThis.__smdSummary,
-    note: 'rev D.1（62×100；SMD 5 件=U_I2C SOP-16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805，共 24 焊盘，全部背面 L4；其余 47 件全 THT；跨面规则 0.50mm）：正面 L1 屏/控制件 22 件（无 SMD），背面 L4 30 件；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.88..61.82,y11.985..75.375（J_S3_DN x=35.15 / J_S3_UP x=60.55）：内部只允许低矮 THT R_G/R_PD/RN_PCF 与 ≤2mm SMD（C_PCF 在包络外；R_SDA/R_SCL/R_TFT_BL 0805 在包络内）；天线 keepout x37.75..57.95,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.75..59.85,y75.3..100（器件/焊盘距走廊≥0.30mm，S3 排母除外）；TF 板内左中竖向 (30.60,25.00) angle=270 净空条带 x29.20..32.00,y17.15..32.35；跨面 body↔对面 THT 焊盘/槽孔≥0.50mm；SMD 焊盘↔同面 THT 焊盘/槽孔≥0.50mm、SMD↔SMD≥0.30mm、距板边≥0.50mm；C_PCF 0805 (31.20,61.50)α90 紧贴 U_I2C pin16 VDD；R_SDA (39.70,47.00)/R_SCL (39.70,50.00)α0 靠 SDA/SCL；R_TFT_BL 0805 (54.50,63.31)α90 靠 J_S3_UP.18；J_TF 位置不变；H9/H10 螺钉头朝正面装配' ,
+    note: 'rev D.1（62×100；SMD 17 件=12 微动正面 6×6×4.3 SMD 4脚（48 焊盘）+ 背面 U_I2C SOP-16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805，共 72 焊盘；其余 35 件全 THT；跨面规则 0.50mm）：正面 L1 屏/控制件 22 件（12 微动正面 SMD + EC11/J_TFT/屏孔直插），背面 L4 30 件；屏包络 x12.45..49.55,y20..82 只约束顶层；S3 模块含天线竖向包络 x33.88..61.82,y11.985..75.375（J_S3_DN x=35.15 / J_S3_UP x=60.55）：内部只允许低矮 THT R_G/R_PD/RN_PCF 与 ≤2mm SMD（C_PCF 在包络外；R_SDA/R_SCL/R_TFT_BL 0805 在包络内；12 微动在正面顶层不在此规则）；天线 keepout x37.75..57.95,y10.8..19.25 两面禁器件/全层禁铜（各边≥1mm）；顶边 USB 插头走廊 x35.75..59.85,y75.3..100（器件/焊盘距走廊≥0.30mm，S3 排母除外）；TF 板内左中竖向 (30.60,25.00) angle=270 净空条带 x29.20..32.00,y17.15..32.35；跨面 body↔对面 THT 焊盘/槽孔≥0.50mm；SMD 焊盘↔THT 焊盘/槽孔≥0.50mm、同面 SMD↔SMD≥0.30mm、距板边≥0.50mm；12 微动本体↔屏包络≥0.50mm、微动焊盘↔屏包络≥0.20mm（屏 8.5mm 架空）；C_PCF 0805 (31.20,61.50)α90 紧贴 U_I2C pin16 VDD；R_SDA (39.70,47.00)/R_SCL (39.70,50.00)α0 靠 SDA/SCL；R_TFT_BL 0805 (54.50,63.31)α90 靠 J_S3_UP.18；J_TF 位置不变；H9/H10 螺钉头朝正面装配' ,
   },
-  counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length, crossPairs: pairs.filter((p) => p.side === 'cross').length, smdPairs: pairs.filter((p) => p.side === 'smd').length, smdParts: 5, smdPads: 24 },
+  counts: { parts: Object.keys(boxes).length, bottom: botRefs.length, top: topRefs.length, pairs: pairs.length, crossPairs: pairs.filter((p) => p.side === 'cross').length, smdPairs: pairs.filter((p) => p.side === 'smd').length, smdParts: 17, smdPads: 72 },
   minGapMM: {
     bottomSameSide: minOf('bottom same-side'), bottomSMD: minOf('bottom SMD-SMD'), topSameSide: minOf('top same-side'), topSMD: minOf('top SMD-SMD'),
     elcoTerminal: minOf('electrolytic-terminal'), screenEnvelope: minOf('front screen envelope'), tfClearance: minOf('TF vertical header keepout'), crossSide: crossMinGap,
-    sleeveHead: minOf('mounting-hole'), antennaKeepout: minOf('antenna keepout'), usbCorridor: minOf('B-1 USB'), smdPadToTht: globalThis.__smdSummary && globalThis.__smdSummary.minPadToThtMM, smdPadToSmd: globalThis.__smdSummary && globalThis.__smdSummary.minPadToSmdMM, smdPadEdge: globalThis.__smdSummary && globalThis.__smdSummary.minPadEdgeMM, plugTerminal: (() => { const p = pairs.filter((x) => x.side === 'bottom' && x.rule.includes('plug envelope')); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; })(),
+    sleeveHead: minOf('mounting-hole'), antennaKeepout: minOf('antenna keepout'), usbCorridor: minOf('B-1 USB'), smdPadToTht: globalThis.__smdSummary && globalThis.__smdSummary.minPadToThtMM, smdPadToSmd: globalThis.__smdSummary && globalThis.__smdSummary.minPadToSmdMM, smdPadEdge: globalThis.__smdSummary && globalThis.__smdSummary.minPadEdgeMM, smdKeyPadScreen: globalThis.__smdSummary && globalThis.__smdSummary.minKeyPadToScreenMM, plugTerminal: (() => { const p = pairs.filter((x) => x.side === 'bottom' && x.rule.includes('plug envelope')); return p.length ? Math.min(...p.map((x) => x.gapMM)) : null; })(),
   },
   violations, offBoard,
   pairs,
@@ -443,7 +463,7 @@ fs.writeFileSync(path.join(dir, 'bodyclear.json'), JSON.stringify(result, null, 
 if (jsonOnly) { process.stdout.write(JSON.stringify(result, null, 2) + '\n'); process.exit(violations.length ? 1 : 0); }
 if (!quiet) {
   console.log(`bodyclear: ${result.counts.pairs} 对（${result.counts.parts} 件：背面 ${botRefs.length} / 正面 ${topRefs.length}）`);
-  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / SMD↔THT ${result.minGapMM.smdPadToTht}mm / SMD↔SMD ${result.minGapMM.smdPadToSmd}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF净空 ${result.minGapMM.tfClearance}mm / cross-side ${result.minGapMM.crossSide}mm / antenna ${result.minGapMM.antennaKeepout}mm / USB走廊 ${result.minGapMM.usbCorridor}mm / KF插头 ${result.minGapMM.plugTerminal}mm / screw ${result.minGapMM.sleeveHead}mm / J_TFT↔H9 ${jTftH9GapMM}mm`);
+  console.log(`  min: bottom ${result.minGapMM.bottomSameSide}mm / SMD ${result.minGapMM.bottomSMD}mm / SMD↔THT ${result.minGapMM.smdPadToTht}mm / SMD↔SMD ${result.minGapMM.smdPadToSmd}mm / keyPad↔screen ${result.minGapMM.smdKeyPadScreen}mm / elco↔term ${result.minGapMM.elcoTerminal}mm / screen-top ${result.minGapMM.screenEnvelope}mm / TF净空 ${result.minGapMM.tfClearance}mm / cross-side ${result.minGapMM.crossSide}mm / antenna ${result.minGapMM.antennaKeepout}mm / USB走廊 ${result.minGapMM.usbCorridor}mm / KF插头 ${result.minGapMM.plugTerminal}mm / screw ${result.minGapMM.sleeveHead}mm / J_TFT↔H9 ${jTftH9GapMM}mm`);
   for (const p of violations.slice(0, 80)) console.log(`  ✗ ${p.side} ${p.a} ↔ ${p.b}：${p.gapMM} < ${p.minMM} [${p.rule}]`);
 }
 if (violations.length || offBoard.length) { console.log(`bodyclear: FAIL（${violations.length} 违例，${offBoard.length} 出板框）`); process.exit(1); }
