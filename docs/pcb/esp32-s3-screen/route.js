@@ -632,6 +632,51 @@ function addPadStubs() {
   if (added.length) { tracks.push(...added); console.log(`route.js: +${added.length} pad stub(s) for D004 endpoint connectivity`); }
 }
 addPadStubs();
+// rev D.1：清理同网近距双过孔（A* 路径在 10mil 网格上可能两次换层形成 <30mil 的 via 岛，客户端 otherClearance 会报错）。
+// 仅当两个同网 via 之间的同层短岛两侧各有同层（另一层）直连导线可合并时执行（否则留给 DRC 暴露）。
+function fixCloseSameNetVias() {
+  const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.02;
+  let merged = 0;
+  for (let guard = 0; guard < 50; guard += 1) {
+    let found = null;
+    for (let i = 0; i < vias.length && !found; i += 1) for (let j = i + 1; j < vias.length; j += 1) {
+      if (vias[i].net !== vias[j].net) continue;
+      const d = Math.hypot(vias[i].at[0] - vias[j].at[0], vias[i].at[1] - vias[j].at[1]);
+      if (d < 30) { found = { i, j, A: vias[i].at, B: vias[j].at, net: vias[i].net }; break; }
+    }
+    if (!found) break;
+    const { i, j, A, B, net } = found;
+    const island = tracks.find((t) => t.net === net && ((near(t.points[0], A) && near(t.points[t.points.length - 1], B)) || (near(t.points[0], B) && near(t.points[t.points.length - 1], A))));
+    if (!island) { console.log(`route.js: WARN close same-net vias ${net} ${JSON.stringify(A)}/${JSON.stringify(B)} have no direct island track`); break; }
+    let mergedPair = null;
+    for (const la of LAYER_IDS) {
+      if (la === island.layer) continue;
+      const tA = tracks.find((t) => t !== island && t.net === net && t.layer === la && near(t.points[t.points.length - 1], A));
+      const tB = tracks.find((t) => t !== island && t.net === net && t.layer === la && near(t.points[0], B));
+      if (tA && tB) { mergedPair = { la, tA, tB }; break; }
+      const tA2 = tracks.find((t) => t !== island && t.net === net && t.layer === la && near(t.points[t.points.length - 1], B));
+      const tB2 = tracks.find((t) => t !== island && t.net === net && t.layer === la && near(t.points[0], A));
+      if (tA2 && tB2) { mergedPair = { la, tA: tA2, tB: tB2, rev: true }; break; }
+    }
+    if (!mergedPair) { console.log(`route.js: WARN close same-net vias ${net} ${JSON.stringify(A)}/${JSON.stringify(B)} cannot merge island`); break; }
+    const { la, tA, tB, rev } = mergedPair;
+    // 保留 tA 路径（末端 A），接上 B 再续 tB 其余点；删除 island 与两个 via
+    const nextPts = rev ? [B, ...tB.points.slice(1)] : [B, ...tB.points.slice(1)];
+    const endB = rev ? B : B; // tB starts at B in both branches (rev uses tB2 starts at A? fixed below)
+    if (rev) { // tA ends at B, tB starts at A: merge B->A->tB(1..)
+      tA.points = [...tA.points, A, ...tB.points.slice(1)];
+    } else {
+      tA.points = [...tA.points, B, ...tB.points.slice(1)];
+    }
+    const rm = new Set([island, tB]);
+    for (let k = tracks.length - 1; k >= 0; k -= 1) if (rm.has(tracks[k])) tracks.splice(k, 1);
+    for (let k = vias.length - 1; k >= 0; k -= 1) if (k === i || k === j) vias.splice(k, 1);
+    merged += 1;
+    console.log(`route.js: merged close same-net via pair ${net} ${JSON.stringify(A)}↔${JSON.stringify(B)} onto layer ${la}`);
+  }
+  return merged;
+}
+fixCloseSameNetVias();
 if (!process.env.RI_RIPUP && failCount > 0 && !process.argv.includes('--print')) {
   const failed = new Set();
   for (const st of netStatus) if (st.failed && st.failed.length) failed.add(st.net);

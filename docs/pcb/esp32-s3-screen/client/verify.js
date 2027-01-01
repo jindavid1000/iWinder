@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-/* verify.js — esp32-s3-screen rev D 客户端复核结果本地核对（全直插/减配/DNP/装配面/网表/BOM/Gerber/DRL）：
- * 1) 焊盘坐标/网络/数量 ↔ geo.json（50 件 212 焊盘；9 被动全 THT，U_I2C SOP-16 唯一 SMD 16 个 SMD 焊盘/layer2，其余 196 个 THT 焊盘 layer12）；
- * 2) 装配面：parts[].side=bottom → layer 2（28 件），其余 layer 1（正面 22 件）；
+/* verify.js — esp32-s3-screen rev D.1 客户端复核结果本地核对（减配+少量 0805 SMD/DNP/装配面/网表/BOM/Gerber/DRL）：
+ * 1) 焊盘坐标/网络/数量 ↔ geo.json（52 件 216 焊盘；SMD 5 件 24 焊盘/layer2：U_I2C SOP-16 16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805 8；其余 192 THT 焊盘 layer12）；
+ * 2) 装配面：parts[].side=bottom → layer 2（30 件：含 5 SMD），其余 layer 1（正面 22 件，无 SMD）；
  * 3) 客户端网表（jenet）↔ design.json 逐网络；LCSC 编号；
- * 4) 客户端 BOM UTF-8 + Supplier Part + Assembly/DNP/Quantity 列；DNP 仅 J13；每行 Quantity=位号数；
- * 5) Gerber 层齐全（4 层含内层铜 G1/G2 + GTL/GBL/GTS/GBS/GTO/GBO/GKO/DRL + GBP paste 仅 U_I2C SOP-16 16 焊盘，无 GTP）；
- * 6) GKO 板框 62×100mm；DRL 关键孔位：J_S3 44、J_TFT 8、J_TF 6、M3×4、屏 M2.5×4，以及 rev D 新直插件
- *    RN_PCF 9 / C2/C4/C_5V1/C8/C_PCF/R_G/R_PD/R_TFT_BL 全部 2 孔；U_I2C SMD 无钻孔；
- * 7) route-report failed=0；rev D 被动件 9 全 THT / U_I2C=PCF8574T SOP-16 唯一 SMD / 其余全 THT 断言。
+ * 4) 客户端 BOM UTF-8 + Supplier Part + Assembly/DNP/Quantity 列；DNP 仅 J13；每行 Quantity=位号数；SMD 5 件均标贴片；
+ * 5) Gerber 层齐全（4 层含内层铜 G1/G2 + GTL/GBL/GTS/GBS/GTO/GBO/GKO/DRL + GBP paste 24 焊盘=5 个 SMD，无 GTP）；
+ * 6) GKO 板框 62×100mm；DRL 关键孔位：J_S3 44、J_TFT 8、J_TF 6、M3×4、屏 M2.5×4，以及 THT 直插件
+ *    RN_PCF 9 / C2/C4/C_5V1/C8/R_G/R_PD 全部 2 孔 + Q1/D1；5 个 SMD 均无钻孔；
+ * 7) route-report failed=0；rev D.1 SMD 5 件/24 焊盘 / 电机驱动区+4 电解+端子排针排母按键全 THT 断言。
  */
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,11 @@ const BACK = new Set(design.parts.filter((p) => p.side === 'bottom').map((p) => 
 const HOLES = new Set(['H1', 'H2', 'H3', 'H4', 'H7', 'H8', 'H9', 'H10']);
 const DNP = new Set(['J13']);
 const MUST_FIT = design.parts.filter((p) => !DNP.has(p.id)).map((p) => p.id);
-const PASSIVE_9 = ['C2', 'C4', 'C_5V1', 'C8', 'C_PCF', 'R_G', 'R_PD', 'R_TFT_BL', 'RN_PCF'];
+const THT_PASSIVE = ['C2', 'C4', 'C_5V1', 'C8', 'R_G', 'R_PD', 'RN_PCF'];
+const SMD_PASSIVE = ['C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
+const PASSIVE_11 = [...THT_PASSIVE, ...SMD_PASSIVE];
+const SMD_REFS = ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL'];
+const SMD_SET = new Set(SMD_REFS);
 const THT = new Set(design.tht || []);
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 const partOf = (ref) => design.parts.find((p) => p.id === ref);
@@ -39,19 +43,37 @@ function effPad(ref, bx, by) {
   return [cx + lx * c + ly * sn, cy + lx * sn - ly * c];
 }
 
-// 0) rev D 减配/全直插断言
+// 0) rev D.1 减配/少量 SMD/THT 断言
 {
   const passives = design.parts.filter((p) => /^(C\d|C_|R_|RN_)/.test(p.id)).map((p) => p.id).sort();
-  if (JSON.stringify(passives) !== JSON.stringify(PASSIVE_9.slice().sort())) fail.push(`被动件清单 ${JSON.stringify(passives)} ≠ rev D 目标 9 件`);
-  const smdParts = design.parts.filter((p) => !THT.has(p.id)).map((p) => p.id);
-  if (JSON.stringify(smdParts) !== JSON.stringify(['U_I2C'])) fail.push(`design.tht 排除了 [${smdParts.join(',')}]，应仅排除 U_I2C（唯一 SMD）`);
+  if (JSON.stringify(passives) !== JSON.stringify(PASSIVE_11.slice().sort())) fail.push(`被动件清单 ${JSON.stringify(passives)} ≠ rev D.1 目标 11 件`);
+  const smdParts = design.parts.filter((p) => !THT.has(p.id)).map((p) => p.id).sort();
+  if (JSON.stringify(smdParts) !== JSON.stringify(SMD_REFS.slice().sort())) fail.push(`design.tht 排除了 [${smdParts.join(',')}]，应仅排除 5 个 SMD [${SMD_REFS.join(',')}]`);
+  const thtParts = design.parts.filter((p) => THT.has(p.id)).map((p) => p.id);
+  if (thtParts.length !== design.parts.length - SMD_REFS.length) fail.push(`design.tht 数量 ${thtParts.length} ≠ ${design.parts.length - SMD_REFS.length}`);
   for (const h of HOLES) if (!THT.has(h)) fail.push(`安装孔 ${h} 未列入 tht`);
-  if (!design.revD || design.revD.smdPadCount !== 16 || design.revD.smdComponentCount !== 1 || JSON.stringify(design.revD.smdRefs || []) !== JSON.stringify(['U_I2C']) || design.revD.passiveCount !== 9) fail.push('design.revD 元数据不符（smdPadCount 16 / smdComponentCount 1 / smdRefs [U_I2C] / passiveCount 9）');
+  for (const r of ['Q1', 'D1', 'R_G', 'R_PD', 'C2', 'C4', 'C_5V1', 'C8', 'RN_PCF',
+    'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9', 'J14', 'J15', 'J13', 'J_I2C', 'J_S3_DN', 'J_S3_UP', 'J_TF', 'J_TFT',
+    'EC11', 'K1', 'KEY_STOP', 'KEY_START_PAUSE', 'KEY_MENU', 'KA_UP', 'KB_DOWN', 'KC_LEFT', 'KD_RIGHT', 'F1', 'F2', 'F3', 'F4']) {
+    if (!THT.has(r)) fail.push(`${r} 必须保持 THT（rev D.1 只允许 5 个 SMD）`);
+  }
+  for (const r of SMD_REFS) {
+    const p = partOf(r);
+    if (!p) { fail.push(`缺 SMD ${r}`); continue; }
+    if ((p.side || 'top') !== 'bottom') fail.push(`${r} 应在背面 side=bottom`);
+    if (THT.has(r)) fail.push(`${r} 不应列入 tht（SMD）`);
+  }
+  const lc = { U_I2C: 'C398075', C_PCF: 'C49678', R_TFT_BL: 'C38522', R_SDA: 'C60816', R_SCL: 'C60816',
+    C2: 'C46867072', C4: 'C49332845', C_5V1: 'C49304900', C8: 'C49304900', R_G: 'C1365790', R_PD: 'C5618323', RN_PCF: 'C8692' };
+  for (const [r, want] of Object.entries(lc)) { const p = partOf(r); if (p && p.lcsc !== want) fail.push(`${r} LCSC 应为 ${want}（实际 ${p.lcsc}）`); }
+  if (!design.revD || design.revD.smdPadCount !== 24 || design.revD.smdComponentCount !== 5 || JSON.stringify(design.revD.smdRefs || []) !== JSON.stringify(SMD_REFS) || design.revD.passiveCount !== 11) fail.push('design.revD 元数据不符（smdPadCount 24 / smdComponentCount 5 / smdRefs 5 件 / passiveCount 11）');
   if (!design.revD || !design.revD.chip || design.revD.chip.package !== 'SOP-16' || design.revD.chip.ic !== 'PCF8574T' || design.revD.chip.lcsc !== 'C398075' || design.revD.chip.smd !== true) fail.push('revD.chip 应为 PCF8574T SOP-16 贴片 / C398075');
+  if (JSON.stringify((design.revD.thtPassives || []).slice().sort()) !== JSON.stringify(THT_PASSIVE.slice().sort())) fail.push('revD.thtPassives 应为 C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF');
+  if (JSON.stringify((design.revD.smdPassives || []).slice().sort()) !== JSON.stringify(SMD_PASSIVE.slice().sort())) fail.push('revD.smdPassives 应为 C_PCF/R_TFT_BL/R_SDA/R_SCL');
   const u = partOf('U_I2C');
   if (!u || u.ic !== 'PCF8574T' || u.lcsc !== 'C398075') fail.push('U_I2C 应为 PCF8574T/C398075（SOP-16 贴片）');
   if (THT.has('U_I2C')) fail.push('U_I2C 不应列入 tht（SOP-16 SMD）');
-  info(`rev D 器件：${design.parts.length} 件（正 ${design.parts.length - BACK.size} / 背 ${BACK.size}）；被动件 ${PASSIVE_9.length} 全直插；芯片 U_I2C=${u ? u.ic + '/' + u.lcsc + ' SOP-16 SMD（唯一贴片，16 焊盘）' : '缺'}；其余 49 件 THT`);
+  info(`rev D.1 器件：${design.parts.length} 件（正 ${design.parts.length - BACK.size} / 背 ${BACK.size}）；被动件 ${PASSIVE_11.length}（THT ${THT_PASSIVE.length} + 0805 SMD ${SMD_PASSIVE.length}）；SMD 5 件=${SMD_REFS.join('/')}（24 焊盘）；其余 ${THT.size} 件 THT（含 8 安装孔）`);
 }
 
 // 1) pads
@@ -71,14 +93,14 @@ for (const e of expectedPads) {
   const a = best >= 0 ? actualPads[best] : null;
   if (a && bd <= 0.6 && normNet(a.net) === e.net) {
     used.add(best);
-    const wantLayer = e.ref === 'U_I2C' ? 2 : 12;
-    if (Number(a.layer) !== wantLayer) { padMismatch += 1; fail.push(`焊盘层不符 ${e.ref}.${e.num}: 期望 layer ${wantLayer}${e.ref === 'U_I2C' ? '（唯一 SMD 底面）' : '（THT 多层）'}，客户端 ${a.layer}`); }
+    const wantLayer = SMD_SET.has(e.ref) ? 2 : 12;
+    if (Number(a.layer) !== wantLayer) { padMismatch += 1; fail.push(`焊盘层不符 ${e.ref}.${e.num}: 期望 layer ${wantLayer}${SMD_SET.has(e.ref) ? '（SMD 底面）' : '（THT 多层）'}，客户端 ${a.layer}`); }
     if (Number(a.layer) === 12) thtPadSeen += 1; else smdPadSeen += 1;
   } else { padMismatch += 1; fail.push(`焊盘不符 ${e.ref}.${e.num}: 期望 (${e.x},${e.y}) ${e.net || 'NC'}，客户端 ${a ? `(${a.x},${a.y}) ${a.net || 'NC'} d=${bd.toFixed(2)}` : '未找到'}`); }
 }
-if (smdPadSeen !== 16) fail.push(`SMD 焊盘数 ${smdPadSeen} ≠ 16（仅 U_I2C SOP-16）`);
-if (thtPadSeen !== expectedPads.length - 16) fail.push(`THT 焊盘数 ${thtPadSeen} ≠ ${expectedPads.length - 16}`);
-info(`焊盘核对：${expectedPads.length} 个，不符 ${padMismatch}；SMD ${smdPadSeen}（仅 U_I2C SOP-16，layer2）/ THT ${thtPadSeen}（layer12）；元件 ${padRes.components ? padRes.components.length : '?'}/${design.parts.length}`);
+if (smdPadSeen !== 24) fail.push(`SMD 焊盘数 ${smdPadSeen} ≠ 24（U_I2C 16 + 4×0805×2）`);
+if (thtPadSeen !== expectedPads.length - 24) fail.push(`THT 焊盘数 ${thtPadSeen} ≠ ${expectedPads.length - 24}`);
+info(`焊盘核对：${expectedPads.length} 个，不符 ${padMismatch}；SMD ${smdPadSeen}（U_I2C SOP-16 16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805 8，layer2）/ THT ${thtPadSeen}（layer12）；元件 ${padRes.components ? padRes.components.length : '?'}/${design.parts.length}`);
 
 // 1b) 1×N 器件坐标/网/方向断言
 const TFT_NETS = ['GND', '3V3', 'SPI2_SCK', 'SPI2_MOSI', 'TFT_RST', 'TFT_DC', 'TFT_CS', 'TFT_BL'];
@@ -189,7 +211,7 @@ else {
   const iDes = col('Designator'), iSup = col('Supplier Part'), iQty = col('Quantity'), iAsm = col('Assembly'), iDnp = col('DNP');
   if (iDes < 0 || iSup < 0 || iQty < 0 || iAsm < 0 || iDnp < 0) fail.push(`BOM 表头缺列（需 Designator/Supplier Part/Quantity/Assembly/DNP）：${header.join(' | ')}`);
   if (iDes >= 0 && iSup >= 0) {
-    const seen = new Map(); const dnpRows = [];
+    const seen = new Map(); const dnpRows = []; let bomSmdSeen = 0, bomThtSeen = 0;
     for (const line of lines.slice(1)) {
       const cells = line.split('\t');
       const des = (cells[iDes] || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -206,14 +228,17 @@ else {
         if (MUST_FIT.includes(r) && isDnp) fail.push(`必焊件被标 DNP：${r}`);
         const wantSide = BACK.has(r) ? '背面' : '正面';
         if (design.parts.some((p) => p.id === r) && !String(cells[iAsm] || '').includes(wantSide)) fail.push(`BOM Assembly 列不符 ${r}: 期望含「${wantSide}」，实际「${cells[iAsm]}」`);
-        if (r === 'U_I2C' && !/贴片|SMD/i.test(String(cells[iAsm] || ''))) fail.push(`BOM Assembly 列未标明 U_I2C 为唯一贴片(SMD): 「${cells[iAsm]}」`);
-        if (r !== 'U_I2C' && /贴片|SMD/i.test(String(cells[iAsm] || ''))) fail.push(`BOM Assembly 列将 ${r} 误标贴片: 「${cells[iAsm]}」`);
+        if (SMD_SET.has(r) && !/贴片|SMD/i.test(String(cells[iAsm] || ''))) fail.push(`BOM Assembly 列未标明 ${r} 为贴片(SMD): 「${cells[iAsm]}」`);
+        if (!SMD_SET.has(r) && /贴片|SMD/i.test(String(cells[iAsm] || ''))) fail.push(`BOM Assembly 列将 ${r} 误标贴片: 「${cells[iAsm]}」`);
+        if (SMD_SET.has(r)) bomSmdSeen += 1; else bomThtSeen += 1;
       }
     }
     for (const p of design.parts) if (!seen.has(p.id)) fail.push(`BOM 未包含器件 ${p.id}`);
     for (const ref of DNP) if (!dnpRows.includes(ref)) fail.push(`BOM DNP 列未标 ${ref}`);
     for (const r of dnpRows) if (!DNP.has(r)) fail.push(`BOM DNP 列多标 ${r}`);
-    info(`BOM：${bomRows} 行，带 LCSC ${bomLcsc}，非安装孔缺 LCSC ${bomNoLcsc}；DNP 列：${[...new Set(dnpRows)].join(', ') || '无'}（期望 ${[...DNP].join(', ')}）；每行 Quantity=位号数已核`);
+    if (bomSmdSeen !== SMD_REFS.length) fail.push(`BOM 贴片位号数 ${bomSmdSeen} ≠ ${SMD_REFS.length}（${SMD_REFS.join(',')}）`);
+    if (bomThtSeen !== design.parts.length - SMD_REFS.length) fail.push(`BOM 直插位号数 ${bomThtSeen} ≠ ${design.parts.length - SMD_REFS.length}`);
+    info(`BOM：${bomRows} 行，带 LCSC ${bomLcsc}，非安装孔缺 LCSC ${bomNoLcsc}；贴片 ${bomSmdSeen} 件（标背面·贴片(SMD)）/ 直插 ${bomThtSeen} 件（正背面）；DNP 列：${[...new Set(dnpRows)].join(', ') || '无'}（期望 ${[...DNP].join(', ')}）；每行 Quantity=位号数已核`);
   }
 }
 
@@ -232,14 +257,14 @@ else {
   if (missing.length) fail.push('Gerber 缺层：' + missing.join(','));
   if (!inner.length) fail.push('4 层 Gerber 未见内层铜层（GP*）');
   info(`Gerber 文件列表：${zipped.join(', ')}`);
-  // Paste 层：仅 U_I2C SOP-16（底部 GBP 16 焊盘；无顶部 paste 焊盘）
+  // Paste 层：仅 5 个背面 SMD（底部 GBP 24 焊盘 = SOP-16 16 + 4×0805×2；无顶部 paste 焊盘）
   const gbpName = zipped.find((n) => /\.GBP$/i.test(n));
   const gtpName = zipped.find((n) => /\.GTP$/i.test(n));
-  if (!gbpName) fail.push('Gerber 缺底部 paste 层 GBP（U_I2C SOP-16 唯一 SMD）');
+  if (!gbpName) fail.push('Gerber 缺底部 paste 层 GBP（rev D.1 5 个 SMD）');
   if (gtpName) {
     let gt = ''; try { gt = execFileSync('unzip', ['-p', zip, gtpName], { encoding: 'utf8', maxBuffer: 8 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { /* ignore */ }
     const nf = (gt.match(/D0?3\*/g) || []).length;
-    if (nf) fail.push(`Gerber 顶部 paste ${gtpName} 有 ${nf} 个焊盘，应无（唯一 SMD 在背面）`);
+    if (nf) fail.push(`Gerber 顶部 paste ${gtpName} 有 ${nf} 个焊盘，应无（全部 SMD 在背面）`);
     info(`Paste 顶层 ${gtpName}：${nf} 焊盘（期望 0）`);
   }
   if (gbpName) {
@@ -249,15 +274,20 @@ else {
       const m = /^G0?1?X(-?\d+)Y(-?\d+)D0?3\*/.exec(line.trim());
       if (m) flashes.push({ x: Number(m[1]) / 1e5, y: Number(m[2]) / 1e5 });
     }
-    const uf = geo.footprints.find((q) => q.ref === 'U_I2C');
-    const uPads = (uf ? uf.pads : []).map((p) => { const [ex, ey] = effPad('U_I2C', p.boardAt[0], p.boardAt[1]); return { num: String(p.num), x: ex / MM, y: ey / MM }; });
+    const smdPads = [];
+    for (const ref of SMD_REFS) {
+      const fp = geo.footprints.find((q) => q.ref === ref);
+      if (!fp) { fail.push(`geo 缺 SMD ${ref}`); continue; }
+      for (const p of fp.pads) { const [ex, ey] = effPad(ref, p.boardAt[0], p.boardAt[1]); smdPads.push({ ref, num: String(p.num), x: ex / MM, y: ey / MM }); }
+    }
     const usedP = new Set(); let unmatched = 0;
     for (const f of flashes) {
-      const k = uPads.findIndex((p, i) => !usedP.has(i) && Math.hypot(p.x - f.x, p.y - f.y) <= 0.02);
+      const k = smdPads.findIndex((p, i) => !usedP.has(i) && Math.hypot(p.x - f.x, p.y - f.y) <= 0.02);
       if (k >= 0) usedP.add(k); else unmatched += 1;
     }
-    info(`Paste 底层 ${gbpName}：${flashes.length} 焊盘，匹配 U_I2C SOP-16 ${usedP.size}/${uPads.length}，非芯片焊盘 ${unmatched}`);
-    if (flashes.length !== 16 || usedP.size !== 16 || unmatched) fail.push(`底部 paste 应仅含 U_I2C SOP-16 的 16 个焊盘（实际 ${flashes.length}，匹配 ${usedP.size}，多余 ${unmatched}）`);
+    const perRef = SMD_REFS.map((r) => `${r}=${smdPads.filter((p) => p.ref === r).length}`).join('/');
+    info(`Paste 底层 ${gbpName}：${flashes.length} 焊盘，匹配 SMD ${usedP.size}/${smdPads.length}（${perRef}），多余 ${unmatched}`);
+    if (flashes.length !== 24 || usedP.size !== 24 || smdPads.length !== 24 || unmatched) fail.push(`底部 paste 应仅含 5 个 SMD 的 24 个焊盘（实际 ${flashes.length}，匹配 ${usedP.size}/${smdPads.length}，多余 ${unmatched}）`);
   }
 }
 if (zipped.length) {
@@ -313,9 +343,9 @@ if (zipped.length) {
   if (m25.length !== 4) fail.push(`屏 M2.5 安装孔数量 ${m25.length} ≠ 4`);
   for (const [x, y] of [[17.00, 22.00], [45.00, 22.00], [17.00, 80.00], [45.00, 80.00]]) if (!near(m25, x, y)) fail.push(`屏 M2.5 孔 (${x},${y}) 未找到`);
   for (const [x, y] of [[2.60, 2.60], [59.40, 2.60], [2.60, 97.40], [59.40, 97.40]]) if (!near(m3, x, y)) fail.push(`M3 孔 (${x},${y}) 未找到`);
-  // rev D 新直插件孔位（U_I2C 16 / RN_PCF 9 / 被动件 2 孔）
+  // rev D.1 THT 直插件孔位（RN_PCF 9 脚 / 4 电解 + R_G/R_PD 2 孔 / Q1+D1）；5 个 SMD 无钻孔
   let nNew = 0, expNew = 0; const missingNew = [];
-  for (const ref of ['RN_PCF', 'C2', 'C4', 'C_5V1', 'C8', 'C_PCF', 'R_G', 'R_PD', 'R_TFT_BL', 'Q1', 'D1']) {
+  for (const ref of ['RN_PCF', 'C2', 'C4', 'C_5V1', 'C8', 'R_G', 'R_PD', 'Q1', 'D1']) {
     const f = geo.footprints.find((q) => q.ref === ref);
     if (!f) { fail.push(`geo 缺 ${ref}`); continue; }
     for (const p of f.pads) {
@@ -323,8 +353,15 @@ if (zipped.length) {
       if (near(holes, ex / MM, ey / MM, 0.06).length) nNew += 1; else missingNew.push(`${ref}.${p.num}`);
     }
   }
-  info(`DRL rev D 直插件孔位：${nNew}/${expNew}（RN_PCF 9 脚×9 / 电解与独石 5×2 / 直插电阻 3×2 / Q1+D1；U_I2C SOP-16 贴片无钻孔）`);
-  if (nNew !== expNew) fail.push(`DRL rev D 新直插件孔位不足：${missingNew.slice(0, 20).join(',')}`);
+  info(`DRL rev D.1 THT 直插件孔位：${nNew}/${expNew}（RN_PCF 9 脚×9 / 4 电解×2 + R_G/R_PD×2 / Q1+D1；5 个 SMD 贴片均无钻孔）`);
+  if (nNew !== expNew) fail.push(`DRL rev D.1 THT 直插件孔位不足：${missingNew.slice(0, 20).join(',')}`);
+  let smdHoles = 0;
+  for (const ref of SMD_REFS) {
+    const f = geo.footprints.find((q) => q.ref === ref);
+    if (!f) continue;
+    for (const p of f.pads) { const [ex, ey] = effPad(ref, p.boardAt[0], p.boardAt[1]); if (near(holes, ex / MM, ey / MM, 0.05).length) { smdHoles += 1; fail.push(`SMD ${ref}.${p.num} 发现钻孔（不应有）`); } }
+  }
+  info(`DRL SMD 钻孔检查：${smdHoles} 个（期望 0；U_I2C 16 + 4×0805 8 焊盘均无孔）`);
   info(`DRL 孔总数 ${holes.length}，孔径集合 ${[...new Set(holes.map((q) => q.dia.toFixed(4)))].join('/')}`);
 }
 // 6) route-report
@@ -335,4 +372,4 @@ try {
 } catch (e) { fail.push('缺 route-report.json'); }
 
 if (fail.length) { console.error(`verify: FAIL（${fail.length}）`); for (const f of fail.slice(0, 80)) console.error('  ✗ ' + f); process.exit(1); }
-console.log(`verify: PASS —— 焊盘 ${expectedPads.length}/${expectedPads.length}（SMD 16 仅 U_I2C SOP-16 / THT 196），网表 ${netKeys.length} 网一致，BOM ${bomRows} 行 UTF-8+LCSC+DNP(仅 J13)+Quantity 逐行（U_I2C 唯一贴片已标），装配面 ${layerChecked} 个全对（背面 ${BACK.size} / 正面 ${layerChecked - BACK.size}），Gerber 层齐全（含内层），DRL 关键孔位全对（RN_PCF 9 脚 / 直插被动件）`);
+console.log(`verify: PASS —— 焊盘 ${expectedPads.length}/${expectedPads.length}（SMD 24 = 5 件：U_I2C SOP-16 + C_PCF/R_TFT_BL/R_SDA/R_SCL 0805 / THT ${thtPadSeen}），网表 ${netKeys.length} 网一致，BOM ${bomRows} 行 UTF-8+LCSC+DNP(仅 J13)+Quantity 逐行（5 SMD 均标贴片），装配面 ${layerChecked} 个全对（背面 ${BACK.size} / 正面 ${layerChecked - BACK.size}），Gerber 层齐全（paste 24 仅 5 SMD），DRL 关键孔位全对（THT 直插件；SMD 无钻孔）`);

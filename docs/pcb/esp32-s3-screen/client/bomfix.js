@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 'use strict';
-/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 写 Assembly(装配面/贴片) 与 DNP 列（rev D 减配）。
- * DNP 仅 J13（电池电压 2P 排针，保留焊盘不焊）；其余 49 件全部必焊（含 8 个安装孔/屏孔）。
- * rev D：被动件 9 个全直插（C2/C4/C_5V1/C8/C_PCF + R_G/R_PD/R_TFT_BL/RN_PCF），U_I2C=PCF8574T SOP-16 唯一贴片(SMD)；其余被删件不在 design/BOM。 */
+/* bomfix.js — 给客户端导出的 esp32-s3-screen-bom.csv 写 Assembly(装配面/贴片) 与 DNP 列（rev D.1）。
+ * DNP 仅 J13（电池电压 2P 排针，保留焊盘不焊）；其余 51 件全部必焊（含 8 个安装孔/屏孔）。
+ * rev D.1：SMD 5 件（U_I2C PCF8574T SOP-16 + C_PCF 100nF/R_TFT_BL 10k/R_SDA/R_SCL 4.7k 0805，共 24 焊盘）；
+ * THT 被动 7 个（C2/C4/C_5V1/C8/R_G/R_PD/RN_PCF）+ 其余全直插；被删件不在 design/BOM。 */
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..');
@@ -10,6 +11,7 @@ const design = JSON.parse(fs.readFileSync(path.join(dir, 'design.json'), 'utf8')
 const file = path.join(dir, 'client-out', 'esp32-s3-screen-bom.csv');
 const sideOf = Object.fromEntries(design.parts.map((p) => [p.id, p.side || 'top']));
 const DNP = new Set(['J13']);
+const SMD = new Set((design.revD && design.revD.smdRefs) || ['U_I2C', 'C_PCF', 'R_TFT_BL', 'R_SDA', 'R_SCL']);
 const lines = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.length);
 const header = lines[0].split('\t');
 const iDes = header.findIndex((h) => h.trim() === 'Designator');
@@ -30,7 +32,7 @@ for (const line of lines.slice(1)) {
   for (const r of des) {
     const side = sideOf[r] || 'top';
     const dnp = DNP.has(r) ? '1' : '0';
-    const smd = r === 'U_I2C' ? '1' : '0';
+    const smd = SMD.has(r) ? '1' : '0';
     const key = side + '|' + dnp + '|' + smd;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
@@ -57,4 +59,4 @@ for (let k = 1; k < out.length; k += 1) {
 }
 if (!checkedRows) throw new Error('BOM 没有数据行');
 fs.writeFileSync(file, out.join('\n') + '\n');
-console.log(`bomfix: esp32-s3-screen-bom.csv +Assembly/DNP（DNP ${DNP.size} 项: ${[...DNP].join(',')}）；逐行 Quantity 校验 ${checkedRows}/${checkedRows} 行通过`);
+console.log(`bomfix: esp32-s3-screen-bom.csv +Assembly/DNP（DNP ${DNP.size} 项: ${[...DNP].join(',')}；SMD ${SMD.size} 件: ${[...SMD].join(',')}）；逐行 Quantity 校验 ${checkedRows}/${checkedRows} 行通过`);
