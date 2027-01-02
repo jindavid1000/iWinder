@@ -7,7 +7,8 @@
   * 主方案平口箱（RSC）净展开公式：宽 = 2L+2W+粘口；高 = H + max(W, L)
   * 刀模 dijeline_rsc_box.{svg,dxf,pdf,png}：能打开、有 CUT/CREASE/BLEED、文字转曲、折痕虚线、1:1 尺寸
   * 单色印刷稿：print_artwork_single_ink.pdf 仅 K 版（CMYK c=m=y=0）、无字体、无位图
-  * 叠合版、六面预览 PNG、展开预览 PNG、装箱示意图存在可读
+  * 印刷稿含矢量图形元素：描边路径/线宽层级/曲线，无 <text>/<image>；顶底摇盖有图形
+  * 叠合版、六面预览 PNG（非空白牛皮底）、展开预览 PNG、装箱示意图存在可读
   * 旧文件归档在 old/ 不混入交付主文件
 
 用法: python3 docs/packaging/verify_outputs.py
@@ -67,6 +68,51 @@ def pdf_only_k_plate(path):
         return False, "未找到 CMYK 颜色操作符"
     bad = [o for o in ops if any(abs(float(o[i])) > 1e-9 for i in range(3))]
     return (not bad) and ("rg" not in re.findall(r"\b(rg|RG)\b", txt)), "%d 个 CMYK 颜色操作，非单黑 %d" % (len(ops), len(bad))
+
+
+def svg_artwork_stats(path):
+    """统计印刷稿 SVG 的矢量图形元素（描边路径数/线宽/曲线段/文字标签/位图）。"""
+    t = open(path, encoding="utf-8").read()
+    paths = re.findall(r"<path\b[^>]*/>", t)
+    strokes = [p for p in paths if 'fill="none"' in p]
+    widths = []
+    curve_strokes = 0
+    for p in strokes:
+        m = re.search(r'stroke-width="([\d.]+)"', p)
+        if m:
+            widths.append(float(m.group(1)))
+        d = re.search(r'\bd="([^"]*)"', p)
+        if d:
+            curve_strokes += len(re.findall(r"\bC", d.group(1)))
+    return dict(
+        paths=len(paths), strokes=len(strokes), fills=len(paths) - len(strokes),
+        widths=widths, curve_strokes=curve_strokes,
+        has_text="<text" in t, has_image=("<image" in t or "data:image" in t),
+    )
+
+
+def svg_path_points(path):
+    """提取 SVG 所有 path 的坐标点（mm，场景坐标 y-up；只含图形/文字轮廓点）。"""
+    t = open(path, encoding="utf-8").read()
+    pts = []
+    for d in re.findall(r'<path\b[^>]*\bd="([^"]*)"', t):
+        for chunk in re.findall(r"[MLC]([^MLCZ]*)", d):
+            nums = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", chunk)]
+            for i in range(0, len(nums) - 1, 2):
+                pts.append((nums[i], nums[i + 1]))
+    return pts
+
+
+def pdf_stream_text(path):
+    b = open(path, "rb").read()
+    streams = re.findall(rb"stream\r?\n(.*?)\r?\nendstream", b, re.S)
+    txt = ""
+    for s in streams:
+        try:
+            txt += zlib.decompress(s).decode("latin-1")
+        except Exception:
+            txt += s.decode("latin-1", "ignore")
+    return txt
 
 
 def main():
@@ -169,7 +215,57 @@ def main():
         check("单色印刷稿 SVG 仅灰度色（无朱红/彩色）", ok_g, ("非灰度: %s" % sorted(set(bad))[:5]) if bad else "")
         t = open(ink_svg, encoding="utf-8").read()
         check("单色印刷稿 SVG 可解析", ET.parse(ink_svg).getroot().tag.endswith("svg"))
-        check("单色印刷稿不含整机剪影/位图", "<image" not in t and "img" not in t.lower()[:0])
+        check("单色印刷稿 SVG/PDF 无位图、无 <text>（文字全转路径、无产品照片）",
+              not svg_artwork_stats(ink_svg)["has_image"] and not svg_artwork_stats(ink_svg)["has_text"]
+              and "<image" not in t and "data:image" not in t)
+        st = svg_artwork_stats(ink_svg)
+        check("单色印刷稿 SVG 含矢量图形线稿元素（图形/图标/主视觉）",
+              st["strokes"] >= 40 and st["curve_strokes"] >= 80 and st["fills"] >= 30,
+              "描边路径 %d、填充路径 %d、描边曲线段 %d" % (st["strokes"], st["fills"], st["curve_strokes"]))
+        ws = st["widths"]
+        check("单色印刷稿 SVG 图形线条粗细有层级（主线 2–4 mm、细线/图标 0.5–1.4 mm）",
+              bool(ws) and min(ws) > 0 and 2.0 <= max(ws) <= 4.0
+              and sum(1 for w in ws if w >= 1.5) >= 6
+              and sum(1 for w in ws if 0.5 <= w <= 1.4) >= 25,
+              "线宽 %.2f–%.2f mm，主线 %d 条、细线 %d 条" % (
+                  min(ws) if ws else 0, max(ws) if ws else 0,
+                  sum(1 for w in ws if w >= 1.5), sum(1 for w in ws if 0.5 <= w <= 1.4)))
+    if os.path.exists(ink_pdf):
+        txt = pdf_stream_text(ink_pdf)
+        n_s = len(re.findall(r"^S$", txt, re.M))
+        n_f = len(re.findall(r"^f$", txt, re.M))
+        n_w = len(re.findall(r"^[\d.]+ w$", txt, re.M))
+        check("单色印刷稿 PDF 含矢量图形描边/填充操作（非纯文字）",
+              n_s >= 40 and n_f >= 30 and n_w >= 40,
+              "描边 %d 次、填充 %d 次、线宽设置 %d 次" % (n_s, n_f, n_w))
+    if os.path.exists(ink_svg):
+        pts = svg_path_points(ink_svg)
+        if pts:
+            M = 10.0
+            Lw, Ww, Hw = d["L_in"], d["W_in"], d["H_in"]
+            x0 = M
+            xB, xC, xD, xE = x0 + Lw, x0 + Lw + Ww, x0 + 2 * Lw + Ww, x0 + 2 * Lw + 2 * Ww
+            y_wall0 = M + Lw / 2.0
+            y_wall1 = y_wall0 + Hw
+            def col(a, b):
+                return [q for q in pts if a - 0.2 <= q[0] <= b + 0.2]
+            def in_wall(q):
+                return y_wall0 - 0.5 <= q[1] <= y_wall1 + 0.5
+            front = col(x0, xB)
+            right = col(xB, xC)
+            back = col(xC, xD)
+            left = col(xD, xE)
+            ok_walls = (len(front) >= 300 and all(in_wall(q) for q in front)
+                        and len(back) >= 300 and all(in_wall(q) for q in back))
+            check("单色印刷稿墙面与净展开对位（正/背面图文在 228 mm 墙带内，无上下偏移）", ok_walls,
+                  "front %d 点 / back %d 点；墙带 y=%.1f..%.1f" % (len(front), len(back), y_wall0, y_wall1))
+            for nm, cc in (("右", right), ("左", left)):
+                nw = sum(1 for q in cc if in_wall(q))
+                nt = sum(1 for q in cc if q[1] > y_wall1 + 0.5)
+                nb = sum(1 for q in cc if q[1] < y_wall0 - 0.5)
+                check("单色印刷稿%s侧列：墙面 + 顶/底外摇盖均有图文（内摇盖不印）" % nm,
+                      nw >= 300 and nt >= 100 and nb >= 100,
+                      "墙面 %d 点 / 顶摇盖 %d 点 / 底摇盖 %d 点" % (nw, nt, nb))
     # 叠合版 + 预览
     for f in ("print_artwork_single_ink_with_dieline.pdf", "print_artwork_single_ink_with_dieline.svg",
               "packing_layout.pdf", "packing_layout.svg"):
@@ -180,8 +276,13 @@ def main():
     faces = ["front", "top", "left", "right", "back", "bottom"]
     for key in faces:
         f = "preview_%s.png" % key
-        check("%s 预览可读" % f, png_ok(os.path.join(HERE, f)))
+        fp = os.path.join(HERE, f)
+        check("%s 预览可读" % f, png_ok(fp))
+        check("%s 含图形内容（非空白牛皮底）" % f, os.path.exists(fp) and os.path.getsize(fp) > 40000,
+              "%d bytes" % (os.path.getsize(fp) if os.path.exists(fp) else 0))
     check("preview_artwork_dieline.png 展开预览可读", png_ok(os.path.join(HERE, "preview_artwork_dieline.png")))
+    check("preview_artwork_dieline.png 含图形内容", os.path.exists(os.path.join(HERE, "preview_artwork_dieline.png"))
+          and os.path.getsize(os.path.join(HERE, "preview_artwork_dieline.png")) > 200000)
     check("packing_layout.png 可读", png_ok(os.path.join(HERE, "packing_layout.png")))
     # 旧文件归档，避免与主文件混淆
     old_dir = os.path.join(HERE, "old")
@@ -196,6 +297,8 @@ def main():
         check("README 提到平口箱为主方案", "平口箱" in t and "主方案" in t)
         check("README 提到单色印刷稿文件名", "print_artwork_single_ink.pdf" in t)
         check("README 提到牛皮纸/单色", "牛皮" in t and "单色" in t)
+        check("README 说明 v3 图形设计（绕线图形/图标/lockup/顶底摇盖）",
+              "v3" in t and "绕线" in t and "图标" in t and "lockup" in t and "摇盖" in t)
     print("\n结果:", "全部通过" if ok_all else "有 FAIL 项")
     return 0 if ok_all else 1
 
