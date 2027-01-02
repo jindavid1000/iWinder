@@ -7,8 +7,9 @@ generate_packaging.py — iWinder 包装纸盒参数化生成器
   1. 由「整机设计包络 + 缓冲/附件/料盘参数」算盒内尺寸、外尺寸，并做算式校验。
   2. 生成平口箱（RSC / 对口箱 FEFCO 0201）净展开刀模（SVG / DXF / PDF / PNG）为主方案；
        tuck（双插盒）仅保留为历史备选（--box tuck），默认不再生成。
-  3. 生成单色（牛皮底 + 单黑 K100 / K 阶调，CMYK PDF）简约印刷稿 SVG / PDF：
-       正面 / 背面 / 左侧 / 右侧（顶/底为摇盖对合，素牛皮不印刷）；无产品图/本体轮廓。
+  3. 生成单色（牛皮底 + 单黑 K100 / K 阶调，CMYK PDF）简约图形印刷稿 SVG / PDF：
+       正面 = 螺旋绕线主视觉 + iWinder 字标；背面/侧面 = 线性图标 + 特性/线材说明；
+       顶/底外摇盖各印一个小 lockup（内摇盖不印）；无产品图/本体轮廓/位图。
   4. 生成预览 PNG（牛皮纸底色 #C8A46B 近似模拟，仅预览）与装箱俯视示意图。
 
 用法:
@@ -984,13 +985,22 @@ def draw_para(sc, fonts, text, size, x, y, max_w, font="cjk", weight="regular", 
 
 
 def draw_qr_placeholder(sc, fonts, x, y, s, label_size=4.6):
-    """虚线方框 + 定位角 + “二维码待填”。x,y 为左下角，s 为边长（建议 ≥20mm）。"""
-    sc.rect(x, y, s, s, color=ACCENT, width=0.45, dash=(2.0, 1.6))
-    k = s * 0.14
-    # 三个角标
-    for (cx, cy) in ((x + 1.2, y + 1.2), (x + s - 1.2 - k, y + 1.2), (x + 1.2, y + s - 1.2 - k)):
-        sc.rect(cx, cy, k, k, color=ACCENT, width=0.5)
-    fonts.draw(sc, "二维码待填", label_size, x + s / 2, y + s / 2 - label_size * 0.36, font="cjk", weight="bold", color=ACCENT, anchor="middle")
+    """二维码外形占位：细线框 + 三个定位角 + 中心提示。x,y 为左下角，s 为边长（建议 ≥20mm）。"""
+    # 外框（细线、圆角感由双线弱化）与定位角
+    sc.rect(x, y, s, s, color=INK, width=0.45)
+    sc.rect(x + 1.6, y + 1.6, s - 3.2, s - 3.2, color=GREY, width=0.25, dash=(1.6, 1.6))
+    k = s * 0.20
+    pads = [(x + 2.4, y + 2.4), (x + s - 2.4 - k, y + 2.4), (x + 2.4, y + s - 2.4 - k)]
+    for (cx, cy) in pads:
+        sc.rect(cx, cy, k, k, color=INK, width=0.55)
+        sc.rect(cx + k * 0.28, cy + k * 0.28, k * 0.44, k * 0.44, color=None, width=0, fill=INK)
+    # 少量数据点暗示（不影响“待填”含义）
+    dot = 0.9
+    for i in range(5):
+        sc.rect(x + s * 0.44 + (i % 3) * 2.2, y + 2.6 + (i // 3) * 2.2, dot, dot, color=None, width=0, fill=GREY)
+        sc.rect(x + 2.6 + (i % 3) * 2.2, y + s * 0.42 + (i // 3) * 2.2, dot, dot, color=None, width=0, fill=GREY)
+    fonts.draw(sc, "二维码", label_size, x + s / 2, y + s / 2 + label_size * 0.10, font="cjk", weight="bold", color=INK, anchor="middle")
+    fonts.draw(sc, "待填", label_size * 0.86, x + s / 2, y + s / 2 - label_size * 0.95, font="cjk", weight="normal", color=GREY, anchor="middle")
 
 
 def draw_field(sc, fonts, label, x, y, width, size=5.5):
@@ -1002,94 +1012,419 @@ def draw_field(sc, fonts, label, x, y, width, size=5.5):
 
 
 # ----------------------------------------------------------------------------
-# 各盒面版面（局部坐标 0..w, 0..h）— 单色简约：只用文字、细线、二维码占位
-# 不做产品图 / 本体轮廓 / 色块；所有颜色只用 K 版（INK / GREY）
+# 矢量图形工具：圆弧 / 贝塞尔 / 仿射变换 / 绕线主题图形与线性图标
+# ----------------------------------------------------------------------------
+def _arc_subpath(cx, cy, r, a0, a1):
+    """CCW 圆弧（角度制）→ 三次贝塞尔子路径；a1-a0 ≥ 360 时返回整圆。"""
+    if abs(a1 - a0) >= 359.999:
+        return Scene._circle_subpath(cx, cy, r)
+    n = max(1, int(math.ceil(abs(a1 - a0) / 90.0)))
+    da = math.radians(a1 - a0) / n
+    sp = []
+    for i in range(n):
+        t0 = math.radians(a0) + i * da
+        t1 = t0 + da
+        k = 4.0 / 3.0 * math.tan(da / 4.0)
+        p0 = (cx + r * math.cos(t0), cy + r * math.sin(t0))
+        p3 = (cx + r * math.cos(t1), cy + r * math.sin(t1))
+        p1 = (p0[0] - k * r * math.sin(t0), p0[1] + k * r * math.cos(t0))
+        p2 = (p3[0] + k * r * math.sin(t1), p3[1] - k * r * math.cos(t1))
+        if i == 0:
+            sp.append(("M", p0[0], p0[1]))
+        sp.append(("C", p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]))
+    return sp
+
+
+def draw_arc(sc, cx, cy, r, a0, a1, color=INK, width=1.0, dash=None):
+    sc.add_stroke([_arc_subpath(cx, cy, r, a0, a1)], color=color, width=width, dash=dash)
+
+
+def _bezier_chain_subpath(start, segs):
+    """start=(x,y)；segs=[((c1x,c1y),(c2x,c2y),(px,py)), ...] → 一条子路径。"""
+    sp = [("M", start[0], start[1])]
+    for c1, c2, p in segs:
+        sp.append(("C", c1[0], c1[1], c2[0], c2[1], p[0], p[1]))
+    return sp
+
+
+def scene_transform(sc, a, b, c, d, e, f):
+    """仿射变换：x' = a*x + b*y + e，y' = c*x + d*y + f（对填充/描边路径全部生效）。"""
+    out = Scene(sc.name)
+    def tp(x, y):
+        return (a * x + b * y + e, c * x + d * y + f)
+    for kind, subpaths, color, opts in sc.ops:
+        nsp = []
+        for sp in subpaths:
+            n = []
+            for cmd in sp:
+                if cmd[0] in ("M", "L"):
+                    x, y = tp(cmd[1], cmd[2])
+                    n.append((cmd[0], x, y))
+                elif cmd[0] == "C":
+                    p1 = tp(cmd[1], cmd[2])
+                    p2 = tp(cmd[3], cmd[4])
+                    p3 = tp(cmd[5], cmd[6])
+                    n.append(("C", p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]))
+                else:
+                    n.append(cmd)
+            nsp.append(n)
+        out.ops.append((kind, nsp, color, opts))
+    out.texts_dxf = []
+    return out
+
+
+def _spiral_pts(cx, cy, r0, r1, a0_deg, turns, n_per_turn=48):
+    n = max(8, int(round(turns * n_per_turn)))
+    a0 = math.radians(a0_deg)
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        ang = a0 + turns * 2.0 * math.pi * t
+        r = r0 + (r1 - r0) * t
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    return pts
+
+
+def draw_spool_mark(sc, cx, cy, r, color=INK, tail=False):
+    """iWinder 线盘符号（小尺寸用）：开口法兰环 + 两圈绕线弧 + 轴孔；可选出线尾。"""
+    w = max(0.75, r * 0.135)
+    draw_arc(sc, cx, cy, r, 38.0, 360.0, color=color, width=w * 1.15)
+    draw_arc(sc, cx, cy, r * 0.66, 92.0, 382.0, color=color, width=w * 0.78)
+    draw_arc(sc, cx, cy, r * 0.38, 178.0, 468.0, color=color, width=w * 0.70)
+    sc.circle(cx, cy, r * 0.17, color=color, width=w * 0.82)
+    sc.circle(cx, cy, r * 0.068, color=None, width=0, fill=color)
+    if tail:
+        P0 = (0.56 * r * math.cos(math.radians(6)), 0.56 * r * math.sin(math.radians(6)))
+        P1 = (1.42 * r * math.cos(math.radians(-20)), 1.42 * r * math.sin(math.radians(-20)))
+        c1 = (0.90 * r, 0.08 * r)
+        c2 = (1.18 * r * math.cos(math.radians(-14)), 1.18 * r * math.sin(math.radians(-14)))
+        sp = _bezier_chain_subpath((cx + P0[0], cy + P0[1]),
+                                   [((cx + c1[0], cy + c1[1]), (cx + c2[0], cy + c2[1]), (cx + P1[0], cy + P1[1]))])
+        sc.add_stroke([sp], color=color, width=w * 0.78)
+
+
+def draw_hero_emblem(sc, cx, cy, r=50.0):
+    """正面主视觉：开口线盘法兰 + 连续 4.25 圈螺旋绕线 + 轴孔 + 从出线口拉伸的线尾。"""
+    s = r / 50.0
+    # 法兰外环：右侧 55° 开口供线材穿出
+    draw_arc(sc, cx, cy, r, 55.0, 360.0, color=INK, width=2.6 * s)
+    # 连续绕线：一条线从外圈向内绕 4.25 圈（主视觉）
+    pts = _spiral_pts(cx, cy, 44.0 * s, 10.0 * s, 53.0, 4.25, n_per_turn=48)
+    sc.add_stroke([Scene._poly_subpath(pts, closed=False)], color=INK, width=1.75 * s)
+    # 轴孔
+    sc.circle(cx, cy, 8.1 * s, color=INK, width=2.1 * s)
+    sc.circle(cx, cy, 2.3 * s, color=None, width=0, fill=INK)
+    # 线尾：由螺旋起点沿切线出线，向右下再上扬
+    segs = [
+        ((36.8, 28.6), (45.0, 23.3), (54.5, 19.6)),
+        ((64.5, 15.4), (73.5, 18.6), (82.0, 23.5)),
+        ((87.0, 26.4), (90.0, 29.5), (91.5, 34.0)),
+    ]
+    def pt(p):
+        return (cx + p[0] * s, cy + p[1] * s)
+    sp = _bezier_chain_subpath(pt((26.48, 35.14)), [(pt(c1), pt(c2), pt(p)) for c1, c2, p in segs])
+    sc.add_stroke([sp], color=INK, width=2.4 * s)
+
+
+def draw_coil_band(sc, x0, x1, cy, amp=4.2, loops=7, color=INK, width=1.0):
+    """连续线材装饰带：横向弹簧状连续绕线（单条路径）。"""
+    n = max(60, int(loops * 36))
+    pts = []
+    L = x1 - x0
+    for i in range(n + 1):
+        t = i / n
+        ang = 2.0 * math.pi * loops * t
+        # 两端收直：用平滑包络衰减振幅
+        env = min(1.0, t / 0.06, (1.0 - t) / 0.06)
+        env = max(0.0, env)
+        env = env * env * (3 - 2 * env) if env < 1 else 1.0
+        pts.append((x0 + L * t + amp * env * math.sin(ang) * 0.55, cy + amp * env * math.cos(ang) * 0.55))
+    sc.add_stroke([Scene._poly_subpath(pts, closed=False)], color=color, width=width)
+
+
+def draw_lockup_horizontal(sc, fonts, x, y, mark_r=8.0, word_size=15.0, color=INK):
+    """横向品牌 lockup：线盘小标 + iWinder 字标；x 为标记左缘，y 为标记/字标垂直中心。"""
+    draw_spool_mark(sc, x + mark_r, y, mark_r, color=color)
+    fonts.draw(sc, "iWinder", word_size, x + 2 * mark_r + mark_r * 0.42, y - word_size * 0.35,
+               font="latin", weight="bold", color=color, tracking=-word_size * 0.022)
+    return x + 2 * mark_r + mark_r * 0.42 + fonts._pick("latin", "bold").text_width(
+        "iWinder", word_size, tracking=-word_size * 0.022)
+
+
+def draw_vertical_lockup(sc, fonts, cx, cy, mark_r=17.0, word_size=18.0,
+                         category="3D 打印智能绕线器", category_size=5.4,
+                         color=INK, category_color=INK):
+    """竖版 lockup（顶/底摇盖小标）：线盘标 + iWinder + 品类小字，整体以 (cx,cy) 居中。"""
+    cat_h = category_size * 0.78 if category else 0.0
+    gap1 = mark_r * 0.30
+    gap2 = word_size * 0.30
+    word_h = word_size * 0.72
+    total = 2 * mark_r + gap1 + word_h + ((gap2 + cat_h) if category else 0)
+    top = cy + total / 2.0
+    draw_spool_mark(sc, cx, top - mark_r, mark_r, color=color)
+    wb = top - 2 * mark_r - gap1 - word_h
+    fonts.draw(sc, "iWinder", word_size, cx, wb, font="latin", weight="bold",
+               color=color, anchor="middle", tracking=-word_size * 0.028)
+    if category:
+        cb = wb - gap2 - cat_h
+        fonts.draw(sc, category, category_size, cx, cb, font="cjk", weight="normal",
+                   color=category_color, anchor="middle", tracking=0.4)
+
+
+# ---- 线性小图标（统一：圆徽章 + 单色细线，s 为图标半尺寸，w 为线宽）----
+def icon_filament_spool(sc, cx, cy, s, color=INK, w=1.1):
+    """3D 打印耗材卷：料盘同心绕线 + 线尾。"""
+    sc.circle(cx, cy, s * 0.86, color=color, width=w)
+    draw_arc(sc, cx, cy, s * 0.60, 35.0, 340.0, color=color, width=w * 0.85)
+    draw_arc(sc, cx, cy, s * 0.36, 100.0, 405.0, color=color, width=w * 0.75)
+    sc.circle(cx, cy, s * 0.15, color=color, width=w * 0.8)
+    sp = _bezier_chain_subpath((cx + s * 0.80, cy - s * 0.30), [
+        ((cx + s * 1.06, cy - s * 0.46), (cx + s * 1.08, cy - s * 0.80), (cx + s * 0.86, cy - s * 0.94)),
+    ])
+    sc.add_stroke([sp], color=color, width=w * 0.85)
+
+
+def icon_cable(sc, cx, cy, s, color=INK, w=1.1):
+    """电线 / 线束：S 曲线线缆 + 两脚插头。"""
+    sp = _bezier_chain_subpath((cx - s * 0.92, cy + s * 0.46), [
+        ((cx - s * 0.55, cy + s * 0.00), (cx - s * 0.20, cy + s * 0.62), (cx + s * 0.12, cy + s * 0.16)),
+        ((cx + s * 0.32, cy - s * 0.14), (cx + s * 0.44, cy - s * 0.36), (cx + s * 0.66, cy - s * 0.42)),
+    ])
+    sc.add_stroke([sp], color=color, width=w)
+    # 插头主体 + 双脚
+    px0, px1 = cx + s * 0.64, cx + s * 1.16
+    py0, py1 = cy - s * 0.62, cy - s * 0.22
+    sc.polyline([(px0, py0), (px1, py0), (px1, py1), (px0, py1)], color=color, width=w, closed=True)
+    sc.line(px1, cy - s * 0.52, px1 + s * 0.18, cy - s * 0.52, color=color, width=w * 0.9)
+    sc.line(px1, cy - s * 0.32, px1 + s * 0.18, cy - s * 0.32, color=color, width=w * 0.9)
+
+
+def icon_rope(sc, cx, cy, s, color=INK, w=1.1):
+    """绳线 / 细绳：双股交织的编织绳（两条反相正弦线）。"""
+    x0, x1 = cx - s * 0.86, cx + s * 0.86
+    amp, cycles = s * 0.32, 2.25
+    sp1, sp2 = [], []
+    n = 72
+    for i in range(n + 1):
+        t = i / n
+        x = x0 + (x1 - x0) * t
+        env = 0.52 + 0.48 * math.sin(math.pi * t)
+        y = amp * env * math.sin(2.0 * math.pi * cycles * t)
+        sp1.append((x, cy + y))
+        sp2.append((x, cy - y))
+    sc.add_stroke([Scene._poly_subpath(sp1, closed=False)], color=color, width=w * 0.95)
+    sc.add_stroke([Scene._poly_subpath(sp2, closed=False)], color=color, width=w * 0.95)
+
+
+def icon_webbing(sc, cx, cy, s, color=INK, w=1.1):
+    """织带：双线扁带 + 针脚虚线 + 日字扣。"""
+    y0, y1 = cy - s * 0.22, cy + s * 0.22
+    # 左端圆弧环 + 上下双线
+    draw_arc(sc, cx - s * 0.62, cy, s * 0.22, 90.0, 270.0, color=color, width=w)
+    sc.line(cx - s * 0.62, y1, cx + s * 0.46, y1, color=color, width=w)
+    sc.line(cx - s * 0.62, y0, cx + s * 0.46, y0, color=color, width=w)
+    # 中线针脚（K55 虚线）
+    sc.line(cx - s * 0.56, cy, cx + s * 0.40, cy, color=GREY, width=w * 0.55, dash=(2.2, 1.8))
+    # 日字扣
+    sc.rect(cx + s * 0.46, cy - s * 0.38, s * 0.46, s * 0.76, color=color, width=w)
+    sc.line(cx + s * 0.69, cy - s * 0.34, cx + s * 0.69, cy + s * 0.34, color=color, width=w * 0.85)
+
+
+def icon_adaptive(sc, cx, cy, s, color=INK, w=1.1):
+    """自适应排线：料盘 + 双向排线箭头。"""
+    ccy = cy - s * 0.16
+    sc.circle(cx, ccy, s * 0.50, color=color, width=w)
+    draw_arc(sc, cx, ccy, s * 0.31, 40.0, 330.0, color=color, width=w * 0.8)
+    sc.circle(cx, ccy, s * 0.11, color=None, width=0, fill=color)
+    # 左右往复箭头
+    yy = cy + s * 0.66
+    sc.line(cx - s * 0.72, yy, cx + s * 0.72, yy, color=color, width=w * 0.9)
+    sc.line(cx - s * 0.72, yy, cx - s * 0.44, yy + s * 0.22, color=color, width=w * 0.9)
+    sc.line(cx - s * 0.72, yy, cx - s * 0.44, yy - s * 0.22, color=color, width=w * 0.9)
+    sc.line(cx + s * 0.72, yy, cx + s * 0.44, yy + s * 0.22, color=color, width=w * 0.9)
+    sc.line(cx + s * 0.72, yy, cx + s * 0.44, yy - s * 0.22, color=color, width=w * 0.9)
+
+
+def icon_app(sc, cx, cy, s, color=INK, w=1.1):
+    """APP 无线控制：手机 + WiFi 弧线。"""
+    px, py = cx - s * 0.28, cy - s * 0.62
+    pw, ph = s * 0.62, s * 1.24
+    sc.rect(px, py, pw, ph, color=color, width=w)
+    sc.line(px + pw * 0.28, py + ph * 0.86, px + pw * 0.72, py + ph * 0.86, color=color, width=w * 0.7)
+    sc.line(px + pw * 0.36, py + ph * 0.14, px + pw * 0.64, py + ph * 0.14, color=color, width=w * 0.7)
+    # WiFi 弧线
+    wcx, wcy = cx + s * 0.56, cy + s * 0.36
+    draw_arc(sc, wcx, wcy, s * 0.26, 35.0, 145.0, color=color, width=w * 0.85)
+    draw_arc(sc, wcx, wcy, s * 0.52, 35.0, 145.0, color=color, width=w * 0.85)
+    draw_arc(sc, wcx, wcy, s * 0.78, 35.0, 145.0, color=color, width=w * 0.85)
+    sc.circle(wcx, wcy, s * 0.075, color=None, width=0, fill=color)
+
+
+def icon_materials(sc, cx, cy, s, color=INK, w=1.1):
+    """各种线材：三种不同的线（波浪 / 小线圈 / 折线）。"""
+    x0, x1 = cx - s * 0.82, cx + s * 0.82
+    # 上：波浪线
+    pts = []
+    for i in range(31):
+        t = i / 30.0
+        pts.append((x0 + (x1 - x0) * t, cy + s * 0.52 + s * 0.16 * math.sin(2 * math.pi * 2 * t)))
+    sc.add_stroke([Scene._poly_subpath(pts, closed=False)], color=color, width=w)
+    # 中：连续小线圈（螺线）
+    pts = _spiral_pts(cx, cy - s * 0.02, s * 0.26, s * 0.05, 0.0, 1.6, n_per_turn=22)
+    # 中点向两侧延伸的直线
+    sc.line(x0, cy - s * 0.02, cx - s * 0.26, cy - s * 0.02, color=color, width=w)
+    sc.line(cx + s * 0.26, cy - s * 0.02, x1, cy - s * 0.02, color=color, width=w)
+    sc.add_stroke([Scene._poly_subpath(pts, closed=False)], color=color, width=w)
+    # 下：折线（锯齿）
+    zz = []
+    n = 6
+    for i in range(n + 1):
+        t = i / n
+        zz.append((x0 + (x1 - x0) * t, cy - s * 0.54 + (s * 0.15 if i % 2 else -s * 0.15)))
+    sc.add_stroke([Scene._poly_subpath(zz, closed=False)], color=color, width=w)
+
+
+def draw_wifi_icon(sc, cx, cy, r, color=INK, width=0.8):
+    """小 WiFi 符号：三段弧 + 圆点。"""
+    for k in (0.42, 0.72, 1.02):
+        draw_arc(sc, cx, cy, r * k, 42.0, 138.0, color=color, width=width)
+    sc.circle(cx, cy, width * 0.75, color=None, width=0, fill=color)
+
+
+# ----------------------------------------------------------------------------
+# 各盒面版面（局部坐标 0..w, 0..h）— v3 简约图形版
+# 牛皮纸单色：只用 K100/K55；文字全部转路径；不出现产品照片 / 整机轮廓
 # ----------------------------------------------------------------------------
 def art_front(w, h, fonts, dims, p, net):
-    """正面（L×H）：大 iWinder + 品类名 + 一句卖点，大量留白。"""
+    """正面（L×H）：绕线主题主视觉 + iWinder 字标 + 品类名 + 短 slogan。"""
     sc = Scene("front")
-    m = 20.0
-    fonts.draw(sc, "iWinder", 46.0, m - 2.0, h - 64.0, font="latin", weight="bold", color=INK, tracking=-1.0)
-    fonts.draw(sc, "3D 打印智能绕线器", 14.0, m, h - 88.0, font="cjk", weight="bold", color=INK)
-    sc.line(m, h - 104.0, m + 64.0, h - 104.0, color=INK, width=0.9)
-    fonts.draw(sc, "把散装线材，整齐绕上料盘。", 11.0, m, 58.0, font="cjk", weight="bold", color=INK)
-    fonts.draw(sc, "3D 打印耗材 · 电线 · 细绳 · 织带", 6.4, m, 42.0, font="cjk", weight="normal", color=GREY)
+    # 主视觉：螺旋绕线线盘 + 拉伸线尾；略偏左使右侧线尾视觉居中
+    hx, hy, hr = w * 0.43, h - 71.0, 50.0
+    draw_hero_emblem(sc, hx, hy, hr)
+    # 字标 + 品类
+    fonts.draw(sc, "iWinder", 39.0, w / 2, 72.0, font="latin", weight="bold", color=INK, anchor="middle", tracking=-1.0)
+    fonts.draw(sc, "3D 打印智能绕线器", 11.5, w / 2, 55.0, font="cjk", weight="bold", color=INK, anchor="middle", tracking=0.6)
+    # 细分隔线 + slogan
+    sc.line(w / 2 - 20.0, 45.0, w / 2 + 20.0, 45.0, color=INK, width=0.7)
+    fonts.draw(sc, "把散装线材，整齐绕上料盘。", 9.2, w / 2, 31.5, font="cjk", weight="normal", color=INK, anchor="middle")
     return sc
 
 
 def art_back(w, h, fonts, dims, p, net):
-    """背面（L×H）：简短特性文字 + 许可信息，无图。"""
+    """背面（L×H）：品牌小 lockup + 三行图标特性 + 连续绕线装饰带 + 许可信息。"""
     sc = Scene("back")
-    m = 16.0
-    fonts.draw(sc, "iWinder", 18.0, m, h - 36.0, font="latin", weight="bold", color=INK, tracking=-0.4)
-    fonts.draw(sc, "3D 打印智能绕线器", 7.2, m, h - 48.0, font="cjk", weight="bold", color=INK)
-    sc.line(m, h - 55.0, w - m, h - 55.0, color=INK, width=0.5)
-    bullets = [
-        "手机 APP 无线控制，实时查看转速 / 长度 / 排线位置",
-        "自适应排线：排线速度随料盘转速自动同步",
-        "线径、料盘尺寸、速度、排线范围均可在 APP 中调整",
-        "几乎兼容所有料盘，尺寸不合随时调参数",
+    m = 18.0
+    draw_lockup_horizontal(sc, fonts, m, h - 27.0, mark_r=8.5, word_size=16.0)
+    fonts.draw(sc, "智能绕线 · 井然有序", 6.0, w - m, h - 25.5, font="cjk", weight="normal", color=GREY, anchor="end", tracking=0.4)
+    sc.line(m, h - 46.0, w - m, h - 46.0, color=INK, width=0.5)
+    features = [
+        ("自适应排线", "排线速度随料盘转速自动同步，层间整齐不叠线。", icon_adaptive),
+        ("APP 无线控制", "手机实时查看转速 / 长度 / 排线位置，参数随时调。", icon_app),
+        ("各种线材", "3D 打印耗材、电线、细绳、织带，换个料盘就能绕。", icon_materials),
     ]
-    y = h - 72.0
-    for b in bullets:
-        fonts.draw(sc, "·", 7.0, m, y, font="latin", weight="bold", color=INK)
-        y = draw_para(sc, fonts, b, 6.2, m + 5.0, y, w - 2 * m - 5.0, font="cjk", weight="normal", color=INK, line_h=9.2) - 4.5
-    fonts.draw(sc, "本项目采用分层许可：PolyForm Noncommercial + CC BY-NC（非商业用途）", 4.6, m, 30.0, font="cjk", weight="normal", color=GREY)
-    fonts.draw(sc, "QQ 交流群：1103884695", 4.4, m, 20.0, font="cjk", weight="normal", color=GREY)
+    y = h - 68.0
+    for i, (title, desc, icon) in enumerate(features):
+        r = 10.5
+        cy = y - 2.5
+        sc.circle(m + r, cy, r, color=INK, width=0.7)
+        icon(sc, m + r, cy, r * 0.56, color=INK, w=1.15)
+        tx = m + 2 * r + 5.5
+        fonts.draw(sc, title, 9.0, tx, y, font="cjk", weight="bold", color=INK, tracking=0.3)
+        draw_para(sc, fonts, desc, 5.1, tx, y - 9.4, w - m - tx, font="cjk", weight="normal", color=GREY, line_h=7.0)
+        if i < 2:
+            sc.line(m, y - 22.5, w - m, y - 22.5, color=GREY, width=0.25, dash=(1.4, 1.8))
+        y -= 32.0
+    # 连续绕线装饰带
+    draw_coil_band(sc, m, w - m, 60.0, amp=4.4, loops=8, color=INK, width=1.0)
+    fonts.draw(sc, "本项目采用分层许可：PolyForm Noncommercial + CC BY-NC（非商业用途）", 4.4, m, 35.0, font="cjk", weight="normal", color=GREY)
+    fonts.draw(sc, "QQ 交流群：1103884695", 4.4, m, 24.0, font="cjk", weight="normal", color=GREY)
     return sc
 
 
 def art_side_left(w, h, fonts, dims, p, net):
-    """左侧面（W×H）：型号/版本/产地留空 + 二维码位 + 一句补充。"""
+    """左侧面（W×H）：品牌 lockup + 型号/版本/产地留空 + 二维码占位 + 绕线装饰带。"""
     sc = Scene("side_left")
-    m = 16.0
-    fonts.draw(sc, "iWinder", 15.0, m, h - 34.0, font="latin", weight="bold", color=INK, tracking=-0.3)
-    sc.line(m, h - 42.0, w - m, h - 42.0, color=INK, width=0.5)
+    m = 18.0
+    draw_lockup_horizontal(sc, fonts, m, h - 27.0, mark_r=8.0, word_size=15.0)
+    fonts.draw(sc, "3D 打印智能绕线器", 5.4, m + 2 * 8.0 + 8.0 * 0.42, h - 40.0, font="cjk", weight="normal", color=GREY, tracking=0.3)
+    sc.line(m, h - 49.0, w - m, h - 49.0, color=INK, width=0.5)
     # 型号 / 版本 / 产地（留空待填）
-    fx = m
-    fw = w - 2 * m
-    draw_field(sc, fonts, "型号：", fx, h - 62.0, fw, 5.4)
-    draw_field(sc, fonts, "版本：", fx, h - 78.0, fw, 5.4)
-    draw_field(sc, fonts, "产地：", fx, h - 94.0, fw, 5.4)
+    fx, fw = m, w - 2 * m
+    draw_field(sc, fonts, "型号：", fx, h - 69.0, fw, 5.6)
+    draw_field(sc, fonts, "版本：", fx, h - 86.0, fw, 5.6)
+    draw_field(sc, fonts, "产地：", fx, h - 103.0, fw, 5.6)
+    # 连续绕线装饰带
+    draw_coil_band(sc, m, w - m, 96.0, amp=3.6, loops=5, color=INK, width=0.9)
     # 二维码占位（待填）
-    qs = 28.0
-    qx, qy = m, 26.0
-    draw_qr_placeholder(sc, fonts, qx, qy, qs, label_size=4.4)
-    fonts.draw(sc, "扫码查看安装说明 / 项目页", 5.8, qx + qs + 7.0, qy + qs - 8.0, font="cjk", weight="bold", color=INK)
-    fonts.draw(sc, "（二维码待填，建议 ≥20×20 mm）", 4.4, qx + qs + 7.0, qy + qs - 18.0, font="cjk", weight="normal", color=GREY)
+    qs = 32.0
+    qx, qy = m, 44.0
+    draw_qr_placeholder(sc, fonts, qx, qy, qs, label_size=4.8)
+    tx = qx + qs + 8.0
+    fonts.draw(sc, "扫码查看", 8.0, tx, qy + qs - 4.0, font="cjk", weight="bold", color=INK, tracking=0.3)
+    fonts.draw(sc, "安装说明 / 项目页", 5.4, tx, qy + qs - 15.0, font="cjk", weight="normal", color=INK)
+    sc.line(tx, qy + qs - 22.0, tx + 28.0, qy + qs - 22.0, color=INK, width=0.5)
+    fonts.draw(sc, "二维码待填，建议 ≥20×20 mm", 4.2, tx, qy + qs - 31.0, font="cjk", weight="normal", color=GREY)
+    fonts.draw(sc, "用手机扫一扫，查看绕线参数与安装步骤", 4.4, tx, qy + qs - 40.0, font="cjk", weight="normal", color=GREY)
+    fonts.draw(sc, "iWinder · 3D 打印智能绕线器", 4.4, m, 24.0, font="cjk", weight="normal", color=GREY)
     return sc
 
 
 def art_side_right(w, h, fonts, dims, p, net):
-    """右侧面（W×H）：能绕什么（纯文字，无图标）。"""
+    """右侧面（W×H）：能绕什么？四个线性图标 + 标题/说明。"""
     sc = Scene("side_right")
-    m = 16.0
-    fonts.draw(sc, "能绕什么？", 13.0, m, h - 36.0, font="cjk", weight="bold", color=INK)
-    sc.line(m, h - 44.0, m + 34.0, h - 44.0, color=INK, width=0.7)
-    fonts.draw(sc, "只要料盘装得上去、参数调得好，什么都能绕", 5.0, m, h - 54.0, font="cjk", weight="normal", color=GREY)
+    m = 18.0
+    fonts.draw(sc, "能绕什么？", 13.5, m, h - 37.0, font="cjk", weight="bold", color=INK, tracking=0.4)
+    fonts.draw(sc, "只要料盘装得上去、参数调得好，什么都能绕", 4.9, m, h - 47.5, font="cjk", weight="normal", color=GREY)
+    sc.line(m, h - 55.0, w - m, h - 55.0, color=INK, width=0.5)
     rows = [
-        ("3D 打印耗材", "PLA / PETG / TPU · 1.75 / 2.85 / 3 mm"),
-        ("电线 / 线束", "电源线、数据线、耳机线…"),
-        ("钓鱼线 / 细绳", "换个料盘就能绕"),
-        ("织带 / 扁平带材", "调整排线间距即可"),
+        ("3D 打印耗材", "PLA / PETG / TPU · 1.75 / 2.85 / 3 mm", icon_filament_spool),
+        ("电线 / 线束", "电源线、数据线、耳机线…", icon_cable),
+        ("钓鱼线 / 细绳", "换个料盘就能绕", icon_rope),
+        ("织带 / 扁平带材", "调整排线间距即可", icon_webbing),
     ]
-    y = h - 78.0
-    for title, desc in rows:
-        fonts.draw(sc, title, 8.4, m, y, font="cjk", weight="bold", color=INK)
-        fonts.draw(sc, desc, 4.8, m, y - 10.0, font="cjk", weight="normal", color=GREY)
-        y -= 30.0
-    fonts.draw(sc, "ESP32 · WiFi 热点 / 局域网", 4.4, m, 22.0, font="cjk", weight="normal", color=GREY)
+    y = h - 77.0
+    for title, desc, icon in rows:
+        r = 12.0
+        cx, cy = m + r, y
+        sc.circle(cx, cy, r, color=INK, width=0.65)
+        icon(sc, cx, cy, r * 0.56, color=INK, w=1.15)
+        tx = m + 2 * r + 5.5
+        fonts.draw(sc, title, 8.6, tx, y + 4.0, font="cjk", weight="bold", color=INK, tracking=0.2)
+        fonts.draw(sc, desc, 4.7, tx, y - 7.8, font="cjk", weight="normal", color=GREY)
+        y -= 34.0
+    # 底部无线信息
+    draw_wifi_icon(sc, m + 3.2, 25.5, 3.6, color=INK, width=0.8)
+    fonts.draw(sc, "ESP32 · WiFi 热点 / 局域网", 4.5, m + 9.0, 24.0, font="cjk", weight="normal", color=GREY)
+    return sc
+
+
+def art_lid_half(fonts, half_w, W, name):
+    """顶/底外摇盖（单片 224×128.5 或折合后的一半）：居中竖版小 lockup。
+    坐标系为折合后的半幅（u 沿 W 对应 Y，v 沿 L/2 对应 X），由 print placement 旋转 90° 印到摇盖上。"""
+    sc = Scene(name)
+    draw_vertical_lockup(sc, fonts, half_w / 2.0, W / 2.0, mark_r=17.0, word_size=18.0,
+                         category="3D 打印智能绕线器", category_size=5.4)
     return sc
 
 
 def art_top(w, h, fonts, dims, p, net):
-    """顶面（L×W）：RSC 顶盖由两片外摇盖对合，保持素牛皮不印刷。"""
-    return Scene("top")
+    """顶面（L×W，折合俯视）：两片外摇盖各印一个居中小 lockup，中间为对合缝。"""
+    sc = Scene("top")
+    half = w / 2.0
+    sh = art_lid_half(fonts, half, h, "top_half")
+    scene_extend(sc, sh)
+    scene_extend(sc, scene_translate(sh, half, 0.0))
+    return sc
 
 
 def art_bottom(w, h, fonts, dims, p, net):
-    """底面（L×W）：RSC 底面由摇盖对合，保持素牛皮不印刷。"""
-    return Scene("bottom")
+    """底面（L×W，折合仰视）：两片外摇盖各印一个居中小 lockup。"""
+    sc = Scene("bottom")
+    half = w / 2.0
+    sh = art_lid_half(fonts, half, h, "bottom_half")
+    scene_extend(sc, sh)
+    scene_extend(sc, scene_translate(sh, half, 0.0))
+    return sc
 
 
 # ----------------------------------------------------------------------------
@@ -1107,16 +1442,38 @@ def build_face_scenes(net, fonts, dims, p):
     }
 
 
+def _lid_print_placements(fonts, L, W, H):
+    """把顶/底两片外摇盖的折合半幅图文映射到平口箱净展开坐标（x,y mm，y 向上）。
+
+    外摇盖：顶/底 B（连右侧 W 边，深 L/2）、D（连左侧 W 边，深 L/2）；
+    连在 L 边（正面/背面）的 A/C 摇盖为内摇盖，折合后被外摇盖遮住，不印刷。
+    折合后左半幅（X∈[0,L/2]）落在 D 摇盖，右半幅落在 B 摇盖；变换保持方向不镜像，
+    因此折合后字标/图形方向正确（平口箱展开稿上呈 ±90° 旋转，属正常印刷对位）。
+    """
+    half = L / 2.0
+    xB, xD = L, 2 * L + W
+    th = art_lid_half(fonts, half, W, "top_half")
+    bh = art_lid_half(fonts, half, W, "bottom_half")
+    # (scene, affine (a,b,c,d,e,f) for x'=a*x+b*y+e, y'=c*x+d*y+f, 名称)
+    return [
+        (th, (0, -1, 1, 0, xD + W, H), "top_D"),        # 顶面左半幅 -> 左外摇盖 D
+        (th, (0, 1, -1, 0, xB, H + half), "top_B"),     # 顶面右半幅 -> 右外摇盖 B
+        (bh, (0, 1, -1, 0, xB, 0), "bot_B"),            # 底面仰视左半幅 -> 底右外摇盖 B
+        (bh, (0, -1, 1, 0, xD + W, -half), "bot_D"),    # 底面仰视右半幅 -> 底左外摇盖 D
+    ]
+
+
 def generate_artwork(p, fonts, dims, dims_, net, outdir, previews=True, dpi=150):
     L, W, H = net.meta["L"], net.meta["W"], net.meta["H"]
     faces = build_face_scenes(net, fonts, dims_, p)
-    # 只印 4 面墙（RSC 顶/底由摇盖对合，不印刷）
+    # 四面墙按净展开对位；顶/底外摇盖由 _lid_print_placements 单独放置
     regions = {
         "front": (0.0, 0.0, L, H),
         "right": (L, 0.0, W, H),
         "back": (L + W, 0.0, L, H),
         "left": (2 * L + W, 0.0, W, H),
     }
+    lid_placements = _lid_print_placements(fonts, L, W, H)
     face_sizes = {
         "front": (L, H), "back": (L, H), "left": (W, H), "right": (W, H),
         "top": (L, W), "bottom": (L, W),
@@ -1130,16 +1487,20 @@ def generate_artwork(p, fonts, dims, dims_, net, outdir, previews=True, dpi=150)
             sc.rect(gx, gy, fw, fh, color=(0, 0, 0, 0.35), width=0.3, fill=KRAFT_PREVIEW)
             scene_extend(sc, scene_translate(faces[key], gx, gy))
             if key in ("top", "bottom"):
-                label = "顶面 · 摇盖对合，素牛皮不印刷" if key == "top" else "底面 · 摇盖对合，素牛皮不印刷"
-                fonts.draw(sc, label, 7.0, gx + fw / 2, gy + fh / 2 - 2.5, font="cjk", weight="normal",
-                           color=(0, 0, 0, 0.55), anchor="middle")
+                # 折合对合缝（仅预览示意，不进入印刷稿）
+                sc.line(gx + fw / 2.0, gy + 3.0, gx + fw / 2.0, gy + fh - 3.0,
+                        color=(0, 0, 0, 0.28), width=0.35, dash=(2.4, 2.0))
             save_scene(sc, fw + 2 * gx, fh + 2 * gy, path_png=os.path.join(outdir, "preview_%s.png" % key), dpi=dpi)
     # 2) 单色印刷稿（无刀模线、无牛皮底色；仅 K 版；页面 = 净展开 + 10mm 边）
     M = 10.0
-    ox, oy = M - net.xmin, M - net.ymin
+    # 净展开坐标 -> 页面坐标：page = net - net.min + M（与刀模 T_ 的平移严格一致）
+    net_to_page_x, net_to_page_y = M - net.xmin, M - net.ymin
     art = Scene("print_artwork_single_ink")
     for key, (fx, fy, fw, fh) in regions.items():
-        scene_extend(art, scene_translate(faces[key], fx - net.xmin + ox, fy - net.ymin + oy))
+        scene_extend(art, scene_translate(faces[key], fx - net.xmin + M, fy - net.ymin + M))
+    for sc_piece, tf, _name in lid_placements:
+        tsc = scene_transform(sc_piece, *tf)
+        scene_extend(art, scene_translate(tsc, net_to_page_x, net_to_page_y))
     save_scene(art, net.net_w + 2 * M, net.net_h + 2 * M,
                path_svg=os.path.join(outdir, "print_artwork_single_ink.svg"),
                path_pdf=os.path.join(outdir, "print_artwork_single_ink.pdf"))
@@ -1154,6 +1515,9 @@ def generate_artwork(p, fonts, dims, dims_, net, outdir, previews=True, dpi=150)
     scene_extend(overlay, dsc)
     for key, (fx, fy, fw, fh) in regions.items():
         scene_extend(overlay, scene_translate(faces[key], fx - net.xmin + dieline_ox, fy - net.ymin + dieline_oy))
+    for sc_piece, tf, _name in lid_placements:
+        tsc = scene_transform(sc_piece, *tf)
+        scene_extend(overlay, scene_translate(tsc, dieline_ox - net.xmin, dieline_oy - net.ymin))
     save_scene(overlay, Ws, Hs,
                path_svg=os.path.join(outdir, "print_artwork_single_ink_with_dieline.svg"),
                path_pdf=os.path.join(outdir, "print_artwork_single_ink_with_dieline.pdf"),
